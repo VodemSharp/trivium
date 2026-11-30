@@ -198,6 +198,8 @@ explicit errors and a testable context.
 
 **Depends on:** M0. **Scope size:** L.
 
+**Status:** in progress — value objects, `UpdateKind`, the exception hierarchy and actor/chat resolution are in place.
+
 **Non-goals:** no source generator yet (tests construct the route table directly from the contract), no hosting, no data
 layer, no authorization.
 
@@ -205,17 +207,18 @@ layer, no authorization.
 
 #### 1.1 Value objects and core types
 
-- [ ] `BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId` as `readonly record struct` with validation and
+- [x] `BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId` as `readonly record struct` with validation and
       explicit conversions to/from `long`/`int`.
-- [ ] `UpdateKind` enum mirroring every `Telegram.Bot.Types.Enums.UpdateType` value plus `Unknown`; a test asserts the
+- [x] `UpdateKind` enum mirroring every `Telegram.Bot.Types.Enums.UpdateType` value plus `Unknown`; a test asserts the
       mapping against the library enum.
-- [ ] `Actor` (`UserId`, `User?`, `ChatId?`, `Chat?`, `IsBot`, `LanguageCode`) resolved uniformly.
-- [ ] `UpdateEnvelope`: `BotId`, `Update`, `Kind`, `Actor`, `Chat`, `ReceivedAt`, `RawJson?`, `Source` (polling/webhook).
+- [x] Closed `Actor` hierarchy — `UserActor` (`UserId`, `User`) and `ChatActor` (`ChatId`, `Chat`) discriminated by
+      `ActorKind` — resolved uniformly.
+- [x] `UpdateEnvelope`: `BotId`, `Update`, `Kind`, `Actor`, `Chat`, `ReceivedAt`, `RawJson?`, `Source` (polling/webhook).
 - [ ] `TriviumContext`: bot client, bot id, update, kind, actor, chat, services, cancellation token, route, items,
       typed accessors (`Message`, `CallbackQuery`, `InlineQuery`, `ChatMemberUpdated`, …), reply/send/edit/answer
       helpers.
 - [ ] `CommandArguments`: raw text, parsed values (quote-aware), `TryGet<T>` for primitives, `Empty`.
-- [ ] `TriviumException` hierarchy: routing, guard, invocation, configuration.
+- [x] `TriviumException` hierarchy: routing, guard, invocation, configuration.
 
 #### 1.2 Route model
 
@@ -254,13 +257,13 @@ layer, no authorization.
 
 #### 1.4 Actor and chat resolution
 
-- [ ] Resolve actor for all update kinds that have one: `Message`, `EditedMessage`, `ChannelPost`,
+- [x] Resolve actor for all update kinds that have one: `Message`, `EditedMessage`, `ChannelPost`,
       `EditedChannelPost`, `CallbackQuery`, `InlineQuery`, `ChosenInlineResult`, `ShippingQuery`,
       `PreCheckoutQuery`, `PollAnswer`, `ChatMember`, `MyChatMember`, `ChatJoinRequest`, business messages,
       reactions, boosts, paid media, guest and managed-bot updates.
-- [ ] Resolve chat for all chat-bearing updates, including business messages and channel posts.
-- [ ] No update kind silently produces a null actor if one exists; table-driven tests.
-- [ ] Sender extraction is an explicit resolver, not a helper that only understands messages.
+- [x] Resolve chat for all chat-bearing updates, including business messages and channel posts.
+- [x] No update kind silently produces a null actor if one exists; table-driven tests.
+- [x] Sender extraction is an explicit resolver, not a helper that only understands messages.
 
 #### 1.5 Route table contract
 

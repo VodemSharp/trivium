@@ -3,10 +3,12 @@ namespace Trivium.Generators.Tests;
 public sealed class FoundationTests
 {
     [Fact]
-    public void Generator_TypeIsAvailable()
+    public void TriviumGenerator_TypeIsAvailable()
     {
+        // Arrange
         var type = typeof(TriviumGenerator);
 
+        // Assert
         Assert.Equal("TriviumGenerator", type.Name);
     }
 }

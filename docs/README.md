@@ -144,6 +144,7 @@ The layout follows the repository conventions (`.slnx`, central package manageme
 | [AGENTS.md](../AGENTS.md)                           | Working agreement, build gates, conventions, documentation system                    |
 | [Roadmap](plan/roadmap.md)                          | **Main deliverable.** Locked decisions, milestones M0–M10, exit criteria, risks      |
 | [Architecture](fundamental/architecture.md)         | Runtime pipeline, handler model, routing rules, source generator, multi-bot, webhook |
+| [Project structure](fundamental/structure.md)       | Namespace and folder rules, where a new type goes                                    |
 | [Deduplication](reference/deduplication.md)         | Ingress filters, dedup contract, in-memory default, shared backend                   |
 | [Quality gates](fundamental/quality.md)             | Strict build, analyzers, tests, CI, packaging, release checklist                     |
 | [Telegram coverage](reference/telegram-coverage.md) | All 28 update types, Bot API 8–10 feature matrix, helper coverage                    |

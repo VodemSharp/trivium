@@ -261,6 +261,19 @@ dotnet_diagnostic.IDE0304.severity = warning
 # spread collection expressions for fluent results.
 dotnet_diagnostic.IDE0305.severity = none
 
+# exemption: public constructors carry XML `<param>` docs and validation, neither of
+# which a primary constructor can express — it has no body, and its parameters stop
+# being members, so CS1591 no longer guards their documentation.
+dotnet_diagnostic.IDE0290.severity = none
+
+# --- xUnit (xUnit*) ----------------------------------------------------------
+# The runner is out-of-process and serializes theory data, so a non-serializable
+# payload (a Telegram.Bot object, say) is not a style nit: it collapses a whole
+# matrix into one opaque test case that `--list-tests`, Test Explorer and
+# `--filter` can no longer address row by row. Pass a scenario name and look the
+# case up instead.
+dotnet_diagnostic.xUnit1045.severity = warning
+
 # --- ReSharper (jb inspectcode) ----------------------------------------------
 # Roslyn's IDE0005 is conservative: it does not flag a using that is only reached
 # through an extension method. `jb inspectcode` (pinned in .config/dotnet-tools.json)
@@ -269,8 +282,8 @@ resharper_redundant_using_directive_highlighting = warning
 
 # --- Roslynator (RCS*) -------------------------------------------------------
 # Deny-by-default: the category switches below turn every Roslynator rule off, so a
-# rule is active only when explicitly promoted to `warning`. Declined rules and their
-# rationale live in docs/fundamental/code-quality.md ("Current exemptions").
+# rule is active only when explicitly promoted to `warning`. A declined rule carries
+# its rationale next to its `none` entry.
 dotnet_analyzer_diagnostic.category-Roslynator.severity = none
 # The RCS0xxx formatting group is off (it restates `dotnet format` + the hand-crafted
 # preferences above, and RCS0044 would force CRLF); RCS0056 is the one exception.

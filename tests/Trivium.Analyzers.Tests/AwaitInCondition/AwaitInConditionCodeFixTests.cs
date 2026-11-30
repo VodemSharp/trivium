@@ -31,6 +31,7 @@ public class AwaitInConditionCodeFixTests
     [Fact]
     public async Task CodeFix_WhenAwaitedCallInIfCondition_HoistsItAboveTheIf()
     {
+        // Arrange
         const string body =
             """
                     if (await CheckAsync())
@@ -39,8 +40,10 @@ public class AwaitInConditionCodeFixTests
                     }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(body);
 
+        // Assert
         var normalized = fixedSource.Replace("\r\n", "\n");
         Assert.Matches(@"var awaited = await CheckAsync\(\);\n\s*if \(awaited\)", normalized);
     }
@@ -48,6 +51,7 @@ public class AwaitInConditionCodeFixTests
     [Fact]
     public async Task CodeFix_WhenNegatedAwaitedCallInIfCondition_KeepsTheNegation()
     {
+        // Arrange
         const string body =
             """
                     if (!await CheckAsync())
@@ -56,8 +60,10 @@ public class AwaitInConditionCodeFixTests
                     }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(body);
 
+        // Assert
         var normalized = fixedSource.Replace("\r\n", "\n");
         Assert.Matches(@"var awaited = await CheckAsync\(\);\n\s*if \(!awaited\)", normalized);
     }
@@ -65,6 +71,7 @@ public class AwaitInConditionCodeFixTests
     [Fact]
     public async Task CodeFix_WhenAwaitedCallInWhileCondition_OffersNoFix()
     {
+        // Arrange
         const string body =
             """
                     while (await CheckAsync())
@@ -73,8 +80,10 @@ public class AwaitInConditionCodeFixTests
                     }
             """;
 
+        // Act
         var actions = await GetActionsAsync(body);
 
+        // Assert
         Assert.Empty(actions);
     }
 

@@ -123,9 +123,12 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 - Put a blank line after a multi-line statement (`TRIVSTYLE0004`).
 - Block bodies for methods, lambdas and local functions; expression bodies only for properties.
 - One public type per file, named after the type; file-scoped namespaces; no tuples in signatures.
+- Namespaces name the part of the framework a type serves (`Trivium.Updates`, `Trivium.Routing`, `Trivium.Dispatch`),
+  not the kind of declaration it is, and folders mirror namespaces; `Trivium.Identifiers` and `Trivium.Exceptions` are
+  the only shared families ([structure](docs/fundamental/structure.md)).
 - Generated types are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,
   `TriviumCommandCatalog`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
-- Value objects for identifiers (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`).
+- Value objects for identifiers (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId`).
 - Public API is `sealed` unless inheritance is a designed extension point; XML docs are mandatory on public API.
 - No `DateTime.Now/UtcNow`, `Task.Result`, `Thread.Sleep`, `new HttpClient()`, `async void`, Newtonsoft.Json, or
   reflection in a dispatch path. `BannedSymbols.txt` and the analyzers enforce most of this.
@@ -156,8 +159,9 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 The docs are a cross-linked "AI database" in three tiers:
 
 - **Fundamental** — hand-curated _principles and conventions_: this file plus the `docs/fundamental/*.md` guides
-  ([architecture](docs/fundamental/architecture.md), [quality](docs/fundamental/quality.md)). Edit these by hand when a
-  convention actually changes. They describe _how we build_, not _what currently exists_.
+  ([architecture](docs/fundamental/architecture.md), [structure](docs/fundamental/structure.md),
+  [quality](docs/fundamental/quality.md)). Edit these by hand when a convention actually changes. They describe _how we
+  build_, not _what currently exists_.
 - **Reference** — `docs/reference/*.md` ([telegram coverage](docs/reference/telegram-coverage.md),
   [diagnostics](docs/reference/diagnostics.md), [deduplication](docs/reference/deduplication.md)): what exists and what
   is supported right now.

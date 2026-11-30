@@ -15,6 +15,7 @@ public sealed partial class HoistedAwaitCodeFixTests
     [Fact]
     public async Task CodeFix_WhenAwaitedCallInArgument_HoistsToLocal()
     {
+        // Arrange
         const string source =
             """
             using System.Threading.Tasks;
@@ -32,8 +33,10 @@ public sealed partial class HoistedAwaitCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Contains("var awaited = await GetAsync();", fixedSource);
         Assert.Contains("Consume(awaited);", fixedSource);
     }
@@ -41,6 +44,7 @@ public sealed partial class HoistedAwaitCodeFixTests
     [Fact]
     public async Task CodeFix_WhenAwaitedResultChained_HoistsToLocal()
     {
+        // Arrange
         const string source =
             """
             using System.Threading.Tasks;
@@ -59,8 +63,10 @@ public sealed partial class HoistedAwaitCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Contains("var awaited = await GetAsync();", fixedSource);
         Assert.Contains("awaited.ToString()", fixedSource);
     }
@@ -68,6 +74,7 @@ public sealed partial class HoistedAwaitCodeFixTests
     [Fact]
     public async Task FixAll_WhenTwoMethodsAwaitArguments_HoistsBoth()
     {
+        // Arrange
         const string source =
             """
             using System.Threading.Tasks;
@@ -90,8 +97,10 @@ public sealed partial class HoistedAwaitCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAllAsync(source);
 
+        // Assert
         var hoists = HoistedAwaitRegex().Matches(fixedSource);
         Assert.Equal(2, hoists.Count);
         Assert.DoesNotContain("Consume(await GetAsync())", fixedSource);

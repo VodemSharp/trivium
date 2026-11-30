@@ -1,6 +1,6 @@
 ---
 title: Quality gates
-last_reviewed: 2026-11-21
+last_reviewed: 2026-11-25
 code_globs:
   - .editorconfig
   - BannedSymbols.txt
@@ -100,6 +100,7 @@ dotnet test Trivium.slnx -- -method "*DuplicateUpdate*"
 | Roslynator `RCS*`  | Selected defensive/formatting rules, deny-by-default               |
 | AsyncFixer         | Unnecessary async, unawaited calls, nested tasks, `Task<T>`→`Task` |
 | VSTHRD             | Async/threading correctness (`100/103/107/110/114`)                |
+| xUnit analyzers    | Serializable theory data so every matrix row stays addressable     |
 | BannedApi `RS0030` | Time, blocking, `HttpClient`, Newtonsoft                           |
 | In-house rules     | Shipped `TRIVIUM*` diagnostics; repository-only `TRIVSTYLE*` rules |
 
@@ -145,12 +146,20 @@ The C# conventions are:
 - **Prefer block bodies** over expression-bodied methods, lambdas and local functions. Expression bodies are for
   properties.
 - **One public type per file**, named after the type. Nested request/response types are allowed for samples/tests.
+- **Members are named by what they do**: methods and local functions are verb-first (`ResolveMessageActor`,
+  `CreateUserActor`); a noun-only name belongs to a property or a type.
 - **File-scoped namespaces**, `using` directives only where needed, no fully qualified names.
 - **No tuples** in signatures or returns; declare a named record/struct.
 - **No magic strings**; constants or value objects.
-- **Value objects for identifiers** (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`).
+- **Value objects for identifiers** (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId`).
+- **Enum values are explicit only for a real sentinel**: zero is written out when `default(T)` is a state the code tests
+  (`UpdateKind.Unknown = 0`); every other member stays implicit. Never invent a value to skip zero.
 - **No XML doc comments on internal code**; XML docs are required on public API (library deviation).
-- **No explanatory inline comments** unless the code cannot express the reason; docs carry conventions.
+- **No explanatory inline comments** unless the code cannot express the reason; docs carry conventions. Tests are the one
+  exception: they label their `// Arrange`, `// Act` and `// Assert` sections, and a test labels only the sections it
+  has.
+- **Test classes read top-down as the suite**: tests first, then the private helpers that build their inputs; a nested
+  helper type comes after the methods.
 - **`var`** only when the type is obvious from the right-hand side.
 - **Braces always**, even for one-line blocks.
 - **Line length 120**, LF line endings, UTF-8.

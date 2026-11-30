@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-21
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -76,15 +76,22 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
 
 ### Update-kind rules
 
-- `UpdateKind` is derived from `Update.Type`, not by probing nullable properties.
-- A payload property that is `null` while `Type` says otherwise is a malformed update; it is logged and routed to the
-  catch-all, not dereferenced with `!`.
+- `UpdateKind` is derived from `Update.Type`, not by probing nullable properties. Telegram.Bot computes `Update.Type`
+  from the payload, so a payload that is `null` while `Type` says otherwise cannot occur; an update without a payload
+  resolves to `Unknown` and is routed to the catch-all.
 - `ChannelPost`/`EditedChannelPost` have a chat but no user actor; role/state guards that require a user must deny or
   skip explicitly.
 - `MyChatMember` and `ChatMember` both carry `ChatMemberUpdated`; they are distinct update kinds but the same payload
   type.
 - `BusinessMessage`/`EditedBusinessMessage`/`GuestMessage` are `Message` payloads delivered through different update
   slots. `TriviumContext` exposes the payload, and the update kind tells the handler which workflow it belongs to.
+
+Actor and chat resolution is implemented for every kind above (M1). `UpdateEnvelope.Create` resolves the acting identity
+into a closed `Actor` hierarchy — `UserActor` for a user, `ChatActor` for channel, anonymous-admin and guest-caller
+cases — and exposes the conversation chat. Where the Bot API declares the actor as a complementary pair
+(`PollAnswer.User`/`VoterChat`, `MessageReactionUpdated.User`/`ActorChat`), exactly one member must be present;
+anything else, like a message with no sender at all, is a `MalformedUpdateException` rather than a `null` actor.
+Routing attributes, typed contexts and helpers remain planned.
 
 ## Bot API 8–10 feature matrix
 

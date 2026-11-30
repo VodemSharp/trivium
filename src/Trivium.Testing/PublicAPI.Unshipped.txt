@@ -1,1 +1,22 @@
 #nullable enable
+Trivium.Testing.FakeTelegramBotClient
+Trivium.Testing.FakeTelegramBotClient.BotId.get -> long
+Trivium.Testing.FakeTelegramBotClient.DownloadFile(Telegram.Bot.Types.TGFile! file, System.IO.Stream! destination, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.Testing.FakeTelegramBotClient.DownloadFile(string! filePath, System.IO.Stream! destination, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.Testing.FakeTelegramBotClient.Enqueue<TResponse>(TResponse response) -> void
+Trivium.Testing.FakeTelegramBotClient.ExceptionsParser.get -> Telegram.Bot.Exceptions.IExceptionParser!
+Trivium.Testing.FakeTelegramBotClient.ExceptionsParser.set -> void
+Trivium.Testing.FakeTelegramBotClient.FakeTelegramBotClient(long botId = 1, bool localBotServer = false) -> void
+Trivium.Testing.FakeTelegramBotClient.LocalBotServer.get -> bool
+Trivium.Testing.FakeTelegramBotClient.Requests.get -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Requests.Abstractions.IRequest!>!
+Trivium.Testing.FakeTelegramBotClient.SendRequest<T>(Telegram.Bot.Requests.Abstractions.IRequest<T>! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<T>!
+Trivium.Testing.FakeTelegramBotClient.TestApi(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Trivium.Testing.FakeTelegramBotClient.Timeout.get -> System.TimeSpan
+Trivium.Testing.FakeTelegramBotClient.Timeout.set -> void
+Trivium.Testing.UpdateBuilder
+static Trivium.Testing.UpdateBuilder.CreateCallbackQuery(string! data = "menu", long chatId = 1, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateChannelPost(string! text = "post", long channelId = -1001, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateEditedMessage(string! text = "/start", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateInlineQuery(string! query = "query", long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateMessage(string! text = "/start", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreatePollAnswer(long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
