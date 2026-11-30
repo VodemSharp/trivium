@@ -7,6 +7,7 @@ public class MultilineStatementSpacingAnalyzerTests
     [Fact]
     public async Task MultilineStatementFollowedByStatement_ReportsDiagnostic()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -30,14 +31,17 @@ public class MultilineStatementSpacingAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task MultilineStatementFollowedByBlankLine_IsClean()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -62,14 +66,17 @@ public class MultilineStatementSpacingAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task SingleLineStatements_AreClean()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -87,14 +94,17 @@ public class MultilineStatementSpacingAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task MultilineBlockStatementFollowedByStatement_ReportsDiagnostic()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -114,14 +124,17 @@ public class MultilineStatementSpacingAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task MultilineBlockStatementFollowedByBlankLine_IsClean()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -142,8 +155,10 @@ public class MultilineStatementSpacingAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Empty(findings);
     }
 

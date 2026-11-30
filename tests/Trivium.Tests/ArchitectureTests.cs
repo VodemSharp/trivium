@@ -16,8 +16,10 @@ public sealed class ArchitectureTests
     [Fact]
     public void Core_HasNoTriviumOrHostingDependencies()
     {
+        // Arrange
         const string project = "src/Trivium/Trivium.csproj";
 
+        // Assert
         Assert.Empty(ProjectReferences(project));
         Assert.Equal(["Telegram.Bot"], PackageReferences(project));
         Assert.DoesNotContain("Microsoft.Extensions.Hosting", PackageReferences(project));
@@ -27,16 +29,20 @@ public sealed class ArchitectureTests
     [Fact]
     public void Hosting_DependsOnCoreOnly()
     {
+        // Arrange
         var references = ProjectReferences("src/Trivium.Hosting/Trivium.Hosting.csproj");
 
+        // Assert
         Assert.Equal(["Trivium"], references);
     }
 
     [Fact]
     public void AspNetCore_DependsOnHostingOnly()
     {
+        // Arrange
         const string project = "src/Trivium.AspNetCore/Trivium.AspNetCore.csproj";
 
+        // Assert
         Assert.Equal(["Trivium.Hosting"], ProjectReferences(project));
         Assert.DoesNotContain("Npgsql", PackageReferences(project));
         Assert.DoesNotContain("Dapper", PackageReferences(project));
@@ -46,20 +52,24 @@ public sealed class ArchitectureTests
     [Fact]
     public void FrameworkProjects_ReferenceNoDatabaseDriver()
     {
+        // Act
         var violations = FrameworkProjects()
             .SelectMany(project => PackageReferences(project)
                 .Where(package => _databasePackagePrefixes
                     .Any(prefix => package.StartsWith(prefix, StringComparison.Ordinal)))
                 .Select(package => $"{project} -> {package}"));
 
+        // Assert
         Assert.Empty(violations);
     }
 
     [Fact]
     public void Generators_DependOnRoslynOnly()
     {
+        // Arrange
         const string project = "src/Trivium.Generators/Trivium.Generators.csproj";
 
+        // Assert
         Assert.Empty(ProjectReferences(project));
         Assert.Equal(["Microsoft.CodeAnalysis.CSharp"], PackageReferences(project));
     }

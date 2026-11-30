@@ -13,6 +13,7 @@ public class ObjectInitializerPlacementCodeFixTests
     [Fact]
     public async Task CodeFix_WhenInitializerOnSameLine_MovesToOwnLine()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -29,14 +30,17 @@ public class ObjectInitializerPlacementCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Matches(@"new Widget\s*\n\s*\{", fixedSource);
     }
 
     [Fact]
     public async Task CodeFix_WhenImplicitInitializerOnSameLine_MovesToOwnLine()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -54,14 +58,17 @@ public class ObjectInitializerPlacementCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Matches(@"new\(\)\s*\n\s*\{", fixedSource);
     }
 
     [Fact]
     public async Task CodeFix_WhenAnonymousObjectOnSameLine_MovesToOwnLine()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -73,8 +80,10 @@ public class ObjectInitializerPlacementCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Matches(@"new\s*\n\s*\{", fixedSource);
     }
 

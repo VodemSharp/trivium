@@ -14,6 +14,7 @@ public class CancellationTokenNamingCodeFixTests
     [Fact]
     public async Task CodeFix_WhenParameterNotNamedCt_RenamesToCt()
     {
+        // Arrange
         const string source =
             """
             using System.Threading;
@@ -24,14 +25,17 @@ public class CancellationTokenNamingCodeFixTests
             }
             """;
 
+        // Act
         var renamed = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Contains("CancellationToken ct)", renamed);
     }
 
     [Fact]
     public async Task CodeFix_WhenLocalNotNamedCt_RenamesToCt()
     {
+        // Arrange
         const string source =
             """
             using System.Threading;
@@ -46,14 +50,17 @@ public class CancellationTokenNamingCodeFixTests
             }
             """;
 
+        // Act
         var renamed = await ApplyFixAsync(source);
 
+        // Assert
         Assert.Contains("CancellationToken ct = default;", renamed);
     }
 
     [Fact]
     public async Task FixAll_WhenTwoMethodsHaveTokens_RenamesBoth()
     {
+        // Arrange
         const string source =
             """
             using System.Threading;
@@ -66,8 +73,10 @@ public class CancellationTokenNamingCodeFixTests
             }
             """;
 
+        // Act
         var renamed = await ApplyFixAllAsync(source);
 
+        // Assert
         Assert.Contains("First(CancellationToken ct)", renamed);
         Assert.Contains("Second(CancellationToken ct)", renamed);
     }
@@ -105,31 +114,6 @@ public class CancellationTokenNamingCodeFixTests
         return changedText.ToString();
     }
 
-    private sealed class AnalyzerDiagnosticProvider(ImmutableArray<Diagnostic> diagnostics)
-        : FixAllContext.DiagnosticProvider
-    {
-        public override Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(
-            Document document,
-            CancellationToken cancellationToken)
-        {
-            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
-        }
-
-        public override Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(
-            Project project,
-            CancellationToken cancellationToken)
-        {
-            return Task.FromResult<IEnumerable<Diagnostic>>([]);
-        }
-
-        public override Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(
-            Project project,
-            CancellationToken cancellationToken)
-        {
-            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
-        }
-    }
-
     private static async Task<string> ApplyFixAsync(string source)
     {
         using var workspace = new AdhocWorkspace();
@@ -161,5 +145,30 @@ public class CancellationTokenNamingCodeFixTests
 
         var changedText = await changedDocument.GetTextAsync();
         return changedText.ToString();
+    }
+
+    private sealed class AnalyzerDiagnosticProvider(ImmutableArray<Diagnostic> diagnostics)
+        : FixAllContext.DiagnosticProvider
+    {
+        public override Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(
+            Document document,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
+        }
+
+        public override Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IEnumerable<Diagnostic>>([]);
+        }
+
+        public override Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
+        }
     }
 }

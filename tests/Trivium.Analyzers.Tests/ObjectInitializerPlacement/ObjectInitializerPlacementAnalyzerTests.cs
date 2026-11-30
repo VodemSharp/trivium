@@ -7,6 +7,7 @@ public class ObjectInitializerPlacementAnalyzerTests
     [Fact]
     public async Task InitializerOnSameLine_ReportsDiagnostic()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -23,14 +24,17 @@ public class ObjectInitializerPlacementAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task ImplicitCreationInitializerOnSameLine_ReportsDiagnostic()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -48,14 +52,17 @@ public class ObjectInitializerPlacementAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task InitializerOnOwnLine_IsClean()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -75,14 +82,17 @@ public class ObjectInitializerPlacementAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task InitializerWithoutObjectCreation_IsClean()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -99,14 +109,17 @@ public class ObjectInitializerPlacementAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task AnonymousObjectOnSameLine_ReportsDiagnostic()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -118,14 +131,17 @@ public class ObjectInitializerPlacementAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task AnonymousObjectOnOwnLine_IsClean()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -140,8 +156,10 @@ public class ObjectInitializerPlacementAnalyzerTests
             }
             """;
 
+        // Act
         var findings = await GetFindingsAsync(source);
 
+        // Assert
         Assert.Empty(findings);
     }
 

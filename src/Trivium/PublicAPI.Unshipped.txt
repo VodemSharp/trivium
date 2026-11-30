@@ -1,1 +1,156 @@
 #nullable enable
+Trivium.Exceptions.MalformedUpdateException
+Trivium.Exceptions.MalformedUpdateException.MalformedUpdateException() -> void
+Trivium.Exceptions.MalformedUpdateException.MalformedUpdateException(string! message) -> void
+Trivium.Exceptions.MalformedUpdateException.MalformedUpdateException(string! message, System.Exception! innerException) -> void
+Trivium.Exceptions.TriviumConfigurationException
+Trivium.Exceptions.TriviumConfigurationException.TriviumConfigurationException() -> void
+Trivium.Exceptions.TriviumConfigurationException.TriviumConfigurationException(string! message) -> void
+Trivium.Exceptions.TriviumConfigurationException.TriviumConfigurationException(string! message, System.Exception! innerException) -> void
+Trivium.Exceptions.TriviumException
+Trivium.Exceptions.TriviumException.TriviumException() -> void
+Trivium.Exceptions.TriviumException.TriviumException(string! message) -> void
+Trivium.Exceptions.TriviumException.TriviumException(string! message, System.Exception! innerException) -> void
+Trivium.Exceptions.TriviumGuardException
+Trivium.Exceptions.TriviumGuardException.TriviumGuardException() -> void
+Trivium.Exceptions.TriviumGuardException.TriviumGuardException(string! message) -> void
+Trivium.Exceptions.TriviumGuardException.TriviumGuardException(string! message, System.Exception! innerException) -> void
+Trivium.Exceptions.TriviumInvocationException
+Trivium.Exceptions.TriviumInvocationException.TriviumInvocationException() -> void
+Trivium.Exceptions.TriviumInvocationException.TriviumInvocationException(string! message) -> void
+Trivium.Exceptions.TriviumInvocationException.TriviumInvocationException(string! message, System.Exception! innerException) -> void
+Trivium.Exceptions.TriviumRoutingException
+Trivium.Exceptions.TriviumRoutingException.TriviumRoutingException() -> void
+Trivium.Exceptions.TriviumRoutingException.TriviumRoutingException(string! message) -> void
+Trivium.Exceptions.TriviumRoutingException.TriviumRoutingException(string! message, System.Exception! innerException) -> void
+Trivium.Identifiers.BotId
+Trivium.Identifiers.BotId.BotId() -> void
+Trivium.Identifiers.BotId.BotId(long value) -> void
+Trivium.Identifiers.BotId.Equals(Trivium.Identifiers.BotId other) -> bool
+Trivium.Identifiers.BotId.Value.get -> long
+Trivium.Identifiers.ChatId
+Trivium.Identifiers.ChatId.ChatId() -> void
+Trivium.Identifiers.ChatId.ChatId(long value) -> void
+Trivium.Identifiers.ChatId.Equals(Trivium.Identifiers.ChatId other) -> bool
+Trivium.Identifiers.ChatId.Value.get -> long
+Trivium.Identifiers.MessageId
+Trivium.Identifiers.MessageId.Equals(Trivium.Identifiers.MessageId other) -> bool
+Trivium.Identifiers.MessageId.MessageId() -> void
+Trivium.Identifiers.MessageId.MessageId(int value) -> void
+Trivium.Identifiers.MessageId.Value.get -> int
+Trivium.Identifiers.RouteId
+Trivium.Identifiers.RouteId.Equals(Trivium.Identifiers.RouteId other) -> bool
+Trivium.Identifiers.RouteId.RouteId() -> void
+Trivium.Identifiers.RouteId.RouteId(int value) -> void
+Trivium.Identifiers.RouteId.Value.get -> int
+Trivium.Identifiers.UpdateId
+Trivium.Identifiers.UpdateId.Equals(Trivium.Identifiers.UpdateId other) -> bool
+Trivium.Identifiers.UpdateId.UpdateId() -> void
+Trivium.Identifiers.UpdateId.UpdateId(int value) -> void
+Trivium.Identifiers.UpdateId.Value.get -> int
+Trivium.Identifiers.UserId
+Trivium.Identifiers.UserId.Equals(Trivium.Identifiers.UserId other) -> bool
+Trivium.Identifiers.UserId.UserId() -> void
+Trivium.Identifiers.UserId.UserId(long value) -> void
+Trivium.Identifiers.UserId.Value.get -> long
+Trivium.Updates.Actor
+Trivium.Updates.ActorKind
+Trivium.Updates.ActorKind.Chat = 1 -> Trivium.Updates.ActorKind
+Trivium.Updates.ActorKind.User = 0 -> Trivium.Updates.ActorKind
+Trivium.Updates.ChatActor
+Trivium.Updates.ChatActor.Chat.get -> Telegram.Bot.Types.Chat!
+Trivium.Updates.ChatActor.ChatId.get -> Trivium.Identifiers.ChatId
+Trivium.Updates.UpdateEnvelope
+Trivium.Updates.UpdateEnvelope.Actor.get -> Trivium.Updates.Actor?
+Trivium.Updates.UpdateEnvelope.BotId.get -> Trivium.Identifiers.BotId
+Trivium.Updates.UpdateEnvelope.Chat.get -> Telegram.Bot.Types.Chat?
+Trivium.Updates.UpdateEnvelope.Kind.get -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateEnvelope.RawJson.get -> string?
+Trivium.Updates.UpdateEnvelope.ReceivedAt.get -> System.DateTimeOffset
+Trivium.Updates.UpdateEnvelope.Source.get -> Trivium.Updates.UpdateSource
+Trivium.Updates.UpdateEnvelope.Update.get -> Telegram.Bot.Types.Update!
+Trivium.Updates.UpdateEnvelope.UpdateId.get -> Trivium.Identifiers.UpdateId
+Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.BusinessConnection = 15 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.BusinessMessage = 16 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.CallbackQuery = 5 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ChannelPost = 3 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ChatBoost = 21 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ChatJoinRequest = 14 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ChatMember = 12 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ChosenInlineResult = 7 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.DeletedBusinessMessages = 18 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.EditedBusinessMessage = 17 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.EditedChannelPost = 4 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.EditedMessage = 2 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.GuestMessage = 24 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.InlineQuery = 6 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ManagedBot = 25 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.Message = 1 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.MessageReaction = 19 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.MessageReactionCount = 20 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.MyChatMember = 13 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.Poll = 10 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.PollAnswer = 11 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.PreCheckoutQuery = 9 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.PurchasedPaidMedia = 23 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.RemovedChatBoost = 22 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.ShippingQuery = 8 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.StoppedMessageGeneration = 27 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.Subscription = 26 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.Unknown = 0 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKindExtensions
+Trivium.Updates.UpdateSource
+Trivium.Updates.UpdateSource.InProcess = 2 -> Trivium.Updates.UpdateSource
+Trivium.Updates.UpdateSource.Polling = 0 -> Trivium.Updates.UpdateSource
+Trivium.Updates.UpdateSource.Webhook = 1 -> Trivium.Updates.UpdateSource
+Trivium.Updates.UserActor
+Trivium.Updates.UserActor.User.get -> Telegram.Bot.Types.User!
+Trivium.Updates.UserActor.UserId.get -> Trivium.Identifiers.UserId
+abstract Trivium.Updates.Actor.Kind.get -> Trivium.Updates.ActorKind
+override Trivium.Identifiers.BotId.GetHashCode() -> int
+override Trivium.Identifiers.BotId.ToString() -> string!
+override Trivium.Identifiers.ChatId.GetHashCode() -> int
+override Trivium.Identifiers.ChatId.ToString() -> string!
+override Trivium.Identifiers.MessageId.GetHashCode() -> int
+override Trivium.Identifiers.MessageId.ToString() -> string!
+override Trivium.Identifiers.RouteId.GetHashCode() -> int
+override Trivium.Identifiers.RouteId.ToString() -> string!
+override Trivium.Identifiers.UpdateId.GetHashCode() -> int
+override Trivium.Identifiers.UpdateId.ToString() -> string!
+override Trivium.Identifiers.UserId.GetHashCode() -> int
+override Trivium.Identifiers.UserId.ToString() -> string!
+override Trivium.Updates.ChatActor.Kind.get -> Trivium.Updates.ActorKind
+override Trivium.Updates.UserActor.Kind.get -> Trivium.Updates.ActorKind
+static Trivium.Identifiers.BotId.explicit operator Trivium.Identifiers.BotId(long value) -> Trivium.Identifiers.BotId
+static Trivium.Identifiers.BotId.explicit operator long(Trivium.Identifiers.BotId id) -> long
+static Trivium.Identifiers.BotId.operator !=(Trivium.Identifiers.BotId left, Trivium.Identifiers.BotId right) -> bool
+static Trivium.Identifiers.BotId.operator ==(Trivium.Identifiers.BotId left, Trivium.Identifiers.BotId right) -> bool
+static Trivium.Identifiers.ChatId.explicit operator Trivium.Identifiers.ChatId(long value) -> Trivium.Identifiers.ChatId
+static Trivium.Identifiers.ChatId.explicit operator long(Trivium.Identifiers.ChatId id) -> long
+static Trivium.Identifiers.ChatId.operator !=(Trivium.Identifiers.ChatId left, Trivium.Identifiers.ChatId right) -> bool
+static Trivium.Identifiers.ChatId.operator ==(Trivium.Identifiers.ChatId left, Trivium.Identifiers.ChatId right) -> bool
+static Trivium.Identifiers.MessageId.explicit operator Trivium.Identifiers.MessageId(int value) -> Trivium.Identifiers.MessageId
+static Trivium.Identifiers.MessageId.explicit operator int(Trivium.Identifiers.MessageId id) -> int
+static Trivium.Identifiers.MessageId.operator !=(Trivium.Identifiers.MessageId left, Trivium.Identifiers.MessageId right) -> bool
+static Trivium.Identifiers.MessageId.operator ==(Trivium.Identifiers.MessageId left, Trivium.Identifiers.MessageId right) -> bool
+static Trivium.Identifiers.RouteId.explicit operator Trivium.Identifiers.RouteId(int value) -> Trivium.Identifiers.RouteId
+static Trivium.Identifiers.RouteId.explicit operator int(Trivium.Identifiers.RouteId id) -> int
+static Trivium.Identifiers.RouteId.operator !=(Trivium.Identifiers.RouteId left, Trivium.Identifiers.RouteId right) -> bool
+static Trivium.Identifiers.RouteId.operator ==(Trivium.Identifiers.RouteId left, Trivium.Identifiers.RouteId right) -> bool
+static Trivium.Identifiers.UpdateId.explicit operator Trivium.Identifiers.UpdateId(int value) -> Trivium.Identifiers.UpdateId
+static Trivium.Identifiers.UpdateId.explicit operator int(Trivium.Identifiers.UpdateId id) -> int
+static Trivium.Identifiers.UpdateId.operator !=(Trivium.Identifiers.UpdateId left, Trivium.Identifiers.UpdateId right) -> bool
+static Trivium.Identifiers.UpdateId.operator ==(Trivium.Identifiers.UpdateId left, Trivium.Identifiers.UpdateId right) -> bool
+static Trivium.Identifiers.UserId.explicit operator Trivium.Identifiers.UserId(long value) -> Trivium.Identifiers.UserId
+static Trivium.Identifiers.UserId.explicit operator long(Trivium.Identifiers.UserId id) -> long
+static Trivium.Identifiers.UserId.operator !=(Trivium.Identifiers.UserId left, Trivium.Identifiers.UserId right) -> bool
+static Trivium.Identifiers.UserId.operator ==(Trivium.Identifiers.UserId left, Trivium.Identifiers.UserId right) -> bool
+static Trivium.Updates.UpdateEnvelope.Create(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, Trivium.Updates.UpdateSource source, System.DateTimeOffset receivedAt, string? rawJson = null) -> Trivium.Updates.UpdateEnvelope!
+static Trivium.Updates.UpdateKindExtensions.ToUpdateKind(this Telegram.Bot.Types.Enums.UpdateType type) -> Trivium.Updates.UpdateKind
+~override Trivium.Identifiers.BotId.Equals(object obj) -> bool
+~override Trivium.Identifiers.ChatId.Equals(object obj) -> bool
+~override Trivium.Identifiers.MessageId.Equals(object obj) -> bool
+~override Trivium.Identifiers.RouteId.Equals(object obj) -> bool
+~override Trivium.Identifiers.UpdateId.Equals(object obj) -> bool
+~override Trivium.Identifiers.UserId.Equals(object obj) -> bool

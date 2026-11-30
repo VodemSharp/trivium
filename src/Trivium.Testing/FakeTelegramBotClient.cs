@@ -1,0 +1,101 @@
+using Telegram.Bot;
+using Telegram.Bot.Args;
+using Telegram.Bot.Exceptions;
+using Telegram.Bot.Requests.Abstractions;
+using Telegram.Bot.Types;
+
+namespace Trivium.Testing;
+
+/// <summary>
+/// An <see cref="ITelegramBotClient"/> that records requests and returns queued responses.
+/// </summary>
+public sealed class FakeTelegramBotClient : ITelegramBotClient
+{
+    private readonly List<IRequest> _requests = [];
+    private readonly Dictionary<Type, object> _responses = [];
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FakeTelegramBotClient"/> class.
+    /// </summary>
+    /// <param name="botId">The numeric bot identifier reported by the fake.</param>
+    /// <param name="localBotServer">Whether the fake reports a local Bot API server.</param>
+    public FakeTelegramBotClient(long botId = 1, bool localBotServer = false)
+    {
+        BotId = botId;
+        LocalBotServer = localBotServer;
+    }
+
+    /// <inheritdoc />
+    public long BotId { get; }
+
+    /// <inheritdoc />
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <inheritdoc />
+    public IExceptionParser ExceptionsParser { get; set; } = new DefaultExceptionParser();
+
+    /// <inheritdoc />
+    public bool LocalBotServer { get; }
+
+    // The fake records requests directly and never raises the transport events.
+    event AsyncEventHandler<ApiRequestEventArgs>? ITelegramBotClient.OnMakingApiRequest
+    {
+        add { }
+        remove { }
+    }
+
+    event AsyncEventHandler<ApiResponseEventArgs>? ITelegramBotClient.OnApiResponseReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>Gets the requests sent through <see cref="SendRequest{T}"/>, in order.</summary>
+    public IReadOnlyList<IRequest> Requests => _requests;
+
+    /// <summary>Queues the response returned for the next request of <typeparamref name="TResponse"/>.</summary>
+    /// <typeparam name="TResponse">The response type.</typeparam>
+    /// <param name="response">The response to return.</param>
+    public void Enqueue<TResponse>(TResponse response)
+    {
+        _responses[typeof(TResponse)] = response!;
+    }
+
+    /// <inheritdoc />
+    public Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        _requests.Add(request);
+
+        var response = _responses.TryGetValue(typeof(T), out var queued) && queued is T typed
+            ? typed
+            : default!;
+
+        return Task.FromResult(response);
+    }
+
+    /// <inheritdoc />
+    public Task DownloadFile(string filePath, Stream destination, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(filePath);
+        ArgumentNullException.ThrowIfNull(destination);
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task DownloadFile(TGFile file, Stream destination, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(destination);
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<bool> TestApi(CancellationToken ct)
+    {
+        return Task.FromResult(true);
+    }
+}

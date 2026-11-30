@@ -13,6 +13,7 @@ public class MultilineStatementSpacingCodeFixTests
     [Fact]
     public async Task CodeFix_WhenMultilineStatementFollowedByStatement_InsertsBlankLine()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -36,8 +37,10 @@ public class MultilineStatementSpacingCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         var normalized = fixedSource.Replace("\r\n", "\n");
         Assert.Matches(@"2\);\n\n\s*Consume\(", normalized);
     }
@@ -45,6 +48,7 @@ public class MultilineStatementSpacingCodeFixTests
     [Fact]
     public async Task CodeFix_WhenMultilineStatementInsideIfBlock_InsertsBlankLine()
     {
+        // Arrange
         const string source =
             """
             internal static class Sample
@@ -71,8 +75,10 @@ public class MultilineStatementSpacingCodeFixTests
             }
             """;
 
+        // Act
         var fixedSource = await ApplyFixAsync(source);
 
+        // Assert
         var normalized = fixedSource.Replace("\r\n", "\n");
         Assert.Matches(@"2\);\n\n\s*Consume\(", normalized);
     }

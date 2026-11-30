@@ -4,16 +4,11 @@ namespace Trivium.Analyzers.Tests.CancellationTokenNaming;
 
 public class CancellationTokenNamingAnalyzerTests
 {
-    private static async Task<Diagnostic[]> GetFindingsAsync(string source)
-    {
-        var diagnostics = await AnalyzerHarness.GetDiagnosticsAsync(source);
-        return [.. diagnostics.Where(diagnostic => diagnostic.Id == CancellationTokenNamingAnalyzer.DiagnosticId)];
-    }
-
     [Fact]
     public async Task Parameter_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -21,15 +16,20 @@ public class CancellationTokenNamingAnalyzerTests
             {
                 public static void Run(CancellationToken token) { }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task Parameter_WhenNamedCt_IsClean()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -37,8 +37,12 @@ public class CancellationTokenNamingAnalyzerTests
             {
                 public static void Run(CancellationToken ct) { }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
@@ -48,7 +52,8 @@ public class CancellationTokenNamingAnalyzerTests
     [InlineData("___")]
     public async Task Parameter_WhenNamedWithUnderscores_IsClean(string name)
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        var source =
             $$"""
             using System.Threading;
 
@@ -56,15 +61,20 @@ public class CancellationTokenNamingAnalyzerTests
             {
                 public static void Run(CancellationToken {{name}}) { }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task Parameters_WhenTwoTokensInScope_AreExempt()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -72,15 +82,20 @@ public class CancellationTokenNamingAnalyzerTests
             {
                 public static void Run(CancellationToken first, CancellationToken second) { }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task Field_WhenNotNamedCt_IsIgnored()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -88,15 +103,20 @@ public class CancellationTokenNamingAnalyzerTests
             {
                 private static readonly CancellationToken Token = default;
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task Local_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -108,15 +128,20 @@ public class CancellationTokenNamingAnalyzerTests
                     _ = token;
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task Local_WhenTwoTokensInScope_AreExempt()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -130,15 +155,20 @@ public class CancellationTokenNamingAnalyzerTests
                     _ = second;
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task NullableParameter_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -146,15 +176,20 @@ public class CancellationTokenNamingAnalyzerTests
             {
                 public static void Run(CancellationToken? token) { }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task LambdaParameter_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System;
             using System.Threading;
@@ -167,41 +202,56 @@ public class CancellationTokenNamingAnalyzerTests
                     action(default);
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task RecordParameter_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
             internal record Sample(CancellationToken token);
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task PrimaryConstructorParameter_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
             internal sealed class Sample(CancellationToken token);
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task AnonymousMethodParameter_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System;
             using System.Threading;
@@ -214,15 +264,20 @@ public class CancellationTokenNamingAnalyzerTests
                     action(default);
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task ParenthesizedLambda_WhenTwoTokensInScope_AreExempt()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System;
             using System.Threading;
@@ -235,15 +290,20 @@ public class CancellationTokenNamingAnalyzerTests
                     action(default, default);
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task Parameter_WhenMemberAlsoDeclaresLocalToken_IsExempt()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -255,15 +315,20 @@ public class CancellationTokenNamingAnalyzerTests
                     _ = token;
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task NestedLambda_WhenOuterMemberDeclaresToken_IsExempt()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System;
             using System.Threading;
@@ -276,15 +341,20 @@ public class CancellationTokenNamingAnalyzerTests
                     action(default);
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
     }
 
     [Fact]
     public async Task NestedLambda_WhenOnlyTokenInMember_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System;
             using System.Threading;
@@ -297,15 +367,20 @@ public class CancellationTokenNamingAnalyzerTests
                     action(default);
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task OperatorLocal_WhenNotNamedCt_ReportsDiagnostic()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -318,15 +393,20 @@ public class CancellationTokenNamingAnalyzerTests
                     return left;
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Single(findings);
     }
 
     [Fact]
     public async Task Local_WhenNamedWithUnderscore_IsClean()
     {
-        var findings = await GetFindingsAsync(
+        // Arrange
+        const string source =
             """
             using System.Threading;
 
@@ -337,8 +417,18 @@ public class CancellationTokenNamingAnalyzerTests
                     CancellationToken _ = default;
                 }
             }
-            """);
+            """;
 
+        // Act
+        var findings = await GetFindingsAsync(source);
+
+        // Assert
         Assert.Empty(findings);
+    }
+
+    private static async Task<Diagnostic[]> GetFindingsAsync(string source)
+    {
+        var diagnostics = await AnalyzerHarness.GetDiagnosticsAsync(source);
+        return [.. diagnostics.Where(diagnostic => diagnostic.Id == CancellationTokenNamingAnalyzer.DiagnosticId)];
     }
 }
