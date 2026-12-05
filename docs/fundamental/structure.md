@@ -1,6 +1,6 @@
 ---
 title: Project structure
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-05
 code_globs:
   - src/**
   - tests/**
@@ -44,13 +44,13 @@ have no boundary, so they absorb anything that fits the shape and end up as a mi
 
 ## Layout
 
-| Folder         | Owns                                                  | Current examples                                                       |
-| -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Updates/`     | The resolved update model, its kinds and construction | `UpdateEnvelope`, `Actor`, `UserActor`, `UpdateKind`, `UpdateResolver` |
-| `Routing/`     | Routes, matching, route table and command parsing     | (M1.2) `RouteMatch`                                                    |
-| `Dispatch/`    | Guards, middleware, invoker, ingress, error handling  | (M1.3) `IUpdateDispatcher`                                             |
-| `Identifiers/` | Typed identifier value objects                        | `BotId`, `ChatId`, `RouteId`, `UpdateId`                               |
-| `Exceptions/`  | The exception hierarchy                               | `TriviumException`, `MalformedUpdateException`                         |
+| Folder         | Owns                                                    | Current examples                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Updates/`     | The resolved update model, its kinds and construction   | `UpdateEnvelope`, `Actor`, `UserActor`, `UpdateKind`, `UpdateResolver`                                                                                                                     |
+| `Routing/`     | Route shapes, matching, route table and command parsing | `Route`, `TemplateRoute`, `MessageRoute`, `CallbackQueryRoute`, `InlineQueryRoute`, `DefaultRoute`, `FallbackRoute`, `RouteMatch`, `RouteMatcher`, `TriviumRouteTable`, `CommandArguments` |
+| `Dispatch/`    | Guards, middleware, invoker, ingress, error handling    | (M1.3) `IUpdateDispatcher`                                                                                                                                                                 |
+| `Identifiers/` | Typed identifier value objects                          | `BotId`, `ChatId`, `RouteId`, `UpdateId`                                                                                                                                                   |
+| `Exceptions/`  | The exception hierarchy                                 | `TriviumException`, `MalformedUpdateException`                                                                                                                                             |
 
 `src/Trivium/` is the `Trivium` namespace and holds entry-point types only; it stays empty until the first one lands.
 

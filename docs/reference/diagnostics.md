@@ -1,6 +1,6 @@
 ---
 title: Diagnostics reference
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-30
 code_globs:
   - src/Trivium.Generators/**
   - src/analyzers/**
@@ -28,7 +28,7 @@ Trivium diagnostics fall into two groups:
 | ID            | Severity | Rule                                                                           | Typical fix                                                                                          |
 | ------------- | -------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `TRIVIUM0001` | Error    | Duplicate route: same update kind, exact key and bot scope                     | Remove one route or change its text/path/bot scope                                                   |
-| `TRIVIUM0002` | Error    | Ambiguous parameterized prefixes: two routes tie for the longest match         | Make one prefix longer or merge the handlers                                                         |
+| `TRIVIUM0002` | Error    | Ambiguous templates: two routes can match the same text with equal specificity | Make one template more specific or merge the handlers                                                |
 | `TRIVIUM0003` | Error    | Multiple default/catch-all routes for the same kind and bot                    | Keep one default; use guards/state for branching                                                     |
 | `TRIVIUM0004` | Error    | Unsupported handler return type                                                | Return `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`                                              |
 | `TRIVIUM0005` | Error    | Unsupported handler parameter                                                  | Use `TriviumContext`, the typed payload, `CancellationToken`, `CommandArguments` or `[CallbackData]` |

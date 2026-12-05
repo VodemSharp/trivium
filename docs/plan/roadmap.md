@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-05
 ---
 
 # Trivium — Roadmap & Milestones
@@ -34,7 +34,7 @@ These decisions shape every milestone. Changing one requires an explicit review 
 | Bot API             | `Telegram.Bot 22.10.3.3` / Bot API 10.3 baseline; track newer 22.x releases with a compatibility matrix.                                                                                                                                               |
 | API shape           | Attributes + incremental source generator are the only route-authoring model; the generated `TriviumRouteTable` is registered explicitly. No runtime reflection in routing, dispatch, callback data or DI registration.                                |
 | Handlers            | Closed signature set: `TriviumContext`, one typed payload, one `CancellationToken`, `CommandArguments`, `[CallbackData]`. Returns `Task`/`Task<T>`/`ValueTask`/`ValueTask<T>`.                                                                         |
-| Routing             | Update kind → exact → longest parameterized prefix (word boundary) → default. One handler per update; fan-out is not supported, so multiple concerns compose explicitly.                                                                               |
+| Routing             | Update kind → exact template → most specific template → default → fallback. One handler per update; fan-out is not supported, so multiple concerns compose explicitly.                                                                                 |
 | Guards              | A denied route stops. It never falls through to another route, a default route or an unfiltered list.                                                                                                                                                  |
 | Core                | Stores nothing. No users, state, schema or database types in `Trivium`; ingress filters are the seam, not a policy.                                                                                                                                    |
 | Hosting             | `Trivium.Hosting` (DI, polling, multi-bot) and `Trivium.AspNetCore` (webhook) are separate packages.                                                                                                                                                   |
@@ -198,7 +198,8 @@ explicit errors and a testable context.
 
 **Depends on:** M0. **Scope size:** L.
 
-**Status:** in progress — value objects, `UpdateKind`, the exception hierarchy and actor/chat resolution are in place.
+**Status:** in progress — value objects, `UpdateKind`, the exception hierarchy, actor/chat resolution, the route model
+and command arguments are in place.
 
 **Non-goals:** no source generator yet (tests construct the route table directly from the contract), no hosting, no data
 layer, no authorization.
@@ -217,27 +218,45 @@ layer, no authorization.
 - [ ] `TriviumContext`: bot client, bot id, update, kind, actor, chat, services, cancellation token, route, items,
       typed accessors (`Message`, `CallbackQuery`, `InlineQuery`, `ChatMemberUpdated`, …), reply/send/edit/answer
       helpers.
-- [ ] `CommandArguments`: raw text, parsed values (quote-aware), `TryGet<T>` for primitives, `Empty`.
+- [x] `CommandArguments`: raw text, parsed values (quote-aware), `TryGet<T>` for primitives, `Empty`.
 - [x] `TriviumException` hierarchy: routing, guard, invocation, configuration.
 
 #### 1.2 Route model
 
-- [ ] `Route` hierarchy: `MessageRoute` (exact/parameterized/default), `CallbackRoute`, `InlineRoute`,
-      `UpdateRoute` (any supported `UpdateKind`), `FallbackRoute`.
-- [ ] Immutable `RouteTable` built at startup; no mutation after build.
-- [ ] `RouteMatcher` with documented precedence:
+- [x] Route shapes are separate types: `TemplateRoute` matches text and its leaves — `MessageRoute`,
+      `CallbackQueryRoute`, `InlineQueryRoute` — fix the kind, the separator and the options that kind supports;
+      `DefaultRoute` answers a kind when no template matches; `FallbackRoute` is the single catch-all. The table holds
+      `Route`. `MessageRoute` covers all seven message kinds because they differ in nothing the route needs, and it is
+      the only shape that can express `TextSource`. Combinations that used to be runtime errors — a fallback with text,
+      a caption source on a callback route, `IgnoreCase` without text — are no longer expressible.
+- [x] Templates are segment lists: whitespace-separated for message and inline routes, `:`-separated for callback
+      routes. A segment is either literal text or one `{name}` capture, and a capture must occupy a whole segment, so
+      `menu:{section}:{action}` and `/move {direction} {steps}` work while `item-{id}` is rejected. The parser also
+      rejects an empty segment, an invalid or repeated name and a template without a literal segment.
+- [x] Immutable `TriviumRouteTable` built at startup; identifiers are assigned in declaration order and nothing is
+      mutable after `Create`.
+- [x] `RouteMatcher` with documented precedence:
   1. update kind must match;
-  2. exact text / exact callback path;
-  3. longest literal prefix for parameterized routes;
-  4. default route;
-  5. no match.
-- [ ] Command mention normalization: `/start@MyBot` matches `/start` when the mention is this bot's username.
-- [ ] Case sensitivity configurable per route; default ordinal case-sensitive.
-- [ ] Prefix matching requires a separator boundary (`/start` does not match `/startle`); argument tail is trimmed.
-- [ ] Caption fallback for media messages, opt-in per route.
-- [ ] Startup conflict detection: duplicate exact routes, duplicate callback paths, ambiguous prefixes, multiple
-      defaults, multiple catch-alls.
-- [ ] `RouteMatch` carries the matched route, captured arguments and match quality; never `Single()`.
+  2. an exact template match — every segment compared, nothing captured — wins;
+  3. otherwise the most specific matching template: more literal segments, then more literal characters, then more
+     segments;
+  4. the kind's default route;
+  5. the table's fallback;
+  6. no match.
+- [x] A message template matches a prefix of the segments and the remainder becomes `CommandArguments`; a callback
+      template must consume every segment.
+- [x] Command mention normalization: `/start@MyBot` matches `/start` when the mention is this bot's username. Any other
+      mention matches nothing — including any mention when no username is configured, because it cannot be verified.
+- [x] Case sensitivity configurable per route; default ordinal case-sensitive.
+- [x] Segment comparison is whole-segment, so `/start` does not match `/startle` or `/start.`; the argument tail is
+      trimmed.
+- [x] A message route chooses its text source: `Text` (default), `Caption`, or `TextOrCaption`. Telegram never treats a
+      caption as a command, so this is per route, never global.
+- [x] Startup conflict detection: two routes for the same kind that can match the same text with equal specificity are
+      rejected, which covers duplicate templates, templates that differ only in capture names, and overlapping shapes. A
+      second default for a kind and a second fallback are rejected too.
+- [x] `RouteMatch` carries the matched route, the captured `RouteParameters`, the remaining `CommandArguments` and the
+      match quality. The matcher returns `null` for no match; it never throws and never calls `Single()`.
 
 #### 1.3 Dispatch pipeline
 
