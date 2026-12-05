@@ -167,25 +167,37 @@ public enum UpdateKind
 
 public sealed class TriviumContext
 {
-    public required BotId BotId { get; init; }
-    public required ITelegramBotClient Bot { get; init; }
-    public required Update Update { get; init; }
-    public required UpdateKind Kind { get; init; }
-    public required IServiceProvider Services { get; init; }
-    public required CancellationToken CancellationToken { get; init; }
-    public Actor? Actor { get; init; }
-    public Chat? Chat { get; init; }
-    public RouteInfo Route { get; init; } = RouteInfo.None;
-    public IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
+    public TriviumContext(
+        UpdateEnvelope envelope,
+        ITelegramBotClient bot,
+        IServiceProvider services,
+        CancellationToken ct,
+        RouteMatch? match = null);
 
-    public Message? Message => Update.Message;
-    public CallbackQuery? CallbackQuery => Update.CallbackQuery;
-    // ...one typed accessor per update kind, no null-forgiving in user code
+    public UpdateEnvelope Envelope { get; }
+    public ITelegramBotClient Bot { get; }
+    public IServiceProvider Services { get; }
+    public CancellationToken CancellationToken { get; }
+    public RouteMatch? Match { get; }
+    public RouteParameters Parameters { get; }
+    public CommandArguments Arguments { get; }
+    public IDictionary<object, object?> Items { get; }
+
+    public Task<Message> SendAsync(string text, CancellationToken ct);
+    public Task<Message> ReplyAsync(string text, CancellationToken ct);
+    public Task<Message?> EditAsync(string text, CancellationToken ct);
+    public Task AnswerAsync(string? text, CancellationToken ct);
 }
 ```
 
-`TriviumContext` is a sealed class, not a struct: it holds service references, a dictionary and is passed through
-async boundaries. Value objects are used for identifiers so Telegram's many `long` values cannot be mixed accidentally.
+`TriviumContext` takes the resolved `UpdateEnvelope`, so the bot id, kind, actor and chat cannot contradict the update.
+The envelope exposes what was resolved; the context adds what the pipeline provides — client, scope, token, items,
+route and arguments. It never renames envelope fields and never re-exposes payloads: a handler receives the typed
+payload as a parameter, and middleware that needs a specific payload reads it from `Envelope.Update`.
+It is a sealed class, not a struct: it holds service references, a dictionary and is passed through async boundaries.
+The four helpers are deliberately minimal — they carry the text and the update's own identifiers, and every advanced Bot API option stays
+on `Bot`. A helper whose update cannot support it throws `InvalidOperationException` before calling Telegram. Value
+objects are used for identifiers so Telegram's many `long` values cannot be mixed accidentally.
 
 ## Handler model
 
@@ -457,7 +469,7 @@ Design:
   effective matrix.
 - Application storage includes `bot_id`; every query is scoped to one bot and cannot accidentally read across bots.
 - Transports are independent: one bot can poll while another uses a webhook.
-- No ambient static current-bot state; `TriviumContext.BotId` is authoritative.
+- No ambient static current-bot state; `TriviumContext.Envelope.BotId` is authoritative.
 
 ## Hosting
 
