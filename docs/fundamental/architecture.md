@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-05
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -240,10 +240,15 @@ builder.Services.AddTrivium<TriviumRouteTable>(trivium =>
 });
 ```
 
-The table and its route descriptors are public because generated code lives in the user's assembly. They are data: an
-exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot scopes. They are
-the compilation target, not a second way to write handlers, and `Trivium.Testing` populates the same types so tests can
-dispatch a small table without a generator. A missing or mismatched table fails at startup.
+The table and its route descriptors are public because generated code lives in the user's assembly. A descriptor is
+one of three shapes: a `TemplateRoute` that matches text — `MessageRoute`, `CallbackQueryRoute` and `InlineQueryRoute`
+fix the kind, the separator and the options each kind supports — a `DefaultRoute` that answers a kind when no template
+matches, or the single `FallbackRoute`. Invalid combinations are therefore not expressible: a fallback cannot carry
+text, a callback route cannot ask for a caption and a route without text cannot claim `IgnoreCase`.
+
+They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
+scopes. They are the compilation target, not a second way to write handlers, and `Trivium.Testing` populates the same
+types so tests can dispatch a small table without a generator. A missing or mismatched table fails at startup.
 
 Dispatch is direct call sites: no `Delegate`, no `DynamicInvoke` and no runtime type inspection anywhere in routing or
 dispatch.
@@ -323,32 +328,34 @@ described in [in-house analyzers](quality.md#In-house%20analyzers).
 
 These rules are the contract; the tests follow them.
 
-| Step | Rule                                                                                                       |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| 1    | Update kind must match the route's kind.                                                                   |
-| 2    | Exact text/callback path wins over parameterized and default routes.                                       |
-| 3    | Parameterized routes match only on a literal prefix followed by end-of-string or a separator (whitespace). |
-| 4    | Among matching parameterized routes, the **longest** literal prefix wins. Ties are startup errors.         |
-| 5    | The default route runs only when no exact/parameterized route matches.                                     |
-| 6    | Multiple defaults for the same kind and bot are startup errors.                                            |
-| 7    | `/start@MyBot` matches `/start` when the mention is this bot's username; other mentions do not match.      |
-| 8    | Text comparison is ordinal and case-sensitive by default; `IgnoreCase` is per route.                       |
-| 9    | Caption fallback for media messages is per route (`AllowCaption`); it is not global.                       |
-| 10   | A failed guard stops the update. It never falls through to another route, default or unfiltered list.      |
-| 11   | Exactly one route runs per update. Fan-out is not supported; compose concerns inside the handler.          |
-| 12   | No match is logged at debug/info and optionally handed to a catch-all; it is never an exception.           |
+| Step | Rule                                                                                                                                                                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Update kind must match the route's kind.                                                                                                                                                                                          |
+| 2    | An exact template match — every segment compared, nothing captured — wins over any template that captures or leaves arguments.                                                                                                    |
+| 3    | A template is a segment list: whitespace-separated for message and inline routes, `:`-separated for callback routes. Each segment is literal text or one `{name}` capture, and a capture occupies a whole segment.                |
+| 4    | Among templates that still match, the most specific wins: more literal segments, then more literal characters, then more segments. Equal specificity is a startup error.                                                          |
+| 5    | A message template matches a prefix of the segments and the rest becomes arguments; a callback template must consume every segment. The default route runs only when no template matches, and the fallback then catches any kind. |
+| 6    | Multiple defaults for the same kind and bot are startup errors.                                                                                                                                                                   |
+| 7    | `/start@MyBot` matches `/start` when the mention is this bot's username; other mentions do not match.                                                                                                                             |
+| 8    | Text comparison is ordinal and case-sensitive by default; `IgnoreCase` is per route.                                                                                                                                              |
+| 9    | A message route chooses its text source — `Text` (default), `Caption`, or `TextOrCaption` — per route; Telegram never treats a caption as a command, so it is never a global setting.                                             |
+| 10   | A failed guard stops the update. It never falls through to another route, default or unfiltered list.                                                                                                                             |
+| 11   | Exactly one route runs per update. Fan-out is not supported; compose concerns inside the handler.                                                                                                                                 |
+| 12   | No match is logged at debug/info and optionally handed to a catch-all; it is never an exception.                                                                                                                                  |
 
 Arguments:
 
 ```text
-Route:   /start
-Update:  /start@MyBot   hello world
-Match:   exact (mention normalized)
-Args:    "hello world"   (trimmed tail; separator removed)
+Route:   /move {direction} {steps}
+Update:  /move@MyBot   north 3 now
+Match:   template (mention normalized)
+Params:  direction = north, steps = 3
+Args:    "now"   (trimmed remainder)
 ```
 
-`CommandArguments` exposes `Raw`, `Values` (quote-aware), `TryGet<T>` and `IsEmpty`. It never throws on malformed input;
-`TryGet` returns `false` with a reason.
+The captures land in `RouteParameters` (addressable by the names written in the template) and the remainder lands in
+`CommandArguments`, which exposes `Raw`, `Values` (quote-aware), `TryGet<T>` and `IsEmpty`. Neither throws on malformed
+input: `TryGet` returns `false` and the parser treats an unbalanced quote as running to the end of the tail.
 
 ## Guards and middleware
 
