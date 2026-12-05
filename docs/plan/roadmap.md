@@ -215,9 +215,10 @@ layer, no authorization.
 - [x] Closed `Actor` hierarchy — `UserActor` (`UserId`, `User`) and `ChatActor` (`ChatId`, `Chat`) discriminated by
       `ActorKind` — resolved uniformly.
 - [x] `UpdateEnvelope`: `BotId`, `Update`, `Kind`, `Actor`, `Chat`, `ReceivedAt`, `RawJson?`, `Source` (polling/webhook).
-- [ ] `TriviumContext`: bot client, bot id, update, kind, actor, chat, services, cancellation token, route, items,
-      typed accessors (`Message`, `CallbackQuery`, `InlineQuery`, `ChatMemberUpdated`, …), reply/send/edit/answer
-      helpers.
+- [x] `TriviumContext`: the resolved `UpdateEnvelope` (bot id, update, kind, actor, chat), the bot client, the update
+      scope, cancellation token, matched route with its parameters and arguments, an `Items` bag, and
+      `SendAsync`/`ReplyAsync`/`EditAsync`/`AnswerAsync`. The context does not rename envelope fields or re-expose
+      payloads — handlers receive the typed payload as a parameter — and advanced Bot API options stay on `Bot`.
 - [x] `CommandArguments`: raw text, parsed values (quote-aware), `TryGet<T>` for primitives, `Empty`.
 - [x] `TriviumException` hierarchy: routing, guard, invocation, configuration.
 
@@ -517,7 +518,7 @@ and clean shutdown.
 - [ ] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` and `BotDescriptor` scoped.
 - [ ] `IBotRegistry` immutable after startup; duplicate bot names/ids are startup errors. Adding/removing bots requires a
       restart (no hot reload in 1.0).
-- [ ] `TriviumContext.Bot` and `TriviumContext.BotId` resolve from the current bot; no ambient static.
+- [ ] `TriviumContext.Bot` and `TriviumContext.Envelope.BotId` resolve from the current bot; no ambient static.
 
 #### 3.2 Multi-bot
 

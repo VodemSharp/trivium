@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-05
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -30,7 +30,7 @@ Trivium is a routing/hosting layer, not a second Bot API client. **Every Bot API
 | Level           | Meaning                                                                               |
 | --------------- | ------------------------------------------------------------------------------------- |
 | **Routed**      | The update type has a route attribute and reaches a handler.                          |
-| **Typed**       | `TriviumContext` exposes the update payload with a precise .NET type.                 |
+| **Typed**       | The handler receives the update payload with a precise .NET type.                     |
 | **Helper**      | Trivium ships a convenience method for the common operation.                          |
 | **Passthrough** | Use `ITelegramBotClient` directly; Trivium documents the pattern but adds no wrapper. |
 | **Sample**      | A runnable sample demonstrates the flow end-to-end.                                   |
@@ -84,7 +84,7 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
 - `MyChatMember` and `ChatMember` both carry `ChatMemberUpdated`; they are distinct update kinds but the same payload
   type.
 - `BusinessMessage`/`EditedBusinessMessage`/`GuestMessage` are `Message` payloads delivered through different update
-  slots. `TriviumContext` exposes the payload, and the update kind tells the handler which workflow it belongs to.
+  slots. The handler receives the payload as a parameter, and the update kind tells it which workflow it belongs to.
 
 Actor and chat resolution is implemented for every kind above (M1). `UpdateEnvelope.Create` resolves the acting identity
 into a closed `Actor` hierarchy — `UserActor` for a user, `ChatActor` for channel, anonymous-admin and guest-caller

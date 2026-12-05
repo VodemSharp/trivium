@@ -38,7 +38,7 @@ have no boundary, so they absorb anything that fits the shape and end up as a mi
 8. **Folders are not created speculatively.** A concept folder appears with its first type; empty folders are not
    committed.
 9. **The namespace root holds entry points only.** A type belongs at the root when user code constructs, derives from
-   or calls it directly; `TriviumContext` (M1.3) is the candidate, `UpdateEnvelope` is not — the dispatcher builds it.
+   or calls it directly; `TriviumContext` lives there, `UpdateEnvelope` does not — the dispatcher builds it.
    Everything that describes or supports an entry point lives in its concept folder, and the root stays at a handful of
    files.
 
