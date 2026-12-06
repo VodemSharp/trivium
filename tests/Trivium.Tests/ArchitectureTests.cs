@@ -21,7 +21,10 @@ public sealed class ArchitectureTests
 
         // Assert
         Assert.Empty(ProjectReferences(project));
-        Assert.Equal(["Telegram.Bot"], PackageReferences(project));
+        Assert.Equal(
+            ["Microsoft.Extensions.DependencyInjection.Abstractions", "Telegram.Bot"],
+            PackageReferences(project));
+
         Assert.DoesNotContain("Microsoft.Extensions.Hosting", PackageReferences(project));
         Assert.DoesNotContain("Microsoft.AspNetCore.App", FrameworkReferences(project));
     }

@@ -198,8 +198,8 @@ explicit errors and a testable context.
 
 **Depends on:** M0. **Scope size:** L.
 
-**Status:** in progress — value objects, `UpdateKind`, the exception hierarchy, actor/chat resolution, the route model
-and command arguments are in place.
+**Status:** in progress — value objects, `UpdateKind`, the exception hierarchy, actor/chat resolution, the route model,
+command arguments, the per-update context and the dispatch pipeline are in place; hosting and the generator remain.
 
 **Non-goals:** no source generator yet (tests construct the route table directly from the contract), no hosting, no data
 layer, no authorization.
@@ -261,19 +261,23 @@ layer, no authorization.
 
 #### 1.3 Dispatch pipeline
 
-- [ ] `IUpdateDispatcher.DispatchAsync(BotId, Update, CancellationToken)`.
-- [ ] Per-update `IServiceScope` created from `IServiceScopeFactory`; scoped services resolved inside.
-- [ ] Pipeline: resolve actor → match route → run guards → run before-middleware → invoke handler → run
+- [x] `IUpdateDispatcher.DispatchAsync(BotId, Update, CancellationToken)`.
+- [x] Per-update `IServiceScope` created from `IServiceScopeFactory`; scoped services resolved inside.
+- [x] Pipeline: resolve actor → match route → run guards → run before-middleware → invoke handler → run
       after-middleware → error handling.
-- [ ] `IUpdateGuard` with `ValueTask<GuardResult>`; `GuardResult.Allow/Deny(reason)`.
-- [ ] `IUpdateMiddleware` with `UpdateDelegate` (`ValueTask InvokeAsync(TriviumContext, UpdateDelegate next)`).
-- [ ] `IHandlerInvoker` abstraction; the M1 implementation uses strongly typed delegates (no `MethodInfo`).
-- [ ] `IUpdateErrorHandler`; default logs with `BotId`, `UpdateId`, route and exception; `OperationCanceledException`
-      is not logged as an error.
+- [x] `IUpdateGuard` with `ValueTask<GuardResult>`; `GuardResult.Allow/Deny(reason)`.
+- [x] `IUpdateMiddleware` with `UpdatePipeline` (`ValueTask InvokeAsync(TriviumContext, UpdatePipeline pipeline)`).
+- [x] `IHandlerInvoker` abstraction; the M1 implementation uses strongly typed delegates (no `MethodInfo`).
+- [x] `IUpdateErrorHandler`; `OperationCanceledException` is never reported as an error.
+- [ ] Default error handler logs `BotId`, `UpdateId`, route and exception; arrives with hosting.
 - [ ] `IUpdateIngress` runs optional `IUpdateIngressFilter` instances before dispatch; dedup is one filter, not a
       transport-specific step.
-- [ ] No `async void`, no blocking `.Result`/`.Wait()`, no fire-and-forget.
-- [ ] One route executes per update; multiple matches are rejected at startup.
+- [x] No `async void`, no blocking `.Result`/`.Wait()`, no fire-and-forget.
+- [x] One route executes per update; multiple matches are rejected at startup.
+
+M1 wires guards and middleware as instances, stamps the envelope with `UpdateSource.InProcess`, and takes one bot
+username; a denial stops the update silently. Scope-resolved guards, `AddTrivium` registration, per-bot usernames,
+transport sources, logging and the denied-behavior policies arrive with M3.
 
 #### 1.4 Actor and chat resolution
 

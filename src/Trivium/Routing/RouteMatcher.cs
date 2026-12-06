@@ -102,7 +102,7 @@ public sealed class RouteMatcher
     {
         normalized = text;
 
-        if (string.IsNullOrEmpty(text) || text[0] != '/' || !MessageRoute.IsMessageKind(kind))
+        if (string.IsNullOrEmpty(text) || text[0] != '/' || !kind.IsMessageKind())
         {
             return true;
         }
