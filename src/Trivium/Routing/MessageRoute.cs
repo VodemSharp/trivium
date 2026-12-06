@@ -41,26 +41,11 @@ public sealed class MessageRoute : TemplateRoute
 
     internal override UpdateKind? RouteKind => Kind;
 
-    internal static bool IsMessageKind(UpdateKind kind)
-    {
-        return kind switch
-        {
-            UpdateKind.Message
-                or UpdateKind.EditedMessage
-                or UpdateKind.ChannelPost
-                or UpdateKind.EditedChannelPost
-                or UpdateKind.BusinessMessage
-                or UpdateKind.EditedBusinessMessage
-                or UpdateKind.GuestMessage => true,
-            _ => false
-        };
-    }
-
     private static void EnsureKind(UpdateKind kind)
     {
         EnsureKindIsKnown(kind);
 
-        if (!IsMessageKind(kind))
+        if (!kind.IsMessageKind())
         {
             throw new TriviumRoutingException(
                 string.Create(

@@ -1,0 +1,171 @@
+using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Trivium.Exceptions;
+using Trivium.Identifiers;
+using Trivium.Routing;
+using Trivium.Updates;
+
+namespace Trivium.Dispatch;
+
+/// <summary>
+/// The M1 dispatch pipeline: one scope per update, one matched route, guards before middleware, and a strongly typed
+/// invoker at the end. Exceptions that escape a guard, middleware or handler are reported to the configured handler;
+/// envelope and matching failures escape. Cancellation is never reported as an error.
+/// </summary>
+public sealed class TriviumDispatcher : IUpdateDispatcher
+{
+    private readonly Dictionary<BotId, ITelegramBotClient> _bots;
+    private readonly RouteMatcher _matcher;
+    private readonly IHandlerInvoker _invoker;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IUpdateGuard[] _guards;
+    private readonly IUpdateErrorHandler? _errorHandler;
+    private readonly TimeProvider _timeProvider;
+    private readonly UpdatePipeline _pipeline;
+
+    /// <summary>Initializes the dispatcher and validates the startup invariants.</summary>
+    /// <param name="table">The route table to match against.</param>
+    /// <param name="bots">The clients of the bots this dispatcher serves, keyed by bot identifier.</param>
+    /// <param name="invoker">The handler invoker keyed by route identifier.</param>
+    /// <param name="scopeFactory">Creates the scope that lives for one update.</param>
+    /// <param name="guards">The guards evaluated before the middleware pipeline, in order.</param>
+    /// <param name="middleware">The middleware wrapping the handler, outermost first.</param>
+    /// <param name="errorHandler">The handler for escaped exceptions, or <see langword="null"/> to rethrow them.</param>
+    /// <param name="botUsername">
+    /// This bot's username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. Multi-bot usernames
+    /// arrive with the bot registry in M3.
+    /// </param>
+    /// <param name="timeProvider">The clock used to stamp the envelope; defaults to <see cref="TimeProvider.System"/>.</param>
+    /// <exception cref="ArgumentNullException">Thrown when a required argument is <see langword="null"/>.</exception>
+    /// <exception cref="TriviumConfigurationException">
+    /// Thrown when no bot is registered or a route has no handler.
+    /// </exception>
+    public TriviumDispatcher(
+        TriviumRouteTable table,
+        IReadOnlyDictionary<BotId, ITelegramBotClient> bots,
+        IHandlerInvoker invoker,
+        IServiceScopeFactory scopeFactory,
+        IReadOnlyList<IUpdateGuard> guards,
+        IReadOnlyList<IUpdateMiddleware> middleware,
+        IUpdateErrorHandler? errorHandler = null,
+        string? botUsername = null,
+        TimeProvider? timeProvider = null)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(bots);
+        ArgumentNullException.ThrowIfNull(invoker);
+        ArgumentNullException.ThrowIfNull(scopeFactory);
+        ArgumentNullException.ThrowIfNull(guards);
+        ArgumentNullException.ThrowIfNull(middleware);
+
+        if (bots.Count == 0)
+        {
+            throw new TriviumConfigurationException("A dispatcher needs at least one bot.");
+        }
+
+        foreach (var pair in bots)
+        {
+            if (pair.Value is null)
+            {
+                throw new TriviumConfigurationException(
+                    string.Create(CultureInfo.InvariantCulture, $"Bot {pair.Key.Value} has no client."));
+            }
+        }
+
+        foreach (var route in table.Routes)
+        {
+            if (!invoker.CanInvoke(route.Id))
+            {
+                throw new TriviumConfigurationException(
+                    string.Create(CultureInfo.InvariantCulture, $"Route {route.Id.Value} has no handler."));
+            }
+        }
+
+        _bots = bots.ToDictionary(pair => pair.Key, pair => pair.Value);
+        _matcher = new RouteMatcher(table, botUsername);
+        _invoker = invoker;
+        _scopeFactory = scopeFactory;
+        _guards = [.. guards];
+        _errorHandler = errorHandler;
+        _timeProvider = timeProvider ?? TimeProvider.System;
+        _pipeline = BuildPipeline(middleware);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DispatchAsync(BotId botId, Update update, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+
+        if (!_bots.TryGetValue(botId, out var bot))
+        {
+            throw new TriviumConfigurationException(
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Bot {botId.Value} is not registered with this dispatcher."));
+        }
+
+        var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
+        var content = UpdateText.From(envelope);
+        var match = _matcher.Match(envelope.Kind, content.Text, content.Caption);
+
+        if (match is null)
+        {
+            return;
+        }
+
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        var context = new TriviumContext(envelope, bot, scope.ServiceProvider, ct, match);
+
+        try
+        {
+            foreach (var guard in _guards)
+            {
+                var result = await guard.EvaluateAsync(context, ct);
+
+                if (!result.IsAllowed)
+                {
+                    return;
+                }
+            }
+
+            await _pipeline(context);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            if (_errorHandler is null)
+            {
+                throw;
+            }
+
+            await _errorHandler.HandleAsync(context, exception, ct);
+        }
+    }
+
+    private UpdatePipeline BuildPipeline(IReadOnlyList<IUpdateMiddleware> middleware)
+    {
+        UpdatePipeline pipeline = InvokeTerminal;
+
+        for (var index = middleware.Count - 1; index >= 0; index--)
+        {
+            var current = middleware[index];
+            var next = pipeline;
+            pipeline = ctx => current.InvokeAsync(ctx, next);
+        }
+
+        return pipeline;
+    }
+
+    private ValueTask InvokeTerminal(TriviumContext ctx)
+    {
+        var match = ctx.Match
+            ?? throw new TriviumInvocationException("The terminal step ran without a matched route.");
+
+        return _invoker.InvokeAsync(match.Route.Id, ctx, ctx.CancellationToken);
+    }
+}

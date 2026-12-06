@@ -81,7 +81,7 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 
 | Package                 | Responsibility                                                                                                                                               | Depends on                                |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `Trivium`               | Core abstractions: `TriviumContext`, update kinds, route model, dispatcher, ingress filters, guards, middleware, attributes, argument parsing, reply helpers | `Telegram.Bot`                            |
+| `Trivium`               | Core abstractions: `TriviumContext`, update kinds, route model, dispatcher, ingress filters, guards, middleware, attributes, argument parsing, reply helpers | `Telegram.Bot`, DI abstractions           |
 | `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `UseDeduplication()`                                                                          | `Trivium.Hosting`                         |
 | `Trivium.Hosting`       | DI, options, bot registry, polling workers, command sync, health checks, graceful shutdown                                                                   | `Trivium`, `Microsoft.Extensions.Hosting` |
 | `Trivium.AspNetCore`    | Webhook endpoint mapping, secret-token validation, JSON source-gen, request limits                                                                           | `Trivium.Hosting`, ASP.NET Core           |

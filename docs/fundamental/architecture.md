@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -37,7 +37,7 @@ code_globs:
 
 ```text
 Trivium            core: contexts, routes, dispatch, guards, ingress filters,
-                   IngressOutcome                            (Telegram.Bot only)
+                   IngressOutcome                (Telegram.Bot + DI abstractions)
 ├── Trivium.Hosting          DI, polling, multi-bot, health, filter registration
 │   ├── Trivium.Deduplication    dedup filter, in-memory default, UseDeduplication()
 │   └── Trivium.AspNetCore       webhook endpoint, secret, limits
@@ -50,7 +50,8 @@ Your application    owns schema, stores, migrations and conversation state
 
 Dependency rules:
 
-- `Trivium` references only `Telegram.Bot`; not hosting, ASP.NET Core, telemetry, any database driver or dedup policy.
+- `Trivium` references `Telegram.Bot` and `Microsoft.Extensions.DependencyInjection.Abstractions` — the scope
+  contract, not a container — and not hosting, ASP.NET Core, telemetry, any database driver or dedup policy.
 - `Trivium.Deduplication` may reference `Trivium.Hosting` and `Microsoft.Extensions.*`; no server client, no database
   driver.
 - `Trivium.Hosting` may reference `Trivium` and `Microsoft.Extensions.*`.
@@ -198,6 +199,10 @@ It is a sealed class, not a struct: it holds service references, a dictionary an
 The four helpers are deliberately minimal — they carry the text and the update's own identifiers, and every advanced Bot API option stays
 on `Bot`. A helper whose update cannot support it throws `InvalidOperationException` before calling Telegram. Value
 objects are used for identifiers so Telegram's many `long` values cannot be mixed accidentally.
+
+The context's `CancellationToken` is the token the dispatcher passes to guards, the error handler and the handler;
+middleware reads it from the context, and the helpers take it explicitly so a handler can pass a narrower token for
+its own calls.
 
 ## Handler model
 
@@ -432,12 +437,12 @@ denial, and the route table could no longer describe which routes are protected.
 ```csharp
 public interface IUpdateMiddleware
 {
-    ValueTask InvokeAsync(TriviumContext ctx, UpdateDelegate next);
+    ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline);
 }
 ```
 
 Typical uses: user tracking, timing/metrics, transaction boundaries, state snapshot loading. Middleware order is
-explicit: global → group → route, and after-hooks run in reverse. Middleware may short-circuit by not calling `next`.
+explicit: global → group → route, and after-hooks run in reverse. Middleware may short-circuit by not calling `pipeline`.
 
 Before/after "actions" from the old library are middleware, not a separate concept. This removes the ordering ambiguity
 and the group composition bugs.

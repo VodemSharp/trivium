@@ -56,6 +56,27 @@ internal static class UpdateResolver
         return new UpdateId(update.Id);
     }
 
+    internal static Message? FindMessage(Update update, UpdateKind kind)
+    {
+        return kind switch
+        {
+            UpdateKind.Message => update.Message,
+            UpdateKind.EditedMessage => update.EditedMessage,
+            UpdateKind.ChannelPost => update.ChannelPost,
+            UpdateKind.EditedChannelPost => update.EditedChannelPost,
+            UpdateKind.BusinessMessage => update.BusinessMessage,
+            UpdateKind.EditedBusinessMessage => update.EditedBusinessMessage,
+            UpdateKind.GuestMessage => update.GuestMessage,
+            UpdateKind.CallbackQuery => update.CallbackQuery?.Message,
+            _ => null
+        };
+    }
+
+    private static Message ResolveMessagePayload(Update update, UpdateKind kind)
+    {
+        return FindMessage(update, kind) ?? throw CreateMissingPayloadException(update, kind);
+    }
+
     private static UpdateResolution ResolveMessage(Update update, UpdateKind kind)
     {
         var message = ResolveMessagePayload(update, kind);
@@ -159,15 +180,17 @@ internal static class UpdateResolver
     private static UpdateResolution ResolveChatBoost(Update update, UpdateKind kind)
     {
         var boosted = update.ChatBoost ?? throw CreateMissingPayloadException(update, kind);
+        var actor = ResolveOptionalUserActor(ResolveBoostUser(boosted.Boost.Source));
 
-        return new UpdateResolution(ResolveOptionalUserActor(ResolveBoostUser(boosted.Boost.Source)), boosted.Chat);
+        return new UpdateResolution(actor, boosted.Chat);
     }
 
     private static UpdateResolution ResolveRemovedChatBoost(Update update, UpdateKind kind)
     {
         var removed = update.RemovedChatBoost ?? throw CreateMissingPayloadException(update, kind);
+        var actor = ResolveOptionalUserActor(ResolveBoostUser(removed.Source));
 
-        return new UpdateResolution(ResolveOptionalUserActor(ResolveBoostUser(removed.Source)), removed.Chat);
+        return new UpdateResolution(actor, removed.Chat);
     }
 
     private static UpdateResolution ResolvePurchasedPaidMedia(Update update, UpdateKind kind)
@@ -196,23 +219,6 @@ internal static class UpdateResolver
         var stopped = update.StoppedMessageGeneration ?? throw CreateMissingPayloadException(update, kind);
 
         return new UpdateResolution(null, stopped.Chat);
-    }
-
-    private static Message ResolveMessagePayload(Update update, UpdateKind kind)
-    {
-        var message = kind switch
-        {
-            UpdateKind.Message => update.Message,
-            UpdateKind.EditedMessage => update.EditedMessage,
-            UpdateKind.ChannelPost => update.ChannelPost,
-            UpdateKind.EditedChannelPost => update.EditedChannelPost,
-            UpdateKind.BusinessMessage => update.BusinessMessage,
-            UpdateKind.EditedBusinessMessage => update.EditedBusinessMessage,
-            UpdateKind.GuestMessage => update.GuestMessage,
-            _ => null
-        };
-
-        return message ?? throw CreateMissingPayloadException(update, kind);
     }
 
     private static Actor ResolveMessageActor(Message message)

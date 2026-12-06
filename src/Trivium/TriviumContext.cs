@@ -91,10 +91,8 @@ public sealed class TriviumContext
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        if (TargetMessage is not { } target)
-        {
-            throw new InvalidOperationException("This update carries no message to reply to.");
-        }
+        var target = UpdateResolver.FindMessage(Envelope.Update, Envelope.Kind)
+            ?? throw new InvalidOperationException("This update carries no message to reply to.");
 
         var replyParameters = new ReplyParameters
         {
@@ -119,7 +117,9 @@ public sealed class TriviumContext
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        if (TargetMessage is { } target)
+        var target = UpdateResolver.FindMessage(Envelope.Update, Envelope.Kind);
+
+        if (target is not null)
         {
             var edited = await Bot.EditMessageText(target.Chat.Id, target.Id, text, cancellationToken: ct);
 
@@ -151,17 +151,4 @@ public sealed class TriviumContext
 
         return Bot.AnswerCallbackQuery(callback.Id, text, cancellationToken: ct);
     }
-
-    private Message? TargetMessage => Envelope.Kind switch
-    {
-        UpdateKind.Message => Envelope.Update.Message,
-        UpdateKind.EditedMessage => Envelope.Update.EditedMessage,
-        UpdateKind.ChannelPost => Envelope.Update.ChannelPost,
-        UpdateKind.EditedChannelPost => Envelope.Update.EditedChannelPost,
-        UpdateKind.BusinessMessage => Envelope.Update.BusinessMessage,
-        UpdateKind.EditedBusinessMessage => Envelope.Update.EditedBusinessMessage,
-        UpdateKind.GuestMessage => Envelope.Update.GuestMessage,
-        UpdateKind.CallbackQuery => Envelope.Update.CallbackQuery?.Message,
-        _ => null
-    };
 }

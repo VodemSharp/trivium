@@ -1,0 +1,891 @@
+using Microsoft.Extensions.DependencyInjection;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Trivium.Dispatch;
+using Trivium.Exceptions;
+using Trivium.Identifiers;
+using Trivium.Routing;
+using Trivium.Testing;
+using Trivium.Updates;
+
+namespace Trivium.Tests.Dispatch;
+
+public sealed class TriviumDispatcherTests
+{
+    [Fact]
+    public async Task DispatchAsync_RoutesAMessageToItsHandler()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        TriviumContext? handled = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            handled = ctx;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(handled);
+
+        var match = Assert.IsType<RouteMatch>(handled.Match);
+
+        Assert.Same(route, match.Route);
+        Assert.Equal(RouteMatchQuality.Exact, match.Quality);
+        Assert.Equal(UpdateKind.Message, handled.Envelope.Kind);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenNothingMatches_DoesNotInvokeTheHandler()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.False(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenNoTemplateMatches_UsesTheDefaultRoute()
+    {
+        // Arrange
+        var route = new DefaultRoute(UpdateKind.Message);
+        var table = TriviumRouteTable.Create([route]);
+        RouteMatch? matched = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            matched = ctx.Match;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage("hello"), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(matched);
+        Assert.Equal(RouteMatchQuality.Default, matched.Quality);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenNoRouteExists_UsesTheFallback()
+    {
+        // Arrange
+        var route = new FallbackRoute();
+        var table = TriviumRouteTable.Create([route]);
+        RouteMatch? matched = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            matched = ctx.Match;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(matched);
+        Assert.Equal(RouteMatchQuality.Fallback, matched.Quality);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenAGuardDenies_StopsBeforeMiddleware()
+    {
+        // Arrange
+        var log = new List<string>();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            log.Add("handler");
+
+            return ValueTask.CompletedTask;
+        });
+
+        var guard = new DelegateGuard(_ =>
+        {
+            log.Add("guard");
+
+            return GuardResult.Deny("not allowed");
+        });
+
+        var middleware = new DelegateMiddleware((ctx, pipeline) =>
+        {
+            log.Add("middleware");
+
+            return pipeline(ctx);
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, guards: [guard], middleware: [middleware]);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["guard"], log);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_RunsMiddlewareAroundTheHandlerInOrder()
+    {
+        // Arrange
+        var log = new List<string>();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            log.Add("handler");
+
+            return ValueTask.CompletedTask;
+        });
+
+        var middleware = new DelegateMiddleware(async (ctx, pipeline) =>
+        {
+            log.Add("before");
+            await pipeline(ctx);
+            log.Add("after");
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, middleware: [middleware]);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["before", "handler", "after"], log);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenMiddlewareShortCircuits_SkipsTheHandler()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var middleware = new DelegateMiddleware((_, _) => ValueTask.CompletedTask);
+        var dispatcher = CreateDispatcher(table, invoker, middleware: [middleware]);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.False(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_CreatesOneScopePerUpdateAndDisposesIt()
+    {
+        // Arrange
+        var scopes = new TrackingScopeFactory();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var dispatcher = CreateDispatcher(table, invoker, scopes: scopes);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, scopes.Created);
+        Assert.Equal(1, scopes.Disposed);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheHandlerThrows_ReportsToTheErrorHandler()
+    {
+        // Arrange
+        var failure = new InvalidOperationException("boom");
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => throw failure);
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Same(failure, errors.Exception);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenCancellationEscapes_DoesNotReportItAsAnError()
+    {
+        // Arrange
+        var cancellation = new OperationCanceledException();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => throw cancellation);
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+            () => dispatcher
+                .DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None)
+                .AsTask());
+
+        // Assert
+        Assert.Same(cancellation, exception);
+        Assert.Null(errors.Exception);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WithoutAnErrorHandler_LetsTheExceptionEscape()
+    {
+        // Arrange
+        var failure = new InvalidOperationException("boom");
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => throw failure);
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => dispatcher
+                .DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None)
+                .AsTask());
+
+        // Assert
+        Assert.Same(failure, exception);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheBotIsNotRegistered_Throws()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(
+            () => dispatcher
+                .DispatchAsync(new BotId(2), UpdateBuilder.CreateMessage(), CancellationToken.None)
+                .AsTask());
+
+        // Assert
+        Assert.Contains("not registered", exception.Message);
+    }
+
+    [Fact]
+    public void TriviumDispatcher_WhenARouteHasNoHandler_Throws()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = new TriviumHandlerInvoker(
+            new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>());
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() => CreateDispatcher(table, invoker));
+
+        // Assert
+        Assert.Contains("no handler", exception.Message);
+    }
+
+    [Fact]
+    public void TriviumDispatcher_WhenNoBotIsRegistered_Throws()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            () => new TriviumDispatcher(
+                table,
+                new Dictionary<BotId, ITelegramBotClient>(),
+                invoker,
+                new TrackingScopeFactory(),
+                [],
+                []));
+
+        // Assert
+        Assert.Contains("at least one bot", exception.Message);
+    }
+
+    [Fact]
+    public void GuardResult_Deny_ReturnsTheDenial()
+    {
+        // Act
+        var result = GuardResult.Deny("not allowed");
+
+        // Assert
+        Assert.False(result.IsAllowed);
+        Assert.Equal("not allowed", result.Reason);
+    }
+
+    [Fact]
+    public void GuardResult_Deny_WhenTheReasonIsNull_Throws()
+    {
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(() => GuardResult.Deny(null!));
+
+        // Assert
+        Assert.Equal("reason", exception.ParamName);
+    }
+
+    [Fact]
+    public async Task TriviumHandlerInvoker_WhenARouteHasNoHandler_Throws()
+    {
+        // Arrange
+        var invoker = new TriviumHandlerInvoker(
+            new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>());
+
+        var context = CreateContext();
+
+        // Act
+        var exception = await Assert.ThrowsAsync<TriviumInvocationException>(
+            () => invoker.InvokeAsync(new RouteId(0), context, CancellationToken.None).AsTask());
+
+        // Assert
+        Assert.Contains("no handler", exception.Message);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_RoutesACallbackQueryByItsData()
+    {
+        // Arrange
+        var route = new CallbackQueryRoute("menu");
+        var table = TriviumRouteTable.Create([route]);
+        RouteMatch? matched = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            matched = ctx.Match;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(matched);
+        Assert.Equal(RouteMatchQuality.Exact, matched.Quality);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_RoutesAnInlineQueryByItsText()
+    {
+        // Arrange
+        var route = new InlineQueryRoute("search");
+        var table = TriviumRouteTable.Create([route]);
+        RouteMatch? matched = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            matched = ctx.Match;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateInlineQuery("search"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(matched);
+        Assert.Equal(RouteMatchQuality.Exact, matched.Quality);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenOnlyTheCaptionMatches_RoutesByCaption()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start", textSource: RouteTextSource.Caption);
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var update = UpdateBuilder.CreateMessage();
+        var message = Assert.IsType<Message>(update.Message);
+        message.Text = null;
+        message.Caption = "/start";
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
+
+        // Assert
+        Assert.True(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTextAndCaptionDiffer_MatchesTheText()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var update = UpdateBuilder.CreateMessage();
+        var message = Assert.IsType<Message>(update.Message);
+        message.Caption = "/other";
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
+
+        // Assert
+        Assert.True(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenAGuardDenies_DoesNotEvaluateLaterGuards()
+    {
+        // Arrange
+        var evaluated = new List<string>();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var first = new DelegateGuard(_ =>
+        {
+            evaluated.Add("first");
+
+            return GuardResult.Deny("not allowed");
+        });
+
+        var second = new DelegateGuard(_ =>
+        {
+            evaluated.Add("second");
+
+            return GuardResult.Allow;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, guards: [first, second]);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["first"], evaluated);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenAGuardThrows_ReportsToTheErrorHandler()
+    {
+        // Arrange
+        var failure = new InvalidOperationException("guard");
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var guard = new DelegateGuard(_ => throw failure);
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, guards: [guard], errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Same(failure, errors.Exception);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenMiddlewareThrows_ReportsToTheErrorHandler()
+    {
+        // Arrange
+        var failure = new InvalidOperationException("middleware");
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var middleware = new DelegateMiddleware((_, _) => throw failure);
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, middleware: [middleware], errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Same(failure, errors.Exception);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_HandsTheSameTokenToTheHandler()
+    {
+        // Arrange
+        using var cts = new CancellationTokenSource();
+        var token = cts.Token;
+        var contextToken = CancellationToken.None;
+        var handlerToken = CancellationToken.None;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (ctx, ct) =>
+        {
+            contextToken = ctx.CancellationToken;
+            handlerToken = ct;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), token);
+
+        // Assert
+        Assert.Equal(token, contextToken);
+        Assert.Equal(token, handlerToken);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_StampsTheEnvelopeWithTheTimeProvider()
+    {
+        // Arrange
+        var now = new DateTimeOffset(2026, 12, 6, 12, 0, 0, TimeSpan.Zero);
+        DateTimeOffset? receivedAt = null;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            receivedAt = ctx.Envelope.ReceivedAt;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, timeProvider: new FixedTimeProvider(now));
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(receivedAt);
+        Assert.Equal(now, receivedAt.Value);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_StripsTheBotMentionBeforeMatching()
+    {
+        // Arrange
+        var invocations = 0;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invocations++;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage("/start@TestBot"),
+            CancellationToken.None);
+
+        var addressed = invocations;
+
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage("/start@OtherBot"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, addressed);
+        Assert.Equal(1, invocations);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenNothingMatches_DoesNotCreateAScope()
+    {
+        // Arrange
+        var scopes = new TrackingScopeFactory();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var dispatcher = CreateDispatcher(table, invoker, scopes: scopes);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(0, scopes.Created);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheKindIsUnknown_DoesNotInvokeTheHandler()
+    {
+        // Arrange
+        var invoked = false;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+        var update = new Update
+        {
+            Id = 1
+        };
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
+
+        // Assert
+        Assert.False(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_DisposesScopedWorkAsynchronously()
+    {
+        // Arrange
+        var scopes = new AsyncTrackingScopeFactory();
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var dispatcher = CreateDispatcher(table, invoker, scopes: scopes);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, scopes.Created);
+        Assert.Equal(1, scopes.DisposedAsync);
+        Assert.Equal(0, scopes.Disposed);
+    }
+
+    [Fact]
+    public void TriviumDispatcher_WhenABotHasNoClient_Throws()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var bots = new Dictionary<BotId, ITelegramBotClient>
+        {
+            [new BotId(1)] = null!
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            () => new TriviumDispatcher(table, bots, invoker, new TrackingScopeFactory(), [], []));
+
+        // Assert
+        Assert.Contains("has no client", exception.Message);
+    }
+
+    private static TriviumDispatcher CreateDispatcher(
+        TriviumRouteTable table,
+        IHandlerInvoker invoker,
+        IServiceScopeFactory? scopes = null,
+        IReadOnlyList<IUpdateGuard>? guards = null,
+        IReadOnlyList<IUpdateMiddleware>? middleware = null,
+        IUpdateErrorHandler? errorHandler = null,
+        TimeProvider? timeProvider = null)
+    {
+        var bots = new Dictionary<BotId, ITelegramBotClient>
+        {
+            [new BotId(1)] = new FakeTelegramBotClient()
+        };
+
+        return new TriviumDispatcher(
+            table,
+            bots,
+            invoker,
+            scopes ?? new TrackingScopeFactory(),
+            guards ?? [],
+            middleware ?? [],
+            errorHandler,
+            "TestBot",
+            timeProvider);
+    }
+
+    private static TriviumHandlerInvoker CreateInvoker(
+        Route route,
+        Func<TriviumContext, CancellationToken, ValueTask> handler)
+    {
+        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+        {
+            [route.Id] = handler
+        };
+
+        return new TriviumHandlerInvoker(handlers);
+    }
+
+    private static TriviumContext CreateContext()
+    {
+        var envelope = UpdateEnvelope.Create(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            UpdateSource.InProcess,
+            DateTimeOffset.UnixEpoch);
+
+        return new TriviumContext(
+            envelope,
+            new FakeTelegramBotClient(),
+            new EmptyServiceProvider(),
+            CancellationToken.None);
+    }
+
+    private sealed class DelegateGuard(Func<TriviumContext, GuardResult> evaluate) : IUpdateGuard
+    {
+        public ValueTask<GuardResult> EvaluateAsync(TriviumContext ctx, CancellationToken ct)
+        {
+            return ValueTask.FromResult(evaluate(ctx));
+        }
+    }
+
+    private sealed class DelegateMiddleware(Func<TriviumContext, UpdatePipeline, ValueTask> invoke) : IUpdateMiddleware
+    {
+        public ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+        {
+            return invoke(ctx, pipeline);
+        }
+    }
+
+    private sealed class CapturingErrorHandler : IUpdateErrorHandler
+    {
+        public Exception? Exception { get; private set; }
+
+        public ValueTask HandleAsync(TriviumContext ctx, Exception exception, CancellationToken ct)
+        {
+            Exception = exception;
+
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private sealed class TrackingScopeFactory : IServiceScopeFactory
+    {
+        public int Created { get; private set; }
+
+        public int Disposed { get; private set; }
+
+        public IServiceScope CreateScope()
+        {
+            Created++;
+
+            return new TrackingScope(this);
+        }
+
+        private sealed class TrackingScope(TrackingScopeFactory owner) : IServiceScope
+        {
+            public IServiceProvider ServiceProvider { get; } = new EmptyServiceProvider();
+
+            public void Dispose()
+            {
+                owner.Disposed++;
+            }
+        }
+    }
+
+    private sealed class AsyncTrackingScopeFactory : IServiceScopeFactory
+    {
+        public int Created { get; private set; }
+
+        public int Disposed { get; private set; }
+
+        public int DisposedAsync { get; private set; }
+
+        public IServiceScope CreateScope()
+        {
+            Created++;
+
+            return new AsyncTrackingScope(this);
+        }
+
+        private sealed class AsyncTrackingScope(AsyncTrackingScopeFactory owner) : IServiceScope, IAsyncDisposable
+        {
+            public IServiceProvider ServiceProvider { get; } = new EmptyServiceProvider();
+
+            public void Dispose()
+            {
+                owner.Disposed++;
+            }
+
+            public ValueTask DisposeAsync()
+            {
+                owner.DisposedAsync++;
+
+                return ValueTask.CompletedTask;
+            }
+        }
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow()
+        {
+            return now;
+        }
+    }
+
+    private sealed class EmptyServiceProvider : IServiceProvider
+    {
+        public object? GetService(Type serviceType)
+        {
+            ArgumentNullException.ThrowIfNull(serviceType);
+
+            return null;
+        }
+    }
+}

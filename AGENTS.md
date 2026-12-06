@@ -33,7 +33,8 @@ every Bot API method stays available through `ITelegramBotClient`.
 
 Dependency direction is enforced by architecture tests and must not be broken:
 
-- `Trivium` references only `Telegram.Bot` — no hosting, ASP.NET Core, telemetry, database packages or dedup policy.
+- `Trivium` references `Telegram.Bot` and `Microsoft.Extensions.DependencyInjection.Abstractions` (the scope
+  contract only) — no hosting, container implementation, ASP.NET Core, telemetry, database packages or dedup policy.
 - `Trivium.Hosting` references `Trivium` + `Microsoft.Extensions.*`.
 - `Trivium.Deduplication` references `Trivium.Hosting`; no server client and no database driver.
 - `Trivium.AspNetCore` references `Trivium.Hosting` and ASP.NET Core; never `Trivium.Deduplication`.
