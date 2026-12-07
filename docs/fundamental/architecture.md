@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**

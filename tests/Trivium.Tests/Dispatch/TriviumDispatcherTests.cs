@@ -307,6 +307,82 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenAnIngressFilterAcknowledges_StopsBeforeRouting()
+    {
+        // Arrange
+        var scopes = new TrackingScopeFactory();
+        var invoked = false;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var ingress = new UpdateIngress([new DelegateIngressFilter((_, _, _) => IngressOutcome.Acknowledge)]);
+        var dispatcher = CreateDispatcher(table, invoker, scopes: scopes, ingress: ingress);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.False(invoked);
+        Assert.Equal(0, scopes.Created);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenAnIngressFilterDefers_StopsBeforeRouting()
+    {
+        // Arrange
+        var scopes = new TrackingScopeFactory();
+        var invoked = false;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var ingress = new UpdateIngress([new DelegateIngressFilter((_, _, _) => IngressOutcome.Defer)]);
+        var dispatcher = CreateDispatcher(table, invoker, scopes: scopes, ingress: ingress);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.False(invoked);
+        Assert.Equal(0, scopes.Created);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenIngressFiltersContinue_InvokesTheHandler()
+    {
+        // Arrange
+        var invoked = false;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var ingress = new UpdateIngress([new DelegateIngressFilter((_, _, _) => IngressOutcome.Continue)]);
+        var dispatcher = CreateDispatcher(table, invoker, ingress: ingress);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.True(invoked);
+    }
+
+    [Fact]
     public void TriviumDispatcher_WhenARouteHasNoHandler_Throws()
     {
         // Arrange
@@ -740,7 +816,8 @@ public sealed class TriviumDispatcherTests
         IReadOnlyList<IUpdateGuard>? guards = null,
         IReadOnlyList<IUpdateMiddleware>? middleware = null,
         IUpdateErrorHandler? errorHandler = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IUpdateIngress? ingress = null)
     {
         var bots = new Dictionary<BotId, ITelegramBotClient>
         {
@@ -754,6 +831,7 @@ public sealed class TriviumDispatcherTests
             scopes ?? new TrackingScopeFactory(),
             guards ?? [],
             middleware ?? [],
+            ingress,
             errorHandler,
             "TestBot",
             timeProvider);
@@ -799,6 +877,15 @@ public sealed class TriviumDispatcherTests
         public ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
         {
             return invoke(ctx, pipeline);
+        }
+    }
+
+    private sealed class DelegateIngressFilter(Func<BotId, Update, CancellationToken, IngressOutcome> filter)
+        : IUpdateIngressFilter
+    {
+        public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            return ValueTask.FromResult(filter(botId, update, ct));
         }
     }
 
