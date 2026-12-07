@@ -13,6 +13,24 @@ Trivium.Testing.FakeTelegramBotClient.SendRequest<T>(Telegram.Bot.Requests.Abstr
 Trivium.Testing.FakeTelegramBotClient.TestApi(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
 Trivium.Testing.FakeTelegramBotClient.Timeout.get -> System.TimeSpan
 Trivium.Testing.FakeTelegramBotClient.Timeout.set -> void
+Trivium.Testing.TriviumTestHost
+Trivium.Testing.TriviumTestHost.BotId.get -> Trivium.Identifiers.BotId
+Trivium.Testing.TriviumTestHost.Client.get -> Trivium.Testing.FakeTelegramBotClient!
+Trivium.Testing.TriviumTestHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trivium.Testing.TriviumTestHost.DispatchAsync(Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Trivium.Testing.TriviumTestHost.Services.get -> System.IServiceProvider!
+Trivium.Testing.TriviumTestHostBuilder
+Trivium.Testing.TriviumTestHostBuilder.AddHandler(Trivium.Routing.Route! route, System.Func<Trivium.TriviumContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! handler) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.Build() -> Trivium.Testing.TriviumTestHost!
+Trivium.Testing.TriviumTestHostBuilder.ConfigureServices(System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! configureServices) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.TriviumTestHostBuilder(Trivium.Routing.TriviumRouteTable! table) -> void
+Trivium.Testing.TriviumTestHostBuilder.UseErrorHandler(Trivium.Dispatch.IUpdateErrorHandler! errorHandler) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.UseGuards(params Trivium.Dispatch.IUpdateGuard![]! guards) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.UseIngress(Trivium.Dispatch.IUpdateIngress! ingress) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.UseMiddleware(params Trivium.Dispatch.IUpdateMiddleware![]! middleware) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.WithBotId(long botId) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.WithBotUsername(string! botUsername) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.WithTimeProvider(System.TimeProvider! timeProvider) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.UpdateBuilder
 static Trivium.Testing.UpdateBuilder.CreateCallbackQuery(string! data = "menu", long chatId = 1, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreateChannelPost(string! text = "post", long channelId = -1001, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
