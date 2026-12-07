@@ -303,18 +303,18 @@ with attributes in M2.
       scope arrives with the multi-bot registry in M3.
 - [x] Construction is deterministic (stable ordering) and validates on build; no mutation after build.
 - [x] Validation errors are descriptive and point at the route name.
-- [ ] `Trivium.Testing` populates the same types, so tests dispatch a small table without a generator.
-- [ ] No `Delegate` + `DynamicInvoke` anywhere.
+- [x] `Trivium.Testing` populates the same types, so tests dispatch a small table without a generator.
+- [x] No `Delegate` + `DynamicInvoke` in the kernel (enforced by the IL scan).
 
 #### 1.6 Tests
 
-- [ ] Table-driven routing tests: exact, prefix, longest-prefix, boundary, case, mention, caption, default, no match,
+- [x] Table-driven routing tests: exact, prefix, longest-prefix, boundary, case, mention, caption, default, no match,
       duplicate, ambiguous.
-- [ ] Dispatch tests: one route, zero routes, multiple matches rejected at startup, cancellation, exception, guard
+- [x] Dispatch tests: one route, zero routes, multiple matches rejected at startup, cancellation, exception, guard
       denial, middleware ordering.
-- [ ] Actor resolution matrix covering every update kind.
+- [x] Actor resolution matrix covering every update kind.
 - [ ] Allocation tests: no-match path allocates below a documented budget.
-- [ ] Architecture test: core has no reference to hosting, ASP.NET Core or a database driver.
+- [x] Architecture test: core has no reference to hosting, ASP.NET Core or a database driver.
 
 ### Deliverables
 
@@ -324,7 +324,7 @@ with attributes in M2.
 
 ### Exit criteria
 
-- [ ] A fake update can be dispatched end-to-end from a console test host.
+- [x] A fake update can be dispatched end-to-end from a console test host (`TriviumTestHost`).
 - [ ] 100% of documented routing rules have a passing test, including the old library's failure cases:
       multiple matches, prefix ambiguity, default fallback, guard bypass.
 - [x] No reflection in `Trivium` dispatch (IL scan test, `ReflectionScanTests`).

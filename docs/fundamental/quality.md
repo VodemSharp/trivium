@@ -168,6 +168,9 @@ The C# conventions are:
 
 - Public API is `sealed` unless inheritance is a designed extension point.
 - Public types are documented; internal types are not part of the contract.
+- **Constructors stay small**: more than six parameters, or more than two optional ones, means a builder or an options
+  object. Use a builder when setup is staged (provider, host, transport) and an options object when it is pure data; the
+  built type's constructor is internal and `Build()` validates. Static convenience factories are exempt.
 - Async methods return `Task`/`ValueTask`; no `async void`.
 - Exceptions are for exceptional conditions; dispatch failures are classified, not thrown to the loop.
 - No public mutable static state.
@@ -194,7 +197,7 @@ The C# conventions are:
 - `Trivium.Testing` provides:
   - `FakeTelegramBotClient` capturing requests and returning configured responses;
   - `UpdateBuilder` for every `UpdateKind`, with realistic optional fields;
-  - `TriviumTestHost` for in-process dispatch with DI and fake time;
+  - `TriviumTestHost`, created through `TriviumTestHostBuilder`, for in-process dispatch with DI and fake time;
   - `FakeTimeProvider` (from `Microsoft.Extensions.TimeProvider.Testing`);
   - the in-memory deduplicator from `Trivium.Deduplication` for deterministic ingress tests.
 - Tests are deterministic: no `DateTime.Now`, no real network, no shared database state, no sleeps. Use `TimeProvider`
@@ -320,3 +323,4 @@ A change is done when:
 | No ORM; explicit SQL            | The framework ships no data layer at all                  | Persistence and schema belong to the application      |
 | Application-owned analyzers     | `TRIVIUM*` analyzers                                      | Same philosophy, different IDs                        |
 | Single product app              | Multi-package library + apps                              | Package boundaries are the architecture               |
+| Small constructors via builders | `TriviumDispatcher` keeps ten parameters (four optional)  | `AddTrivium` owns its composition in M3               |
