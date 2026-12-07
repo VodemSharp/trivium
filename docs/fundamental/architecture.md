@@ -565,6 +565,9 @@ Classification:
 | Handler exception                                | Log with route/handler/bot/update; return 5xx in webhook mode if not acknowledged. |
 | Unknown exception                                | Log with full exception; never crash the loop.                                     |
 
+`Trivium.Hosting` ships `LoggingUpdateErrorHandler`, which logs the bot, update, matched route and exception through a
+source-generated `LoggerMessage`; `AddTrivium` registers it by default in M3.
+
 No `async void`. No fire-and-forget without an explicit supervisor and error path.
 
 ## Observability

@@ -1,1 +1,4 @@
 #nullable enable
+Trivium.Hosting.LoggingUpdateErrorHandler
+Trivium.Hosting.LoggingUpdateErrorHandler.HandleAsync(Trivium.TriviumContext! ctx, System.Exception! exception, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Hosting.LoggingUpdateErrorHandler.LoggingUpdateErrorHandler(Microsoft.Extensions.Logging.ILogger<Trivium.Hosting.LoggingUpdateErrorHandler!>! logger) -> void
