@@ -10,9 +10,10 @@ using Trivium.Updates;
 namespace Trivium.Dispatch;
 
 /// <summary>
-/// The M1 dispatch pipeline: one scope per update, one matched route, guards before middleware, and a strongly typed
-/// invoker at the end. Exceptions that escape a guard, middleware or handler are reported to the configured handler;
-/// envelope and matching failures escape. Cancellation is never reported as an error.
+/// The M1 dispatch pipeline: ingress filters, one scope per dispatched update, one matched route, guards before
+/// middleware, and a strongly typed invoker at the end. Exceptions that escape a guard, middleware or handler are
+/// reported to the configured handler; filter, envelope and matching failures escape. Cancellation is never reported as
+/// an error.
 /// </summary>
 public sealed class TriviumDispatcher : IUpdateDispatcher
 {
@@ -21,6 +22,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     private readonly IHandlerInvoker _invoker;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IUpdateGuard[] _guards;
+    private readonly IUpdateIngress _ingress;
     private readonly IUpdateErrorHandler? _errorHandler;
     private readonly TimeProvider _timeProvider;
     private readonly UpdatePipeline _pipeline;
@@ -32,6 +34,9 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     /// <param name="scopeFactory">Creates the scope that lives for one update.</param>
     /// <param name="guards">The guards evaluated before the middleware pipeline, in order.</param>
     /// <param name="middleware">The middleware wrapping the handler, outermost first.</param>
+    /// <param name="ingress">
+    /// The ingress filters that run before routing, or <see langword="null"/> to run none.
+    /// </param>
     /// <param name="errorHandler">The handler for escaped exceptions, or <see langword="null"/> to rethrow them.</param>
     /// <param name="botUsername">
     /// This bot's username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. Multi-bot usernames
@@ -49,6 +54,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         IServiceScopeFactory scopeFactory,
         IReadOnlyList<IUpdateGuard> guards,
         IReadOnlyList<IUpdateMiddleware> middleware,
+        IUpdateIngress? ingress = null,
         IUpdateErrorHandler? errorHandler = null,
         string? botUsername = null,
         TimeProvider? timeProvider = null)
@@ -88,6 +94,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         _invoker = invoker;
         _scopeFactory = scopeFactory;
         _guards = [.. guards];
+        _ingress = ingress ?? UpdateIngress.Empty;
         _errorHandler = errorHandler;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _pipeline = BuildPipeline(middleware);
@@ -104,6 +111,13 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Bot {botId.Value} is not registered with this dispatcher."));
+        }
+
+        var outcome = await _ingress.RunAsync(botId, update, ct);
+
+        if (outcome != IngressOutcome.Continue)
+        {
+            return;
         }
 
         var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
