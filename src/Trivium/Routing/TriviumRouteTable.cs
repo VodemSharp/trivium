@@ -33,7 +33,7 @@ public sealed class TriviumRouteTable
                         throw new TriviumRoutingException(
                             string.Create(
                                 CultureInfo.InvariantCulture,
-                                $"Routes {fallback.Id.Value} and {candidate.Id.Value} both claim the fallback slot."));
+                                $"{Describe(fallback)} and {Describe(candidate)} both claim the fallback slot."));
                     }
 
                     fallback = candidate;
@@ -48,7 +48,7 @@ public sealed class TriviumRouteTable
                         throw new TriviumRoutingException(
                             string.Create(
                                 CultureInfo.InvariantCulture,
-                                $"Routes {defaults[defaultRoute.Kind].Id.Value} and {defaultRoute.Id.Value} " +
+                                $"{Describe(defaults[defaultRoute.Kind])} and {Describe(defaultRoute)} " +
                                 $"both claim the default slot for '{defaultRoute.Kind}'."));
                     }
 
@@ -116,10 +116,15 @@ public sealed class TriviumRouteTable
                 throw new TriviumRoutingException(
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"Routes {leftRoute.Id.Value} ('{leftRoute.Text}') and {rightRoute.Id.Value} " +
+                        $"{Describe(leftRoute)} ('{leftRoute.Text}') and {Describe(rightRoute)} " +
                         $"('{rightRoute.Text}') can both match a '{leftRoute.RouteKind}' update."));
             }
         }
+    }
+
+    private static string Describe(Route route)
+    {
+        return route.Name is { Length: > 0 } name ? $"Route '{name}'" : $"Route {route.Id.Value}";
     }
 
     private static bool Overlap(TemplateRoute left, TemplateRoute right)

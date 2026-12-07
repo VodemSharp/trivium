@@ -299,9 +299,10 @@ with attributes in M2.
 
 - [ ] Public `TriviumRouteTable` and route descriptor types: exact-match dictionary, sorted prefix array, callback
       dictionary, defaults, per-bot scopes.
-- [ ] Descriptors carry route metadata: name, description, order, bot scope, tags (for docs/command catalog).
-- [ ] Construction is deterministic (stable ordering) and validates on build; no mutation after build.
-- [ ] Validation errors are descriptive and point at the route name.
+- [x] Descriptors carry route metadata: name, description, order and tags (for docs/command catalog); a route bot
+      scope arrives with the multi-bot registry in M3.
+- [x] Construction is deterministic (stable ordering) and validates on build; no mutation after build.
+- [x] Validation errors are descriptive and point at the route name.
 - [ ] `Trivium.Testing` populates the same types, so tests dispatch a small table without a generator.
 - [ ] No `Delegate` + `DynamicInvoke` anywhere.
 

@@ -264,8 +264,10 @@ matches, or the single `FallbackRoute`. Invalid combinations are therefore not e
 text, a callback route cannot ask for a caption and a route without text cannot claim `IgnoreCase`.
 
 They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
-scopes. They are the compilation target, not a second way to write handlers, and `Trivium.Testing` populates the same
-types so tests can dispatch a small table without a generator. A missing or mismatched table fails at startup.
+scopes. Descriptors also carry optional metadata — a name, a description, a catalog order and tags — used by diagnostics
+and generated command catalogs; metadata never affects matching. They are the compilation target, not a second way to
+write handlers, and `Trivium.Testing` populates the same types so tests can dispatch a small table without a generator.
+A missing or mismatched table fails at startup.
 
 Dispatch is direct call sites: no `Delegate`, no `DynamicInvoke` and no runtime type inspection anywhere in routing or
 dispatch.

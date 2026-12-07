@@ -171,6 +171,99 @@ public sealed class TriviumRouteTableTests
     }
 
     [Fact]
+    public void Create_PreservesDescriptorMetadata()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Name = "start",
+            Description = "Start the bot",
+            Order = 5,
+            Tags = ["basic", "public"]
+        };
+
+        // Act
+        var table = TriviumRouteTable.Create([route]);
+
+        // Assert
+        var descriptor = table.Routes[0];
+
+        Assert.Equal("start", descriptor.Name);
+        Assert.Equal("Start the bot", descriptor.Description);
+        Assert.Equal(5, descriptor.Order);
+        Assert.Equal(["basic", "public"], descriptor.Tags);
+    }
+
+    [Fact]
+    public void Create_WhenDefaultsCollide_UsesTheirNamesInTheMessage()
+    {
+        // Arrange
+        var first = new DefaultRoute(UpdateKind.Message)
+        {
+            Name = "first"
+        };
+
+        var second = new DefaultRoute(UpdateKind.Message)
+        {
+            Name = "second"
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([first, second]));
+
+        // Assert
+        Assert.Contains("'first'", exception.Message);
+        Assert.Contains("'second'", exception.Message);
+    }
+
+    [Fact]
+    public void Create_WhenFallbacksCollide_UsesTheirNamesInTheMessage()
+    {
+        // Arrange
+        var first = new FallbackRoute
+        {
+            Name = "first"
+        };
+
+        var second = new FallbackRoute
+        {
+            Name = "second"
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([first, second]));
+
+        // Assert
+        Assert.Contains("'first'", exception.Message);
+        Assert.Contains("'second'", exception.Message);
+    }
+
+    [Fact]
+    public void Create_WhenTemplatesOverlap_UsesTheirNamesInTheMessage()
+    {
+        // Arrange
+        var first = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Name = "first"
+        };
+
+        var second = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Name = "second"
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([first, second]));
+
+        // Assert
+        Assert.Contains("'first'", exception.Message);
+        Assert.Contains("'second'", exception.Message);
+    }
+
+    [Fact]
     public void Create_RejectsNullRoute()
     {
         // Act
