@@ -269,7 +269,8 @@ layer, no authorization.
 - [x] `IUpdateMiddleware` with `UpdatePipeline` (`ValueTask InvokeAsync(TriviumContext, UpdatePipeline pipeline)`).
 - [x] `IHandlerInvoker` abstraction; the M1 implementation uses strongly typed delegates (no `MethodInfo`).
 - [x] `IUpdateErrorHandler`; `OperationCanceledException` is never reported as an error.
-- [ ] Default error handler logs `BotId`, `UpdateId`, route and exception; arrives with hosting.
+- [x] Default error handler logs `BotId`, `UpdateId`, route and exception; `LoggingUpdateErrorHandler` ships in
+      `Trivium.Hosting` and `AddTrivium` wires it in M3.
 - [x] `IUpdateIngress` runs optional `IUpdateIngressFilter` instances before dispatch; dedup is one filter, not a
       transport-specific step.
 - [x] No `async void`, no blocking `.Result`/`.Wait()`, no fire-and-forget.
@@ -278,7 +279,8 @@ layer, no authorization.
 M1 wires guards and middleware as instances, stamps the envelope with `UpdateSource.InProcess`, and takes one bot
 username; a denial stops the update silently. Ingress filters run inside the dispatcher before the envelope exists;
 transports map `Acknowledge`/`Defer` to their acknowledgement in M4. Scope-resolved guards, `AddTrivium` registration,
-per-bot usernames, transport sources, logging and the denied-behavior policies arrive with M3.
+per-bot usernames, transport sources and the denied-behavior policies arrive with M3, which also wires the default
+logging handler.
 
 #### 1.4 Actor and chat resolution
 
