@@ -113,7 +113,15 @@ Trivium.Routing.MessageRoute.Kind.get -> Trivium.Updates.UpdateKind
 Trivium.Routing.MessageRoute.MessageRoute(Trivium.Updates.UpdateKind kind, string! text, bool ignoreCase = false, Trivium.Routing.RouteTextSource textSource = Trivium.Routing.RouteTextSource.Text) -> void
 Trivium.Routing.MessageRoute.TextSource.get -> Trivium.Routing.RouteTextSource
 Trivium.Routing.Route
+Trivium.Routing.Route.Description.get -> string?
+Trivium.Routing.Route.Description.init -> void
 Trivium.Routing.Route.Id.get -> Trivium.Identifiers.RouteId
+Trivium.Routing.Route.Name.get -> string?
+Trivium.Routing.Route.Name.init -> void
+Trivium.Routing.Route.Order.get -> int
+Trivium.Routing.Route.Order.init -> void
+Trivium.Routing.Route.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trivium.Routing.Route.Tags.init -> void
 Trivium.Routing.RouteMatch
 Trivium.Routing.RouteMatch.Arguments.get -> Trivium.Routing.CommandArguments!
 Trivium.Routing.RouteMatch.Parameters.get -> Trivium.Routing.RouteParameters!

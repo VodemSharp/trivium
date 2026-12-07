@@ -19,6 +19,20 @@ public abstract class Route
     /// <summary>Gets the identifier assigned when the route joined its table.</summary>
     public RouteId Id { get; internal set; }
 
+    /// <summary>Gets the optional name diagnostics and generated catalogs use for the route.</summary>
+    public string? Name { get; init; }
+
+    /// <summary>Gets the optional description generated command catalogs show.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>
+    /// Gets the order the route is listed in generated catalogs. It does not affect matching or the route identifier.
+    /// </summary>
+    public int Order { get; init; }
+
+    /// <summary>Gets the optional tags generated catalogs and diagnostics can group routes by.</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
     internal abstract UpdateKind? RouteKind { get; }
 
     internal abstract RoutePattern? Pattern { get; }
