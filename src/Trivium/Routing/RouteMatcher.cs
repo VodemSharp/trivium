@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Trivium.Updates;
 
 namespace Trivium.Routing;
@@ -29,60 +30,48 @@ public sealed class RouteMatcher
     /// <summary>Matches the text that belongs to an update kind.</summary>
     /// <param name="kind">The update kind; <see cref="UpdateKind.Unknown"/> never matches.</param>
     /// <param name="text">The command or path text of the update, or <see langword="null"/> when it carries none.</param>
-    /// <param name="caption">The message caption, used only by routes whose text source reaches for it.</param>
     /// <returns>The match, or <see langword="null"/> when nothing applies.</returns>
-    public RouteMatch? Match(UpdateKind kind, string? text, string? caption = null)
+    public RouteMatch? Match(UpdateKind kind, string? text)
     {
         if (kind == UpdateKind.Unknown)
         {
             return null;
         }
 
-        if (!TryNormalize(kind, text, out var normalizedText))
+        if (!TryNormalizeMention(kind, text, out var normalizedText))
         {
             return null;
         }
 
-        Candidate? best = null;
-
-        foreach (var route in _table.Snapshot)
+        if (TryFindExact(kind, normalizedText, out var exact))
         {
-            if (route.Pattern is not { } pattern || route.RouteKind != kind)
-            {
-                continue;
-            }
-
-            var source = SourceFor(route, normalizedText, caption);
-
-            if (source is null || !TryMatchTemplate(pattern, source, out var candidate))
-            {
-                continue;
-            }
-
-            var current = new Candidate(route, pattern, candidate);
-
-            if (best is not null && !Outranks(current, best.Value))
-            {
-                continue;
-            }
-
-            best = current;
+            return exact;
         }
 
-        if (best is { } winner)
+        if (normalizedText is not null)
         {
-            var quality = winner.Match.Exact ? RouteMatchQuality.Exact : RouteMatchQuality.Prefix;
+            var candidates = kind == UpdateKind.CallbackQuery
+                ? _table.FindCallbackTemplates(CountSegments(normalizedText, isColonSeparated: true))
+                : _table.FindTemplates(kind);
 
-            return new RouteMatch(
-                winner.Route,
-                CommandArguments.Parse(winner.Match.Arguments),
-                RouteParameters.Create(winner.Pattern.Parameters, winner.Match.Captures),
-                quality);
+            foreach (var route in candidates)
+            {
+                if (!TryMatchTemplate(route.Pattern, normalizedText, out var match))
+                {
+                    continue;
+                }
+
+                var quality = match.Exact ? RouteMatchQuality.Exact : RouteMatchQuality.Prefix;
+
+                return new RouteMatch(
+                    route,
+                    CommandArguments.Parse(match.Arguments),
+                    RouteParameters.Create(route.Pattern.Parameters, match.Captures),
+                    quality);
+            }
         }
 
-        var defaultRoute = _table.FindDefault(kind);
-
-        if (defaultRoute is not null)
+        if (_table.TryFindDefault(kind, out var defaultRoute))
         {
             return new RouteMatch(
                 defaultRoute,
@@ -98,7 +87,51 @@ public sealed class RouteMatcher
             : new RouteMatch(fallback, CommandArguments.Empty, RouteParameters.Empty, RouteMatchQuality.Fallback);
     }
 
-    private bool TryNormalize(UpdateKind kind, string? text, out string? normalized)
+    private bool TryFindExact(UpdateKind kind, string? text, [MaybeNullWhen(false)] out RouteMatch match)
+    {
+        if (text is null
+            || !IsCanonical(text, kind == UpdateKind.CallbackQuery)
+            || !_table.TryFindExact(kind, text, out var route))
+        {
+            match = null;
+
+            return false;
+        }
+
+        match = new RouteMatch(
+            route,
+            CommandArguments.Empty,
+            RouteParameters.Empty,
+            RouteMatchQuality.Exact);
+
+        return true;
+    }
+
+    private static bool IsCanonical(string text, bool isColonSeparated)
+    {
+        if (isColonSeparated)
+        {
+            return true;
+        }
+
+        var previous = true;
+
+        foreach (var character in text)
+        {
+            var whitespace = char.IsWhiteSpace(character);
+
+            if (whitespace && (character != ' ' || previous))
+            {
+                return false;
+            }
+
+            previous = whitespace;
+        }
+
+        return !previous;
+    }
+
+    private bool TryNormalizeMention(UpdateKind kind, string? text, out string? normalized)
     {
         normalized = text;
 
@@ -126,27 +159,15 @@ public sealed class RouteMatcher
         return true;
     }
 
-    private static string? SourceFor(Route route, string? text, string? caption)
-    {
-        var textSource = route is MessageRoute messageRoute ? messageRoute.TextSource : RouteTextSource.Text;
-
-        return textSource switch
-        {
-            RouteTextSource.Text => text,
-            RouteTextSource.Caption => caption,
-            _ => text ?? caption
-        };
-    }
-
-    private static bool TryMatchTemplate(RoutePattern pattern, string source, out RouteTemplateMatch match)
+    private static bool TryMatchTemplate(RoutePattern pattern, string text, out RouteTemplateMatch match)
     {
         match = default;
 
         var segments = pattern.Segments;
-        var colon = pattern.IsColonSeparated;
-        var count = SegmentCount(source, colon);
+        var isColonSeparated = pattern.IsColonSeparated;
+        var count = CountSegments(text, isColonSeparated);
 
-        if (colon ? count != segments.Length : count < segments.Length)
+        if (isColonSeparated ? count != segments.Length : count < segments.Length)
         {
             return false;
         }
@@ -159,7 +180,7 @@ public sealed class RouteMatcher
 
         foreach (var segment in segments)
         {
-            if (!TryReadSegment(source, ref index, colon, out var start, out var length))
+            if (!TryReadSegment(text, ref index, isColonSeparated, out var start, out var length))
             {
                 return false;
             }
@@ -171,9 +192,9 @@ public sealed class RouteMatcher
                     return false;
                 }
 
-                captures[captureIndex++] = source.Substring(start, length);
+                captures[captureIndex++] = text.Substring(start, length);
             }
-            else if (!source.AsSpan(start, length).Equals(segment.Literal, comparison))
+            else if (!text.AsSpan(start, length).Equals(segment.Literal, comparison))
             {
                 return false;
             }
@@ -181,31 +202,31 @@ public sealed class RouteMatcher
             consumed = start + length;
         }
 
-        if (colon)
+        if (isColonSeparated)
         {
             match = new RouteTemplateMatch(pattern.Parameters.Length == 0, captures, string.Empty);
 
             return true;
         }
 
-        var arguments = source[consumed..].Trim();
+        var arguments = text[consumed..].Trim();
 
         match = new RouteTemplateMatch(pattern.Parameters.Length == 0 && arguments.Length == 0, captures, arguments);
 
         return true;
     }
 
-    private static int SegmentCount(string source, bool colon)
+    private static int CountSegments(string text, bool isColonSeparated)
     {
-        if (colon)
+        if (isColonSeparated)
         {
-            return 1 + source.Count(character => character == ':');
+            return 1 + text.Count(character => character == ':');
         }
 
         var segments = 0;
         var open = false;
 
-        foreach (var character in source)
+        foreach (var character in text)
         {
             if (char.IsWhiteSpace(character))
             {
@@ -221,39 +242,44 @@ public sealed class RouteMatcher
         return segments;
     }
 
-    private static bool TryReadSegment(string source, ref int index, bool colon, out int start, out int length)
+    private static bool TryReadSegment(
+        string text,
+        ref int index,
+        bool isColonSeparated,
+        out int start,
+        out int length)
     {
         start = 0;
         length = 0;
 
-        if (colon)
+        if (isColonSeparated)
         {
-            if (index > source.Length)
+            if (index > text.Length)
             {
                 return false;
             }
 
             start = index;
-            var separator = source.IndexOf(':', index);
-            length = (separator < 0 ? source.Length : separator) - index;
-            index = separator < 0 ? source.Length + 1 : separator + 1;
+            var separator = text.IndexOf(':', index);
+            length = (separator < 0 ? text.Length : separator) - index;
+            index = separator < 0 ? text.Length + 1 : separator + 1;
 
             return true;
         }
 
-        while (index < source.Length && char.IsWhiteSpace(source[index]))
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
         {
             index++;
         }
 
-        if (index >= source.Length)
+        if (index >= text.Length)
         {
             return false;
         }
 
         start = index;
 
-        while (index < source.Length && !char.IsWhiteSpace(source[index]))
+        while (index < text.Length && !char.IsWhiteSpace(text[index]))
         {
             index++;
         }
@@ -263,30 +289,4 @@ public sealed class RouteMatcher
         return true;
     }
 
-    private static bool Outranks(Candidate candidate, Candidate current)
-    {
-        if (candidate.Match.Exact != current.Match.Exact)
-        {
-            return candidate.Match.Exact;
-        }
-
-        if (candidate.Pattern.LiteralSegments != current.Pattern.LiteralSegments)
-        {
-            return candidate.Pattern.LiteralSegments > current.Pattern.LiteralSegments;
-        }
-
-        if (candidate.Pattern.LiteralCharacters != current.Pattern.LiteralCharacters)
-        {
-            return candidate.Pattern.LiteralCharacters > current.Pattern.LiteralCharacters;
-        }
-
-        if (candidate.Pattern.Segments.Length != current.Pattern.Segments.Length)
-        {
-            return candidate.Pattern.Segments.Length > current.Pattern.Segments.Length;
-        }
-
-        return candidate.Route.Id.Value < current.Route.Id.Value;
-    }
-
-    private readonly record struct Candidate(Route Route, RoutePattern Pattern, RouteTemplateMatch Match);
 }

@@ -513,10 +513,10 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
-    public async Task DispatchAsync_WhenOnlyTheCaptionMatches_RoutesByCaption()
+    public async Task DispatchAsync_WhenOnlyTheCaptionMatches_DoesNotInvokeTheHandler()
     {
         // Arrange
-        var route = new MessageRoute(UpdateKind.Message, "/start", textSource: RouteTextSource.Caption);
+        var route = new MessageRoute(UpdateKind.Message, "/start");
         var table = TriviumRouteTable.Create([route]);
         var invoked = false;
         var invoker = CreateInvoker(route, (_, _) =>
@@ -537,34 +537,7 @@ public sealed class TriviumDispatcherTests
         await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
 
         // Assert
-        Assert.True(invoked);
-    }
-
-    [Fact]
-    public async Task DispatchAsync_WhenTextAndCaptionDiffer_MatchesTheText()
-    {
-        // Arrange
-        var route = new MessageRoute(UpdateKind.Message, "/start");
-        var table = TriviumRouteTable.Create([route]);
-        var invoked = false;
-        var invoker = CreateInvoker(route, (_, _) =>
-        {
-            invoked = true;
-
-            return ValueTask.CompletedTask;
-        });
-
-        var update = UpdateBuilder.CreateMessage();
-        var message = Assert.IsType<Message>(update.Message);
-        message.Caption = "/other";
-
-        var dispatcher = CreateDispatcher(table, invoker);
-
-        // Act
-        await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
-
-        // Assert
-        Assert.True(invoked);
+        Assert.False(invoked);
     }
 
     [Fact]

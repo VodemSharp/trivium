@@ -207,7 +207,7 @@ The C# conventions are:
 
 | Area              | Required tests                                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| Routing           | Exact, prefix, longest prefix, boundary, case, mention, caption, default, duplicate, ambiguous, no match      |
+| Routing           | Exact, prefix, longest prefix, boundary, case, mention, default, duplicate, ambiguous, no match               |
 | Dispatch          | One route, no route, multiple matches rejected, guard deny, middleware order, cancellation, handler exception |
 | Actor/chat        | Every update kind that has an actor/chat; null payload handling                                               |
 | Generator         | Golden output, incremental cache, every diagnostic, fixes, 1,000-route perf                                   |

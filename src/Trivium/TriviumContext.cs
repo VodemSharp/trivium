@@ -91,8 +91,10 @@ public sealed class TriviumContext
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var target = UpdateResolver.FindMessage(Envelope.Update, Envelope.Kind)
-            ?? throw new InvalidOperationException("This update carries no message to reply to.");
+        if (!UpdateResolver.TryFindMessage(Envelope.Update, Envelope.Kind, out var target))
+        {
+            throw new InvalidOperationException("This update carries no message to reply to.");
+        }
 
         var replyParameters = new ReplyParameters
         {
@@ -117,9 +119,7 @@ public sealed class TriviumContext
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var target = UpdateResolver.FindMessage(Envelope.Update, Envelope.Kind);
-
-        if (target is not null)
+        if (UpdateResolver.TryFindMessage(Envelope.Update, Envelope.Kind, out var target))
         {
             var edited = await Bot.EditMessageText(target.Chat.Id, target.Id, text, cancellationToken: ct);
 

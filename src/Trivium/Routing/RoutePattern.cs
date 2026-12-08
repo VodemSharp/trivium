@@ -13,7 +13,7 @@ internal sealed class RoutePattern
         int literalSegments,
         int literalCharacters,
         bool ignoreCase,
-        bool colonSeparated)
+        bool isColonSeparated)
     {
         Text = text;
         Segments = segments;
@@ -21,7 +21,7 @@ internal sealed class RoutePattern
         LiteralSegments = literalSegments;
         LiteralCharacters = literalCharacters;
         IgnoreCase = ignoreCase;
-        IsColonSeparated = colonSeparated;
+        IsColonSeparated = isColonSeparated;
     }
 
     internal string Text { get; }
@@ -38,14 +38,14 @@ internal sealed class RoutePattern
 
     internal bool IsColonSeparated { get; }
 
-    internal static RoutePattern Create(string text, bool ignoreCase, bool colonSeparated)
+    internal static RoutePattern Create(string text, bool ignoreCase, bool isColonSeparated)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
             throw new TriviumRoutingException("A route template must not be empty.");
         }
 
-        var parts = colonSeparated
+        var parts = isColonSeparated
             ? text.Split(':')
             : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
@@ -77,7 +77,7 @@ internal sealed class RoutePattern
             literalSegments,
             literalCharacters,
             ignoreCase,
-            colonSeparated);
+            isColonSeparated);
     }
 
     private static RouteSegment ParseSegment(string text, string part, HashSet<string> names)

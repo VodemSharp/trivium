@@ -46,17 +46,16 @@ public sealed class MessageRouteTests
     }
 
     [Theory]
-    [InlineData("/start", RouteTextSource.Text)]
-    [InlineData("/start now", RouteTextSource.TextOrCaption)]
-    [InlineData("menu", RouteTextSource.Caption)]
-    public void MessageRoute_KeepsTheTemplateAndTextSource(string text, RouteTextSource textSource)
+    [InlineData("/start")]
+    [InlineData("/start now")]
+    [InlineData("menu")]
+    public void MessageRoute_KeepsTheTemplate(string text)
     {
         // Act
-        var route = new MessageRoute(UpdateKind.Message, text, textSource: textSource);
+        var route = new MessageRoute(UpdateKind.Message, text);
 
         // Assert
         Assert.Equal(text, route.Text);
-        Assert.Equal(textSource, route.TextSource);
         Assert.False(route.IgnoreCase);
     }
 

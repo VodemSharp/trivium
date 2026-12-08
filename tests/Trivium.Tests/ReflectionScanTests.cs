@@ -96,7 +96,7 @@ public sealed class ReflectionScanTests
 
             if (opcode.OperandType != OperandType.InlineMethod)
             {
-                offset += OperandSize(opcode, bytes, offset);
+                offset += GetOperandSize(opcode, bytes, offset);
 
                 continue;
             }
@@ -219,7 +219,7 @@ public sealed class ReflectionScanTests
         return _opCodesByValue[value];
     }
 
-    private static int OperandSize(OpCode opcode, byte[] bytes, int offset)
+    private static int GetOperandSize(OpCode opcode, byte[] bytes, int offset)
     {
         return opcode.OperandType switch
         {

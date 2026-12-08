@@ -18,7 +18,7 @@ public sealed class CallbackQueryRoute : TemplateRoute
     /// </param>
     /// <exception cref="TriviumRoutingException">The template is not a valid callback-query template.</exception>
     public CallbackQueryRoute(string text, bool ignoreCase = false)
-        : base(text, ignoreCase, colonSeparated: true)
+        : base(text, ignoreCase, isColonSeparated: true)
     {
     }
 

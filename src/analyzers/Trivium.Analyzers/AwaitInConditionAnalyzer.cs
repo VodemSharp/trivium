@@ -36,7 +36,7 @@ public sealed class AwaitInConditionAnalyzer : DiagnosticAnalyzer
 
     private static void Analyze(SyntaxNodeAnalysisContext context)
     {
-        var condition = Condition(context.Node);
+        var condition = FindCondition(context.Node);
 
         if (condition is null)
         {
@@ -51,7 +51,7 @@ public sealed class AwaitInConditionAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static ExpressionSyntax? Condition(SyntaxNode statement)
+    private static ExpressionSyntax? FindCondition(SyntaxNode statement)
     {
         return statement switch
         {

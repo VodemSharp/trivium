@@ -261,7 +261,7 @@ The table and its route descriptors are public because generated code lives in t
 one of three shapes: a `TemplateRoute` that matches text — `MessageRoute`, `CallbackQueryRoute` and `InlineQueryRoute`
 fix the kind, the separator and the options each kind supports — a `DefaultRoute` that answers a kind when no template
 matches, or the single `FallbackRoute`. Invalid combinations are therefore not expressible: a fallback cannot carry
-text, a callback route cannot ask for a caption and a route without text cannot claim `IgnoreCase`.
+text and a route without text cannot claim `IgnoreCase`.
 
 They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
 scopes. Descriptors also carry optional metadata — a name, a description, a catalog order and tags — used by diagnostics
@@ -357,7 +357,7 @@ These rules are the contract; the tests follow them.
 | 6    | Multiple defaults for the same kind and bot are startup errors.                                                                                                                                                                   |
 | 7    | `/start@MyBot` matches `/start` when the mention is this bot's username; other mentions do not match.                                                                                                                             |
 | 8    | Text comparison is ordinal and case-sensitive by default; `IgnoreCase` is per route.                                                                                                                                              |
-| 9    | A message route chooses its text source — `Text` (default), `Caption`, or `TextOrCaption` — per route; Telegram never treats a caption as a command, so it is never a global setting.                                             |
+| 9    | Only the message text is matched; captions and other media fields are payload.                                                                                                                                                    |
 | 10   | A failed guard stops the update. It never falls through to another route, default or unfiltered list.                                                                                                                             |
 | 11   | Exactly one route runs per update. Fan-out is not supported; compose concerns inside the handler.                                                                                                                                 |
 | 12   | No match is logged at debug/info and optionally handed to a catch-all; it is never an exception.                                                                                                                                  |

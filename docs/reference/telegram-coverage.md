@@ -43,36 +43,36 @@ A feature can be Routed + Typed + Passthrough without a helper. That is intentio
 `UpdateKind` mirrors `Telegram.Bot.Types.Enums.UpdateType`. Attribute names are the convenience layer; every route can
 also be declared with `[UpdateHandler(UpdateKind.X)]`.
 
-|   # | `UpdateType`               | Telegram.Bot property / type                            | Convenience attribute        | Level                 | Notes                                            |
-| --: | -------------------------- | ------------------------------------------------------- | ---------------------------- | --------------------- | ------------------------------------------------ |
-|   1 | `Message`                  | `Message` / `Message`                                   | `[MessageCommand]`           | Routed, Typed, Helper | Templates with captures, default, caption source |
-|   2 | `EditedMessage`            | `EditedMessage` / `Message`                             | `[EditedMessageCommand]`     | Routed, Typed         | Same argument model                              |
-|   3 | `ChannelPost`              | `ChannelPost` / `Message`                               | `[ChannelPostCommand]`       | Routed, Typed         | Actor is the channel, not a user                 |
-|   4 | `EditedChannelPost`        | `EditedChannelPost` / `Message`                         | `[EditedChannelPostCommand]` | Routed, Typed         |                                                  |
-|   5 | `CallbackQuery`            | `CallbackQuery` / `CallbackQuery`                       | `[CallbackQuery]`            | Routed, Typed, Helper | Typed `[CallbackData]` or raw path               |
-|   6 | `InlineQuery`              | `InlineQuery` / `InlineQuery`                           | `[InlineQuery]`              | Routed, Typed, Helper | `AnswerInlineQuery` helper                       |
-|   7 | `ChosenInlineResult`       | `ChosenInlineResult` / `ChosenInlineResult`             | `[ChosenInlineResult]`       | Routed, Typed         |                                                  |
-|   8 | `ShippingQuery`            | `ShippingQuery` / `ShippingQuery`                       | `[ShippingQuery]`            | Routed, Typed, Helper | Answer success/failure                           |
-|   9 | `PreCheckoutQuery`         | `PreCheckoutQuery` / `PreCheckoutQuery`                 | `[PreCheckoutQuery]`         | Routed, Typed, Helper | Answer with/without error                        |
-|  10 | `Poll`                     | `Poll` / `Poll`                                         | `[Poll]`                     | Routed, Typed         | Poll state updates                               |
-|  11 | `PollAnswer`               | `PollAnswer` / `PollAnswer`                             | `[PollAnswer]`               | Routed, Typed         | Includes option persistent ids                   |
-|  12 | `ChatMember`               | `ChatMember` / `ChatMemberUpdated`                      | `[ChatMember]`               | Routed, Typed         | `ChatMemberUpdated`, not `ChatMember`            |
-|  13 | `MyChatMember`             | `MyChatMember` / `ChatMemberUpdated`                    | `[MyChatMember]`             | Routed, Typed         | Bot's own membership                             |
-|  14 | `ChatJoinRequest`          | `ChatJoinRequest` / `ChatJoinRequest`                   | `[ChatJoinRequest]`          | Routed, Typed, Helper | Approve/decline; 10.1 query answer               |
-|  15 | `BusinessConnection`       | `BusinessConnection` / `BusinessConnection`             | `[BusinessConnection]`       | Routed, Typed         | Connection enabled/disabled                      |
-|  16 | `BusinessMessage`          | `BusinessMessage` / `Message`                           | `[BusinessMessage]`          | Routed, Typed, Sample | Business account inbox                           |
-|  17 | `EditedBusinessMessage`    | `EditedBusinessMessage` / `Message`                     | `[EditedBusinessMessage]`    | Routed, Typed, Sample |                                                  |
-|  18 | `DeletedBusinessMessages`  | `DeletedBusinessMessages` / `BusinessMessagesDeleted`   | `[DeletedBusinessMessages]`  | Routed, Typed, Sample |                                                  |
-|  19 | `MessageReaction`          | `MessageReaction` / `MessageReactionUpdated`            | `[MessageReaction]`          | Routed, Typed         | Added/removed reactions                          |
-|  20 | `MessageReactionCount`     | `MessageReactionCount` / `MessageReactionCountUpdated`  | `[MessageReactionCount]`     | Routed, Typed         | Aggregate counts                                 |
-|  21 | `ChatBoost`                | `ChatBoost` / `ChatBoostUpdated`                        | `[ChatBoost]`                | Routed, Typed         |                                                  |
-|  22 | `RemovedChatBoost`         | `RemovedChatBoost` / `ChatBoostRemoved`                 | `[RemovedChatBoost]`         | Routed, Typed         |                                                  |
-|  23 | `PurchasedPaidMedia`       | `PurchasedPaidMedia` / `PaidMediaPurchased`             | `[PurchasedPaidMedia]`       | Routed, Typed         | Stars payment for paid media                     |
-|  24 | `GuestMessage`             | `GuestMessage` / `Message`                              | `[GuestMessage]`             | Routed, Typed, Sample | Guest mode (Bot API 10.0)                        |
-|  25 | `ManagedBot`               | `ManagedBot` / `ManagedBotUpdated`                      | `[ManagedBot]`               | Routed, Typed         | Managed bot created/token changed                |
-|  26 | `Subscription`             | `Subscription` / `BotSubscriptionUpdated`               | `[Subscription]`             | Routed, Typed         | User payment subscription changed                |
-|  27 | `StoppedMessageGeneration` | `StoppedMessageGeneration` / `MessageGenerationStopped` | `[StoppedMessageGeneration]` | Routed, Typed         | User stopped draft generation                    |
-|  28 | `Unknown`                  | no payload                                              | `[UpdateHandler]` catch-all  | Routed                | Logged; never throws                             |
+|   # | `UpdateType`               | Telegram.Bot property / type                            | Convenience attribute        | Level                 | Notes                                 |
+| --: | -------------------------- | ------------------------------------------------------- | ---------------------------- | --------------------- | ------------------------------------- |
+|   1 | `Message`                  | `Message` / `Message`                                   | `[MessageCommand]`           | Routed, Typed, Helper | Templates with captures, default      |
+|   2 | `EditedMessage`            | `EditedMessage` / `Message`                             | `[EditedMessageCommand]`     | Routed, Typed         | Same argument model                   |
+|   3 | `ChannelPost`              | `ChannelPost` / `Message`                               | `[ChannelPostCommand]`       | Routed, Typed         | Actor is the channel, not a user      |
+|   4 | `EditedChannelPost`        | `EditedChannelPost` / `Message`                         | `[EditedChannelPostCommand]` | Routed, Typed         |                                       |
+|   5 | `CallbackQuery`            | `CallbackQuery` / `CallbackQuery`                       | `[CallbackQuery]`            | Routed, Typed, Helper | Typed `[CallbackData]` or raw path    |
+|   6 | `InlineQuery`              | `InlineQuery` / `InlineQuery`                           | `[InlineQuery]`              | Routed, Typed, Helper | `AnswerInlineQuery` helper            |
+|   7 | `ChosenInlineResult`       | `ChosenInlineResult` / `ChosenInlineResult`             | `[ChosenInlineResult]`       | Routed, Typed         |                                       |
+|   8 | `ShippingQuery`            | `ShippingQuery` / `ShippingQuery`                       | `[ShippingQuery]`            | Routed, Typed, Helper | Answer success/failure                |
+|   9 | `PreCheckoutQuery`         | `PreCheckoutQuery` / `PreCheckoutQuery`                 | `[PreCheckoutQuery]`         | Routed, Typed, Helper | Answer with/without error             |
+|  10 | `Poll`                     | `Poll` / `Poll`                                         | `[Poll]`                     | Routed, Typed         | Poll state updates                    |
+|  11 | `PollAnswer`               | `PollAnswer` / `PollAnswer`                             | `[PollAnswer]`               | Routed, Typed         | Includes option persistent ids        |
+|  12 | `ChatMember`               | `ChatMember` / `ChatMemberUpdated`                      | `[ChatMember]`               | Routed, Typed         | `ChatMemberUpdated`, not `ChatMember` |
+|  13 | `MyChatMember`             | `MyChatMember` / `ChatMemberUpdated`                    | `[MyChatMember]`             | Routed, Typed         | Bot's own membership                  |
+|  14 | `ChatJoinRequest`          | `ChatJoinRequest` / `ChatJoinRequest`                   | `[ChatJoinRequest]`          | Routed, Typed, Helper | Approve/decline; 10.1 query answer    |
+|  15 | `BusinessConnection`       | `BusinessConnection` / `BusinessConnection`             | `[BusinessConnection]`       | Routed, Typed         | Connection enabled/disabled           |
+|  16 | `BusinessMessage`          | `BusinessMessage` / `Message`                           | `[BusinessMessage]`          | Routed, Typed, Sample | Business account inbox                |
+|  17 | `EditedBusinessMessage`    | `EditedBusinessMessage` / `Message`                     | `[EditedBusinessMessage]`    | Routed, Typed, Sample |                                       |
+|  18 | `DeletedBusinessMessages`  | `DeletedBusinessMessages` / `BusinessMessagesDeleted`   | `[DeletedBusinessMessages]`  | Routed, Typed, Sample |                                       |
+|  19 | `MessageReaction`          | `MessageReaction` / `MessageReactionUpdated`            | `[MessageReaction]`          | Routed, Typed         | Added/removed reactions               |
+|  20 | `MessageReactionCount`     | `MessageReactionCount` / `MessageReactionCountUpdated`  | `[MessageReactionCount]`     | Routed, Typed         | Aggregate counts                      |
+|  21 | `ChatBoost`                | `ChatBoost` / `ChatBoostUpdated`                        | `[ChatBoost]`                | Routed, Typed         |                                       |
+|  22 | `RemovedChatBoost`         | `RemovedChatBoost` / `ChatBoostRemoved`                 | `[RemovedChatBoost]`         | Routed, Typed         |                                       |
+|  23 | `PurchasedPaidMedia`       | `PurchasedPaidMedia` / `PaidMediaPurchased`             | `[PurchasedPaidMedia]`       | Routed, Typed         | Stars payment for paid media          |
+|  24 | `GuestMessage`             | `GuestMessage` / `Message`                              | `[GuestMessage]`             | Routed, Typed, Sample | Guest mode (Bot API 10.0)             |
+|  25 | `ManagedBot`               | `ManagedBot` / `ManagedBotUpdated`                      | `[ManagedBot]`               | Routed, Typed         | Managed bot created/token changed     |
+|  26 | `Subscription`             | `Subscription` / `BotSubscriptionUpdated`               | `[Subscription]`             | Routed, Typed         | User payment subscription changed     |
+|  27 | `StoppedMessageGeneration` | `StoppedMessageGeneration` / `MessageGenerationStopped` | `[StoppedMessageGeneration]` | Routed, Typed         | User stopped draft generation         |
+|  28 | `Unknown`                  | no payload                                              | `[UpdateHandler]` catch-all  | Routed                | Logged; never throws                  |
 
 ### Update-kind rules
 

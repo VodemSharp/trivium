@@ -18,7 +18,7 @@ public sealed class InlineQueryRoute : TemplateRoute
     /// </param>
     /// <exception cref="TriviumRoutingException">The template is not a valid inline-query template.</exception>
     public InlineQueryRoute(string text, bool ignoreCase = false)
-        : base(text, ignoreCase, colonSeparated: false)
+        : base(text, ignoreCase, isColonSeparated: false)
     {
     }
 

@@ -227,9 +227,9 @@ layer, no authorization.
 - [x] Route shapes are separate types: `TemplateRoute` matches text and its leaves — `MessageRoute`,
       `CallbackQueryRoute`, `InlineQueryRoute` — fix the kind, the separator and the options that kind supports;
       `DefaultRoute` answers a kind when no template matches; `FallbackRoute` is the single catch-all. The table holds
-      `Route`. `MessageRoute` covers all seven message kinds because they differ in nothing the route needs, and it is
-      the only shape that can express `TextSource`. Combinations that used to be runtime errors — a fallback with text,
-      a caption source on a callback route, `IgnoreCase` without text — are no longer expressible.
+      `Route`. `MessageRoute` covers all seven message kinds because they differ in nothing the route needs.
+      Combinations that used to be runtime errors — a fallback with text and `IgnoreCase` without text — are no longer
+      expressible.
 - [x] Templates are segment lists: whitespace-separated for message and inline routes, `:`-separated for callback
       routes. A segment is either literal text or one `{name}` capture, and a capture must occupy a whole segment, so
       `menu:{section}:{action}` and `/move {direction} {steps}` work while `item-{id}` is rejected. The parser also
@@ -251,8 +251,7 @@ layer, no authorization.
 - [x] Case sensitivity configurable per route; default ordinal case-sensitive.
 - [x] Segment comparison is whole-segment, so `/start` does not match `/startle` or `/start.`; the argument tail is
       trimmed.
-- [x] A message route chooses its text source: `Text` (default), `Caption`, or `TextOrCaption`. Telegram never treats a
-      caption as a command, so this is per route, never global.
+- [x] A message route matches only the message text; a caption is payload, not routing input.
 - [x] Startup conflict detection: two routes for the same kind that can match the same text with equal specificity are
       rejected, which covers duplicate templates, templates that differ only in capture names, and overlapping shapes. A
       second default for a kind and a second fallback are rejected too.
@@ -297,8 +296,8 @@ logging handler.
 The immutable table the generator emits into and tests populate. It is data, not an authoring API; routes are authored
 with attributes in M2.
 
-- [ ] Public `TriviumRouteTable` and route descriptor types: exact-match dictionary, sorted prefix array, callback
-      dictionary, defaults, per-bot scopes.
+- [x] Public `TriviumRouteTable` and route descriptor types: exact-match dictionary, sorted prefix array, callback
+      dictionary and defaults; per-bot scopes arrive with the multi-bot registry in M3.
 - [x] Descriptors carry route metadata: name, description, order and tags (for docs/command catalog); a route bot
       scope arrives with the multi-bot registry in M3.
 - [x] Construction is deterministic (stable ordering) and validates on build; no mutation after build.
@@ -308,8 +307,8 @@ with attributes in M2.
 
 #### 1.6 Tests
 
-- [x] Table-driven routing tests: exact, prefix, longest-prefix, boundary, case, mention, caption, default, no match,
-      duplicate, ambiguous.
+- [x] Table-driven routing tests: exact, prefix, longest-prefix, boundary, case, mention, default, no match, duplicate,
+      ambiguous.
 - [x] Dispatch tests: one route, zero routes, multiple matches rejected at startup, cancellation, exception, guard
       denial, middleware ordering.
 - [x] Actor resolution matrix covering every update kind.
@@ -363,7 +362,7 @@ catalog and callback-data codecs, with build-time diagnostics for every routing 
       `[PurchasedPaidMedia]`, `[GuestMessage]`, `[ManagedBot]`, `[Subscription]`,
       `[StoppedMessageGeneration]`, and `[UpdateHandler]` (catch-all when no kind is specified; with a kind it targets
       that update).
-- [ ] Route metadata: `Text`, `Description`, `Order`, `Bot`, `IgnoreCase`, `AllowCaption`, `Hidden`.
+- [ ] Route metadata: `Text`, `Description`, `Order`, `Bot`, `IgnoreCase`, `Hidden`.
 - [ ] `[CommandGroup("admin")]` for class-level composition (prefix/metadata; not a runtime group object).
 - [ ] `[Bot("main")]` for per-bot route scoping; absence means all bots.
 - [ ] `[CallbackData]` for partial records/classes.
