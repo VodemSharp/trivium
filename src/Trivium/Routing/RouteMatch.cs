@@ -10,12 +10,20 @@ public sealed class RouteMatch
     /// </param>
     /// <param name="parameters">The values the template captured, addressable by name.</param>
     /// <param name="quality">Which precedence step produced the match.</param>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="route"/>, <paramref name="arguments"/> or <paramref name="parameters"/> is
+    /// <see langword="null"/>.
+    /// </exception>
     public RouteMatch(
         Route route,
         CommandArguments arguments,
         RouteParameters parameters,
         RouteMatchQuality quality)
     {
+        ArgumentNullException.ThrowIfNull(route);
+        ArgumentNullException.ThrowIfNull(arguments);
+        ArgumentNullException.ThrowIfNull(parameters);
+
         Route = route;
         Arguments = arguments;
         Parameters = parameters;

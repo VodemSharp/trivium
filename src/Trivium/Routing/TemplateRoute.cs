@@ -10,6 +10,8 @@ public abstract class TemplateRoute : Route
 
     private protected TemplateRoute(string text, bool ignoreCase, bool isColonSeparated)
     {
+        ArgumentNullException.ThrowIfNull(text);
+
         _pattern = RoutePattern.Create(text, ignoreCase, isColonSeparated);
     }
 

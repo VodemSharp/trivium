@@ -327,7 +327,7 @@ with attributes in M2.
 - [ ] 100% of documented routing rules have a passing test, including the old library's failure cases:
       multiple matches, prefix ambiguity, default fallback, guard bypass.
 - [x] No reflection in `Trivium` dispatch (IL scan test, `ReflectionScanTests`).
-- [ ] Public API review: names, nullability, `ValueTask` vs `Task`, cancellation tokens.
+- [x] Public API review: names, nullability, `ValueTask` vs `Task`, cancellation tokens.
 - [ ] No unexplained allocations in the no-match path.
 
 ### Risks / watchouts

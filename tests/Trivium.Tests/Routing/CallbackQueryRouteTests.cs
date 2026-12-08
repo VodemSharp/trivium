@@ -69,4 +69,14 @@ public sealed class CallbackQueryRouteTests
         // Assert
         Assert.Contains("at least one literal segment", exception.Message);
     }
+
+    [Fact]
+    public void CallbackQueryRoute_WhenTemplateIsNull_Throws()
+    {
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(() => new CallbackQueryRoute(null!));
+
+        // Assert
+        Assert.Equal("text", exception.ParamName);
+    }
 }
