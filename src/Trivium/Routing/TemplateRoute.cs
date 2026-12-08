@@ -8,9 +8,9 @@ public abstract class TemplateRoute : Route
 {
     private readonly RoutePattern _pattern;
 
-    private protected TemplateRoute(string text, bool ignoreCase, bool colonSeparated)
+    private protected TemplateRoute(string text, bool ignoreCase, bool isColonSeparated)
     {
-        _pattern = RoutePattern.Create(text, ignoreCase, colonSeparated);
+        _pattern = RoutePattern.Create(text, ignoreCase, isColonSeparated);
     }
 
     /// <summary>Gets the authored template.</summary>

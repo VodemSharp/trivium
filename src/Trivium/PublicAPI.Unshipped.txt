@@ -110,8 +110,7 @@ Trivium.Routing.InlineQueryRoute
 Trivium.Routing.InlineQueryRoute.InlineQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.MessageRoute
 Trivium.Routing.MessageRoute.Kind.get -> Trivium.Updates.UpdateKind
-Trivium.Routing.MessageRoute.MessageRoute(Trivium.Updates.UpdateKind kind, string! text, bool ignoreCase = false, Trivium.Routing.RouteTextSource textSource = Trivium.Routing.RouteTextSource.Text) -> void
-Trivium.Routing.MessageRoute.TextSource.get -> Trivium.Routing.RouteTextSource
+Trivium.Routing.MessageRoute.MessageRoute(Trivium.Updates.UpdateKind kind, string! text, bool ignoreCase = false) -> void
 Trivium.Routing.Route
 Trivium.Routing.Route.Description.get -> string?
 Trivium.Routing.Route.Description.init -> void
@@ -134,16 +133,12 @@ Trivium.Routing.RouteMatchQuality.Exact = 0 -> Trivium.Routing.RouteMatchQuality
 Trivium.Routing.RouteMatchQuality.Fallback = 3 -> Trivium.Routing.RouteMatchQuality
 Trivium.Routing.RouteMatchQuality.Prefix = 1 -> Trivium.Routing.RouteMatchQuality
 Trivium.Routing.RouteMatcher
-Trivium.Routing.RouteMatcher.Match(Trivium.Updates.UpdateKind kind, string? text, string? caption = null) -> Trivium.Routing.RouteMatch?
+Trivium.Routing.RouteMatcher.Match(Trivium.Updates.UpdateKind kind, string? text) -> Trivium.Routing.RouteMatch?
 Trivium.Routing.RouteMatcher.RouteMatcher(Trivium.Routing.TriviumRouteTable! table, string? botUsername = null) -> void
 Trivium.Routing.RouteParameters
 Trivium.Routing.RouteParameters.Count.get -> int
 Trivium.Routing.RouteParameters.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Routing.RouteParameters.TryGet(string! name, out string! value) -> bool
-Trivium.Routing.RouteTextSource
-Trivium.Routing.RouteTextSource.Caption = 1 -> Trivium.Routing.RouteTextSource
-Trivium.Routing.RouteTextSource.Text = 0 -> Trivium.Routing.RouteTextSource
-Trivium.Routing.RouteTextSource.TextOrCaption = 2 -> Trivium.Routing.RouteTextSource
 Trivium.Routing.TemplateRoute
 Trivium.Routing.TemplateRoute.IgnoreCase.get -> bool
 Trivium.Routing.TemplateRoute.Parameters.get -> System.Collections.Generic.IReadOnlyList<string!>!

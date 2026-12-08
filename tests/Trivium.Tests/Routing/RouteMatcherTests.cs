@@ -41,6 +41,38 @@ public sealed class RouteMatcherTests
     }
 
     [Fact]
+    public void Match_WhenTheInputHasExtraWhitespace_IsExact()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var matcher = CreateMatcher(route);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "  /start\t");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(route, match.Route);
+        Assert.Equal(RouteMatchQuality.Exact, match.Quality);
+    }
+
+    [Fact]
+    public void Match_WhenTheInputHasExtraWhitespaceAroundArguments_IsPrefix()
+    {
+        // Arrange
+        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "/start"));
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, " \t/start   now  ");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Equal(RouteMatchQuality.Prefix, match.Quality);
+        Assert.Equal("now", match.Arguments.Raw);
+        Assert.Equal(1, match.Arguments.Count);
+    }
+
+    [Fact]
     public void Match_WhenTheTextContinuesTheSegment_DoesNotMatch()
     {
         // Arrange
@@ -288,47 +320,6 @@ public sealed class RouteMatcherTests
 
         // Act
         var match = matcher.Match(UpdateKind.Message, "/start@TestBot");
-
-        // Assert
-        Assert.Null(match);
-    }
-
-    [Fact]
-    public void Match_WhenTheTextSourceIsTextOrCaption_UsesTheCaptionWhenTextIsMissing()
-    {
-        // Arrange
-        var route = new MessageRoute(UpdateKind.Message, "/start now", textSource: RouteTextSource.TextOrCaption);
-        var matcher = CreateMatcher(route);
-
-        // Act
-        var match = matcher.Match(UpdateKind.Message, text: null, caption: "/start now");
-
-        // Assert
-        Assert.NotNull(match);
-        Assert.Equal(RouteMatchQuality.Exact, match.Quality);
-    }
-
-    [Fact]
-    public void Match_WhenTheTextSourceIsText_IgnoresTheCaption()
-    {
-        // Arrange
-        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "menu"));
-
-        // Act
-        var match = matcher.Match(UpdateKind.Message, text: null, caption: "menu");
-
-        // Assert
-        Assert.Null(match);
-    }
-
-    [Fact]
-    public void Match_WhenTheTextSourceIsCaption_MatchesOnlyTheCaption()
-    {
-        // Arrange
-        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "menu", textSource: RouteTextSource.Caption));
-
-        // Act
-        var match = matcher.Match(UpdateKind.Message, text: "menu", caption: "other");
 
         // Assert
         Assert.Null(match);

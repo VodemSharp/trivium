@@ -121,8 +121,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         }
 
         var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
-        var content = UpdateText.From(envelope);
-        var match = _matcher.Match(envelope.Kind, content.Text, content.Caption);
+        var text = UpdateResolver.ResolveText(update, envelope.Kind);
+        var match = _matcher.Match(envelope.Kind, text);
 
         if (match is null)
         {

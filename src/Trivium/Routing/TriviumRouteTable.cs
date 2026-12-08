@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
@@ -13,10 +14,13 @@ namespace Trivium.Routing;
 public sealed class TriviumRouteTable
 {
     private readonly Dictionary<UpdateKind, DefaultRoute> _defaults;
+    private readonly Dictionary<UpdateKind, TemplateRoute[]> _templatesByKind;
+    private readonly Dictionary<int, TemplateRoute[]> _callbacksBySegmentCount;
+    private readonly Dictionary<UpdateKind, Dictionary<string, TemplateRoute>> _exactOrdinal;
+    private readonly Dictionary<UpdateKind, Dictionary<string, TemplateRoute>> _exactIgnoreCase;
 
     private TriviumRouteTable(Route[] routes)
     {
-        Snapshot = routes;
         Routes = new ReadOnlyCollection<Route>(routes);
 
         var defaults = new Dictionary<UpdateKind, DefaultRoute>();
@@ -61,12 +65,52 @@ public sealed class TriviumRouteTable
         _defaults = defaults;
 
         RejectOverlaps(routes);
+
+        var templates = routes.OfType<TemplateRoute>().ToArray();
+
+        _templatesByKind = templates
+            .GroupBy(static route => route.RouteKind!.Value)
+            .ToDictionary(
+                static group => group.Key,
+                static group => RankByPrecedence(group));
+
+        _callbacksBySegmentCount = templates
+            .Where(static route => route.Pattern.IsColonSeparated)
+            .GroupBy(static route => route.Pattern.Segments.Length)
+            .ToDictionary(
+                static group => group.Key,
+                static group => RankByPrecedence(group));
+
+        var exactOrdinal = new Dictionary<UpdateKind, Dictionary<string, TemplateRoute>>();
+        var exactIgnoreCase = new Dictionary<UpdateKind, Dictionary<string, TemplateRoute>>();
+
+        foreach (var route in templates)
+        {
+            if (route.Pattern.Parameters.Length != 0)
+            {
+                continue;
+            }
+
+            var kind = route.RouteKind!.Value;
+            var target = route.Pattern.IgnoreCase ? exactIgnoreCase : exactOrdinal;
+
+            if (!target.TryGetValue(kind, out var routesByText))
+            {
+                routesByText = new Dictionary<string, TemplateRoute>(
+                    route.Pattern.IgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+                target[kind] = routesByText;
+            }
+
+            routesByText[CreateCanonicalText(route.Pattern)] = route;
+        }
+
+        _exactOrdinal = exactOrdinal;
+        _exactIgnoreCase = exactIgnoreCase;
     }
 
     /// <summary>Gets the routes in declaration order, with their assigned identifiers.</summary>
     public IReadOnlyList<Route> Routes { get; }
-
-    internal Route[] Snapshot { get; }
 
     internal FallbackRoute? Fallback { get; }
 
@@ -95,9 +139,36 @@ public sealed class TriviumRouteTable
         return new TriviumRouteTable(ordered);
     }
 
-    internal DefaultRoute? FindDefault(UpdateKind kind)
+    internal bool TryFindDefault(UpdateKind kind, [MaybeNullWhen(false)] out DefaultRoute route)
     {
-        return _defaults.GetValueOrDefault(kind);
+        return _defaults.TryGetValue(kind, out route);
+    }
+
+    internal IReadOnlyList<TemplateRoute> FindTemplates(UpdateKind kind)
+    {
+        return _templatesByKind.TryGetValue(kind, out var routes) ? routes : [];
+    }
+
+    internal IReadOnlyList<TemplateRoute> FindCallbackTemplates(int segmentCount)
+    {
+        return _callbacksBySegmentCount.TryGetValue(segmentCount, out var routes) ? routes : [];
+    }
+
+    internal bool TryFindExact(UpdateKind kind, string source, [MaybeNullWhen(false)] out TemplateRoute route)
+    {
+        if (_exactOrdinal.TryGetValue(kind, out var ordinal) && ordinal.TryGetValue(source, out route))
+        {
+            return true;
+        }
+
+        if (_exactIgnoreCase.TryGetValue(kind, out var insensitive) && insensitive.TryGetValue(source, out route))
+        {
+            return true;
+        }
+
+        route = null;
+
+        return false;
     }
 
     private static void RejectOverlaps(Route[] routes)
@@ -108,7 +179,7 @@ public sealed class TriviumRouteTable
             {
                 if (routes[left] is not TemplateRoute leftRoute
                     || routes[right] is not TemplateRoute rightRoute
-                    || !Overlap(leftRoute, rightRoute))
+                    || !Overlaps(leftRoute, rightRoute))
                 {
                     continue;
                 }
@@ -127,7 +198,23 @@ public sealed class TriviumRouteTable
         return route.Name is { Length: > 0 } name ? $"Route '{name}'" : $"Route {route.Id.Value}";
     }
 
-    private static bool Overlap(TemplateRoute left, TemplateRoute right)
+    private static TemplateRoute[] RankByPrecedence(IEnumerable<TemplateRoute> routes)
+    {
+        return [.. routes
+            .OrderByDescending(static route => route.Pattern.LiteralSegments)
+            .ThenByDescending(static route => route.Pattern.LiteralCharacters)
+            .ThenByDescending(static route => route.Pattern.Segments.Length)
+            .ThenBy(static route => route.Id.Value)];
+    }
+
+    private static string CreateCanonicalText(RoutePattern pattern)
+    {
+        return string.Join(
+            pattern.IsColonSeparated ? ":" : " ",
+            pattern.Segments.Select(static segment => segment.Literal));
+    }
+
+    private static bool Overlaps(TemplateRoute left, TemplateRoute right)
     {
         if (left.RouteKind != right.RouteKind)
         {

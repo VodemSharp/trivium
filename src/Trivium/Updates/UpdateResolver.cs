@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Telegram.Bot.Types;
 using Trivium.Exceptions;
@@ -56,9 +57,27 @@ internal static class UpdateResolver
         return new UpdateId(update.Id);
     }
 
-    internal static Message? FindMessage(Update update, UpdateKind kind)
+    internal static string? ResolveText(Update update, UpdateKind kind)
     {
-        return kind switch
+        if (!kind.IsMessageKind())
+        {
+            return kind switch
+            {
+                UpdateKind.CallbackQuery => update.CallbackQuery?.Data,
+                UpdateKind.InlineQuery => update.InlineQuery?.Query,
+                _ => null
+            };
+        }
+
+        return TryFindMessage(update, kind, out var message) ? message.Text : null;
+    }
+
+    internal static bool TryFindMessage(
+        Update update,
+        UpdateKind kind,
+        [MaybeNullWhen(false)] out Message message)
+    {
+        message = kind switch
         {
             UpdateKind.Message => update.Message,
             UpdateKind.EditedMessage => update.EditedMessage,
@@ -70,11 +89,15 @@ internal static class UpdateResolver
             UpdateKind.CallbackQuery => update.CallbackQuery?.Message,
             _ => null
         };
+
+        return message is not null;
     }
 
     private static Message ResolveMessagePayload(Update update, UpdateKind kind)
     {
-        return FindMessage(update, kind) ?? throw CreateMissingPayloadException(update, kind);
+        return TryFindMessage(update, kind, out var message)
+            ? message
+            : throw CreateMissingPayloadException(update, kind);
     }
 
     private static UpdateResolution ResolveMessage(Update update, UpdateKind kind)
