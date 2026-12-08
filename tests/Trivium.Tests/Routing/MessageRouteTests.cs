@@ -100,4 +100,15 @@ public sealed class MessageRouteTests
         // Assert
         Assert.Contains("does not occupy a whole segment", exception.Message);
     }
+
+    [Fact]
+    public void MessageRoute_WhenTemplateIsNull_Throws()
+    {
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(
+            () => new MessageRoute(UpdateKind.Message, null!));
+
+        // Assert
+        Assert.Equal("text", exception.ParamName);
+    }
 }

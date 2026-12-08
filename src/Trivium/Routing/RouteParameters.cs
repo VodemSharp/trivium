@@ -30,8 +30,11 @@ public sealed class RouteParameters
     /// <param name="name">The name written in the route template.</param>
     /// <param name="value">The captured text when the method returns <see langword="true"/>.</param>
     /// <returns><see langword="true"/> when the route captured a value under that name.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="name"/> is <see langword="null"/>.</exception>
     public bool TryGet(string name, out string value)
     {
+        ArgumentNullException.ThrowIfNull(name);
+
         var index = Array.IndexOf(_names, name);
 
         value = index < 0 ? string.Empty : _values[index];

@@ -18,6 +18,7 @@ public sealed class MessageRoute : TemplateRoute
     /// <param name="ignoreCase">
     /// Whether text matching uses ordinal case-insensitive comparison. The default is ordinal case-sensitive.
     /// </param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="TriviumRoutingException">The arguments cannot describe a message route.</exception>
     public MessageRoute(UpdateKind kind, string text, bool ignoreCase = false)
         : base(text, ignoreCase, isColonSeparated: false)

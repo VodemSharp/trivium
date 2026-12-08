@@ -16,6 +16,7 @@ public sealed class CallbackQueryRoute : TemplateRoute
     /// <param name="ignoreCase">
     /// Whether text matching uses ordinal case-insensitive comparison. The default is ordinal case-sensitive.
     /// </param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="TriviumRoutingException">The template is not a valid callback-query template.</exception>
     public CallbackQueryRoute(string text, bool ignoreCase = false)
         : base(text, ignoreCase, isColonSeparated: true)
