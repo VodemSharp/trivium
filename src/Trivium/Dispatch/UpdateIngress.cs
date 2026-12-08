@@ -1,4 +1,5 @@
 using Telegram.Bot.Types;
+using Trivium.Exceptions;
 using Trivium.Identifiers;
 
 namespace Trivium.Dispatch;
@@ -11,9 +12,15 @@ public sealed class UpdateIngress : IUpdateIngress
     /// <summary>Initializes the pipeline with the filters in run order.</summary>
     /// <param name="filters">The filters, run in the given order.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="filters"/> is <see langword="null"/>.</exception>
+    /// <exception cref="TriviumConfigurationException">Thrown when a filter is <see langword="null"/>.</exception>
     public UpdateIngress(IReadOnlyList<IUpdateIngressFilter> filters)
     {
         ArgumentNullException.ThrowIfNull(filters);
+
+        if (filters.Contains(null!))
+        {
+            throw new TriviumConfigurationException("An ingress filter cannot be null.");
+        }
 
         _filters = [.. filters];
     }

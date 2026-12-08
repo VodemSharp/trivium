@@ -15,10 +15,20 @@ public sealed class TriviumHandlerInvoker : IHandlerInvoker
     /// <summary>Initializes the invoker with one delegate per route.</summary>
     /// <param name="handlers">The delegates, keyed by the route they serve.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="handlers"/> is <see langword="null"/>.</exception>
+    /// <exception cref="TriviumConfigurationException">Thrown when a handler is <see langword="null"/>.</exception>
     public TriviumHandlerInvoker(
         IReadOnlyDictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>> handlers)
     {
         ArgumentNullException.ThrowIfNull(handlers);
+
+        foreach (var pair in handlers)
+        {
+            if (pair.Value is null)
+            {
+                throw new TriviumConfigurationException(
+                    string.Create(CultureInfo.InvariantCulture, $"Route {pair.Key.Value} has a null handler."));
+            }
+        }
 
         _handlers = handlers.ToDictionary(pair => pair.Key, pair => pair.Value);
     }
