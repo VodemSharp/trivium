@@ -1,5 +1,6 @@
 using Telegram.Bot.Types;
 using Trivium.Dispatch;
+using Trivium.Exceptions;
 using Trivium.Identifiers;
 using Trivium.Testing;
 
@@ -147,6 +148,16 @@ public sealed class UpdateIngressTests
 
         // Assert
         Assert.Equal("filters", exception.ParamName);
+    }
+
+    [Fact]
+    public void UpdateIngress_WhenAFilterIsNull_Throws()
+    {
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() => new UpdateIngress([null!]));
+
+        // Assert
+        Assert.Contains("filter cannot be null", exception.Message);
     }
 
     private sealed class DelegateIngressFilter(Func<BotId, Update, CancellationToken, IngressOutcome> filter)

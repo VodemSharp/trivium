@@ -459,6 +459,22 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public void TriviumHandlerInvoker_WhenAHandlerIsNull_Throws()
+    {
+        // Arrange
+        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+        {
+            [new RouteId(0)] = null!
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() => new TriviumHandlerInvoker(handlers));
+
+        // Assert
+        Assert.Contains("null handler", exception.Message);
+    }
+
+    [Fact]
     public async Task DispatchAsync_RoutesACallbackQueryByItsData()
     {
         // Arrange
@@ -780,6 +796,38 @@ public sealed class TriviumDispatcherTests
 
         // Assert
         Assert.Contains("has no client", exception.Message);
+    }
+
+    [Fact]
+    public void TriviumDispatcher_WhenAGuardIsNull_Throws()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            () => CreateDispatcher(table, invoker, guards: [null!]));
+
+        // Assert
+        Assert.Contains("guard cannot be null", exception.Message);
+    }
+
+    [Fact]
+    public void TriviumDispatcher_WhenAMiddlewareIsNull_Throws()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            () => CreateDispatcher(table, invoker, middleware: [null!]));
+
+        // Assert
+        Assert.Contains("middleware cannot be null", exception.Message);
     }
 
     private static TriviumDispatcher CreateDispatcher(

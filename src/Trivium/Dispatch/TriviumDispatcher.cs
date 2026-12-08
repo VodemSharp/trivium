@@ -45,7 +45,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     /// <param name="timeProvider">The clock used to stamp the envelope; defaults to <see cref="TimeProvider.System"/>.</param>
     /// <exception cref="ArgumentNullException">Thrown when a required argument is <see langword="null"/>.</exception>
     /// <exception cref="TriviumConfigurationException">
-    /// Thrown when no bot is registered or a route has no handler.
+    /// Thrown when no bot is registered, a bot has no client, a route has no handler, or a guard or middleware is
+    /// <see langword="null"/>.
     /// </exception>
     public TriviumDispatcher(
         TriviumRouteTable table,
@@ -65,6 +66,16 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         ArgumentNullException.ThrowIfNull(scopeFactory);
         ArgumentNullException.ThrowIfNull(guards);
         ArgumentNullException.ThrowIfNull(middleware);
+
+        if (guards.Contains(null!))
+        {
+            throw new TriviumConfigurationException("A guard cannot be null.");
+        }
+
+        if (middleware.Contains(null!))
+        {
+            throw new TriviumConfigurationException("A middleware cannot be null.");
+        }
 
         if (bots.Count == 0)
         {
