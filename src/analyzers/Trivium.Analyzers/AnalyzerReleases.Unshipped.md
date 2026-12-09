@@ -10,3 +10,4 @@
  TRIVSTYLE0003 | Formatting | Warning | Put an object initializer on its own line
  TRIVSTYLE0004 | Formatting | Warning | Add a blank line after a multi-line statement
  TRIVSTYLE0005 | Usage    | Warning  | Assign awaited calls in conditions to a local instead of inlining them
+ TRIVSTYLE0006 | Usage    | Warning  | Assign call and creation results to a local before accessing them

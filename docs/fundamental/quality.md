@@ -132,8 +132,9 @@ as part of its build. Consumer-facing diagnostics — `TRIVIUM0001`–`TRIVIUM00
 | `TRIVSTYLE0003` | Object initializer on its own line        |
 | `TRIVSTYLE0004` | Blank line after a multi-line statement   |
 | `TRIVSTYLE0005` | Hoist awaited calls out of conditions     |
+| `TRIVSTYLE0006` | Hoist access on a call or creation result |
 
-Each analyzer rule is either `none` or `warning`; these five are on, so a violation fails the build. A new rule joins
+Each analyzer rule is either `none` or `warning`; these six are on, so a violation fails the build. A new rule joins
 the family together with its fixes.
 
 ## C# style conventions

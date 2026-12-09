@@ -436,7 +436,7 @@ public sealed class AdminCommands
 | `TRIVIUM0014` | Error    | Handler method is generic                                                                 |
 | `TRIVIUM0015` | Error    | Invalid route template                                                                    |
 
-House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
+House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 [in-house analyzers](../fundamental/quality.md#In-house%20analyzers) and in the
 [diagnostics reference](../reference/diagnostics.md).
 
