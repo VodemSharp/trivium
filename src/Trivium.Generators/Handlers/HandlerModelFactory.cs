@@ -6,6 +6,11 @@ namespace Trivium.Generators.Handlers;
 /// <summary>Builds the model the shape validator looks at, without retaining any Roslyn symbol.</summary>
 internal static class HandlerModelFactory
 {
+    internal const string DescriptionName = "Description";
+    internal const string OrderName = "Order";
+    internal const string IgnoreCaseName = "IgnoreCase";
+    internal const string HiddenName = "Hidden";
+
     internal static HandlerDeclaration? Create(GeneratorSyntaxContext context, CancellationToken ct)
     {
         if (context.SemanticModel.GetDeclaredSymbol(context.Node, ct) is not IMethodSymbol method)
@@ -64,10 +69,66 @@ internal static class HandlerModelFactory
                 ? reference.GetSyntax(ct).GetLocation()
                 : method.Locations[0];
 
-            builder.Add(new RouteDeclaration(kind, location));
+            var metadata = ReadMetadata(attribute);
+
+            builder.Add(new RouteDeclaration(kind, metadata, location));
         }
 
         return new EquatableArray<RouteDeclaration>(builder.ToImmutable());
+    }
+
+    private static RouteMetadata ReadMetadata(AttributeData attribute)
+    {
+        string? text = null;
+
+        foreach (var argument in attribute.ConstructorArguments)
+        {
+            if (argument.Value is not string value)
+            {
+                continue;
+            }
+
+            text = value;
+
+            break;
+        }
+
+        string? description = null;
+        var order = 0;
+        var ignoreCase = false;
+        var hidden = false;
+
+        foreach (var argument in attribute.NamedArguments)
+        {
+            switch (argument.Key)
+            {
+                case DescriptionName:
+                {
+                    description = argument.Value.Value as string;
+                    break;
+                }
+
+                case OrderName:
+                {
+                    order = argument.Value.Value is int orderValue ? orderValue : 0;
+                    break;
+                }
+
+                case IgnoreCaseName:
+                {
+                    ignoreCase = argument.Value.Value is true;
+                    break;
+                }
+
+                case HiddenName:
+                {
+                    hidden = argument.Value.Value is true;
+                    break;
+                }
+            }
+        }
+
+        return new RouteMetadata(text, description, order, ignoreCase, hidden);
     }
 
     private static bool TryGetKind(string attributeName, out UpdateKind kind)

@@ -252,14 +252,18 @@ fluent — `AddBot`, `UsePolling` and `AddGroup(...).UseMiddleware<T>()` are bui
 
 ### Route table contract
 
-The generator emits a `TriviumRouteTable` into the consuming assembly, and the application registers it once:
+The generator emits a `Trivium.Generated.TriviumRouteTableProvider` into the consuming assembly; its `Create()`
+builds the runtime table from the declared routes, and the application registers the provider once:
 
 ```csharp
-builder.Services.AddTrivium<TriviumRouteTable>(trivium =>
+builder.Services.AddTrivium<Trivium.Generated.TriviumRouteTableProvider>(trivium =>
 {
     trivium.AddBot("main", bot => bot.UsePolling());
 });
 ```
+
+The provider is emitted only when the compilation references the kernel, so a project that shares the generator package
+without the framework stays clean.
 
 The table and its route descriptors are public because generated code lives in the user's assembly. A descriptor is
 one of three shapes: a `TemplateRoute` that matches text — `MessageRoute`, `CallbackQueryRoute` and `InlineQueryRoute`
@@ -317,15 +321,15 @@ There is no partial-class hook for hand-written registrations: the attribute set
 
 ### Outputs
 
-| Generated file                       | Contents                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------- |
-| `TriviumRouteTable.g.cs`             | Immutable route table per bot, exact dictionaries, sorted prefixes, defaults |
-| `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                  |
-| `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                       |
-| `TriviumCommandCatalog.g.cs`         | Command catalog for `SetMyCommands` (text, description, scope, language)     |
-| `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode + STJ source-gen context per payload                   |
-| `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set per bot                                         |
-| `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                       |
+| Generated file                       | Contents                                                                   |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| `TriviumRouteTable.g.cs`             | Provider that builds the route table from the declared routes and defaults |
+| `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                |
+| `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
+| `TriviumCommandCatalog.g.cs`         | Command catalog for `SetMyCommands` (text, description, scope, language)   |
+| `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode + STJ source-gen context per payload                 |
+| `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set per bot                                       |
+| `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                     |
 
 File names and boundaries in this table are indicative; the exact generated surface is settled by tests in M2.
 Generated type names are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,

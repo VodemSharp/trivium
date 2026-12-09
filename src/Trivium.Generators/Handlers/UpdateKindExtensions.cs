@@ -48,6 +48,17 @@ internal static class UpdateKindExtensions
             };
         }
 
+        internal bool IsMessageKind()
+        {
+            return kind is UpdateKind.Message
+                or UpdateKind.EditedMessage
+                or UpdateKind.ChannelPost
+                or UpdateKind.EditedChannelPost
+                or UpdateKind.BusinessMessage
+                or UpdateKind.EditedBusinessMessage
+                or UpdateKind.GuestMessage;
+        }
+
         internal string? GetPayloadTypeName()
         {
             return kind switch

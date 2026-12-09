@@ -1,6 +1,9 @@
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using Trivium.Generators.Diagnostics;
+using Trivium.Generators.Emission;
 using Trivium.Generators.Handlers;
 
 namespace Trivium.Generators;
@@ -26,5 +29,23 @@ public sealed class TriviumGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(
             handlers,
             static (productionContext, handler) => HandlerShapeValidator.Report(handler, productionContext));
+
+        var hasKernel = context.CompilationProvider.Select(
+            static (compilation, _) =>
+                compilation.GetTypeByMetadataName("Trivium.Routing.TriviumRouteTable") is not null);
+
+        context.RegisterSourceOutput(
+            hasKernel.Combine(handlers.Collect()),
+            static (productionContext, input) =>
+            {
+                if (!input.Left)
+                {
+                    return;
+                }
+
+                var source = RouteTableEmitter.Emit(input.Right);
+
+                productionContext.AddSource(RouteTableEmitter.HintName, SourceText.From(source, Encoding.UTF8));
+            });
     }
 }

@@ -1,0 +1,195 @@
+using System.Reflection;
+using Trivium.Routing;
+using Trivium.Updates;
+
+namespace Trivium.Generators.Tests.Emission;
+
+public sealed class RouteTableEmissionTests
+{
+    [Fact]
+    public void GeneratedSource_EmitsTheRouteTableProvider()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start the bot", Order = 2)]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+
+        var generated = GetGeneratedSource(run);
+
+        Assert.Contains("namespace Trivium.Generated;", generated);
+        Assert.Contains("internal sealed class TriviumRouteTableProvider", generated);
+        Assert.Contains(
+            "new global::Trivium.Routing.MessageRoute(global::Trivium.Updates.UpdateKind.Message, \"/start\")",
+            generated);
+
+        Assert.Contains("Description = \"Start the bot\",", generated);
+        Assert.Contains("Order = 2,", generated);
+    }
+
+    [Fact]
+    public void GeneratedSource_IsDeterministic()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start")]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Poll]
+                public static Task OnPoll()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var first = GetGeneratedSource(GeneratorTestHost.Run(source));
+        var second = GetGeneratedSource(GeneratorTestHost.Run(source));
+
+        // Assert
+        Assert.Equal(first, second);
+    }
+
+    [Fact]
+    public void GeneratedTable_ContainsTheDeclaredRoutes()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start the bot", Order = 2)]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Poll]
+                public static Task OnPoll()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [UpdateHandler]
+                public static Task Fallback()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+        var table = CreateTable(run);
+
+        // Assert
+        Assert.Equal(3, table.Routes.Count);
+
+        var fallback = Assert.IsType<FallbackRoute>(table.Routes[0]);
+        Assert.Equal("Handlers.Fallback", fallback.Name);
+
+        var defaultRoute = Assert.IsType<DefaultRoute>(table.Routes[1]);
+        Assert.Equal(UpdateKind.Poll, defaultRoute.Kind);
+
+        var message = Assert.IsType<MessageRoute>(table.Routes[2]);
+        Assert.Equal(UpdateKind.Message, message.Kind);
+        Assert.Equal("/start", message.Text);
+        Assert.Equal("Start the bot", message.Description);
+        Assert.Equal(2, message.Order);
+    }
+
+    [Fact]
+    public void GeneratedTable_ContainsTheTextShapes()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [CallbackQuery("menu:{id}", Description = "Menu", IgnoreCase = true, Hidden = true)]
+                public static Task Menu()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [InlineQuery("gif {query}", IgnoreCase = true)]
+                public static Task Search()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var table = CreateTable(GeneratorTestHost.Run(source));
+
+        // Assert
+        var callback = Assert.IsType<CallbackQueryRoute>(table.Routes[0]);
+        Assert.Equal("menu:{id}", callback.Text);
+        Assert.True(callback.IgnoreCase);
+        Assert.True(callback.Hidden);
+
+        var inline = Assert.IsType<InlineQueryRoute>(table.Routes[1]);
+        Assert.Equal("gif {query}", inline.Text);
+        Assert.True(inline.IgnoreCase);
+    }
+
+    [Fact]
+    public void GeneratedTable_WithoutHandlers_IsEmpty()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                public static Task Nothing()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var table = CreateTable(GeneratorTestHost.Run(source));
+
+        // Assert
+        Assert.Empty(table.Routes);
+    }
+
+    private static string GetGeneratedSource(GeneratorRun run)
+    {
+        var tree = Assert.Single(run.GeneratedTrees);
+
+        return tree.ToString();
+    }
+
+    private static TriviumRouteTable CreateTable(GeneratorRun run)
+    {
+        using var stream = new MemoryStream();
+        var result = run.Compilation.Emit(stream);
+
+        Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+
+        var assembly = Assembly.Load(stream.ToArray());
+        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true)!;
+        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var create = method.CreateDelegate<Func<TriviumRouteTable>>();
+
+        return create();
+    }
+}

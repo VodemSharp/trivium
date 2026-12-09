@@ -2,16 +2,19 @@ using Microsoft.CodeAnalysis;
 
 namespace Trivium.Generators.Handlers;
 
-/// <summary>One route attribute on a handler method: the update kind it targets and where it was written.</summary>
+/// <summary>One route attribute on a handler method: the update kind it targets and the metadata it carries.</summary>
 internal sealed class RouteDeclaration : IEquatable<RouteDeclaration>
 {
-    internal RouteDeclaration(UpdateKind? kind, Location location)
+    internal RouteDeclaration(UpdateKind? kind, RouteMetadata metadata, Location location)
     {
         Kind = kind;
+        Metadata = metadata;
         Location = location;
     }
 
     internal UpdateKind? Kind { get; }
+
+    internal RouteMetadata Metadata { get; }
 
     internal Location Location { get; }
 
@@ -19,6 +22,7 @@ internal sealed class RouteDeclaration : IEquatable<RouteDeclaration>
     {
         return other is not null
             && Kind == other.Kind
+            && Metadata.Equals(other.Metadata)
             && Location.Equals(other.Location);
     }
 
@@ -30,7 +34,8 @@ internal sealed class RouteDeclaration : IEquatable<RouteDeclaration>
     public override int GetHashCode()
     {
         var kind = Kind.HasValue ? (int)Kind.Value : 0;
+        var hash = (kind * 397) ^ Metadata.GetHashCode();
 
-        return unchecked((kind * 397) ^ Location.GetHashCode());
+        return unchecked((hash * 397) ^ Location.GetHashCode());
     }
 }
