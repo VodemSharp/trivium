@@ -30,6 +30,9 @@ public abstract class Route
     /// </summary>
     public int Order { get; init; }
 
+    /// <summary>Gets a value indicating whether generated command catalogs leave the route out.</summary>
+    public bool Hidden { get; init; }
+
     /// <summary>Gets the optional tags generated catalogs and diagnostics can group routes by.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 

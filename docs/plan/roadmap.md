@@ -352,8 +352,8 @@ catalog and callback-data codecs, with build-time diagnostics for every routing 
 
 #### 2.1 Attributes
 
-- [ ] Generic `[UpdateHandler(UpdateKind kind)]` for any update kind.
-- [ ] Convenience attributes that forward to it:
+- [x] Generic `[UpdateHandler(UpdateKind kind)]` for any update kind.
+- [x] Convenience attributes that forward to it:
       `[MessageCommand]`, `[EditedMessageCommand]`, `[ChannelPostCommand]`, `[EditedChannelPostCommand]`,
       `[CallbackQuery]`, `[InlineQuery]`, `[ChosenInlineResult]`, `[ShippingQuery]`, `[PreCheckoutQuery]`,
       `[Poll]`, `[PollAnswer]`, `[ChatMember]`, `[MyChatMember]`, `[ChatJoinRequest]`,
@@ -362,10 +362,10 @@ catalog and callback-data codecs, with build-time diagnostics for every routing 
       `[PurchasedPaidMedia]`, `[GuestMessage]`, `[ManagedBot]`, `[Subscription]`,
       `[StoppedMessageGeneration]`, and `[UpdateHandler]` (catch-all when no kind is specified; with a kind it targets
       that update).
-- [ ] Route metadata: `Text`, `Description`, `Order`, `Bot`, `IgnoreCase`, `Hidden`.
-- [ ] `[CommandGroup("admin")]` for class-level composition (prefix/metadata; not a runtime group object).
-- [ ] `[Bot("main")]` for per-bot route scoping; absence means all bots.
-- [ ] `[CallbackData]` for partial records/classes.
+- [x] Route metadata: `Text`, `Description`, `Order`, `Bot`, `IgnoreCase`, `Hidden`.
+- [x] `[CommandGroup("admin")]` for class-level composition (prefix/metadata; not a runtime group object).
+- [x] `[Bot("main")]` for per-bot route scoping; absence means all bots.
+- [x] `[CallbackData]` for partial records/classes.
 - [ ] Guard attributes are recognized by the generator but defined by the application; the framework ships no guard
       that reads external data.
 
