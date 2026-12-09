@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-09
 ---
 
 # Trivium — Roadmap & Milestones
@@ -394,9 +394,9 @@ public sealed class AdminCommands
 - [ ] Supported parameters: `TriviumContext`, the typed update payload (`Message`, `CallbackQuery`, `InlineQuery`,
       `ChatMemberUpdated`, …), `CancellationToken`, `CommandArguments`, and `[CallbackData]` payloads.
 - [ ] Supported return types: `Task`, `Task<T>` (result ignored or logged), `ValueTask`, `ValueTask<T>`.
-- [ ] No `void`, no `async void`, no `ref`/`out`, and at most one parameter per slot; a duplicate is a diagnostic.
+- [x] No `void`, no `async void`, no `ref`/`out`, and at most one parameter per slot; a duplicate is a diagnostic.
 - [ ] Instance handlers are registered with the generator-selected lifetime (default scoped, overridable).
-- [ ] The generator is the only signature validator. There is no delegate-based registration path, so no second
+- [x] The generator is the only signature validator. There is no delegate-based registration path, so no second
       validation surface exists.
 
 #### 2.3 Generated outputs
@@ -426,12 +426,13 @@ public sealed class AdminCommands
 | `TRIVIUM0005` | Error    | Unsupported handler parameter                                                             |
 | `TRIVIUM0006` | Error    | `[CallbackData]` type is not `partial` / unsupported shape                                |
 | `TRIVIUM0007` | Warning  | Callback payload can exceed 64 bytes (constant data)                                      |
-| `TRIVIUM0008` | Error    | `[MessageCommand]` on a non-message update kind                                           |
+| `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                                        |
 | `TRIVIUM0009` | Error    | Handler class is static but has instance handlers, or vice versa                          |
 | `TRIVIUM0010` | Warning  | Route has no description and is not hidden (command catalog quality)                      |
 | `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid (unknown bot names are startup errors, not compile-time) |
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                               |
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible)            |
+| `TRIVIUM0014` | Error    | Handler method is generic                                                                 |
 
 House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
 [in-house analyzers](../fundamental/quality.md#In-house%20analyzers) and in the
@@ -441,7 +442,7 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
       add description.
 - [ ] Diagnostics are documented in `docs/reference/diagnostics.md`.
 - [ ] Review the diagnostic table before M2 exits; IDs and severities are provisional until each rule lands.
-- [ ] Analyzer tests via `Microsoft.CodeAnalysis.Testing` or the in-house analyzer test harness.
+- [x] Analyzer tests via `Microsoft.CodeAnalysis.Testing` or the in-house analyzer test harness.
 
 #### 2.5 Callback data
 
@@ -456,9 +457,9 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
 
 #### 2.6 Generator quality
 
-- [ ] Incremental generator only (`IIncrementalGenerator`), equatable models, no `Microsoft.CodeAnalysis.Workspaces`
+- [x] Incremental generator only (`IIncrementalGenerator`), equatable models, no `Microsoft.CodeAnalysis.Workspaces`
       reference in the generator assembly.
-- [ ] Generator targets `netstandard2.0`; the shipping package contains the generator under `analyzers/dotnet/cs`.
+- [x] Generator targets `netstandard2.0`; the shipping package contains the generator under `analyzers/dotnet/cs`.
 - [ ] No generation when unrelated code changes (incremental cache test).
 - [ ] Generator works with `dotnet build`, IDE design-time builds and `dotnet publish` (AOT/trimming).
 - [ ] Snapshot tests for generated source; approval tests for diagnostics.

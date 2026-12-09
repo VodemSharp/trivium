@@ -1,0 +1,67 @@
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Trivium.Generators.Tests;
+
+/// <summary>Runs the generator against a source snippet and returns its diagnostics.</summary>
+internal static class GeneratorTestHost
+{
+    private const string Prelude = """
+        using System.Threading;
+        using System.Threading.Tasks;
+        using Telegram.Bot.Types;
+        using Trivium;
+        using Trivium.Routing;
+        using Trivium.Routing.Attributes;
+        using Trivium.Updates;
+        """;
+
+    private static readonly MetadataReference[] _references = CreateReferences();
+
+    internal static GeneratorRun Run(string snippet)
+    {
+        var source = Prelude + "\n\n" + snippet;
+        var syntaxTree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
+        var compilation = CSharpCompilation.Create(
+            "GeneratorTestSource",
+            [syntaxTree],
+            _references,
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
+
+        var driver = CSharpGeneratorDriver.Create(new TriviumGenerator());
+        var updated = driver.RunGenerators(compilation);
+        var result = updated.GetRunResult();
+
+        var compilationErrors = compilation.GetDiagnostics()
+            .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToImmutableArray();
+
+        return new GeneratorRun(result.Diagnostics, compilationErrors);
+    }
+
+    internal static string[] GetDiagnosticIds(GeneratorRun run)
+    {
+        return [.. run.Diagnostics.Select(static diagnostic => diagnostic.Id).Order(StringComparer.Ordinal)];
+    }
+
+    private static MetadataReference[] CreateReferences()
+    {
+        var trusted = (string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES");
+        var paths = trusted is null ? [] : trusted.Split(Path.PathSeparator);
+
+        return [.. paths
+            .Where(static path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(static path => MetadataReference.CreateFromFile(path))];
+    }
+}
+
+/// <summary>The generator diagnostics and the ordinary compilation errors of the test source.</summary>
+/// <param name="Diagnostics">The diagnostics the generator reported.</param>
+/// <param name="CompilationErrors">The errors the compiler reported for the test source.</param>
+internal sealed record GeneratorRun(
+    ImmutableArray<Diagnostic> Diagnostics,
+    ImmutableArray<Diagnostic> CompilationErrors);

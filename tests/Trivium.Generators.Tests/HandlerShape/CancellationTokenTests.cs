@@ -1,0 +1,50 @@
+namespace Trivium.Generators.Tests.HandlerShape;
+
+public sealed class CancellationTokenTests
+{
+    [Fact]
+    public void Handler_WithTwoCancellationTokens_Reports0012()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static Task Start(CancellationToken first, CancellationToken second)
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0012"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+
+    [Fact]
+    public void Handler_WithOneCancellationToken_IsClean()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static Task Start(TriviumContext ctx, CancellationToken ct)
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+}
