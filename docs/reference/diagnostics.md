@@ -1,6 +1,6 @@
 ---
 title: Diagnostics reference
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-09
 code_globs:
   - src/Trivium.Generators/**
   - src/analyzers/**
@@ -22,6 +22,10 @@ Trivium diagnostics fall into two groups:
 > **Status:** preliminary. This table is the planned diagnostic set; IDs and severities are confirmed as each rule
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
+>
+> **Landed in M2 so far:** `TRIVIUM0004`, `TRIVIUM0005`, `TRIVIUM0008`, `TRIVIUM0012`, `TRIVIUM0013` and `TRIVIUM0014`
+> ship with the handler-shape generator. The routing rules and the callback-data rules follow with the route table,
+> command catalog and codec.
 
 ## Compile-time diagnostics
 
@@ -34,12 +38,13 @@ Trivium diagnostics fall into two groups:
 | `TRIVIUM0005` | Error    | Unsupported handler parameter                                                  | Use `TriviumContext`, the typed payload, `CancellationToken`, `CommandArguments` or `[CallbackData]` |
 | `TRIVIUM0006` | Error    | Invalid `[CallbackData]` type                                                  | Make it a `partial` record/class with supported members                                              |
 | `TRIVIUM0007` | Warning  | Callback payload may exceed 64 bytes                                           | Remove fields, shorten values or use a raw path                                                      |
-| `TRIVIUM0008` | Error    | Route attribute used on the wrong update kind                                  | Use the attribute matching the handler's payload                                                     |
+| `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                          |
 | `TRIVIUM0009` | Error    | Static/instance handler mismatch                                               | Make the method static in a static class, or the class instance-based                                |
 | `TRIVIUM0010` | Warning  | Route has no description and is not hidden                                     | Add `Description`, or mark the route `Hidden`                                                        |
 | `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid                                               | Use a non-empty, valid bot name; unknown names fail at startup                                       |
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                    | Remove the duplicate                                                                                 |
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible) | Make the handler class and method `public` or `internal` and the containing type accessible          |
+| `TRIVIUM0014` | Error    | Handler method is generic                                                      | Remove the type parameters; the closed signature set has no generic handlers                         |
 
 ### Notes
 
@@ -47,6 +52,8 @@ Trivium diagnostics fall into two groups:
   must never ship.
 - `TRIVIUM0007` is a warning because the generator cannot always know the encoded size at compile time (runtime values
   may be shorter or longer). The runtime encoder enforces the 64-byte limit regardless.
+- `TRIVIUM0008` rejects `UpdateKind.Unknown`: the catch-all route is declared by omitting the kind, not by naming the
+  unknown one.
 - `TRIVIUM0011` only validates the shape of the name. Whether the bot is declared in configuration is a **startup**
   concern (see below).
 - `TRIVIUM0013` is resolved by making the handler (and its containing type) accessible to generated code. Generated

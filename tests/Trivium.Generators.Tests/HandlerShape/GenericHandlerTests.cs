@@ -1,0 +1,27 @@
+namespace Trivium.Generators.Tests.HandlerShape;
+
+public sealed class GenericHandlerTests
+{
+    [Fact]
+    public void Handler_WhenGeneric_Reports0014()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static Task Start<T>(TriviumContext ctx, CancellationToken ct)
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0014"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+}

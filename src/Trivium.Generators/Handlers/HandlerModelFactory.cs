@@ -1,0 +1,246 @@
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+
+namespace Trivium.Generators.Handlers;
+
+/// <summary>Builds the model the shape validator looks at, without retaining any Roslyn symbol.</summary>
+internal static class HandlerModelFactory
+{
+    internal static HandlerDeclaration? Create(GeneratorSyntaxContext context, CancellationToken ct)
+    {
+        if (context.SemanticModel.GetDeclaredSymbol(context.Node, ct) is not IMethodSymbol method)
+        {
+            return null;
+        }
+
+        var routes = CreateRoutes(method, ct);
+        if (routes.Count == 0)
+        {
+            return null;
+        }
+
+        var parameters = CreateParameters(method, routes);
+
+        return new HandlerDeclaration(
+            $"{method.ContainingType.ToDisplayString()}.{method.Name}",
+            method.ReturnType.ToDisplayString(),
+            IsSupportedReturnType(method.ReturnType),
+            IsAccessible(method),
+            method.IsGenericMethod,
+            routes,
+            parameters,
+            method.Locations[0]);
+    }
+
+    private static EquatableArray<RouteDeclaration> CreateRoutes(IMethodSymbol method, CancellationToken ct)
+    {
+        var builder = ImmutableArray.CreateBuilder<RouteDeclaration>();
+
+        foreach (var attribute in method.GetAttributes())
+        {
+            var attributeClass = attribute.AttributeClass;
+            if (attributeClass is null)
+            {
+                continue;
+            }
+
+            var metadataName = attributeClass.ToDisplayString();
+            UpdateKind? kind;
+
+            if (string.Equals(metadataName, UpdateKindExtensions.UpdateHandlerAttribute, StringComparison.Ordinal))
+            {
+                kind = ReadKind(attribute);
+            }
+            else if (TryGetKind(metadataName, out var fixedKind))
+            {
+                kind = fixedKind;
+            }
+            else
+            {
+                continue;
+            }
+
+            var location = attribute.ApplicationSyntaxReference is { } reference
+                ? reference.GetSyntax(ct).GetLocation()
+                : method.Locations[0];
+
+            builder.Add(new RouteDeclaration(kind, location));
+        }
+
+        return new EquatableArray<RouteDeclaration>(builder.ToImmutable());
+    }
+
+    private static bool TryGetKind(string attributeName, out UpdateKind kind)
+    {
+        kind = Enum.GetValues(typeof(UpdateKind))
+            .Cast<UpdateKind>()
+            .FirstOrDefault(
+                candidate => string.Equals(candidate.GetAttributeName(), attributeName, StringComparison.Ordinal));
+
+        return kind != UpdateKind.Unknown;
+    }
+
+    private static bool IsPayloadType(string typeName)
+    {
+        return Enum.GetValues(typeof(UpdateKind))
+            .Cast<UpdateKind>()
+            .Any(kind => string.Equals(kind.GetPayloadTypeName(), typeName, StringComparison.Ordinal));
+    }
+
+    private static UpdateKind? ReadKind(AttributeData attribute)
+    {
+        if (attribute.ConstructorArguments.Length == 0)
+        {
+            return null;
+        }
+
+        if (attribute.ConstructorArguments[0].Value is int value
+            and >= (int)UpdateKind.Unknown
+            and <= (int)UpdateKind.StoppedMessageGeneration)
+        {
+            return (UpdateKind)value;
+        }
+
+        return UpdateKind.Unknown;
+    }
+
+    private static EquatableArray<ParameterDeclaration> CreateParameters(
+        IMethodSymbol method,
+        EquatableArray<RouteDeclaration> routes)
+    {
+        string? commonPayload = null;
+        var hasCommonPayload = routes.Count > 0;
+
+        foreach (var route in routes.Items)
+        {
+            var payload = route.Kind is { } kind ? kind.GetPayloadTypeName() : null;
+
+            if (payload is null)
+            {
+                hasCommonPayload = false;
+
+                break;
+            }
+
+            if (commonPayload is null)
+            {
+                commonPayload = payload;
+            }
+            else if (!string.Equals(commonPayload, payload, StringComparison.Ordinal))
+            {
+                hasCommonPayload = false;
+
+                break;
+            }
+        }
+
+        var builder = ImmutableArray.CreateBuilder<ParameterDeclaration>();
+
+        foreach (var parameter in method.Parameters)
+        {
+            var typeName = parameter.Type.ToDisplayString();
+            var slot = GetSlot(parameter);
+
+            builder.Add(new ParameterDeclaration(
+                parameter.Name,
+                typeName,
+                slot,
+                parameter.RefKind is RefKind.None && !parameter.IsParams,
+                slot is ParameterSlot.Payload
+                    && hasCommonPayload
+                    && string.Equals(commonPayload, typeName, StringComparison.Ordinal),
+                parameter.Locations[0]));
+        }
+
+        return new EquatableArray<ParameterDeclaration>(builder.ToImmutable());
+    }
+
+    private static ParameterSlot GetSlot(IParameterSymbol parameter)
+    {
+        var typeName = parameter.Type.ToDisplayString();
+
+        if (string.Equals(typeName, "Trivium.TriviumContext", StringComparison.Ordinal))
+        {
+            return ParameterSlot.Context;
+        }
+
+        if (string.Equals(typeName, "System.Threading.CancellationToken", StringComparison.Ordinal))
+        {
+            return ParameterSlot.CancellationToken;
+        }
+
+        if (string.Equals(typeName, "Trivium.Routing.CommandArguments", StringComparison.Ordinal))
+        {
+            return ParameterSlot.Arguments;
+        }
+
+        if (IsCallbackData(parameter.Type))
+        {
+            return ParameterSlot.CallbackData;
+        }
+
+        return IsPayloadType(typeName) ? ParameterSlot.Payload : ParameterSlot.Unsupported;
+    }
+
+    private static bool IsCallbackData(ITypeSymbol type)
+    {
+        foreach (var attribute in type.GetAttributes())
+        {
+            if (attribute.AttributeClass is { } attributeClass
+                && string.Equals(
+                    attributeClass.ToDisplayString(),
+                    "Trivium.Routing.Attributes.CallbackDataAttribute",
+                    StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsSupportedReturnType(ITypeSymbol type)
+    {
+        if (type is not INamedTypeSymbol named)
+        {
+            return false;
+        }
+
+        var definition = named.OriginalDefinition.ToDisplayString();
+
+        return definition is "System.Threading.Tasks.Task"
+            or "System.Threading.Tasks.ValueTask"
+            or "System.Threading.Tasks.Task<TResult>"
+            or "System.Threading.Tasks.ValueTask<TResult>";
+    }
+
+    private static bool IsAccessible(IMethodSymbol method)
+    {
+        if (method.MethodKind is MethodKind.LocalFunction or MethodKind.ExplicitInterfaceImplementation)
+        {
+            return false;
+        }
+
+        if (!IsAccessible(method.DeclaredAccessibility))
+        {
+            return false;
+        }
+
+        for (var type = method.ContainingType; type is not null; type = type.ContainingType)
+        {
+            if (!IsAccessible(type.DeclaredAccessibility) || type.IsFileLocal)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsAccessible(Accessibility accessibility)
+    {
+        return accessibility is Accessibility.Public
+            or Accessibility.Internal
+            or Accessibility.ProtectedOrInternal;
+    }
+}

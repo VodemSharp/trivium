@@ -1,0 +1,76 @@
+namespace Trivium.Generators.Tests.HandlerShape;
+
+public sealed class ReturnTypeTests
+{
+    [Theory]
+    [InlineData("Task")]
+    [InlineData("Task<int>")]
+    [InlineData("ValueTask")]
+    [InlineData("ValueTask<int>")]
+    public void Handler_WithSupportedReturnType_IsClean(string returnType)
+    {
+        // Arrange
+        var source = $$"""
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static {{returnType}} Start(TriviumContext ctx, CancellationToken ct)
+                {
+                    return default;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
+    public void Handler_WhenReturningVoid_Reports0004()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static void Start(TriviumContext ctx, CancellationToken ct)
+                {
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0004"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+
+    [Fact]
+    public void Handler_WhenReturningAnUnsupportedType_Reports0004()
+    {
+        // Arrange
+        const string source = """
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static int Start(TriviumContext ctx, CancellationToken ct)
+                {
+                    return 0;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0004"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+}
