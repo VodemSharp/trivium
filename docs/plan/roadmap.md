@@ -401,8 +401,9 @@ public sealed class AdminCommands
 
 #### 2.3 Generated outputs
 
-- [ ] `TriviumRouteTable.g.cs`: immutable route table, exact dictionary, sorted prefix array, callback dictionary,
-      defaults, per-bot scopes.
+- [x] `TriviumRouteTable.g.cs`: a provider that builds the immutable route table with every declared route, its
+      default and the route metadata.
+- [ ] Per-bot scopes (`[Bot]`) in the generated table, wired with the host in M3.
 - [ ] `TriviumHandlerInvoker.g.cs`: direct method-group calls; instance handlers resolved via
       `GetRequiredService<THandler>()`.
 - [ ] `TriviumServiceMap.g.cs`: DI registrations for handler classes and generated services.

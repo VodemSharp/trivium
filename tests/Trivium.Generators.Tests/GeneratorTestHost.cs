@@ -24,7 +24,7 @@ internal static class GeneratorTestHost
         var source = Prelude + "\n\n" + snippet;
         var syntaxTree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
         var compilation = CSharpCompilation.Create(
-            "GeneratorTestSource",
+            "GeneratorTestSource_" + Guid.NewGuid().ToString("N"),
             [syntaxTree],
             _references,
             new CSharpCompilationOptions(
@@ -32,14 +32,14 @@ internal static class GeneratorTestHost
                 nullableContextOptions: NullableContextOptions.Enable));
 
         var driver = CSharpGeneratorDriver.Create(new TriviumGenerator());
-        var updated = driver.RunGenerators(compilation);
+        var updated = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         var result = updated.GetRunResult();
 
-        var compilationErrors = compilation.GetDiagnostics()
+        var compilationErrors = output.GetDiagnostics()
             .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
             .ToImmutableArray();
 
-        return new GeneratorRun(result.Diagnostics, compilationErrors);
+        return new GeneratorRun(result.Diagnostics, compilationErrors, result.GeneratedTrees, output);
     }
 
     internal static string[] GetDiagnosticIds(GeneratorRun run)
@@ -64,4 +64,6 @@ internal static class GeneratorTestHost
 /// <param name="CompilationErrors">The errors the compiler reported for the test source.</param>
 internal sealed record GeneratorRun(
     ImmutableArray<Diagnostic> Diagnostics,
-    ImmutableArray<Diagnostic> CompilationErrors);
+    ImmutableArray<Diagnostic> CompilationErrors,
+    ImmutableArray<SyntaxTree> GeneratedTrees,
+    Compilation Compilation);

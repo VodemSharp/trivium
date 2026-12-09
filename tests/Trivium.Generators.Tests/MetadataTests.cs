@@ -1,4 +1,5 @@
 using Trivium.Generators.Handlers;
+using Trivium.Routing.Attributes;
 
 namespace Trivium.Generators.Tests;
 
@@ -42,6 +43,33 @@ public sealed class MetadataTests
         // Assert
         Assert.All(names, Assert.NotNull);
         Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void AttributeMemberNames_MatchTheKernel()
+    {
+        // Assert
+        Assert.Equal(nameof(UpdateHandlerAttribute.Description), HandlerModelFactory.DescriptionName);
+        Assert.Equal(nameof(UpdateHandlerAttribute.Order), HandlerModelFactory.OrderName);
+        Assert.Equal(nameof(UpdateHandlerAttribute.Hidden), HandlerModelFactory.HiddenName);
+        Assert.Equal(nameof(TemplateHandlerAttribute.IgnoreCase), HandlerModelFactory.IgnoreCaseName);
+    }
+
+    [Fact]
+    public void AttributeNames_ResolveInTheKernel()
+    {
+        // Arrange
+        var assembly = typeof(UpdateHandlerAttribute).Assembly;
+
+        // Assert
+        Assert.NotNull(assembly.GetType(UpdateKindExtensions.UpdateHandlerAttribute));
+        Assert.All(_routable, kind =>
+        {
+            var name = kind.GetAttributeName();
+
+            Assert.NotNull(name);
+            Assert.NotNull(assembly.GetType(name));
+        });
     }
 
     [Fact]
