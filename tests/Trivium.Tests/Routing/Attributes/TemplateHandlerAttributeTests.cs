@@ -73,7 +73,12 @@ public sealed class TemplateHandlerAttributeTests
         // Assert
         Assert.All(
             attributes,
-            item => Assert.Equal(item.Text, Assert.IsAssignableFrom<TemplateHandlerAttribute>(item.Attribute).Text));
+            item =>
+            {
+                var template = Assert.IsType<TemplateHandlerAttribute>(item.Attribute, exactMatch: false);
+
+                Assert.Equal(item.Text, template.Text);
+            });
     }
 
     [Fact]

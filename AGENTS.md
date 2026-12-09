@@ -120,6 +120,7 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 
 - Name every `CancellationToken` parameter and local `ct` (`TRIVSTYLE0001`). Intentionally unused tokens may be `_`.
 - Hoist awaited calls into locals — never inline `await` in arguments or conditions (`TRIVSTYLE0002`, `TRIVSTYLE0005`).
+- Hoist access on a call or creation result — never chain a property, field or index onto `Foo()`, `new Foo()`, `new T[n]` or `new[] { … }` (`TRIVSTYLE0006`).
 - Put object initializers on their own line (`TRIVSTYLE0003`).
 - Put a blank line after a multi-line statement (`TRIVSTYLE0004`).
 - Block bodies for methods, lambdas and local functions; expression bodies only for properties.

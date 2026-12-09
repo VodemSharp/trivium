@@ -239,6 +239,7 @@ dotnet_diagnostic.TRIVSTYLE0002.severity = warning   # assign awaited calls to a
 dotnet_diagnostic.TRIVSTYLE0003.severity = warning   # put an object initializer on its own line
 dotnet_diagnostic.TRIVSTYLE0004.severity = warning   # add a blank line after a multi-line statement
 dotnet_diagnostic.TRIVSTYLE0005.severity = warning   # assign awaited calls in conditions to a local instead of inlining them
+dotnet_diagnostic.TRIVSTYLE0006.severity = warning   # assign call and creation results to a local instead of accessing them inline
 
 # --- IDE (code style) --------------------------------------------------------
 # Configured by the dotnet_style_* / csharp_style_* options above, which are

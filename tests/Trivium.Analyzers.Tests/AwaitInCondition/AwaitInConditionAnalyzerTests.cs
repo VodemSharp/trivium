@@ -180,21 +180,7 @@ public class AwaitInConditionAnalyzerTests
 
     private static async Task<Diagnostic[]> GetFindingsAsync(string body)
     {
-        var source =
-            $$"""
-            using System;
-            using System.Threading.Tasks;
-
-            internal static class Sample
-            {
-                public static async Task Run()
-                {
-            {{body}}
-                }
-
-                private static Task<bool> CheckAsync() => Task.FromResult(true);
-            }
-            """;
+        var source = AwaitInConditionSource.Create(body);
 
         var diagnostics = await AnalyzerHarness.GetDiagnosticsAsync(source, new AwaitInConditionAnalyzer());
         return [.. diagnostics.Where(diagnostic => diagnostic.Id == AwaitInConditionAnalyzer.DiagnosticId)];

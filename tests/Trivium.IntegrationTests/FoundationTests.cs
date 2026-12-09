@@ -6,7 +6,8 @@ public sealed class FoundationTests
     public void TestAssembly_IsNamedForTheProject()
     {
         // Arrange
-        var name = typeof(FoundationTests).Assembly.GetName().Name;
+        var assemblyName = typeof(FoundationTests).Assembly.GetName();
+        var name = assemblyName.Name;
 
         // Assert
         Assert.Equal("Trivium.IntegrationTests", name);

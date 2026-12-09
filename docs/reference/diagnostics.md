@@ -16,7 +16,7 @@ code_globs:
 Trivium diagnostics fall into two groups:
 
 - **Compile-time diagnostics** from `Trivium.Generators` (routing, signatures, callback data).
-- **House-style analyzers** (`TRIVSTYLE0001`–`TRIVSTYLE0005`) that keep this repository's code consistent with its own
+- **House-style analyzers** (`TRIVSTYLE0001`–`TRIVSTYLE0006`) that keep this repository's code consistent with its own
   conventions, as part of the repository build.
 
 > **Status:** preliminary. This table is the planned diagnostic set; IDs and severities are confirmed as each rule
@@ -70,8 +70,9 @@ Trivium diagnostics fall into two groups:
 | `TRIVSTYLE0003` | Warning  | Object initializer must be on its own line            | Put `new Foo` and `{ ... }` on separate lines    |
 | `TRIVSTYLE0004` | Warning  | Multi-line statement must be followed by a blank line | Insert a blank line                              |
 | `TRIVSTYLE0005` | Warning  | Awaited call is inlined in a condition                | Assign it to a local, then branch on that local  |
+| `TRIVSTYLE0006` | Warning  | Access is chained onto a call or creation result      | Assign the result to a local, then access it     |
 
-These rules are the Trivium house-style family. All five are enabled as `warning` in `.editorconfig`, and
+These rules are the Trivium house-style family. All six are enabled as `warning` in `.editorconfig`, and
 `TreatWarningsAsErrors` turns a violation into a build failure.
 
 ## Startup validation
