@@ -284,6 +284,10 @@ Trivium.Updates.UpdateKind.ShippingQuery = 8 -> Trivium.Updates.UpdateKind
 Trivium.Updates.UpdateKind.StoppedMessageGeneration = 27 -> Trivium.Updates.UpdateKind
 Trivium.Updates.UpdateKind.Subscription = 26 -> Trivium.Updates.UpdateKind
 Trivium.Updates.UpdateKind.Unknown = 0 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKindExtensions
+Trivium.Updates.UpdateKindExtensions.extension(Trivium.Updates.UpdateKind)
+Trivium.Updates.UpdateKindExtensions.extension(Trivium.Updates.UpdateKind).TryGetPayloadType(out System.Type? payloadType) -> bool
+static Trivium.Updates.UpdateKindExtensions.TryGetPayloadType(this Trivium.Updates.UpdateKind kind, out System.Type? payloadType) -> bool
 Trivium.Updates.UpdateSource
 Trivium.Updates.UpdateSource.InProcess = 2 -> Trivium.Updates.UpdateSource
 Trivium.Updates.UpdateSource.Polling = 0 -> Trivium.Updates.UpdateSource

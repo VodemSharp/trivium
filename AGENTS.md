@@ -154,6 +154,8 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 - **No data layer in the framework.** Schema, migrations, stores and conversation state are application code; the
   persistence sample is the reference.
 - **Generated code is not public API.** Only attributes and runtime types are contracts.
+- **The generator never references the kernel.** It reaches the same verdicts by mirroring the rule, and a parity test
+  that runs both copies side by side is the contract; a mirrored rule without one is a bug.
 
 ## Documentation system
 

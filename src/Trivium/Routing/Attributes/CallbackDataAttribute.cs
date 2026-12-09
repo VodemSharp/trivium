@@ -8,5 +8,7 @@ namespace Trivium.Routing.Attributes;
 /// Raw string callback routes remain first-class for small or static keyboards; this attribute is for payloads that
 /// carry structured data and need a stable wire format.
 /// </remarks>
+// The generator recognizes this attribute by metadata name in HandlerModelFactory; MetadataTests keeps the name in
+// step with the kernel.
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class CallbackDataAttribute : Attribute;

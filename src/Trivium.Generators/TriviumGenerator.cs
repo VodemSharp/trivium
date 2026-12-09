@@ -30,6 +30,10 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             handlers,
             static (productionContext, handler) => HandlerShapeValidator.Report(handler, productionContext));
 
+        context.RegisterSourceOutput(
+            handlers.Collect(),
+            static (productionContext, all) => RouteConflictValidator.Report(all, productionContext));
+
         var hasKernel = context.CompilationProvider.Select(
             static (compilation, _) =>
                 compilation.GetTypeByMetadataName("Trivium.Routing.TriviumRouteTable") is not null);

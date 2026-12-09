@@ -434,6 +434,7 @@ public sealed class AdminCommands
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                               |
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible)            |
 | `TRIVIUM0014` | Error    | Handler method is generic                                                                 |
+| `TRIVIUM0015` | Error    | Invalid route template                                                                    |
 
 House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
 [in-house analyzers](../fundamental/quality.md#In-house%20analyzers) and in the
@@ -461,6 +462,8 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
 - [x] Incremental generator only (`IIncrementalGenerator`), equatable models, no `Microsoft.CodeAnalysis.Workspaces`
       reference in the generator assembly.
 - [x] Generator targets `netstandard2.0`; the shipping package contains the generator under `analyzers/dotnet/cs`.
+- [x] Rules the generator must reach at build time are mirrored from the kernel and guarded by parity tests that run
+      the same cases through both copies.
 - [ ] No generation when unrelated code changes (incremental cache test).
 - [ ] Generator works with `dotnet build`, IDE design-time builds and `dotnet publish` (AOT/trimming).
 - [ ] Snapshot tests for generated source; approval tests for diagnostics.

@@ -5,14 +5,46 @@ namespace Trivium.Generators.Diagnostics;
 /// <summary>The generator's compile-time diagnostics.</summary>
 internal static class TriviumDiagnostics
 {
+    private const string DuplicateRouteId = "TRIVIUM0001";
+    private const string AmbiguousRoutesId = "TRIVIUM0002";
+    private const string MultipleDefaultsId = "TRIVIUM0003";
     private const string UnsupportedReturnTypeId = "TRIVIUM0004";
     private const string UnsupportedParameterId = "TRIVIUM0005";
     private const string UnknownKindId = "TRIVIUM0008";
+    private const string MissingDescriptionId = "TRIVIUM0010";
     private const string MultipleCancellationTokensId = "TRIVIUM0012";
     private const string InaccessibleHandlerId = "TRIVIUM0013";
     private const string GenericHandlerId = "TRIVIUM0014";
+    private const string InvalidTemplateId = "TRIVIUM0015";
 
     private const string Category = "Trivium.Routing";
+
+    public static readonly DiagnosticDescriptor DuplicateRoute = new(
+        DuplicateRouteId,
+        "Duplicate route",
+        "Route '{0}' duplicates route '{1}' for update kind '{2}'",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "Two routes with the same canonical template and case handling would compete for the same updates.");
+
+    public static readonly DiagnosticDescriptor AmbiguousRoutes = new(
+        AmbiguousRoutesId,
+        "Ambiguous routes",
+        "Routes '{0}' and '{1}' can both match a '{2}' update",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "Templates with the same specificity must not overlap; make one more specific or merge the handlers.");
+
+    public static readonly DiagnosticDescriptor MultipleDefaults = new(
+        MultipleDefaultsId,
+        "Multiple default routes",
+        "Route '{0}' is another default route for '{1}'",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A kind and a catch-all each have one default route.");
 
     public static readonly DiagnosticDescriptor UnsupportedReturnType = new(
         UnsupportedReturnTypeId,
@@ -42,6 +74,15 @@ internal static class TriviumDiagnostics
         isEnabledByDefault: true,
         description: "UpdateKind.Unknown is the absence of a payload, so it cannot be the target of a route.");
 
+    public static readonly DiagnosticDescriptor MissingDescription = new(
+        MissingDescriptionId,
+        "Route has no description",
+        "Route '{0}' has no description; add Description or mark it Hidden",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "Generated command catalogs need a description unless the route is intentionally hidden.");
+
     public static readonly DiagnosticDescriptor MultipleCancellationTokens = new(
         MultipleCancellationTokensId,
         "More than one CancellationToken parameter",
@@ -69,4 +110,13 @@ internal static class TriviumDiagnostics
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "The closed handler signature set does not include generic methods.");
+
+    public static readonly DiagnosticDescriptor InvalidTemplate = new(
+        InvalidTemplateId,
+        "Invalid route template",
+        "Route '{0}' has an invalid template: {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "The template must be non-empty, use whole-segment captures and contain at least one literal segment.");
 }
