@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-09
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -236,7 +236,11 @@ public sealed class AdminCommands
 `[ModeratorOnly]` is illustrative: Trivium ships no role model. The attribute is yours; it implements `IUpdateGuard`
 and reads whatever principal your application already owns.
 
-`[UpdateHandler]` without a kind is the catch-all; `[UpdateHandler(UpdateKind.X)]` targets one update kind.
+`[UpdateHandler]` without a kind is the catch-all; `[UpdateHandler(UpdateKind.X)]` targets one update kind. The
+attribute hierarchy mirrors the route shapes: `UpdateHandlerAttribute` carries `Description`, `Order` and `Hidden`,
+`TemplateHandlerAttribute` adds `Text` and `IgnoreCase`, and each kind-specific attribute derives from the one that fits
+its shape. A default route therefore cannot claim a template or case-insensitivity. Bot scoping comes from
+`[Bot("main")]`, and `[CommandGroup("admin")]` labels the group without rewriting route text.
 
 Class-level attributes compose onto every handler in the class: your guard attributes become guards, `[Bot]` scopes the
 routes, and `[CommandGroup]` contributes command-catalog metadata. Group middleware is registered
@@ -264,10 +268,10 @@ matches, or the single `FallbackRoute`. Invalid combinations are therefore not e
 text and a route without text cannot claim `IgnoreCase`.
 
 They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
-scopes. Descriptors also carry optional metadata — a name, a description, a catalog order and tags — used by diagnostics
-and generated command catalogs; metadata never affects matching. They are the compilation target, not a second way to
-write handlers, and `Trivium.Testing` populates the same types so tests can dispatch a small table without a generator.
-A missing or mismatched table fails at startup.
+scopes. Descriptors also carry optional metadata — a name, a description, a catalog order, tags and a hidden flag —
+used by diagnostics and generated command catalogs; metadata never affects matching. They are the compilation target,
+not a second way to write handlers, and `Trivium.Testing` populates the same types so tests can dispatch a small table
+without a generator. A missing or mismatched table fails at startup.
 
 Dispatch is direct call sites: no `Delegate`, no `DynamicInvoke` and no runtime type inspection anywhere in routing or
 dispatch.

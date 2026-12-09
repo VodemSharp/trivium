@@ -92,6 +92,83 @@ Trivium.Identifiers.UserId.Equals(Trivium.Identifiers.UserId other) -> bool
 Trivium.Identifiers.UserId.UserId() -> void
 Trivium.Identifiers.UserId.UserId(long value) -> void
 Trivium.Identifiers.UserId.Value.get -> long
+Trivium.Routing.Attributes.BotAttribute
+Trivium.Routing.Attributes.BotAttribute.BotAttribute(string! name) -> void
+Trivium.Routing.Attributes.BotAttribute.Name.get -> string!
+Trivium.Routing.Attributes.BusinessConnectionAttribute
+Trivium.Routing.Attributes.BusinessConnectionAttribute.BusinessConnectionAttribute() -> void
+Trivium.Routing.Attributes.BusinessMessageAttribute
+Trivium.Routing.Attributes.BusinessMessageAttribute.BusinessMessageAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.CallbackDataAttribute
+Trivium.Routing.Attributes.CallbackDataAttribute.CallbackDataAttribute() -> void
+Trivium.Routing.Attributes.CallbackQueryAttribute
+Trivium.Routing.Attributes.CallbackQueryAttribute.CallbackQueryAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.ChannelPostCommandAttribute
+Trivium.Routing.Attributes.ChannelPostCommandAttribute.ChannelPostCommandAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.ChatBoostAttribute
+Trivium.Routing.Attributes.ChatBoostAttribute.ChatBoostAttribute() -> void
+Trivium.Routing.Attributes.ChatJoinRequestAttribute
+Trivium.Routing.Attributes.ChatJoinRequestAttribute.ChatJoinRequestAttribute() -> void
+Trivium.Routing.Attributes.ChatMemberAttribute
+Trivium.Routing.Attributes.ChatMemberAttribute.ChatMemberAttribute() -> void
+Trivium.Routing.Attributes.ChosenInlineResultAttribute
+Trivium.Routing.Attributes.ChosenInlineResultAttribute.ChosenInlineResultAttribute() -> void
+Trivium.Routing.Attributes.CommandGroupAttribute
+Trivium.Routing.Attributes.CommandGroupAttribute.CommandGroupAttribute(string! name) -> void
+Trivium.Routing.Attributes.CommandGroupAttribute.Name.get -> string!
+Trivium.Routing.Attributes.DeletedBusinessMessagesAttribute
+Trivium.Routing.Attributes.DeletedBusinessMessagesAttribute.DeletedBusinessMessagesAttribute() -> void
+Trivium.Routing.Attributes.EditedBusinessMessageAttribute
+Trivium.Routing.Attributes.EditedBusinessMessageAttribute.EditedBusinessMessageAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.EditedChannelPostCommandAttribute
+Trivium.Routing.Attributes.EditedChannelPostCommandAttribute.EditedChannelPostCommandAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.EditedMessageCommandAttribute
+Trivium.Routing.Attributes.EditedMessageCommandAttribute.EditedMessageCommandAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.GuestMessageAttribute
+Trivium.Routing.Attributes.GuestMessageAttribute.GuestMessageAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.InlineQueryAttribute
+Trivium.Routing.Attributes.InlineQueryAttribute.InlineQueryAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.ManagedBotAttribute
+Trivium.Routing.Attributes.ManagedBotAttribute.ManagedBotAttribute() -> void
+Trivium.Routing.Attributes.MessageCommandAttribute
+Trivium.Routing.Attributes.MessageCommandAttribute.MessageCommandAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.MessageReactionAttribute
+Trivium.Routing.Attributes.MessageReactionAttribute.MessageReactionAttribute() -> void
+Trivium.Routing.Attributes.MessageReactionCountAttribute
+Trivium.Routing.Attributes.MessageReactionCountAttribute.MessageReactionCountAttribute() -> void
+Trivium.Routing.Attributes.MyChatMemberAttribute
+Trivium.Routing.Attributes.MyChatMemberAttribute.MyChatMemberAttribute() -> void
+Trivium.Routing.Attributes.PollAnswerAttribute
+Trivium.Routing.Attributes.PollAnswerAttribute.PollAnswerAttribute() -> void
+Trivium.Routing.Attributes.PollAttribute
+Trivium.Routing.Attributes.PollAttribute.PollAttribute() -> void
+Trivium.Routing.Attributes.PreCheckoutQueryAttribute
+Trivium.Routing.Attributes.PreCheckoutQueryAttribute.PreCheckoutQueryAttribute() -> void
+Trivium.Routing.Attributes.PurchasedPaidMediaAttribute
+Trivium.Routing.Attributes.PurchasedPaidMediaAttribute.PurchasedPaidMediaAttribute() -> void
+Trivium.Routing.Attributes.RemovedChatBoostAttribute
+Trivium.Routing.Attributes.RemovedChatBoostAttribute.RemovedChatBoostAttribute() -> void
+Trivium.Routing.Attributes.ShippingQueryAttribute
+Trivium.Routing.Attributes.ShippingQueryAttribute.ShippingQueryAttribute() -> void
+Trivium.Routing.Attributes.StoppedMessageGenerationAttribute
+Trivium.Routing.Attributes.StoppedMessageGenerationAttribute.StoppedMessageGenerationAttribute() -> void
+Trivium.Routing.Attributes.SubscriptionAttribute
+Trivium.Routing.Attributes.SubscriptionAttribute.SubscriptionAttribute() -> void
+Trivium.Routing.Attributes.TemplateHandlerAttribute
+Trivium.Routing.Attributes.TemplateHandlerAttribute.IgnoreCase.get -> bool
+Trivium.Routing.Attributes.TemplateHandlerAttribute.IgnoreCase.init -> void
+Trivium.Routing.Attributes.TemplateHandlerAttribute.TemplateHandlerAttribute(Trivium.Updates.UpdateKind kind, string? text) -> void
+Trivium.Routing.Attributes.TemplateHandlerAttribute.Text.get -> string?
+Trivium.Routing.Attributes.UpdateHandlerAttribute
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Description.get -> string?
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Description.init -> void
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Hidden.get -> bool
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Hidden.init -> void
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Kind.get -> Trivium.Updates.UpdateKind?
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Order.get -> int
+Trivium.Routing.Attributes.UpdateHandlerAttribute.Order.init -> void
+Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute() -> void
+Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute(Trivium.Updates.UpdateKind kind) -> void
 Trivium.Routing.CallbackQueryRoute
 Trivium.Routing.CallbackQueryRoute.CallbackQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.CommandArguments
@@ -114,6 +191,8 @@ Trivium.Routing.MessageRoute.MessageRoute(Trivium.Updates.UpdateKind kind, strin
 Trivium.Routing.Route
 Trivium.Routing.Route.Description.get -> string?
 Trivium.Routing.Route.Description.init -> void
+Trivium.Routing.Route.Hidden.get -> bool
+Trivium.Routing.Route.Hidden.init -> void
 Trivium.Routing.Route.Id.get -> Trivium.Identifiers.RouteId
 Trivium.Routing.Route.Name.get -> string?
 Trivium.Routing.Route.Name.init -> void
