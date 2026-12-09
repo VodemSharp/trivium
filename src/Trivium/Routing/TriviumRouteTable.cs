@@ -23,6 +23,7 @@ public sealed class TriviumRouteTable
     {
         Routes = new ReadOnlyCollection<Route>(routes);
 
+        // One fallback and one default per kind; the generator mirrors these slots as TRIVIUM0003.
         var defaults = new Dictionary<UpdateKind, DefaultRoute>();
         FallbackRoute? fallback = null;
 
@@ -214,6 +215,7 @@ public sealed class TriviumRouteTable
             pattern.Segments.Select(static segment => segment.Literal));
     }
 
+    // Mirrored by Trivium.Generators/Routing/RouteTemplate.Overlaps; update both and RouteTemplateTests together.
     private static bool Overlaps(TemplateRoute left, TemplateRoute right)
     {
         if (left.RouteKind != right.RouteKind)

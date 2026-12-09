@@ -4,6 +4,11 @@ using Trivium.Exceptions;
 namespace Trivium.Routing;
 
 /// <summary>The parsed form of a route template: its segments, its captures and the knobs matching needs.</summary>
+/// <remarks>
+/// The generator cannot reference the kernel, so it mirrors these parsing rules in
+/// <c>Trivium.Generators/Routing/RouteTemplate.cs</c>. A change here needs the same change there, plus a case in
+/// <c>RouteTemplateTests</c>.
+/// </remarks>
 internal sealed class RoutePattern
 {
     private RoutePattern(

@@ -1,6 +1,6 @@
 ---
 title: Project structure
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-09
 code_globs:
   - src/**
   - tests/**

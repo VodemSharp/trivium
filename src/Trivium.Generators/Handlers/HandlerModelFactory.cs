@@ -10,6 +10,9 @@ internal static class HandlerModelFactory
     internal const string OrderName = "Order";
     internal const string IgnoreCaseName = "IgnoreCase";
     internal const string HiddenName = "Hidden";
+    internal const string CallbackDataAttribute = "Trivium.Routing.Attributes.CallbackDataAttribute";
+    internal const string ContextType = "Trivium.TriviumContext";
+    internal const string CommandArgumentsType = "Trivium.Routing.CommandArguments";
 
     internal static HandlerDeclaration? Create(GeneratorSyntaxContext context, CancellationToken ct)
     {
@@ -220,7 +223,7 @@ internal static class HandlerModelFactory
     {
         var typeName = parameter.Type.ToDisplayString();
 
-        if (string.Equals(typeName, "Trivium.TriviumContext", StringComparison.Ordinal))
+        if (string.Equals(typeName, ContextType, StringComparison.Ordinal))
         {
             return ParameterSlot.Context;
         }
@@ -230,7 +233,7 @@ internal static class HandlerModelFactory
             return ParameterSlot.CancellationToken;
         }
 
-        if (string.Equals(typeName, "Trivium.Routing.CommandArguments", StringComparison.Ordinal))
+        if (string.Equals(typeName, CommandArgumentsType, StringComparison.Ordinal))
         {
             return ParameterSlot.Arguments;
         }
@@ -250,7 +253,7 @@ internal static class HandlerModelFactory
             if (attribute.AttributeClass is { } attributeClass
                 && string.Equals(
                     attributeClass.ToDisplayString(),
-                    "Trivium.Routing.Attributes.CallbackDataAttribute",
+                    CallbackDataAttribute,
                     StringComparison.Ordinal))
             {
                 return true;

@@ -280,6 +280,12 @@ dotnet_diagnostic.xUnit1045.severity = warning
 # runs in verify-backend and fails on any RedundantUsingDirective finding.
 resharper_redundant_using_directive_highlighting = warning
 
+# An internal member that nothing outside its own type reads is carrying surface
+# nobody uses. Rider shows it as a suggestion; promote it to a warning so it is
+# visible. `jb inspectcode` evaluates this inspection only under solution-wide
+# analysis, and the CI gate runs with --no-swea, so today this is an IDE-level guard.
+resharper_member_can_be_private_global_highlighting = warning
+
 # --- Roslynator (RCS*) -------------------------------------------------------
 # Deny-by-default: the category switches below turn every Roslynator rule off, so a
 # rule is active only when explicitly promoted to `warning`. A declined rule carries

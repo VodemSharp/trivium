@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-09
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -85,6 +85,9 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
   type.
 - `BusinessMessage`/`EditedBusinessMessage`/`GuestMessage` are `Message` payloads delivered through different update
   slots. The handler receives the payload as a parameter, and the update kind tells it which workflow it belongs to.
+- `UpdateKind.TryGetPayloadType(out Type)` returns exactly that mapping: `true` and the payload type for a recognized
+  kind, `false` for `Unknown`. The generator compares its own map with this projection, so handler parameter typing
+  cannot drift from the kernel.
 
 Actor and chat resolution is implemented for every kind above (M1). `UpdateEnvelope.Create` resolves the acting identity
 into a closed `Actor` hierarchy — `UserActor` for a user, `ChatActor` for channel, anonymous-admin and guest-caller

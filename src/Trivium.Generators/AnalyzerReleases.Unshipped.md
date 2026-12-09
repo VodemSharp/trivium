@@ -5,9 +5,14 @@
 
  Rule ID       | Category | Severity | Notes
 ---------------|----------|----------|---------------------------------------------------
+ TRIVIUM0001   | Trivium.Routing | Error | Duplicate route
+ TRIVIUM0002   | Trivium.Routing | Error | Ambiguous routes
+ TRIVIUM0003   | Trivium.Routing | Error | Multiple default routes
  TRIVIUM0004   | Trivium.Routing | Error | Unsupported handler return type
  TRIVIUM0005   | Trivium.Routing | Error | Unsupported handler parameter
  TRIVIUM0008   | Trivium.Routing | Error | Route targets UpdateKind.Unknown
+ TRIVIUM0010   | Trivium.Routing | Warning | Route has no description
  TRIVIUM0012   | Trivium.Routing | Error | More than one CancellationToken parameter
  TRIVIUM0013   | Trivium.Routing | Error | Handler is not accessible to generated code
  TRIVIUM0014   | Trivium.Routing | Error | Handler method is generic
+ TRIVIUM0015   | Trivium.Routing | Error | Invalid route template

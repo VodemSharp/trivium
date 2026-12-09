@@ -1,4 +1,5 @@
 using Trivium.Generators.Handlers;
+using Trivium.Routing;
 using Trivium.Routing.Attributes;
 
 namespace Trivium.Generators.Tests;
@@ -73,9 +74,43 @@ public sealed class MetadataTests
     }
 
     [Fact]
+    public void PayloadMap_MatchesTheKernel()
+    {
+        // Assert
+        Assert.All(_routable, kind =>
+        {
+            var kernel = (Updates.UpdateKind)(int)kind;
+
+            if (!Updates.UpdateKindExtensions.TryGetPayloadType(kernel, out var payload))
+            {
+                Assert.Fail($"No payload type for '{kind}'.");
+
+                return;
+            }
+
+            Assert.Equal(payload.FullName, kind.GetPayloadTypeName());
+        });
+    }
+
+    [Fact]
     public void UpdateHandlerAttributeName_MatchesTheKernel()
     {
         // Assert
-        Assert.Equal("Trivium.Routing.Attributes.UpdateHandlerAttribute", UpdateKindExtensions.UpdateHandlerAttribute);
+        Assert.Equal(UpdateKindExtensions.UpdateHandlerAttribute, typeof(UpdateHandlerAttribute).FullName);
+    }
+
+    [Fact]
+    public void CallbackDataAttributeName_MatchesTheKernel()
+    {
+        // Assert
+        Assert.Equal(HandlerModelFactory.CallbackDataAttribute, typeof(CallbackDataAttribute).FullName);
+    }
+
+    [Fact]
+    public void HandlerParameterTypeNames_MatchTheKernel()
+    {
+        // Assert
+        Assert.Equal(HandlerModelFactory.ContextType, typeof(TriviumContext).FullName);
+        Assert.Equal(HandlerModelFactory.CommandArgumentsType, typeof(CommandArguments).FullName);
     }
 }

@@ -3,6 +3,8 @@ namespace Trivium.Updates;
 /// <summary>
 /// The kind of a Telegram update. Mirrors every <c>Telegram.Bot.Types.Enums.UpdateType</c> value.
 /// </summary>
+// Mirrored by Trivium.Generators/Handlers/UpdateKind.cs and UpdateKindExtensions (values, names and Telegram payload
+// types); MetadataTests keeps them in step.
 public enum UpdateKind
 {
     /// <summary>An update kind this Trivium version does not recognize.</summary>

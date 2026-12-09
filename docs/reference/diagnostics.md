@@ -23,9 +23,10 @@ Trivium diagnostics fall into two groups:
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
 >
-> **Landed in M2 so far:** `TRIVIUM0004`, `TRIVIUM0005`, `TRIVIUM0008`, `TRIVIUM0012`, `TRIVIUM0013` and `TRIVIUM0014`
-> ship with the handler-shape generator. The routing rules and the callback-data rules follow with the route table,
-> command catalog and codec.
+> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0005`, `TRIVIUM0008`, `TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0015`
+> ship with the generator: handler shapes, template validity, route conflicts and catalog quality. The callback-data
+> rules (`0006`, `0007`), the static/instance rule (`0009`) and bot-name validation (`0011`) follow with the codec,
+> handler registration and per-bot scopes.
 
 ## Compile-time diagnostics
 
@@ -45,6 +46,7 @@ Trivium diagnostics fall into two groups:
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                    | Remove the duplicate                                                                                 |
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible) | Make the handler class and method `public` or `internal` and the containing type accessible          |
 | `TRIVIUM0014` | Error    | Handler method is generic                                                      | Remove the type parameters; the closed signature set has no generic handlers                         |
+| `TRIVIUM0015` | Error    | Invalid route template                                                         | Use non-empty segments, whole-segment captures and at least one literal segment                      |
 
 ### Notes
 

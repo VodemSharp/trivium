@@ -13,6 +13,8 @@ namespace Trivium.Routing.Attributes;
 /// attributes in this namespace fix a kind and are the preferred spelling. The type is unsealed so that hierarchy can
 /// exist; it is not an extension point for applications.
 /// </remarks>
+// The generator recognizes this hierarchy by metadata name and mirrors its member names (Description, Order, Hidden,
+// IgnoreCase) in Trivium.Generators/Handlers; MetadataTests keeps them in step.
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public class UpdateHandlerAttribute : Attribute
 {

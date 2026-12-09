@@ -335,6 +335,15 @@ File names and boundaries in this table are indicative; the exact generated surf
 Generated type names are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,
 `TriviumCommandCatalog`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
 
+### Mirrored rules
+
+The generator cannot reference the kernel: it is a `netstandard2.0` compiler extension, and the compiler loads it in
+hosts that also run on .NET Framework. Rules it must reach at build time are therefore mirrored inside
+`Trivium.Generators` — route-template parsing, overlap and the canonical key today, `UpdateKind` and payload names
+alongside them. A mirrored rule is trusted only when a parity test runs the same cases through the kernel's own
+constructors and table; `RouteTemplateTests` and `MetadataTests` are those oracles. Mirroring a rule without one is a
+bug.
+
 ### Diagnostics
 
 Diagnostics are documented in [the diagnostics reference](../reference/diagnostics.md) and kept in step with the
