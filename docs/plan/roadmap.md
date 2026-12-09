@@ -466,7 +466,7 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
       the same cases through both copies.
 - [x] No generation when unrelated code changes (incremental cache test).
 - [ ] Generator works with `dotnet build`, IDE design-time builds and `dotnet publish` (AOT/trimming).
-- [ ] Snapshot tests for generated source.
+- [x] Snapshot tests for generated source: whole-file, with the generator version normalized.
 - [x] Approval tests for diagnostics: severity, exact message and the span they point at.
 - [ ] Performance test: 1,000 routes generate in under a documented threshold and do not regress >20%.
 
