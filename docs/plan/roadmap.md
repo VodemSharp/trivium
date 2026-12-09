@@ -464,7 +464,7 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0005` are listed in
 - [x] Generator targets `netstandard2.0`; the shipping package contains the generator under `analyzers/dotnet/cs`.
 - [x] Rules the generator must reach at build time are mirrored from the kernel and guarded by parity tests that run
       the same cases through both copies.
-- [ ] No generation when unrelated code changes (incremental cache test).
+- [x] No generation when unrelated code changes (incremental cache test).
 - [ ] Generator works with `dotnet build`, IDE design-time builds and `dotnet publish` (AOT/trimming).
 - [ ] Snapshot tests for generated source; approval tests for diagnostics.
 - [ ] Performance test: 1,000 routes generate in under a documented threshold and do not regress >20%.

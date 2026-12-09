@@ -21,16 +21,7 @@ internal static class GeneratorTestHost
 
     internal static GeneratorRun Run(string snippet)
     {
-        var source = Prelude + "\n\n" + snippet;
-        var syntaxTree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
-        var compilation = CSharpCompilation.Create(
-            "GeneratorTestSource_" + Guid.NewGuid().ToString("N"),
-            [syntaxTree],
-            _references,
-            new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
-
+        var compilation = CreateCompilation(snippet);
         var driver = CSharpGeneratorDriver.Create(new TriviumGenerator());
         var updated = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         var result = updated.GetRunResult();
@@ -40,6 +31,29 @@ internal static class GeneratorTestHost
             .ToImmutableArray();
 
         return new GeneratorRun(result.Diagnostics, compilationErrors, result.GeneratedTrees, output);
+    }
+
+    internal static CSharpCompilation CreateCompilation(string snippet)
+    {
+        var source = Prelude + "\n\n" + snippet;
+        var syntaxTree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
+
+        return CSharpCompilation.Create(
+            "GeneratorTestSource_" + Guid.NewGuid().ToString("N"),
+            [syntaxTree],
+            _references,
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
+    }
+
+    internal static GeneratorDriver CreateTrackingDriver()
+    {
+        return CSharpGeneratorDriver.Create(
+            [new TriviumGenerator().AsSourceGenerator()],
+            driverOptions: new GeneratorDriverOptions(
+                IncrementalGeneratorOutputKind.None,
+                trackIncrementalGeneratorSteps: true));
     }
 
     internal static string[] GetDiagnosticIds(GeneratorRun run)
