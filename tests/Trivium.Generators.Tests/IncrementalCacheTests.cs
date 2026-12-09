@@ -64,11 +64,13 @@ public sealed class IncrementalCacheTests
 
     private static IncrementalStepRunReason[] GetStepReasons(GeneratorDriver driver)
     {
-        return [.. driver.GetRunResult().Results
+        var run = driver.GetRunResult();
+        var steps = run.Results
             .SelectMany(static result => result.TrackedOutputSteps)
             .SelectMany(static step => step.Value)
-            .SelectMany(static step => step.Outputs)
-            .Select(static output => output.Reason)];
+            .SelectMany(static step => step.Outputs);
+
+        return [.. steps.Select(static output => output.Reason)];
     }
 
     private const string StartHandler = """
