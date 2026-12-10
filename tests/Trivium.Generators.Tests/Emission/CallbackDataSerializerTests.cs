@@ -204,6 +204,173 @@ public sealed class CallbackDataSerializerTests
         Assert.True(int.Parse(result, CultureInfo.InvariantCulture) > 64);
     }
 
+    [Fact]
+    public void TryDecode_WhenThePayloadRoundTrips_ReturnsIt()
+    {
+        // Arrange
+        const string source = """
+            [CallbackData]
+            internal sealed partial record MenuCallback(string Id, int Page, bool Hidden, MenuKind Kind);
+
+            internal enum MenuKind
+            {
+                None,
+                Settings
+            }
+
+            internal static class Probe
+            {
+                internal static string Encode(string id, int page, bool hidden, int kind)
+                {
+                    return Trivium.Generated.TriviumCallbackDataSerializer.Encode(
+                        new MenuCallback(id, page, hidden, (MenuKind)kind));
+                }
+
+                internal static string RoundTrip(string id, int page, bool hidden, int kind)
+                {
+                    var encoded = Encode(id, page, hidden, kind);
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
+
+                    return result.Succeeded
+                        ? result.Payload!.Id + ":" + result.Payload.Page + ":" + result.Payload.Hidden + ":" + (int)result.Payload.Kind
+                        : "fail:" + result.Failure;
+                }
+
+                internal static string Decode(string data)
+                {
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(data);
+
+                    return result.Succeeded ? "ok" : result.Failure.ToString();
+                }
+            }
+            """;
+
+        // Act
+        var assembly = Compile(source);
+        var encode = CreateProbe<Func<string, int, bool, int, string>>(assembly, "Encode");
+        var roundTrip = CreateProbe<Func<string, int, bool, int, string>>(assembly, "RoundTrip");
+        var decode = CreateProbe<Func<string, string>>(assembly, "Decode");
+        var encoded = encode("menu", 3, true, 1);
+        var tampered = encoded.Replace("\"v\":1", "\"v\":2", StringComparison.Ordinal);
+        var extended = string.Concat(encoded.AsSpan(0, encoded.Length - 1), ",\"zzz\":1}");
+
+        // Assert
+        Assert.Equal("menu:3:True:1", roundTrip("menu", 3, true, 1));
+        Assert.Equal("UnsupportedVersion", decode(tampered));
+        Assert.Equal("Malformed", decode("not json"));
+        Assert.Equal("Malformed", decode("{}"));
+        Assert.Equal("ok", decode(extended));
+    }
+
+    [Fact]
+    public void TryDecode_WhenThePayloadIsAClass_ReconstructsIt()
+    {
+        // Arrange
+        const string source = """
+            [CallbackData]
+            internal sealed partial class MenuCallback
+            {
+                public string? Id { get; init; }
+
+                public int Page { get; init; }
+            }
+
+            internal static class Probe
+            {
+                internal static string RoundTrip(string id, int page)
+                {
+                    var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(
+                        new MenuCallback
+                        {
+                            Id = id,
+                            Page = page
+                        });
+
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
+
+                    return result.Succeeded
+                        ? result.Payload!.Id + ":" + result.Payload.Page
+                        : "fail:" + result.Failure;
+                }
+            }
+            """;
+
+        // Act
+        var assembly = Compile(source);
+        var roundTrip = CreateProbe<Func<string, int, string>>(assembly, "RoundTrip");
+
+        // Assert
+        Assert.Equal("menu:3", roundTrip("menu", 3));
+    }
+
+    [Fact]
+    public void TryDecode_WhenTheKeyIsOverridden_ReadsIt()
+    {
+        // Arrange
+        const string source = """
+            using System.Text.Json.Serialization;
+
+            [CallbackData]
+            internal sealed partial record MenuCallback(
+                [property: JsonPropertyName("id")] string Id);
+
+            internal static class Probe
+            {
+                internal static string RoundTrip(string id)
+                {
+                    var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(id));
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
+
+                    return result.Succeeded ? result.Payload!.Id : "fail:" + result.Failure;
+                }
+            }
+            """;
+
+        // Act
+        var assembly = Compile(source);
+        var roundTrip = CreateProbe<Func<string, string>>(assembly, "RoundTrip");
+
+        // Assert
+        Assert.Equal("menu", roundTrip("menu"));
+    }
+
+    [Fact]
+    public void TryDecode_WhenANullableStringIsNullOrMissing_ReturnsNull()
+    {
+        // Arrange
+        const string source = """
+            [CallbackData]
+            internal sealed partial record MenuCallback(string? Id);
+
+            internal static class Probe
+            {
+                internal static string RoundTripNull()
+                {
+                    var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(null));
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
+
+                    return result.Succeeded ? (result.Payload!.Id ?? "null") : "fail:" + result.Failure;
+                }
+
+                internal static string DecodeMissing()
+                {
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback("{\"v\":1}");
+
+                    return result.Succeeded ? (result.Payload!.Id ?? "null") : "fail:" + result.Failure;
+                }
+            }
+            """;
+
+        // Act
+        var assembly = Compile(source);
+        var roundTripNull = CreateProbe<Func<string>>(assembly, "RoundTripNull");
+        var decodeMissing = CreateProbe<Func<string>>(assembly, "DecodeMissing");
+
+        // Assert
+        Assert.Equal("null", roundTripNull());
+        Assert.Equal("null", decodeMissing());
+    }
+
     private static Assembly Compile(string source)
     {
         var run = GeneratorTestHost.Run(source);

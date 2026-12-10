@@ -42,18 +42,25 @@ internal sealed class CallbackDataMemberDeclaration : IEquatable<CallbackDataMem
 {
     internal CallbackDataMemberDeclaration(
         string name,
+        string typeName,
         string key,
         CallbackDataMemberKind kind,
-        CallbackDataMemberKind underlyingKind)
+        CallbackDataMemberKind underlyingKind,
+        bool isNullable)
     {
         Name = name;
+        TypeName = typeName;
         Key = key;
         Kind = kind;
         UnderlyingKind = underlyingKind;
+        IsNullable = isNullable;
     }
 
     /// <summary>Gets the payload member name, as the emitter reads it.</summary>
     internal string Name { get; }
+
+    /// <summary>Gets the member type, global-qualified for generated code.</summary>
+    internal string TypeName { get; }
 
     /// <summary>Gets the compact JSON key the wire format uses.</summary>
     internal string Key { get; }
@@ -64,13 +71,18 @@ internal sealed class CallbackDataMemberDeclaration : IEquatable<CallbackDataMem
     /// <summary>Gets the integer shape of an enum member, or the member kind itself otherwise.</summary>
     internal CallbackDataMemberKind UnderlyingKind { get; }
 
+    /// <summary>Gets a value indicating whether a reference member may be <see langword="null"/>.</summary>
+    internal bool IsNullable { get; }
+
     public bool Equals(CallbackDataMemberDeclaration? other)
     {
         return other is not null
             && string.Equals(Name, other.Name, StringComparison.Ordinal)
+            && string.Equals(TypeName, other.TypeName, StringComparison.Ordinal)
             && string.Equals(Key, other.Key, StringComparison.Ordinal)
             && Kind == other.Kind
-            && UnderlyingKind == other.UnderlyingKind;
+            && UnderlyingKind == other.UnderlyingKind
+            && IsNullable == other.IsNullable;
     }
 
     public override bool Equals(object? obj)
@@ -82,9 +94,11 @@ internal sealed class CallbackDataMemberDeclaration : IEquatable<CallbackDataMem
     {
         var hash = StringComparer.Ordinal.GetHashCode(Name);
 
+        hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(TypeName);
         hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(Key);
         hash = (hash * 397) ^ (int)Kind;
         hash = (hash * 397) ^ (int)UnderlyingKind;
+        hash = (hash * 397) ^ (IsNullable ? 1 : 0);
 
         return hash;
     }
