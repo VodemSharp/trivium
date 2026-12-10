@@ -38,9 +38,9 @@ internal static class CallbackDataModelFactory
             : type.Locations[0];
 
         var version = ReadVersion(attribute);
-        var defect = GetDefect(type, ct, version, out var detail, out var members);
+        var defect = GetDefect(type, ct, version, out var detail, out var shape);
 
-        return new CallbackDataDeclaration(type.ToDisplayString(), defect, detail, version, members, location);
+        return new CallbackDataDeclaration(type.ToDisplayString(), defect, detail, version, shape, location);
     }
 
     private static AttributeData? FindAttribute(INamedTypeSymbol type)
@@ -79,10 +79,10 @@ internal static class CallbackDataModelFactory
         CancellationToken ct,
         int version,
         out string? detail,
-        out EquatableArray<CallbackDataMemberDeclaration> members)
+        out CallbackDataShape shape)
     {
         detail = null;
-        members = default;
+        shape = new CallbackDataShape(default, usesPrimaryConstructor: false);
 
         if (!IsPartial(type, ct))
         {
@@ -165,7 +165,7 @@ internal static class CallbackDataModelFactory
                 return CallbackDataDefect.UnsupportedMember;
             }
 
-            members = created.Value;
+            shape = new CallbackDataShape(created.Value, usesPrimaryConstructor: false);
 
             return CallbackDataDefect.None;
         }
@@ -184,7 +184,7 @@ internal static class CallbackDataModelFactory
             return CallbackDataDefect.UnsupportedMember;
         }
 
-        members = recordMembers.Value;
+        shape = new CallbackDataShape(recordMembers.Value, usesPrimaryConstructor: true);
 
         return CallbackDataDefect.None;
     }
@@ -292,7 +292,14 @@ internal static class CallbackDataModelFactory
                 return null;
             }
 
-            builder.Add(new CallbackDataMemberDeclaration(property.Name, key, kind, underlyingKind));
+            builder.Add(
+                new CallbackDataMemberDeclaration(
+                    property.Name,
+                    GetTypeName(property.Type),
+                    key,
+                    kind,
+                    underlyingKind,
+                    IsNullable(property.Type)));
         }
 
         detail = null;
@@ -332,7 +339,14 @@ internal static class CallbackDataModelFactory
                 return null;
             }
 
-            builder.Add(new CallbackDataMemberDeclaration(parameter.Name, key, kind, underlyingKind));
+            builder.Add(
+                new CallbackDataMemberDeclaration(
+                    parameter.Name,
+                    GetTypeName(parameter.Type),
+                    key,
+                    kind,
+                    underlyingKind,
+                    IsNullable(parameter.Type)));
         }
 
         detail = null;
@@ -432,6 +446,20 @@ internal static class CallbackDataModelFactory
                 return fallback;
             }
         }
+    }
+
+    private static bool IsNullable(ITypeSymbol type)
+    {
+        return type is
+        {
+            IsReferenceType: true,
+            NullableAnnotation: NullableAnnotation.Annotated
+        };
+    }
+
+    private static string GetTypeName(ITypeSymbol type)
+    {
+        return type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
     }
 
     private static string ToBase36(uint value)
