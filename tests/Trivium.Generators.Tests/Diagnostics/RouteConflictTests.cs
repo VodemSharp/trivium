@@ -7,6 +7,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "One")]
@@ -36,6 +37,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/user {id}", Description = "One")]
@@ -65,6 +67,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/a {x} c", Description = "One")]
@@ -94,6 +97,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "One")]
@@ -123,6 +127,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -152,6 +157,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -181,6 +187,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [Poll]
@@ -210,6 +217,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [UpdateHandler]
@@ -239,6 +247,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start")]
@@ -262,6 +271,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Hidden = true)]
@@ -285,6 +295,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [CallbackQuery("menu::settings", Description = "Menu")]
@@ -308,6 +319,7 @@ public sealed class RouteConflictTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/user {id}-x", Description = "Lookup")]

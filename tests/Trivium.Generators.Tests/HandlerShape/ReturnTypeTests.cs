@@ -11,6 +11,7 @@ public sealed class ReturnTypeTests
     {
         // Arrange
         var source = $$"""
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -34,6 +35,7 @@ public sealed class ReturnTypeTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -56,6 +58,7 @@ public sealed class ReturnTypeTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]

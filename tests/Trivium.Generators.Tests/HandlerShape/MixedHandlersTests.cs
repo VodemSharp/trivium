@@ -10,6 +10,7 @@ public sealed class MixedHandlersTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal sealed class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -48,6 +49,7 @@ public sealed class MixedHandlersTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal sealed class Handlers
             {
                 [MessageCommand("/stop", Description = "Stop")]
@@ -81,6 +83,7 @@ public sealed class MixedHandlersTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -110,6 +113,7 @@ public sealed class MixedHandlersTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal sealed class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -139,6 +143,7 @@ public sealed class MixedHandlersTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal sealed class MixedHandlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -154,6 +159,7 @@ public sealed class MixedHandlersTests
                 }
             }
 
+            [BotController]
             internal static class StaticHandlers
             {
                 [MessageCommand("/ping", Description = "Ping")]
@@ -185,6 +191,7 @@ public sealed class MixedHandlersTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal sealed class First
             {
                 [MessageCommand("/one", Description = "One")]
@@ -200,6 +207,7 @@ public sealed class MixedHandlersTests
                 }
             }
 
+            [BotController]
             internal sealed class Second
             {
                 [MessageCommand("/three", Description = "Three")]

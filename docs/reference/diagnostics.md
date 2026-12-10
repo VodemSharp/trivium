@@ -23,30 +23,31 @@ Trivium diagnostics fall into two groups:
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
 >
-> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0005`, `TRIVIUM0007`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0015`
-> ship with the generator: handler shapes, containment, template validity, route conflicts, callback payload size and
+> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0005`, `TRIVIUM0007`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0016`
+> ship with the generator: handler shapes, controllers, template validity, route conflicts, callback payload size and
 > catalog quality. The callback-data shape rule (`0006`) follows with the codec, and bot-name validation (`0011`) with
 > per-bot scopes.
 
 ## Compile-time diagnostics
 
-| ID            | Severity | Rule                                                                           | Typical fix                                                                                          |
-| ------------- | -------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `TRIVIUM0001` | Error    | Duplicate route: same update kind, exact key and bot scope                     | Remove one route or change its text/path/bot scope                                                   |
-| `TRIVIUM0002` | Error    | Ambiguous templates: two routes can match the same text with equal specificity | Make one template more specific or merge the handlers                                                |
-| `TRIVIUM0003` | Error    | Multiple default/catch-all routes for the same kind and bot                    | Keep one default; use guards/state for branching                                                     |
-| `TRIVIUM0004` | Error    | Unsupported handler return type                                                | Return `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`                                              |
-| `TRIVIUM0005` | Error    | Unsupported handler parameter                                                  | Use `TriviumContext`, the typed payload, `CancellationToken`, `CommandArguments` or `[CallbackData]` |
-| `TRIVIUM0006` | Error    | Invalid `[CallbackData]` type                                                  | Make it a `partial` record/class with supported members                                              |
-| `TRIVIUM0007` | Warning  | Callback payload may exceed 64 bytes                                           | Shorten the literal callback text or capture the variable part                                       |
-| `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                          |
-| `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                               | Make every handler in the class static, or every handler an instance method                          |
-| `TRIVIUM0010` | Warning  | Route has no description and is not hidden                                     | Add `Description`, or mark the route `Hidden`                                                        |
-| `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid                                               | Use a non-empty, valid bot name; unknown names fail at startup                                       |
-| `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                    | Remove the duplicate                                                                                 |
-| `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible) | Make the handler class and method `public` or `internal` and the containing type accessible          |
-| `TRIVIUM0014` | Error    | Handler method is generic                                                      | Remove the type parameters; the closed signature set has no generic handlers                         |
-| `TRIVIUM0015` | Error    | Invalid route template                                                         | Use non-empty segments, whole-segment captures and at least one literal segment                      |
+| ID            | Severity | Rule                                                                           | Typical fix                                                                                                                                      |
+| ------------- | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TRIVIUM0001` | Error    | Duplicate route: same update kind, exact key and bot scope                     | Remove one route or change its text/path/bot scope                                                                                               |
+| `TRIVIUM0002` | Error    | Ambiguous templates: two routes can match the same text with equal specificity | Make one template more specific or merge the handlers                                                                                            |
+| `TRIVIUM0003` | Error    | Multiple default/catch-all routes for the same kind and bot                    | Keep one default; use guards/state for branching                                                                                                 |
+| `TRIVIUM0004` | Error    | Unsupported handler return type                                                | Return `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`                                                                                          |
+| `TRIVIUM0005` | Error    | Unsupported handler parameter                                                  | Use `TriviumContext`, the typed payload, `CancellationToken`, `CommandArguments` or `[CallbackData]`                                             |
+| `TRIVIUM0006` | Error    | Invalid `[CallbackData]` type                                                  | Make it a `partial` record/class with supported members                                                                                          |
+| `TRIVIUM0007` | Warning  | Callback payload may exceed 64 bytes                                           | Shorten the literal callback text or capture the variable part                                                                                   |
+| `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                                                                      |
+| `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                               | Make every handler in the class static, or every handler an instance method                                                                      |
+| `TRIVIUM0010` | Warning  | Route has no description and is not hidden                                     | Add `Description`, or mark the route `Hidden`                                                                                                    |
+| `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid                                               | Use a non-empty, valid bot name; unknown names fail at startup                                                                                   |
+| `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                    | Remove the duplicate                                                                                                                             |
+| `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible) | Make the handler class and method `public` or `internal` and the containing type accessible                                                      |
+| `TRIVIUM0014` | Error    | Handler method is generic                                                      | Remove the type parameters; the closed signature set has no generic handlers                                                                     |
+| `TRIVIUM0015` | Error    | Invalid route template                                                         | Use non-empty segments, whole-segment captures and at least one literal segment                                                                  |
+| `TRIVIUM0016` | Error    | Handler class is not a valid `[BotController]` controller                      | Mark every handler class; keep constructible controllers non-abstract and accessible; declare `[ControllerLifetime]` only with instance handlers |
 
 ### Notes
 
@@ -60,6 +61,10 @@ Trivium diagnostics fall into two groups:
   concern (see below).
 - `TRIVIUM0013` is resolved by making the handler (and its containing type) accessible to generated code. Generated
   code lives in the same assembly, so `internal` is sufficient unless the handler is nested in a private type.
+- `TRIVIUM0016` covers the controller contract: every class that declares handlers is marked `[BotController]`; a marked
+  class declares at least one handler; a controller with instance handlers must be non-abstract, non-generic and
+  accessible; and `[ControllerLifetime]` appears only on a controller whose handlers are instance methods. Without the
+  attribute the lifetime is `Scoped`.
 
 ## House-style analyzers (repository only)
 

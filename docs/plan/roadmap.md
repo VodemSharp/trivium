@@ -365,6 +365,8 @@ catalog and callback-data codecs, with build-time diagnostics for every routing 
 - [x] Route metadata: `Text`, `Description`, `Order`, `Bot`, `IgnoreCase`, `Hidden`.
 - [x] `[CommandGroup("admin")]` for class-level composition (prefix/metadata; not a runtime group object).
 - [x] `[Bot("main")]` for per-bot route scoping; absence means all bots.
+- [x] `[BotController]` for every class that declares handlers; `[ControllerLifetime]` sets the container lifetime of
+      instance controllers (scoped by default).
 - [x] `[CallbackData]` for partial records/classes.
 - [ ] Guard attributes are recognized by the generator but defined by the application; the framework ships no guard
       that reads external data.
@@ -395,7 +397,7 @@ public sealed class AdminCommands
       `ChatMemberUpdated`, …), `CancellationToken`, `CommandArguments`, and `[CallbackData]` payloads.
 - [ ] Supported return types: `Task`, `Task<T>` (result ignored or logged), `ValueTask`, `ValueTask<T>`.
 - [x] No `void`, no `async void`, no `ref`/`out`, and at most one parameter per slot; a duplicate is a diagnostic.
-- [ ] Instance handlers are registered with the generator-selected lifetime (default scoped, overridable).
+- [x] Instance handlers are registered with the lifetime `[ControllerLifetime]` declares (default scoped).
 - [x] The generator is the only signature validator. There is no delegate-based registration path, so no second
       validation surface exists.
 
@@ -406,7 +408,7 @@ public sealed class AdminCommands
 - [ ] Per-bot scopes (`[Bot]`) in the generated table, wired with the host in M3.
 - [ ] `TriviumHandlerInvoker.g.cs`: direct method-group calls; instance handlers resolved via
       `GetRequiredService<THandler>()`.
-- [ ] `TriviumServiceMap.g.cs`: DI registrations for handler classes and generated services.
+- [x] `TriviumServiceMap.g.cs`: DI registrations for instance controllers with their declared lifetime; the host wires them in M3.
 - [ ] `TriviumCommandCatalog.g.cs`: command catalog (text, description, scope, language, hidden) for `SetMyCommands`.
 - [ ] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` + `JsonSerializerContext` per `[CallbackData]` type.
 - [ ] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set derived from registered routes, per bot.
@@ -435,6 +437,7 @@ public sealed class AdminCommands
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible)            |
 | `TRIVIUM0014` | Error    | Handler method is generic                                                                 |
 | `TRIVIUM0015` | Error    | Invalid route template                                                                    |
+| `TRIVIUM0016` | Error    | Handler class is not a valid `[BotController]` controller                                 |
 
 House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 [in-house analyzers](../fundamental/quality.md#In-house%20analyzers) and in the

@@ -9,8 +9,9 @@ using Trivium.Generators.Handlers;
 namespace Trivium.Generators;
 
 /// <summary>
-/// Entry point for the Trivium generator. It discovers the attribute-first handlers and validates their shape; route
-/// table, invoker, DI and callback-data generation land later in M2.
+/// Entry point for the Trivium generator. It discovers the attribute-first handlers, validates their shape and
+/// controllers, and emits the route table and service map; the invoker, command catalog and callback-data codec land
+/// later in M2.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class TriviumGenerator : IIncrementalGenerator
@@ -25,6 +26,13 @@ public sealed class TriviumGenerator : IIncrementalGenerator
                 static (syntaxContext, ct) => HandlerModelFactory.Create(syntaxContext, ct))
             .Where(static handler => handler is not null)
             .Select(static (handler, _) => handler!);
+
+        var controllers = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                static (node, _) => node is TypeDeclarationSyntax { AttributeLists.Count: > 0 },
+                static (syntaxContext, ct) => ControllerModelFactory.Create(syntaxContext, ct))
+            .Where(static controller => controller is not null)
+            .Select(static (controller, _) => controller!);
 
         context.RegisterSourceOutput(
             handlers,
@@ -56,9 +64,27 @@ public sealed class TriviumGenerator : IIncrementalGenerator
                     return;
                 }
 
-                var source = RouteTableEmitter.Emit(input.Right);
+                var routeTable = RouteTableEmitter.Emit(input.Right);
 
-                productionContext.AddSource(RouteTableEmitter.HintName, SourceText.From(source, Encoding.UTF8));
+                productionContext.AddSource(RouteTableEmitter.HintName, SourceText.From(routeTable, Encoding.UTF8));
+            });
+
+        context.RegisterSourceOutput(
+            controllers.Collect().Combine(handlers.Collect()).Combine(hasKernel),
+            static (productionContext, input) =>
+            {
+                var controllers = input.Left.Left;
+                var handlers = input.Left.Right;
+                var registered = ControllerValidator.Report(controllers, handlers, productionContext);
+
+                if (!input.Right)
+                {
+                    return;
+                }
+
+                var serviceMap = ServiceMapEmitter.Emit(registered);
+
+                productionContext.AddSource(ServiceMapEmitter.HintName, SourceText.From(serviceMap, Encoding.UTF8));
             });
     }
 }

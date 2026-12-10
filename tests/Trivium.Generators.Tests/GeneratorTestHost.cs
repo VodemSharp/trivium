@@ -9,6 +9,7 @@ internal static class GeneratorTestHost
 {
     private const string Prelude = """
         using System.Threading;
+        using Microsoft.Extensions.DependencyInjection;
         using System.Threading.Tasks;
         using Telegram.Bot.Types;
         using Trivium;
@@ -54,6 +55,18 @@ internal static class GeneratorTestHost
             driverOptions: new GeneratorDriverOptions(
                 IncrementalGeneratorOutputKind.None,
                 trackIncrementalGeneratorSteps: true));
+    }
+
+    /// <summary>Gets the generated file with the given hint name, failing when it was emitted zero or several times.</summary>
+    internal static string GetGeneratedSource(GeneratorRun run, string hintName)
+    {
+        var matches = run.GeneratedTrees
+            .Where(tree => tree.FilePath.EndsWith(hintName, StringComparison.Ordinal))
+            .ToArray();
+
+        var tree = Assert.Single(matches);
+
+        return tree.ToString();
     }
 
     internal static string[] GetDiagnosticIds(GeneratorRun run)

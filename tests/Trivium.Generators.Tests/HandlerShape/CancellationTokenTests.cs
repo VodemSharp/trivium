@@ -7,6 +7,7 @@ public sealed class CancellationTokenTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -30,6 +31,7 @@ public sealed class CancellationTokenTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]

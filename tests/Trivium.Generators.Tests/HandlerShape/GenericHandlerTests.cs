@@ -7,6 +7,7 @@ public sealed class GenericHandlerTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
