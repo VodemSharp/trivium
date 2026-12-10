@@ -1,15 +1,16 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis;
+using Trivium.Exceptions;
 
 namespace Trivium.Generators.Tests.Diagnostics;
 
 public sealed class CallbackPayloadTests
 {
     [Fact]
-    public void CallbackRoute_WhenThePayloadIsSixtyFourBytes_IsClean()
+    public void CallbackRoute_WhenThePayloadMatchesTheKernelLimit_IsClean()
     {
         // Arrange
-        var text = "menu:" + new string('a', 59);
+        var text = "menu:" + new string('a', CallbackDataTooLargeException.MaxEncodedBytes - 5);
         var source = CreateCallbackHandler(text);
 
         // Act
@@ -21,10 +22,11 @@ public sealed class CallbackPayloadTests
     }
 
     [Fact]
-    public void CallbackRoute_WhenThePayloadIsSixtyFiveBytes_Reports0007()
+    public void CallbackRoute_WhenThePayloadExceedsTheKernelLimit_Reports0007()
     {
         // Arrange
-        var text = "menu:" + new string('a', 60);
+        const int encodedSize = CallbackDataTooLargeException.MaxEncodedBytes + 1;
+        var text = "menu:" + new string('a', encodedSize - 5);
         var source = CreateCallbackHandler(text);
 
         // Act
@@ -37,8 +39,11 @@ public sealed class CallbackPayloadTests
 
         Assert.Equal("TRIVIUM0007", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
+        var size = encodedSize.ToString(CultureInfo.InvariantCulture);
+
         Assert.Equal(
-            "Route 'Handlers.Menu' has a callback payload of 65 bytes; callback data must fit in 64 bytes",
+            "Route 'Handlers.Menu' has a callback payload of " + size + " bytes; " +
+            "callback data must fit in 64 bytes",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
         Assert.Equal($"CallbackQuery(\"{text}\", Description = \"Menu\")", GetSpanText(diagnostic));
