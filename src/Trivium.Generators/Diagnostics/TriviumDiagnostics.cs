@@ -11,6 +11,7 @@ internal static class TriviumDiagnostics
     private const string UnsupportedReturnTypeId = "TRIVIUM0004";
     private const string UnsupportedParameterId = "TRIVIUM0005";
     private const string UnknownKindId = "TRIVIUM0008";
+    private const string MixedStaticAndInstanceHandlersId = "TRIVIUM0009";
     private const string MissingDescriptionId = "TRIVIUM0010";
     private const string MultipleCancellationTokensId = "TRIVIUM0012";
     private const string InaccessibleHandlerId = "TRIVIUM0013";
@@ -73,6 +74,16 @@ internal static class TriviumDiagnostics
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "UpdateKind.Unknown is the absence of a payload, so it cannot be the target of a route.");
+
+    public static readonly DiagnosticDescriptor MixedStaticAndInstanceHandlers = new(
+        MixedStaticAndInstanceHandlersId,
+        "Handler class mixes static and instance handlers",
+        "Handler class '{0}' mixes static and instance handlers; make every handler static or every handler an instance method",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description:
+            "A handler class is registered as one unit: static handlers are called directly, instance handlers through a scoped instance. Mixing both leaves the lifetime ambiguous.");
 
     public static readonly DiagnosticDescriptor MissingDescription = new(
         MissingDescriptionId,

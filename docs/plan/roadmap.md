@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # Trivium — Roadmap & Milestones
@@ -428,7 +428,7 @@ public sealed class AdminCommands
 | `TRIVIUM0006` | Error    | `[CallbackData]` type is not `partial` / unsupported shape                                |
 | `TRIVIUM0007` | Warning  | Callback payload can exceed 64 bytes (constant data)                                      |
 | `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                                        |
-| `TRIVIUM0009` | Error    | Handler class is static but has instance handlers, or vice versa                          |
+| `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                                          |
 | `TRIVIUM0010` | Warning  | Route has no description and is not hidden (command catalog quality)                      |
 | `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid (unknown bot names are startup errors, not compile-time) |
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                               |
