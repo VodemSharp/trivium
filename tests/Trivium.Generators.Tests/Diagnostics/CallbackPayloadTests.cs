@@ -86,6 +86,7 @@ public sealed class CallbackPayloadTests
         // Arrange
         var text = "/" + new string('a', 100);
         var source = $$"""
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("{{text}}", Description = "Long")]
@@ -107,6 +108,7 @@ public sealed class CallbackPayloadTests
     private static string CreateCallbackHandler(string text)
     {
         return $$"""
+            [BotController]
             internal static class Handlers
             {
                 [CallbackQuery("{{text}}", Description = "Menu")]

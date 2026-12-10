@@ -7,6 +7,7 @@ public sealed class UnknownKindTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [UpdateHandler(UpdateKind.Unknown)]
@@ -30,6 +31,7 @@ public sealed class UnknownKindTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [UpdateHandler]

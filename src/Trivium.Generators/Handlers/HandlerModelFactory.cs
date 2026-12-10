@@ -289,14 +289,15 @@ internal static class HandlerModelFactory
             return false;
         }
 
-        if (!IsAccessible(method.DeclaredAccessibility))
-        {
-            return false;
-        }
+        return IsAccessible(method.DeclaredAccessibility) && IsAccessible(method.ContainingType);
+    }
 
-        for (var type = method.ContainingType; type is not null; type = type.ContainingType)
+    /// <summary>Gets a value indicating whether generated code in the same assembly can name the type.</summary>
+    internal static bool IsAccessible(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.ContainingType)
         {
-            if (!IsAccessible(type.DeclaredAccessibility) || type.IsFileLocal)
+            if (!IsAccessible(current.DeclaredAccessibility) || current.IsFileLocal)
             {
                 return false;
             }

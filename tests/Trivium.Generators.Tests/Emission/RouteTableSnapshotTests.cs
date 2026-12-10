@@ -13,6 +13,7 @@ public sealed partial class RouteTableSnapshotTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start the bot", Order = 2)]
@@ -90,8 +91,8 @@ public sealed partial class RouteTableSnapshotTests
     // snapshots are portable and read cleanly as literals.
     private static string GetSnapshot(GeneratorRun run)
     {
-        var tree = Assert.Single(run.GeneratedTrees);
-        var normalized = tree.ToString().ReplaceLineEndings("\n").TrimEnd('\n');
+        var source = GeneratorTestHost.GetGeneratedSource(run, "TriviumRouteTable.g.cs");
+        var normalized = source.ReplaceLineEndings("\n").TrimEnd('\n');
 
         return GeneratedCodeVersionRegex().Replace(normalized, "\"Trivium.Generators\", \"<version>\"");
     }

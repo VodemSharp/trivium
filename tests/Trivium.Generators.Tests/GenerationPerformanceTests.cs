@@ -38,7 +38,10 @@ public sealed class GenerationPerformanceTests
 
         Assert.Empty(run.Diagnostics);
 
-        var generated = Assert.Single(run.GeneratedTrees).ToString();
+        var routeTable = run.GeneratedTrees.Single(
+            static tree => tree.FilePath.EndsWith("TriviumRouteTable.g.cs", StringComparison.Ordinal));
+
+        var generated = routeTable.ToString();
 
         Assert.Equal(1_000, CountRoutes(generated));
         Assert.True(
@@ -52,6 +55,7 @@ public sealed class GenerationPerformanceTests
     {
         var builder = new StringBuilder();
 
+        builder.AppendLine("[BotController]");
         builder.AppendLine("internal static class Handlers");
         builder.AppendLine("{");
 

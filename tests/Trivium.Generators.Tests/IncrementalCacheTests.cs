@@ -74,6 +74,7 @@ public sealed class IncrementalCacheTests
     }
 
     private const string StartHandler = """
+        [BotController]
         internal static class Handlers
         {
             [MessageCommand("/start", Description = "Start")]
@@ -85,6 +86,7 @@ public sealed class IncrementalCacheTests
         """;
 
     private const string HelpHandler = """
+        [BotController]
         internal static class MoreHandlers
         {
             [MessageCommand("/help", Description = "Help")]

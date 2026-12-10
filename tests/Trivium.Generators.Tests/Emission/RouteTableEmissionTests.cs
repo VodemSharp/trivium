@@ -11,6 +11,7 @@ public sealed class RouteTableEmissionTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start the bot", Order = 2)]
@@ -44,6 +45,7 @@ public sealed class RouteTableEmissionTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start")]
@@ -73,6 +75,7 @@ public sealed class RouteTableEmissionTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start the bot", Order = 2)]
@@ -120,6 +123,7 @@ public sealed class RouteTableEmissionTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [CallbackQuery("menu:{id}", Description = "Menu", IgnoreCase = true, Hidden = true)]
@@ -173,9 +177,7 @@ public sealed class RouteTableEmissionTests
 
     private static string GetGeneratedSource(GeneratorRun run)
     {
-        var tree = Assert.Single(run.GeneratedTrees);
-
-        return tree.ToString();
+        return GeneratorTestHost.GetGeneratedSource(run, "TriviumRouteTable.g.cs");
     }
 
     private static TriviumRouteTable CreateTable(GeneratorRun run)

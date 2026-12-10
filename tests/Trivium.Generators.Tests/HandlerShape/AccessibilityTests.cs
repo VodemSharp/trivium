@@ -7,6 +7,7 @@ public sealed class AccessibilityTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -32,6 +33,7 @@ public sealed class AccessibilityTests
         const string source = """
             internal static class Handlers
             {
+                [BotController]
                 private static class Admin
                 {
                     [MessageCommand("/ban", Description = "Ban")]
@@ -56,6 +58,7 @@ public sealed class AccessibilityTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 public static void Setup()
@@ -82,6 +85,7 @@ public sealed class AccessibilityTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]

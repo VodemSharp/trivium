@@ -14,6 +14,7 @@ public sealed class RoutingDiagnosticApprovalTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "One")]
@@ -49,6 +50,7 @@ public sealed class RoutingDiagnosticApprovalTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/a {x} c", Description = "One")]
@@ -84,6 +86,7 @@ public sealed class RoutingDiagnosticApprovalTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [Poll]
@@ -119,6 +122,7 @@ public sealed class RoutingDiagnosticApprovalTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start")]
@@ -148,6 +152,7 @@ public sealed class RoutingDiagnosticApprovalTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/user {id}-x", Description = "Lookup")]

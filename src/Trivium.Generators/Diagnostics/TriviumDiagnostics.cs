@@ -18,6 +18,7 @@ internal static class TriviumDiagnostics
     private const string InaccessibleHandlerId = "TRIVIUM0013";
     private const string GenericHandlerId = "TRIVIUM0014";
     private const string InvalidTemplateId = "TRIVIUM0015";
+    private const string InvalidBotControllerId = "TRIVIUM0016";
 
     private const string Category = "Trivium.Routing";
 
@@ -141,4 +142,14 @@ internal static class TriviumDiagnostics
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "The template must be non-empty, use whole-segment captures and contain at least one literal segment.");
+
+    public static readonly DiagnosticDescriptor InvalidBotController = new(
+        InvalidBotControllerId,
+        "Invalid bot controller",
+        "Handler class '{0}' {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description:
+            "Every class that declares route handlers is marked [BotController]. A marked class declares at least one handler; a controller with instance handlers must be constructible and accessible, and [ControllerLifetime] applies only to it.");
 }

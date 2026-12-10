@@ -243,8 +243,11 @@ its shape. A default route therefore cannot claim a template or case-insensitivi
 `[Bot("main")]`, and `[CommandGroup("admin")]` labels the group without rewriting route text.
 
 Class-level attributes compose onto every handler in the class: your guard attributes become guards, `[Bot]` scopes the
-routes, and `[CommandGroup]` contributes command-catalog metadata. Group middleware is registered
-explicitly (`AddGroup("admin").UseMiddleware<T>()`); there is no mutable runtime group object.
+routes, and `[CommandGroup]` contributes command-catalog metadata. Every class that declares handlers is marked
+`[BotController]`; a controller with instance handlers is registered in the container with the lifetime
+`[ControllerLifetime]` declares (scoped by default), while a controller with only static handlers is called directly.
+Group middleware is registered explicitly (`AddGroup("admin").UseMiddleware<T>()`); there is no mutable runtime group
+object.
 
 Attributes are the only route-authoring model. There is no delegate-based registration call alongside them: one
 authoring model means one signature validator, one diagnostic set, and no choice to explain. Host configuration stays
@@ -314,7 +317,7 @@ Services are injected through the handler class constructor (instance handlers) 
 ### Inputs
 
 - Methods/classes annotated with update attributes.
-- `[CommandGroup]`, `[Bot]` and user-defined guard attributes.
+- `[CommandGroup]`, `[Bot]`, `[BotController]`, `[ControllerLifetime]` and user-defined guard attributes.
 - `[CallbackData]` partial types.
 
 There is no partial-class hook for hand-written registrations: the attribute set is the complete input.

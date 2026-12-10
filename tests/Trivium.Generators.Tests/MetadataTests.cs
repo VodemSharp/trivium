@@ -107,6 +107,37 @@ public sealed class MetadataTests
     }
 
     [Fact]
+    public void BotControllerAttributeName_MatchesTheKernel()
+    {
+        // Assert
+        Assert.Equal(ControllerModelFactory.BotControllerAttribute, typeof(BotControllerAttribute).FullName);
+    }
+
+    [Fact]
+    public void ControllerLifetimeAttributeName_MatchesTheKernel()
+    {
+        // Assert
+        Assert.Equal(ControllerModelFactory.ControllerLifetimeAttribute, typeof(ControllerLifetimeAttribute).FullName);
+    }
+
+    [Fact]
+    public void ServiceLifetime_MatchesTheContainer()
+    {
+        // Assert
+        Assert.Equal(
+            (int)Microsoft.Extensions.DependencyInjection.ServiceLifetime.Transient,
+            (int)ServiceLifetime.Transient);
+
+        Assert.Equal(
+            (int)Microsoft.Extensions.DependencyInjection.ServiceLifetime.Scoped,
+            (int)ServiceLifetime.Scoped);
+
+        Assert.Equal(
+            (int)Microsoft.Extensions.DependencyInjection.ServiceLifetime.Singleton,
+            (int)ServiceLifetime.Singleton);
+    }
+
+    [Fact]
     public void HandlerParameterTypeNames_MatchTheKernel()
     {
         // Assert

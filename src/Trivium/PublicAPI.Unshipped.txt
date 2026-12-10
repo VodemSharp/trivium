@@ -95,12 +95,17 @@ Trivium.Identifiers.UserId.Value.get -> long
 Trivium.Routing.Attributes.BotAttribute
 Trivium.Routing.Attributes.BotAttribute.BotAttribute(string! name) -> void
 Trivium.Routing.Attributes.BotAttribute.Name.get -> string!
+Trivium.Routing.Attributes.BotControllerAttribute
+Trivium.Routing.Attributes.BotControllerAttribute.BotControllerAttribute() -> void
 Trivium.Routing.Attributes.BusinessConnectionAttribute
 Trivium.Routing.Attributes.BusinessConnectionAttribute.BusinessConnectionAttribute() -> void
 Trivium.Routing.Attributes.BusinessMessageAttribute
 Trivium.Routing.Attributes.BusinessMessageAttribute.BusinessMessageAttribute(string? text = null) -> void
 Trivium.Routing.Attributes.CallbackDataAttribute
 Trivium.Routing.Attributes.CallbackDataAttribute.CallbackDataAttribute() -> void
+Trivium.Routing.Attributes.ControllerLifetimeAttribute
+Trivium.Routing.Attributes.ControllerLifetimeAttribute.ControllerLifetimeAttribute(Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime) -> void
+Trivium.Routing.Attributes.ControllerLifetimeAttribute.Lifetime.get -> Microsoft.Extensions.DependencyInjection.ServiceLifetime
 Trivium.Routing.Attributes.CallbackQueryAttribute
 Trivium.Routing.Attributes.CallbackQueryAttribute.CallbackQueryAttribute(string? text = null) -> void
 Trivium.Routing.Attributes.ChannelPostCommandAttribute

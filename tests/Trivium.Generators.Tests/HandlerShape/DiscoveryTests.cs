@@ -30,6 +30,7 @@ public sealed class DiscoveryTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [UpdateHandler(UpdateKind.Poll)]
@@ -53,6 +54,7 @@ public sealed class DiscoveryTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]

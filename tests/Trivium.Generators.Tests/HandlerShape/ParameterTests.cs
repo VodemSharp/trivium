@@ -7,6 +7,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -30,6 +31,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -53,6 +55,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -76,6 +79,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [Poll]
@@ -99,6 +103,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [UpdateHandler]
@@ -122,6 +127,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -148,6 +154,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -171,6 +178,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -194,6 +202,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [MessageCommand("/start", Description = "Start")]
@@ -217,6 +226,7 @@ public sealed class ParameterTests
     {
         // Arrange
         const string source = """
+            [BotController]
             internal static class Handlers
             {
                 [CallbackQuery("menu:{id}", Description = "Open the menu")]
