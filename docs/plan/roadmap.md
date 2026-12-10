@@ -451,14 +451,16 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 
 #### 2.5 Callback data
 
-- [ ] `[CallbackData]` partial record/class; generated compact field names via `[JsonPropertyName]`; a version field
-      (`v`) reserves the wire format.
-- [ ] Encoder/decoder uses `System.Text.Json` without reflection (manual writer/reader), no Newtonsoft.
-- [ ] Runtime size check: encoded value must be ≤ 64 bytes; failure is a typed `CallbackDataTooLargeException` with the
+- [x] `[CallbackData]` partial record/class; compact keys derived from member names (`[JsonPropertyName]` overrides);
+      a version field (`v`) reserves the wire format.
+- [x] Encoder/decoder uses `System.Text.Json` without reflection (manual writer/reader), no Newtonsoft.
+- [x] Runtime size check: encoded value must be ≤ 64 bytes; failure is a typed `CallbackDataTooLargeException` with the
       encoded length.
-- [ ] Decode failure is a typed result; malformed data never crashes the dispatcher and can be routed to a fallback.
-- [ ] Raw string callback paths remain first-class for small/static keyboards.
-- [ ] Unit tests: round-trip, Unicode, max size, version mismatch, malformed input, unknown fields.
+- [x] Decode failure is a typed result (`CallbackDataDecodeResult<T>`) distinguishing malformed data from an unsupported
+      version.
+- [ ] Malformed data never crashes the dispatcher and can be routed to a fallback.
+- [x] Raw string callback paths remain first-class for small/static keyboards.
+- [x] Unit tests: round-trip, Unicode, max size, version mismatch, malformed input, unknown fields.
 
 #### 2.6 Generator quality
 

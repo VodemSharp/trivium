@@ -371,6 +371,34 @@ public sealed class CallbackDataSerializerTests
         Assert.Equal("null", decodeMissing());
     }
 
+    [Fact]
+    public void TryDecode_WhenThePayloadContainsUnicode_RoundTrips()
+    {
+        // Arrange
+        const string source = """
+            [CallbackData]
+            internal sealed partial record MenuCallback(string Id);
+
+            internal static class Probe
+            {
+                internal static string RoundTrip(string id)
+                {
+                    var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(id));
+                    var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
+
+                    return result.Succeeded ? result.Payload!.Id : "fail:" + result.Failure;
+                }
+            }
+            """;
+
+        // Act
+        var assembly = Compile(source);
+        var roundTrip = CreateProbe<Func<string, string>>(assembly, "RoundTrip");
+
+        // Assert
+        Assert.Equal("héllo 😀", roundTrip("héllo 😀"));
+    }
+
     private static Assembly Compile(string source)
     {
         var run = GeneratorTestHost.Run(source);
