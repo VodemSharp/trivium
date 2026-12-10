@@ -3,11 +3,6 @@ namespace Trivium.Analyzers.Tests.HoistedAccess;
 /// <summary>The box factory every HoistedAccess scenario compiles against.</summary>
 internal static class HoistedAccessSource
 {
-    internal static string Create(string body)
-    {
-        return AnalyzerSource.Create(body, Declarations);
-    }
-
     private const string Declarations = """
         internal sealed class Box
         {
@@ -31,4 +26,9 @@ internal static class HoistedAccessSource
             }
         }
         """;
+
+    internal static string Create(string body)
+    {
+        return AnalyzerSource.Create(body, Declarations);
+    }
 }
