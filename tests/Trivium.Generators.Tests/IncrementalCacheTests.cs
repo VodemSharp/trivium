@@ -9,6 +9,30 @@ namespace Trivium.Generators.Tests;
 /// </summary>
 public sealed class IncrementalCacheTests
 {
+    private const string StartHandler = """
+        [BotController]
+        internal static class Handlers
+        {
+            [MessageCommand("/start", Description = "Start")]
+            public static Task Start()
+            {
+                return Task.CompletedTask;
+            }
+        }
+        """;
+
+    private const string HelpHandler = """
+        [BotController]
+        internal static class MoreHandlers
+        {
+            [MessageCommand("/help", Description = "Help")]
+            public static Task Help()
+            {
+                return Task.CompletedTask;
+            }
+        }
+        """;
+
     [Fact]
     public void UnrelatedFile_DoesNotRerunThePipeline()
     {
@@ -72,28 +96,4 @@ public sealed class IncrementalCacheTests
 
         return [.. steps.Select(static output => output.Reason)];
     }
-
-    private const string StartHandler = """
-        [BotController]
-        internal static class Handlers
-        {
-            [MessageCommand("/start", Description = "Start")]
-            public static Task Start()
-            {
-                return Task.CompletedTask;
-            }
-        }
-        """;
-
-    private const string HelpHandler = """
-        [BotController]
-        internal static class MoreHandlers
-        {
-            [MessageCommand("/help", Description = "Help")]
-            public static Task Help()
-            {
-                return Task.CompletedTask;
-            }
-        }
-        """;
 }
