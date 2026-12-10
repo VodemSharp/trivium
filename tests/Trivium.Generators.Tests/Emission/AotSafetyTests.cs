@@ -49,7 +49,7 @@ public sealed class AotSafetyTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(2, run.GeneratedTrees.Length);
+        Assert.Equal(3, run.GeneratedTrees.Length);
 
         var generated = string.Join("\n", run.GeneratedTrees.Select(static tree => tree.ToString()));
 

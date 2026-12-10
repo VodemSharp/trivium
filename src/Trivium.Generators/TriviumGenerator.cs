@@ -58,13 +58,27 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             handlers.Collect(),
             static (productionContext, all) => RouteConflictValidator.Report(all, productionContext));
 
-        context.RegisterSourceOutput(
-            callbackData.Collect(),
-            static (productionContext, all) => CallbackDataValidator.Report(all, productionContext));
-
         var hasKernel = context.CompilationProvider.Select(
             static (compilation, _) =>
                 compilation.GetTypeByMetadataName("Trivium.Routing.TriviumRouteTable") is not null);
+
+        context.RegisterSourceOutput(
+            callbackData.Collect().Combine(hasKernel),
+            static (productionContext, input) =>
+            {
+                var registered = CallbackDataValidator.Report(input.Left, productionContext);
+
+                if (!input.Right || registered.Length == 0)
+                {
+                    return;
+                }
+
+                var serializer = CallbackDataSerializerEmitter.Emit(registered);
+
+                productionContext.AddSource(
+                    CallbackDataSerializerEmitter.HintName,
+                    SourceText.From(serializer, Encoding.UTF8));
+            });
 
         context.RegisterSourceOutput(
             hasKernel.Combine(handlers.Collect()),

@@ -41,12 +41,14 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
         CallbackDataDefect defect,
         string? detail,
         int version,
+        EquatableArray<CallbackDataMemberDeclaration> members,
         Location location)
     {
         TypeName = typeName;
         Defect = defect;
         Detail = detail;
         Version = version;
+        Members = members;
         Location = location;
     }
 
@@ -62,6 +64,9 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
     /// <summary>Gets the wire-format version the payload declares.</summary>
     internal int Version { get; }
 
+    /// <summary>Gets the serializable members in wire order.</summary>
+    internal EquatableArray<CallbackDataMemberDeclaration> Members { get; }
+
     /// <summary>Gets the attribute location, used for diagnostics.</summary>
     internal Location Location { get; }
 
@@ -72,6 +77,7 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
             && Defect == other.Defect
             && string.Equals(Detail, other.Detail, StringComparison.Ordinal)
             && Version == other.Version
+            && Members.Equals(other.Members)
             && Location.Equals(other.Location);
     }
 
@@ -87,6 +93,7 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
         hash = (hash * 397) ^ (int)Defect;
         hash = (hash * 397) ^ (Detail is null ? 0 : StringComparer.Ordinal.GetHashCode(Detail));
         hash = (hash * 397) ^ Version;
+        hash = (hash * 397) ^ Members.GetHashCode();
         hash = (hash * 397) ^ Location.GetHashCode();
 
         return hash;

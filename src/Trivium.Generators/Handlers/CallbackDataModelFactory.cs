@@ -1,3 +1,6 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -11,6 +14,9 @@ namespace Trivium.Generators.Handlers;
 internal static class CallbackDataModelFactory
 {
     internal const string VersionName = "Version";
+
+    private const string JsonPropertyNameAttribute = "System.Text.Json.Serialization.JsonPropertyNameAttribute";
+    private const string VersionKey = "v";
 
     internal static CallbackDataDeclaration? Create(GeneratorSyntaxContext context, CancellationToken ct)
     {
@@ -32,9 +38,9 @@ internal static class CallbackDataModelFactory
             : type.Locations[0];
 
         var version = ReadVersion(attribute);
-        var defect = GetDefect(type, ct, version, out var detail);
+        var defect = GetDefect(type, ct, version, out var detail, out var members);
 
-        return new CallbackDataDeclaration(type.ToDisplayString(), defect, detail, version, location);
+        return new CallbackDataDeclaration(type.ToDisplayString(), defect, detail, version, members, location);
     }
 
     private static AttributeData? FindAttribute(INamedTypeSymbol type)
@@ -72,9 +78,11 @@ internal static class CallbackDataModelFactory
         INamedTypeSymbol type,
         CancellationToken ct,
         int version,
-        out string? detail)
+        out string? detail,
+        out EquatableArray<CallbackDataMemberDeclaration> members)
     {
         detail = null;
+        members = default;
 
         if (!IsPartial(type, ct))
         {
@@ -131,16 +139,54 @@ internal static class CallbackDataModelFactory
 
         var properties = type.GetMembers()
             .OfType<IPropertySymbol>()
-            .Where(static property
-                => !property.IsStatic
-                   && property.Parameters.Length == 0
-                   && property.DeclaredAccessibility == Accessibility.Public)
+            .Where(static property => property is
+            {
+                IsStatic: false,
+                Parameters.Length: 0,
+                DeclaredAccessibility: Accessibility.Public
+            })
             .ToArray();
+
         var constructor = FindPrimaryConstructor(type);
 
-        return constructor is null
-            ? ValidateClass(type, properties, out detail)
-            : ValidateRecord(constructor, properties, out detail);
+        if (constructor is null)
+        {
+            var defect = ValidateClass(type, properties, out detail);
+
+            if (defect is not CallbackDataDefect.None)
+            {
+                return defect;
+            }
+
+            var created = CreateClassMembers(properties, out detail);
+
+            if (created is null)
+            {
+                return CallbackDataDefect.UnsupportedMember;
+            }
+
+            members = created.Value;
+
+            return CallbackDataDefect.None;
+        }
+
+        var recordDefect = ValidateRecord(constructor, properties, out detail);
+
+        if (recordDefect is not CallbackDataDefect.None)
+        {
+            return recordDefect;
+        }
+
+        var recordMembers = CreateRecordMembers(constructor, properties, out detail);
+
+        if (recordMembers is null)
+        {
+            return CallbackDataDefect.UnsupportedMember;
+        }
+
+        members = recordMembers.Value;
+
+        return CallbackDataDefect.None;
     }
 
     private static CallbackDataDefect ValidateRecord(
@@ -203,7 +249,8 @@ internal static class CallbackDataModelFactory
 
         var readOnly = properties.FirstOrDefault(static property
             => property.SetMethod is null
-               || property.SetMethod.DeclaredAccessibility != Accessibility.Public);
+               || property.SetMethod.DeclaredAccessibility !=
+               Accessibility.Public);
 
         if (readOnly is not null)
         {
@@ -222,6 +269,241 @@ internal static class CallbackDataModelFactory
         detail = $"has an unsupported member '{unsupported.Name}' of type '{unsupported.Type.ToDisplayString()}'";
 
         return CallbackDataDefect.UnsupportedMember;
+    }
+
+    private static EquatableArray<CallbackDataMemberDeclaration>? CreateClassMembers(
+        IPropertySymbol[] properties,
+        out string? detail)
+    {
+        var used = new HashSet<string>(StringComparer.Ordinal)
+        {
+            VersionKey
+        };
+
+        var builder = ImmutableArray.CreateBuilder<CallbackDataMemberDeclaration>(properties.Length);
+
+        foreach (var property in properties)
+        {
+            var key = CreateKey(property, used, out detail);
+
+            if (key is null
+                || !TryGetMemberKind(property.Type, out var kind, out var underlyingKind))
+            {
+                return null;
+            }
+
+            builder.Add(new CallbackDataMemberDeclaration(property.Name, key, kind, underlyingKind));
+        }
+
+        detail = null;
+
+        return new EquatableArray<CallbackDataMemberDeclaration>(builder.ToImmutable());
+    }
+
+    private static EquatableArray<CallbackDataMemberDeclaration>? CreateRecordMembers(
+        IMethodSymbol constructor,
+        IPropertySymbol[] properties,
+        out string? detail)
+    {
+        var used = new HashSet<string>(StringComparer.Ordinal)
+        {
+            VersionKey
+        };
+
+        var builder = ImmutableArray.CreateBuilder<CallbackDataMemberDeclaration>(constructor.Parameters.Length);
+
+        foreach (var parameter in constructor.Parameters)
+        {
+            var property = properties.FirstOrDefault(candidate =>
+                string.Equals(candidate.Name, parameter.Name, StringComparison.Ordinal));
+
+            if (property is null)
+            {
+                detail = $"declares a parameter '{parameter.Name}' without a matching property";
+
+                return null;
+            }
+
+            var key = CreateKey(property, used, out detail);
+
+            if (key is null
+                || !TryGetMemberKind(parameter.Type, out var kind, out var underlyingKind))
+            {
+                return null;
+            }
+
+            builder.Add(new CallbackDataMemberDeclaration(parameter.Name, key, kind, underlyingKind));
+        }
+
+        detail = null;
+
+        return new EquatableArray<CallbackDataMemberDeclaration>(builder.ToImmutable());
+    }
+
+    private static string? CreateKey(IPropertySymbol property, HashSet<string> used, out string? detail)
+    {
+        detail = null;
+
+        var authorKey = ReadJsonPropertyName(property);
+
+        if (authorKey is null)
+        {
+            return CreateHashedKey(property.Name, used);
+        }
+
+        if (string.Equals(authorKey, VersionKey, StringComparison.Ordinal))
+        {
+            detail = $"uses the reserved key '{VersionKey}' on member '{property.Name}'";
+
+            return null;
+        }
+
+        if (used.Add(authorKey))
+        {
+            return authorKey;
+        }
+
+        detail = $"declares the duplicate key '{authorKey}' on member '{property.Name}'";
+
+        return null;
+    }
+
+    private static string? ReadJsonPropertyName(IPropertySymbol property)
+    {
+        return property.GetAttributes()
+            .Select(ReadName)
+            .FirstOrDefault(static name => name is not null);
+    }
+
+    private static string? ReadName(AttributeData attribute)
+    {
+        if (!string.Equals(
+                attribute.AttributeClass?.ToDisplayString(),
+                JsonPropertyNameAttribute,
+                StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return attribute.ConstructorArguments.Length == 1
+            ? attribute.ConstructorArguments[0].Value as string
+            : null;
+    }
+
+    private static string CreateHashedKey(string name, HashSet<string> used)
+    {
+        var hash = 2166136261u;
+
+        foreach (var character in name)
+        {
+            hash ^= character;
+            hash *= 16777619u;
+        }
+
+        var digits = ToBase36(hash);
+        var length = 3;
+
+        while (true)
+        {
+            var candidate = digits.Length <= length ? digits : digits.Substring(0, length);
+
+            if (used.Add(candidate))
+            {
+                return candidate;
+            }
+
+            if (length >= digits.Length)
+            {
+                return CreateFallbackKey(candidate, used);
+            }
+
+            length++;
+        }
+    }
+
+    private static string CreateFallbackKey(string candidate, HashSet<string> used)
+    {
+        for (var suffix = 1; ; suffix++)
+        {
+            var fallback = candidate + "_" + suffix.ToString(CultureInfo.InvariantCulture);
+
+            if (used.Add(fallback))
+            {
+                return fallback;
+            }
+        }
+    }
+
+    private static string ToBase36(uint value)
+    {
+        const string digits = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+        if (value == 0)
+        {
+            return "0";
+        }
+
+        var builder = new StringBuilder();
+
+        while (value > 0)
+        {
+            builder.Insert(0, digits[(int)(value % 36)]);
+            value /= 36u;
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool TryGetMemberKind(
+        ITypeSymbol type,
+        out CallbackDataMemberKind kind,
+        out CallbackDataMemberKind underlyingKind)
+    {
+        underlyingKind = CallbackDataMemberKind.Int32;
+
+        if (type is INamedTypeSymbol { TypeKind: TypeKind.Enum } enumType)
+        {
+            kind = CallbackDataMemberKind.Enum;
+
+            return enumType.EnumUnderlyingType is { } underlying
+                   && TryGetIntegerKind(underlying.SpecialType, out underlyingKind);
+        }
+
+        var specialKind = type.SpecialType switch
+        {
+            SpecialType.System_String => (CallbackDataMemberKind?)CallbackDataMemberKind.String,
+            SpecialType.System_Boolean => CallbackDataMemberKind.Boolean,
+            _ => null
+        };
+
+        if (specialKind is not { } mapped)
+        {
+            return TryGetIntegerKind(type.SpecialType, out kind);
+        }
+
+        kind = mapped;
+
+        return true;
+    }
+
+    private static bool TryGetIntegerKind(SpecialType specialType, out CallbackDataMemberKind kind)
+    {
+        var mapped = specialType switch
+        {
+            SpecialType.System_SByte => (CallbackDataMemberKind?)CallbackDataMemberKind.SByte,
+            SpecialType.System_Byte => CallbackDataMemberKind.Byte,
+            SpecialType.System_Int16 => CallbackDataMemberKind.Int16,
+            SpecialType.System_UInt16 => CallbackDataMemberKind.UInt16,
+            SpecialType.System_Int32 => CallbackDataMemberKind.Int32,
+            SpecialType.System_UInt32 => CallbackDataMemberKind.UInt32,
+            SpecialType.System_Int64 => CallbackDataMemberKind.Int64,
+            SpecialType.System_UInt64 => CallbackDataMemberKind.UInt64,
+            _ => null
+        };
+
+        kind = mapped ?? CallbackDataMemberKind.Int32;
+
+        return mapped is not null;
     }
 
     private static IMethodSymbol? FindPrimaryConstructor(INamedTypeSymbol type)
@@ -250,21 +532,17 @@ internal static class CallbackDataModelFactory
 
     private static bool IsSupportedType(ITypeSymbol type)
     {
-        if (type.TypeKind == TypeKind.Enum)
-        {
-            return true;
-        }
-
-        return type.SpecialType is SpecialType.System_String
-            or SpecialType.System_Boolean
-            or SpecialType.System_SByte
-            or SpecialType.System_Byte
-            or SpecialType.System_Int16
-            or SpecialType.System_UInt16
-            or SpecialType.System_Int32
-            or SpecialType.System_UInt32
-            or SpecialType.System_Int64
-            or SpecialType.System_UInt64;
+        return type.TypeKind == TypeKind.Enum
+               || type.SpecialType is SpecialType.System_String
+                   or SpecialType.System_Boolean
+                   or SpecialType.System_SByte
+                   or SpecialType.System_Byte
+                   or SpecialType.System_Int16
+                   or SpecialType.System_UInt16
+                   or SpecialType.System_Int32
+                   or SpecialType.System_UInt32
+                   or SpecialType.System_Int64
+                   or SpecialType.System_UInt64;
     }
 
     private static bool IsPartial(INamedTypeSymbol type, CancellationToken ct)
