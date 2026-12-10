@@ -18,6 +18,7 @@ M:System.Threading.Thread.Sleep(System.Int32);Use await Task.Delay instead of Th
 M:System.Threading.Thread.Sleep(System.TimeSpan);Use await Task.Delay instead of Thread.Sleep.
 M:System.Reflection.MethodBase.Invoke(System.Object,System.Object[]);Do not invoke methods through reflection; call the generated invoker.
 M:System.Reflection.MethodInfo.MakeGenericMethod(System.Type[]);Avoid runtime generic construction; keep the code AOT-safe.
+M:System.Type.MakeGenericType(System.Type[]);Avoid runtime generic construction; keep the code AOT-safe.
 M:System.Delegate.DynamicInvoke(System.Object[]);Do not invoke delegates dynamically; use a strongly typed delegate.
 M:System.Activator.CreateInstance(System.Type);Avoid runtime activation; register a factory or resolve from DI.
 T:Newtonsoft.Json.JsonConvert;Use System.Text.Json source generation.
