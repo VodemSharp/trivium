@@ -1,0 +1,68 @@
+using Microsoft.CodeAnalysis;
+
+namespace Trivium.Generators.Handlers;
+
+/// <summary>Why a <c>[CallbackData]</c> type cannot carry a generated codec, in the order the generator reports it.</summary>
+internal enum CallbackDataDefect
+{
+    /// <summary>The type is a valid callback payload.</summary>
+    None,
+
+    /// <summary>The generated codec adds members, so the type must be partial.</summary>
+    NotPartial,
+
+    /// <summary>A static type cannot be serialized per instance.</summary>
+    Static,
+
+    /// <summary>An abstract type cannot be constructed when decoding.</summary>
+    Abstract,
+
+    /// <summary>An open generic type cannot be described by one codec.</summary>
+    Generic,
+
+    /// <summary>Generated code cannot name the type.</summary>
+    Inaccessible
+}
+
+/// <summary>A class or record marked <c>[CallbackData]</c>, reduced to the facts the shape validator needs.</summary>
+internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclaration>
+{
+    internal CallbackDataDeclaration(string typeName, CallbackDataDefect defect, Location location)
+    {
+        TypeName = typeName;
+        Defect = defect;
+        Location = location;
+    }
+
+    /// <summary>Gets the payload type, as written in diagnostics.</summary>
+    internal string TypeName { get; }
+
+    /// <summary>Gets the reason the type cannot carry a codec, or <see cref="CallbackDataDefect.None"/>.</summary>
+    internal CallbackDataDefect Defect { get; }
+
+    /// <summary>Gets the attribute location, used for diagnostics.</summary>
+    internal Location Location { get; }
+
+    public bool Equals(CallbackDataDeclaration? other)
+    {
+        return other is not null
+            && string.Equals(TypeName, other.TypeName, StringComparison.Ordinal)
+            && Defect == other.Defect
+            && Location.Equals(other.Location);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is CallbackDataDeclaration other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = StringComparer.Ordinal.GetHashCode(TypeName);
+
+        hash = (hash * 397) ^ (int)Defect;
+        hash = (hash * 397) ^ Location.GetHashCode();
+
+        return hash;
+    }
+}

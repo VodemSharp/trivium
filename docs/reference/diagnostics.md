@@ -23,10 +23,9 @@ Trivium diagnostics fall into two groups:
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
 >
-> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0005`, `TRIVIUM0007`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0016`
-> ship with the generator: handler shapes, controllers, template validity, route conflicts, callback payload size and
-> catalog quality. The callback-data shape rule (`0006`) follows with the codec, and bot-name validation (`0011`) with
-> per-bot scopes.
+> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0016`
+> ship with the generator: handler shapes, controllers, template validity, route conflicts, callback data and catalog
+> quality. The callback-data codec follows; bot-name validation (`0011`) comes with per-bot scopes.
 
 ## Compile-time diagnostics
 
@@ -37,7 +36,7 @@ Trivium diagnostics fall into two groups:
 | `TRIVIUM0003` | Error    | Multiple default/catch-all routes for the same kind and bot                    | Keep one default; use guards/state for branching                                                                                                 |
 | `TRIVIUM0004` | Error    | Unsupported handler return type                                                | Return `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`                                                                                          |
 | `TRIVIUM0005` | Error    | Unsupported handler parameter                                                  | Use `TriviumContext`, the typed payload, `CancellationToken`, `CommandArguments` or `[CallbackData]`                                             |
-| `TRIVIUM0006` | Error    | Invalid `[CallbackData]` type                                                  | Make it a `partial` record/class with supported members                                                                                          |
+| `TRIVIUM0006` | Error    | Invalid `[CallbackData]` type                                                  | Declare it partial and keep it a concrete, accessible, non-generic class or record                                                               |
 | `TRIVIUM0007` | Warning  | Callback payload may exceed 64 bytes                                           | Shorten the literal callback text or capture the variable part                                                                                   |
 | `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                                                                      |
 | `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                               | Make every handler in the class static, or every handler an instance method                                                                      |
@@ -53,6 +52,8 @@ Trivium diagnostics fall into two groups:
 
 - `TRIVIUM0001`–`TRIVIUM0003` are the routing invariants. They are **errors**, not warnings: an ambiguous route table
   must never ship.
+- `TRIVIUM0006` checks the shape a generated codec needs: partial, non-static, non-abstract, non-generic and accessible
+  to generated code. Member-level support is part of the codec work.
 - `TRIVIUM0007` is reported only for a payload that is fully literal, whose size the generator knows exactly; a
   template with captures is sized at runtime. The runtime encoder enforces the 64-byte limit regardless.
 - `TRIVIUM0008` rejects `UpdateKind.Unknown`: the catch-all route is declared by omitting the kind, not by naming the

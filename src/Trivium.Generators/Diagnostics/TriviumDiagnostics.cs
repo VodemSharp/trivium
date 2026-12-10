@@ -10,6 +10,7 @@ internal static class TriviumDiagnostics
     private const string MultipleDefaultsId = "TRIVIUM0003";
     private const string UnsupportedReturnTypeId = "TRIVIUM0004";
     private const string UnsupportedParameterId = "TRIVIUM0005";
+    private const string InvalidCallbackDataId = "TRIVIUM0006";
     private const string CallbackPayloadTooLongId = "TRIVIUM0007";
     private const string UnknownKindId = "TRIVIUM0008";
     private const string MixedStaticAndInstanceHandlersId = "TRIVIUM0009";
@@ -67,6 +68,16 @@ internal static class TriviumDiagnostics
         isEnabledByDefault: true,
         description:
             "A handler takes TriviumContext, the typed payload, CancellationToken, CommandArguments or a [CallbackData] payload, at most once per slot.");
+
+    public static readonly DiagnosticDescriptor InvalidCallbackData = new(
+        InvalidCallbackDataId,
+        "Invalid callback data type",
+        "Callback data type '{0}' {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description:
+            "A [CallbackData] type is a partial, non-static, non-abstract, non-generic class or record that generated code can name.");
 
     public static readonly DiagnosticDescriptor CallbackPayloadTooLong = new(
         CallbackPayloadTooLongId,
