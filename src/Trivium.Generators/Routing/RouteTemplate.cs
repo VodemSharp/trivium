@@ -101,6 +101,15 @@ internal sealed class RouteTemplate
         return true;
     }
 
+    /// <summary>Gets a value indicating whether the template captures at least one segment.</summary>
+    internal bool HasCaptures
+    {
+        get
+        {
+            return _segments.Any(static segment => !segment.IsLiteral);
+        }
+    }
+
     /// <summary>Whether the two templates can match the same text with equal specificity.</summary>
     internal bool Overlaps(RouteTemplate other)
     {

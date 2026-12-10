@@ -10,6 +10,7 @@ internal static class TriviumDiagnostics
     private const string MultipleDefaultsId = "TRIVIUM0003";
     private const string UnsupportedReturnTypeId = "TRIVIUM0004";
     private const string UnsupportedParameterId = "TRIVIUM0005";
+    private const string CallbackPayloadTooLongId = "TRIVIUM0007";
     private const string UnknownKindId = "TRIVIUM0008";
     private const string MixedStaticAndInstanceHandlersId = "TRIVIUM0009";
     private const string MissingDescriptionId = "TRIVIUM0010";
@@ -65,6 +66,16 @@ internal static class TriviumDiagnostics
         isEnabledByDefault: true,
         description:
             "A handler takes TriviumContext, the typed payload, CancellationToken, CommandArguments or a [CallbackData] payload, at most once per slot.");
+
+    public static readonly DiagnosticDescriptor CallbackPayloadTooLong = new(
+        CallbackPayloadTooLongId,
+        "Callback payload is longer than 64 bytes",
+        "Route '{0}' has a callback payload of {1} bytes; callback data must fit in 64 bytes",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description:
+            "Telegram rejects callback data longer than 64 bytes. Only literal payloads can be sized at build time; parameterized payloads are checked at runtime.");
 
     public static readonly DiagnosticDescriptor UnknownKind = new(
         UnknownKindId,
