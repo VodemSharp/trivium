@@ -30,10 +30,10 @@ Trivium.Dispatch.IngressOutcome.Defer = 2 -> Trivium.Dispatch.IngressOutcome
 Trivium.Dispatch.TriviumDispatcher
 Trivium.Dispatch.TriviumDispatcher.DispatchAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Trivium.Dispatch.TriviumDispatcher.TriviumDispatcher(Trivium.Routing.TriviumRouteTable! table, System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.BotId, Telegram.Bot.ITelegramBotClient!>! bots, Trivium.Dispatch.IHandlerInvoker! invoker, Microsoft.Extensions.DependencyInjection.IServiceScopeFactory! scopeFactory, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateGuard!>! guards, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateMiddleware!>! middleware, Trivium.Dispatch.IUpdateIngress? ingress = null, Trivium.Dispatch.IUpdateErrorHandler? errorHandler = null, string? botUsername = null, System.TimeProvider? timeProvider = null) -> void
-Trivium.Dispatch.TriviumHandlerInvoker
-Trivium.Dispatch.TriviumHandlerInvoker.CanInvoke(Trivium.Identifiers.RouteId routeId) -> bool
-Trivium.Dispatch.TriviumHandlerInvoker.InvokeAsync(Trivium.Identifiers.RouteId routeId, Trivium.TriviumContext! ctx, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
-Trivium.Dispatch.TriviumHandlerInvoker.TriviumHandlerInvoker(System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.RouteId, System.Func<Trivium.TriviumContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>!>! handlers) -> void
+Trivium.Dispatch.DictionaryHandlerInvoker
+Trivium.Dispatch.DictionaryHandlerInvoker.CanInvoke(Trivium.Identifiers.RouteId routeId) -> bool
+Trivium.Dispatch.DictionaryHandlerInvoker.InvokeAsync(Trivium.Identifiers.RouteId routeId, Trivium.TriviumContext! ctx, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Dispatch.DictionaryHandlerInvoker.DictionaryHandlerInvoker(System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.RouteId, System.Func<Trivium.TriviumContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>!>! handlers) -> void
 Trivium.Dispatch.UpdateIngress
 Trivium.Dispatch.UpdateIngress.RunAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Dispatch.IngressOutcome>
 Trivium.Dispatch.UpdateIngress.UpdateIngress(System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateIngressFilter!>! filters) -> void

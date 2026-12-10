@@ -200,7 +200,7 @@ public sealed class TriviumTestHostBuilder
             var dispatcher = new TriviumDispatcher(
                 _table,
                 bots,
-                new TriviumHandlerInvoker(handlers),
+                new DictionaryHandlerInvoker(handlers),
                 provider.GetRequiredService<IServiceScopeFactory>(),
                 _guards,
                 _middleware,
