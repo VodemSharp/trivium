@@ -110,6 +110,8 @@ Trivium.Routing.Attributes.BusinessMessageAttribute
 Trivium.Routing.Attributes.BusinessMessageAttribute.BusinessMessageAttribute(string? text = null) -> void
 Trivium.Routing.Attributes.CallbackDataAttribute
 Trivium.Routing.Attributes.CallbackDataAttribute.CallbackDataAttribute() -> void
+Trivium.Routing.Attributes.CallbackDataAttribute.Version.get -> int
+Trivium.Routing.Attributes.CallbackDataAttribute.Version.init -> void
 Trivium.Routing.Attributes.ControllerLifetimeAttribute
 Trivium.Routing.Attributes.ControllerLifetimeAttribute.ControllerLifetimeAttribute(Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime) -> void
 Trivium.Routing.Attributes.ControllerLifetimeAttribute.Lifetime.get -> Microsoft.Extensions.DependencyInjection.ServiceLifetime

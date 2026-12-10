@@ -21,16 +21,32 @@ internal enum CallbackDataDefect
     Generic,
 
     /// <summary>Generated code cannot name the type.</summary>
-    Inaccessible
+    Inaccessible,
+
+    /// <summary>The codec has no constructor shape to build the payload with.</summary>
+    NoUsableConstructor,
+
+    /// <summary>A member cannot be written to or read from the wire format.</summary>
+    UnsupportedMember,
+
+    /// <summary>The declared wire-format version is not a positive schema version.</summary>
+    InvalidVersion
 }
 
 /// <summary>A class or record marked <c>[CallbackData]</c>, reduced to the facts the shape validator needs.</summary>
 internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclaration>
 {
-    internal CallbackDataDeclaration(string typeName, CallbackDataDefect defect, Location location)
+    internal CallbackDataDeclaration(
+        string typeName,
+        CallbackDataDefect defect,
+        string? detail,
+        int version,
+        Location location)
     {
         TypeName = typeName;
         Defect = defect;
+        Detail = detail;
+        Version = version;
         Location = location;
     }
 
@@ -40,6 +56,12 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
     /// <summary>Gets the reason the type cannot carry a codec, or <see cref="CallbackDataDefect.None"/>.</summary>
     internal CallbackDataDefect Defect { get; }
 
+    /// <summary>Gets the member-specific part of an <see cref="CallbackDataDefect.UnsupportedMember"/> reason.</summary>
+    internal string? Detail { get; }
+
+    /// <summary>Gets the wire-format version the payload declares.</summary>
+    internal int Version { get; }
+
     /// <summary>Gets the attribute location, used for diagnostics.</summary>
     internal Location Location { get; }
 
@@ -48,6 +70,8 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
         return other is not null
             && string.Equals(TypeName, other.TypeName, StringComparison.Ordinal)
             && Defect == other.Defect
+            && string.Equals(Detail, other.Detail, StringComparison.Ordinal)
+            && Version == other.Version
             && Location.Equals(other.Location);
     }
 
@@ -61,6 +85,8 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
         var hash = StringComparer.Ordinal.GetHashCode(TypeName);
 
         hash = (hash * 397) ^ (int)Defect;
+        hash = (hash * 397) ^ (Detail is null ? 0 : StringComparer.Ordinal.GetHashCode(Detail));
+        hash = (hash * 397) ^ Version;
         hash = (hash * 397) ^ Location.GetHashCode();
 
         return hash;

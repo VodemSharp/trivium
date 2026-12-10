@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Trivium.Generators.Handlers;
 
@@ -18,7 +19,7 @@ internal static class CallbackDataValidator
 
         foreach (var type in unique.OrderBy(static item => item.TypeName, StringComparer.Ordinal))
         {
-            var reason = GetReason(type.Defect);
+            var reason = GetReason(type);
 
             if (reason is null)
             {
@@ -30,16 +31,28 @@ internal static class CallbackDataValidator
         }
     }
 
-    private static string? GetReason(CallbackDataDefect defect)
+    private static string? GetReason(CallbackDataDeclaration type)
     {
-        return defect switch
+        return type.Defect switch
         {
+            CallbackDataDefect.None => null,
             CallbackDataDefect.NotPartial => "must be declared partial",
             CallbackDataDefect.Static => "must not be static",
             CallbackDataDefect.Abstract => "must not be abstract",
             CallbackDataDefect.Generic => "must not be generic",
             CallbackDataDefect.Inaccessible => "is not accessible to generated code",
-            _ => null
+            CallbackDataDefect.NoUsableConstructor =>
+                "must declare a primary record constructor or a parameterless constructor",
+            CallbackDataDefect.UnsupportedMember => type.Detail ?? "has an unsupported shape",
+            CallbackDataDefect.InvalidVersion => CreateInvalidVersionReason(type.Version),
+            _ => "has an unsupported shape"
         };
+    }
+
+    private static string CreateInvalidVersionReason(int version)
+    {
+        return "must declare a version of at least 1 (currently "
+            + version.ToString(CultureInfo.InvariantCulture)
+            + ")";
     }
 }
