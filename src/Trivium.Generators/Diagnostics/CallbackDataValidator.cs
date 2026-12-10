@@ -11,24 +11,34 @@ namespace Trivium.Generators.Diagnostics;
 /// </summary>
 internal static class CallbackDataValidator
 {
-    internal static void Report(ImmutableArray<CallbackDataDeclaration> types, SourceProductionContext context)
+    internal static ImmutableArray<CallbackDataDeclaration> Report(
+        ImmutableArray<CallbackDataDeclaration> types,
+        SourceProductionContext context)
     {
         var unique = types
             .GroupBy(static type => type.TypeName, StringComparer.Ordinal)
-            .Select(static group => group.OrderBy(static type => type.Location.SourceSpan.Start).First());
+            .Select(static group => group.OrderBy(static type => type.Location.SourceSpan.Start).First())
+            .OrderBy(static type => type.TypeName, StringComparer.Ordinal)
+            .ToArray();
 
-        foreach (var type in unique.OrderBy(static item => item.TypeName, StringComparer.Ordinal))
+        var valid = ImmutableArray.CreateBuilder<CallbackDataDeclaration>(unique.Length);
+
+        foreach (var type in unique)
         {
             var reason = GetReason(type);
 
             if (reason is null)
             {
+                valid.Add(type);
+
                 continue;
             }
 
             context.ReportDiagnostic(
                 Diagnostic.Create(TriviumDiagnostics.InvalidCallbackData, type.Location, type.TypeName, reason));
         }
+
+        return valid.ToImmutable();
     }
 
     private static string? GetReason(CallbackDataDeclaration type)
@@ -52,7 +62,7 @@ internal static class CallbackDataValidator
     private static string CreateInvalidVersionReason(int version)
     {
         return "must declare a version of at least 1 (currently "
-            + version.ToString(CultureInfo.InvariantCulture)
-            + ")";
+               + version.ToString(CultureInfo.InvariantCulture)
+               + ")";
     }
 }

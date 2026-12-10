@@ -330,7 +330,7 @@ There is no partial-class hook for hand-written registrations: the attribute set
 | `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                |
 | `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
 | `TriviumCommandCatalog.g.cs`         | Command catalog for `SetMyCommands` (text, description, scope, language)   |
-| `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode + STJ source-gen context per payload                 |
+| `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode with `System.Text.Json`, no reflection               |
 | `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set per bot                                       |
 | `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                     |
 
