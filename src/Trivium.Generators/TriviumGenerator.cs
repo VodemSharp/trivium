@@ -31,6 +31,10 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             static (productionContext, handler) => HandlerShapeValidator.Report(handler, productionContext));
 
         context.RegisterSourceOutput(
+            handlers,
+            static (productionContext, handler) => CallbackPayloadValidator.Report(handler, productionContext));
+
+        context.RegisterSourceOutput(
             handlers.Collect(),
             static (productionContext, all) =>
                 HandlerShapeValidator.ReportMixedStaticAndInstanceHandlers(all, productionContext));
