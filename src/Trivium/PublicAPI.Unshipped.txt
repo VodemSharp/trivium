@@ -181,6 +181,16 @@ Trivium.Routing.Attributes.UpdateHandlerAttribute.Order.get -> int
 Trivium.Routing.Attributes.UpdateHandlerAttribute.Order.init -> void
 Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute() -> void
 Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute(Trivium.Updates.UpdateKind kind) -> void
+Trivium.Routing.CallbackDataDecodeFailure
+Trivium.Routing.CallbackDataDecodeFailure.Malformed = 0 -> Trivium.Routing.CallbackDataDecodeFailure
+Trivium.Routing.CallbackDataDecodeFailure.None = 2 -> Trivium.Routing.CallbackDataDecodeFailure
+Trivium.Routing.CallbackDataDecodeFailure.UnsupportedVersion = 1 -> Trivium.Routing.CallbackDataDecodeFailure
+Trivium.Routing.CallbackDataDecodeResult<T>
+Trivium.Routing.CallbackDataDecodeResult<T>.CallbackDataDecodeResult() -> void
+Trivium.Routing.CallbackDataDecodeResult<T>.CallbackDataDecodeResult(T? payload, Trivium.Routing.CallbackDataDecodeFailure failure) -> void
+Trivium.Routing.CallbackDataDecodeResult<T>.Failure.get -> Trivium.Routing.CallbackDataDecodeFailure
+Trivium.Routing.CallbackDataDecodeResult<T>.Payload.get -> T?
+Trivium.Routing.CallbackDataDecodeResult<T>.Succeeded.get -> bool
 Trivium.Routing.CallbackQueryRoute
 Trivium.Routing.CallbackQueryRoute.CallbackQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.CommandArguments
