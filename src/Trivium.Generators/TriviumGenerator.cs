@@ -34,6 +34,13 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             .Where(static controller => controller is not null)
             .Select(static (controller, _) => controller!);
 
+        var callbackData = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                static (node, _) => node is TypeDeclarationSyntax { AttributeLists.Count: > 0 },
+                static (syntaxContext, ct) => CallbackDataModelFactory.Create(syntaxContext, ct))
+            .Where(static type => type is not null)
+            .Select(static (type, _) => type!);
+
         context.RegisterSourceOutput(
             handlers,
             static (productionContext, handler) => HandlerShapeValidator.Report(handler, productionContext));
@@ -50,6 +57,10 @@ public sealed class TriviumGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(
             handlers.Collect(),
             static (productionContext, all) => RouteConflictValidator.Report(all, productionContext));
+
+        context.RegisterSourceOutput(
+            callbackData.Collect(),
+            static (productionContext, all) => CallbackDataValidator.Report(all, productionContext));
 
         var hasKernel = context.CompilationProvider.Select(
             static (compilation, _) =>

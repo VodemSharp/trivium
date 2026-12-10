@@ -10,6 +10,7 @@
  TRIVIUM0003   | Trivium.Routing | Error | Multiple default routes
  TRIVIUM0004   | Trivium.Routing | Error | Unsupported handler return type
  TRIVIUM0005   | Trivium.Routing | Error | Unsupported handler parameter
+ TRIVIUM0006   | Trivium.Routing | Error | Invalid callback data type
  TRIVIUM0007   | Trivium.Routing | Warning | Callback payload is longer than 64 bytes
  TRIVIUM0008   | Trivium.Routing | Error | Route targets UpdateKind.Unknown
  TRIVIUM0009   | Trivium.Routing | Error | Handler class mixes static and instance handlers
