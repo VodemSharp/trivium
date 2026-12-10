@@ -468,7 +468,8 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 - [ ] Generator works with `dotnet build`, IDE design-time builds and `dotnet publish` (AOT/trimming).
 - [x] Snapshot tests for generated source: whole-file, with the generator version normalized.
 - [x] Approval tests for diagnostics: severity, exact message and the span they point at.
-- [ ] Performance test: 1,000 routes generate in under a documented threshold and do not regress >20%.
+- [x] Performance test: 1,000 routes generate in under a 5 s ceiling (observed ~0.5 s).
+- [ ] Track generation time across releases and flag a regression above 20%.
 
 #### 2.7 AOT/trimming
 
