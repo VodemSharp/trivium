@@ -12,14 +12,7 @@ internal static class RouteTableEmitter
 
     internal static string Emit(ImmutableArray<HandlerDeclaration> handlers)
     {
-        var routes = handlers
-            .SelectMany(static handler => handler.Routes.Items.Select(route => new RouteEntry(handler, route)))
-            .OrderBy(static entry => entry.Handler.Name, StringComparer.Ordinal)
-            .ThenBy(static entry => entry.Route.Metadata.Text ?? string.Empty, StringComparer.Ordinal)
-            .ThenBy(static entry => entry.Route.Kind.HasValue ? (int)entry.Route.Kind.Value : -1)
-            .ThenBy(static entry => entry.Route.Location.SourceSpan.Start)
-            .ToArray();
-
+        var routes = RouteSorter.Sort(handlers);
         var file = new GeneratedFile();
 
         file.AppendLine("/// <summary>The route table generated from the attribute-first handlers.</summary>");
@@ -104,18 +97,5 @@ internal static class RouteTableEmitter
             UpdateKind.InlineQuery => $"new global::Trivium.Routing.InlineQueryRoute({literal}{ignoreCase})",
             _ => $"new global::Trivium.Routing.MessageRoute({kindName}, {literal}{ignoreCase})"
         };
-    }
-
-    private readonly struct RouteEntry
-    {
-        internal RouteEntry(HandlerDeclaration handler, RouteDeclaration route)
-        {
-            Handler = handler;
-            Route = route;
-        }
-
-        internal HandlerDeclaration Handler { get; }
-
-        internal RouteDeclaration Route { get; }
     }
 }

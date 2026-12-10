@@ -5,10 +5,10 @@ using Trivium.Identifiers;
 namespace Trivium.Dispatch;
 
 /// <summary>
-/// The M1 invoker: each route identifier maps to a strongly typed delegate. The M2 generator replaces the dictionary
-/// with direct call sites behind the same interface.
+/// The dictionary-based invoker: each route identifier maps to a strongly typed delegate. It backs the M1 pipeline and
+/// tests; the generator emits direct call sites behind the same interface.
 /// </summary>
-public sealed class TriviumHandlerInvoker : IHandlerInvoker
+public sealed class DictionaryHandlerInvoker : IHandlerInvoker
 {
     private readonly Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>> _handlers;
 
@@ -16,7 +16,7 @@ public sealed class TriviumHandlerInvoker : IHandlerInvoker
     /// <param name="handlers">The delegates, keyed by the route they serve.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="handlers"/> is <see langword="null"/>.</exception>
     /// <exception cref="TriviumConfigurationException">Thrown when a handler is <see langword="null"/>.</exception>
-    public TriviumHandlerInvoker(
+    public DictionaryHandlerInvoker(
         IReadOnlyDictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>> handlers)
     {
         ArgumentNullException.ThrowIfNull(handlers);

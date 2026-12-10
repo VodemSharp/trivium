@@ -388,7 +388,7 @@ public sealed class TriviumDispatcherTests
         // Arrange
         var route = new MessageRoute(UpdateKind.Message, "/start");
         var table = TriviumRouteTable.Create([route]);
-        var invoker = new TriviumHandlerInvoker(
+        var invoker = new DictionaryHandlerInvoker(
             new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>());
 
         // Act
@@ -442,10 +442,10 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
-    public async Task TriviumHandlerInvoker_WhenARouteHasNoHandler_Throws()
+    public async Task DictionaryHandlerInvoker_WhenARouteHasNoHandler_Throws()
     {
         // Arrange
-        var invoker = new TriviumHandlerInvoker(
+        var invoker = new DictionaryHandlerInvoker(
             new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>());
 
         var context = CreateContext();
@@ -459,7 +459,7 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
-    public void TriviumHandlerInvoker_WhenAHandlerIsNull_Throws()
+    public void DictionaryHandlerInvoker_WhenAHandlerIsNull_Throws()
     {
         // Arrange
         var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
@@ -468,7 +468,7 @@ public sealed class TriviumDispatcherTests
         };
 
         // Act
-        var exception = Assert.Throws<TriviumConfigurationException>(() => new TriviumHandlerInvoker(handlers));
+        var exception = Assert.Throws<TriviumConfigurationException>(() => new DictionaryHandlerInvoker(handlers));
 
         // Assert
         Assert.Contains("null handler", exception.Message);
@@ -858,7 +858,7 @@ public sealed class TriviumDispatcherTests
             timeProvider);
     }
 
-    private static TriviumHandlerInvoker CreateInvoker(
+    private static DictionaryHandlerInvoker CreateInvoker(
         Route route,
         Func<TriviumContext, CancellationToken, ValueTask> handler)
     {
@@ -867,7 +867,7 @@ public sealed class TriviumDispatcherTests
             [route.Id] = handler
         };
 
-        return new TriviumHandlerInvoker(handlers);
+        return new DictionaryHandlerInvoker(handlers);
     }
 
     private static TriviumContext CreateContext()
