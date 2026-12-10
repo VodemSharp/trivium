@@ -476,8 +476,9 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 
 #### 2.7 AOT/trimming
 
-- [ ] `IsAotCompatible=true` on all libraries.
-- [ ] No `MethodInfo.Invoke`, `DynamicInvoke`, `Activator.CreateInstance`, `MakeGenericType` in generated or core code.
+- [x] `IsAotCompatible=true` on all libraries.
+- [x] No `MethodInfo.Invoke`, `DynamicInvoke`, `Activator.CreateInstance`, `MakeGenericType` in generated or core code
+      (`BannedSymbols.txt` plus a generated-source guard test).
 - [ ] STJ source-gen contexts for callback data and any Trivium-owned JSON.
 - [ ] Trim analysis clean on the sample app (`PublishTrimmed=true`).
 - [ ] Full Native AOT publish is validated after 1.0, but the design must not block it.
