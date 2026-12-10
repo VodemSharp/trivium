@@ -7,6 +7,8 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 {
     internal HandlerDeclaration(
         string name,
+        string containingType,
+        bool isStatic,
         string returnTypeName,
         bool returnsSupportedType,
         bool isAccessible,
@@ -16,6 +18,8 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         Location location)
     {
         Name = name;
+        ContainingType = containingType;
+        IsStatic = isStatic;
         ReturnTypeName = returnTypeName;
         ReturnsSupportedType = returnsSupportedType;
         IsAccessible = isAccessible;
@@ -27,6 +31,12 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 
     /// <summary>Gets the containing type and method name, as written in diagnostics.</summary>
     internal string Name { get; }
+
+    /// <summary>Gets the containing type, as written in diagnostics.</summary>
+    internal string ContainingType { get; }
+
+    /// <summary>Gets a value indicating whether the method is static.</summary>
+    internal bool IsStatic { get; }
 
     /// <summary>Gets the return type, as written in diagnostics.</summary>
     internal string ReturnTypeName { get; }
@@ -53,6 +63,8 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
     {
         return other is not null
             && string.Equals(Name, other.Name, StringComparison.Ordinal)
+            && string.Equals(ContainingType, other.ContainingType, StringComparison.Ordinal)
+            && IsStatic == other.IsStatic
             && string.Equals(ReturnTypeName, other.ReturnTypeName, StringComparison.Ordinal)
             && ReturnsSupportedType == other.ReturnsSupportedType
             && IsAccessible == other.IsAccessible
@@ -71,6 +83,8 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
     {
         var hash = StringComparer.Ordinal.GetHashCode(Name);
 
+        hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(ContainingType);
+        hash = (hash * 397) ^ (IsStatic ? 1 : 0);
         hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(ReturnTypeName);
         hash = (hash * 397) ^ (ReturnsSupportedType ? 1 : 0);
         hash = (hash * 397) ^ (IsAccessible ? 1 : 0);

@@ -32,6 +32,11 @@ public sealed class TriviumGenerator : IIncrementalGenerator
 
         context.RegisterSourceOutput(
             handlers.Collect(),
+            static (productionContext, all) =>
+                HandlerShapeValidator.ReportMixedStaticAndInstanceHandlers(all, productionContext));
+
+        context.RegisterSourceOutput(
+            handlers.Collect(),
             static (productionContext, all) => RouteConflictValidator.Report(all, productionContext));
 
         var hasKernel = context.CompilationProvider.Select(

@@ -11,6 +11,7 @@
  TRIVIUM0004   | Trivium.Routing | Error | Unsupported handler return type
  TRIVIUM0005   | Trivium.Routing | Error | Unsupported handler parameter
  TRIVIUM0008   | Trivium.Routing | Error | Route targets UpdateKind.Unknown
+ TRIVIUM0009   | Trivium.Routing | Error | Handler class mixes static and instance handlers
  TRIVIUM0010   | Trivium.Routing | Warning | Route has no description
  TRIVIUM0012   | Trivium.Routing | Error | More than one CancellationToken parameter
  TRIVIUM0013   | Trivium.Routing | Error | Handler is not accessible to generated code

@@ -1,6 +1,6 @@
 ---
 title: Diagnostics reference
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 code_globs:
   - src/Trivium.Generators/**
   - src/analyzers/**
@@ -23,10 +23,9 @@ Trivium diagnostics fall into two groups:
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
 >
-> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0005`, `TRIVIUM0008`, `TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0015`
-> ship with the generator: handler shapes, template validity, route conflicts and catalog quality. The callback-data
-> rules (`0006`, `0007`), the static/instance rule (`0009`) and bot-name validation (`0011`) follow with the codec,
-> handler registration and per-bot scopes.
+> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0005`, `TRIVIUM0008`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0015`
+> ship with the generator: handler shapes, containment, template validity, route conflicts and catalog quality. The
+> callback-data rules (`0006`, `0007`) and bot-name validation (`0011`) follow with the codec and per-bot scopes.
 
 ## Compile-time diagnostics
 
@@ -40,7 +39,7 @@ Trivium diagnostics fall into two groups:
 | `TRIVIUM0006` | Error    | Invalid `[CallbackData]` type                                                  | Make it a `partial` record/class with supported members                                              |
 | `TRIVIUM0007` | Warning  | Callback payload may exceed 64 bytes                                           | Remove fields, shorten values or use a raw path                                                      |
 | `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                          |
-| `TRIVIUM0009` | Error    | Static/instance handler mismatch                                               | Make the method static in a static class, or the class instance-based                                |
+| `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                               | Make every handler in the class static, or every handler an instance method                          |
 | `TRIVIUM0010` | Warning  | Route has no description and is not hidden                                     | Add `Description`, or mark the route `Hidden`                                                        |
 | `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid                                               | Use a non-empty, valid bot name; unknown names fail at startup                                       |
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                    | Remove the duplicate                                                                                 |

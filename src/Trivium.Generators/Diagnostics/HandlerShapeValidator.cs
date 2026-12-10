@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Trivium.Generators.Handlers;
 
@@ -6,6 +7,38 @@ namespace Trivium.Generators.Diagnostics;
 /// <summary>Validates a handler against the closed signature set and reports the diagnostics.</summary>
 internal static class HandlerShapeValidator
 {
+    /// <summary>
+    /// Reports one diagnostic per class that declares both static and instance handlers: the generator cannot pick one
+    /// lifetime for such a class, so the build fails before the routes reach a table. The diagnostic sits on the class's
+    /// first handler in source order, so it does not depend on the order the compiler visits the methods.
+    /// </summary>
+    internal static void ReportMixedStaticAndInstanceHandlers(
+        ImmutableArray<HandlerDeclaration> handlers,
+        SourceProductionContext context)
+    {
+        var classes = handlers
+            .GroupBy(static handler => handler.ContainingType, StringComparer.Ordinal)
+            .OrderBy(static classHandlers => classHandlers.Key, StringComparer.Ordinal);
+
+        foreach (var handlerClass in classes)
+        {
+            var ordered = handlerClass.OrderBy(static handler => handler.Location.SourceSpan.Start).ToArray();
+            var hasStatic = ordered.Any(static handler => handler.IsStatic);
+            var hasInstance = ordered.Any(static handler => !handler.IsStatic);
+
+            if (!hasStatic || !hasInstance)
+            {
+                continue;
+            }
+
+            context.ReportDiagnostic(
+                Diagnostic.Create(
+                    TriviumDiagnostics.MixedStaticAndInstanceHandlers,
+                    ordered[0].Location,
+                    handlerClass.Key));
+        }
+    }
+
     internal static void Report(HandlerDeclaration handler, SourceProductionContext context)
     {
         foreach (var route in handler.Routes.Items.Where(static route => route.Kind == UpdateKind.Unknown))

@@ -28,9 +28,13 @@ internal static class HandlerModelFactory
         }
 
         var parameters = CreateParameters(method, routes);
+        var containingType = method.ContainingType;
+        var typeName = containingType.ToDisplayString();
 
         return new HandlerDeclaration(
-            $"{method.ContainingType.ToDisplayString()}.{method.Name}",
+            $"{typeName}.{method.Name}",
+            typeName,
+            method.IsStatic,
             method.ReturnType.ToDisplayString(),
             IsSupportedReturnType(method.ReturnType),
             IsAccessible(method),
