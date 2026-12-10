@@ -53,7 +53,8 @@ Trivium diagnostics fall into two groups:
 - `TRIVIUM0001`–`TRIVIUM0003` are the routing invariants. They are **errors**, not warnings: an ambiguous route table
   must never ship.
 - `TRIVIUM0006` checks the shape a generated codec needs: partial, non-static, non-abstract, non-generic and accessible
-  to generated code. Member-level support is part of the codec work.
+  to generated code; a payload is a record with a primary constructor or a class with a parameterless constructor, each
+  member is a string, boolean, integer or enum, and the declared version is at least 1.
 - `TRIVIUM0007` is reported only for a payload that is fully literal, whose size the generator knows exactly; a
   template with captures is sized at runtime. The runtime encoder enforces the 64-byte limit regardless.
 - `TRIVIUM0008` rejects `UpdateKind.Unknown`: the catch-all route is declared by omitting the kind, not by naming the

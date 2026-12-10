@@ -451,8 +451,8 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 
 #### 2.5 Callback data
 
-- [ ] `[CallbackData]` partial record/class; generated compact field names via `[JsonPropertyName]`; a version byte is
-      reserved.
+- [ ] `[CallbackData]` partial record/class; generated compact field names via `[JsonPropertyName]`; a version field
+      (`v`) reserves the wire format.
 - [ ] Encoder/decoder uses `System.Text.Json` source generation, no reflection, no Newtonsoft.
 - [ ] Runtime size check: encoded value must be ≤ 64 bytes; failure is a typed `CallbackDataTooLargeException` with the
       encoded length.

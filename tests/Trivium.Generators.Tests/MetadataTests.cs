@@ -121,6 +121,13 @@ public sealed class MetadataTests
     }
 
     [Fact]
+    public void CallbackDataVersionName_MatchesTheKernel()
+    {
+        // Assert
+        Assert.Equal(nameof(CallbackDataAttribute.Version), CallbackDataModelFactory.VersionName);
+    }
+
+    [Fact]
     public void ServiceLifetime_MatchesTheContainer()
     {
         // Assert
