@@ -95,7 +95,13 @@ public sealed class ArchitectureTests
     {
         var document = Load(project);
 
+        // A reference with ReferenceOutputAssembly=false is a build-order edge (a packaging dependency), not a
+        // compile or runtime dependency, so it does not change the dependency direction this test guards.
         return [.. document.Descendants("ProjectReference")
+            .Where(static element => !string.Equals(
+                (string?)element.Attribute("ReferenceOutputAssembly"),
+                "false",
+                StringComparison.OrdinalIgnoreCase))
             .Select(element => (string?)element.Attribute("Include"))
             .OfType<string>()
             .Select(path => Path.GetFileNameWithoutExtension(path.Replace('\\', '/')))];

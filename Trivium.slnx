@@ -28,6 +28,7 @@
     <Project Path="src/Trivium/Trivium.csproj" />
     <Project Path="src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
     <Project Path="src/Trivium.Generators/Trivium.Generators.csproj" />
+    <Project Path="src/Trivium.Generators.CodeFixes/Trivium.Generators.CodeFixes.csproj" />
     <Project Path="src/Trivium.Hosting/Trivium.Hosting.csproj" />
     <Project Path="src/Trivium.OpenTelemetry/Trivium.OpenTelemetry.csproj" />
     <Project Path="src/Trivium.Templates/Trivium.Templates.csproj" />

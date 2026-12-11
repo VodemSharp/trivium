@@ -451,8 +451,9 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 [in-house analyzers](../fundamental/quality.md#In-house%20analyzers) and in the
 [diagnostics reference](../reference/diagnostics.md).
 
-- [ ] Analyzer fixes for the trivial cases: add `partial`, remove unsupported parameter, make method static/instance,
-      add description. This is the remaining M2 feature.
+- [x] Code fixes for the unambiguous cases: add `partial` to a `[CallbackData]` type (`TRIVIUM0006`) and add a derived
+      `Description` to a command route (`TRIVIUM0010`). `TRIVIUM0005` (remove a used parameter) and `TRIVIUM0009`
+      (static/instance) stay editor suggestions because the fix can change intent.
 - [x] Diagnostics are documented in `docs/reference/diagnostics.md`.
 - [x] Diagnostic table reviewed; IDs and severities are stable public identifiers once 1.0 ships.
 - [x] Analyzer tests via `Microsoft.CodeAnalysis.Testing` or the in-house analyzer test harness.
@@ -492,7 +493,7 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 - [x] No `MethodInfo.Invoke`, `DynamicInvoke`, `Activator.CreateInstance`, `MakeGenericType` in generated or core code
       (`BannedSymbols.txt` plus a generated-source guard test).
 - [x] Callback data uses manual `Utf8JsonWriter`/`JsonDocument`; no STJ source-gen context is needed or used.
-- [ ] Trim analysis clean on the sample app (`PublishTrimmed=true`); lands with `Trivium.Sample.Polling` (M3.6).
+- [ ] Trim analysis clean on the sample app (`PublishTrimmed=true`); lands with `Trivium.Sample.Polling` (M9).
 - [ ] Full Native AOT publish is validated after 1.0; the design must not block it.
 
 ### Deliverables
@@ -506,14 +507,14 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 
 - [ ] The sample app's route table is generated and registered with one
       `AddTrivium<Trivium.Generated.TriviumApplication>` call; no route registration code exists. Lands with
-      `Trivium.Sample.Polling` (M3.6).
+      `Trivium.Sample.Polling` (M9).
 - [x] IL scan (`ReflectionScanTests`) proves no reflection call in the dispatch path.
-- [ ] The sample's own IL scan lands with `Trivium.Sample.Polling` (M3.6).
+- [ ] The sample's own IL scan lands with `Trivium.Sample.Polling` (M9).
 - [x] Every diagnostic has a test and a documentation entry.
 - [x] Generated code is deterministic across machines and builds; snapshots normalize the generator version.
 - [x] A 1,000-route synthetic project generates under the 5 s ceiling, emits, and dispatches under the 2 s ceiling.
 - [x] Callback-data round-trip and 64-byte enforcement are tested.
-- [ ] Trim analysis is clean on the libraries; the sample `PublishTrimmed` check lands with M3.6, and Native AOT is
+- [ ] Trim analysis is clean on the libraries; the sample `PublishTrimmed` check lands with M9, and Native AOT is
       explicitly deferred beyond 1.0.
 
 ### Risks / watchouts
@@ -607,7 +608,8 @@ and clean shutdown.
 
 #### 3.6 Sample
 
-- [ ] `Trivium.Sample.Polling` console host with two bots (one real token via user-secrets, one optional).
+- [ ] `Trivium.Sample.Polling` console host with two bots (one real token via user-secrets, one optional); delivered
+      with the M9 samples.
 - [ ] Demonstrates attributes, groups, guards, typed arguments and graceful shutdown.
 - [ ] `appsettings.json` contains no secrets; `dotnet user-secrets` documented.
 

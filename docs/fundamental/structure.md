@@ -93,5 +93,6 @@ so consumers write one `using Trivium.Testing;`.
 
 ## Exceptions to the rules
 
-The compiler extensions — `src/Trivium.Generators` and `src/analyzers` — keep their own layout (Roslyn conventions).
+The compiler extensions — `src/Trivium.Generators`, `src/Trivium.Generators.CodeFixes` and `src/analyzers` — keep
+their own layout (Roslyn conventions).
 Samples are applications and are organized by entry point, not by framework concepts.

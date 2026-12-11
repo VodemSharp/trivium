@@ -15,9 +15,11 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Trivium/Trivium.csproj" />
     <ProjectReference Include="../../src/Trivium.Generators/Trivium.Generators.csproj" />
+    <ProjectReference Include="../../src/Trivium.Generators.CodeFixes/Trivium.Generators.CodeFixes.csproj" />
     <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
     <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 

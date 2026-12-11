@@ -3,7 +3,7 @@
   <!-- In-house Roslyn analyzers and the source generator are applied to every
        project. The compiler-extension projects themselves, their tests and the
        Aspire AppHost are excluded. -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Trivium.Analyzers' and '$(MSBuildProjectName)' != 'Trivium.Analyzers.CodeFixes' and '$(MSBuildProjectName)' != 'Trivium.Analyzers.Tests' and '$(MSBuildProjectName)' != 'Trivium.Generators' and '$(MSBuildProjectName)' != 'Trivium.AppHost'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Trivium.Analyzers' and '$(MSBuildProjectName)' != 'Trivium.Analyzers.CodeFixes' and '$(MSBuildProjectName)' != 'Trivium.Analyzers.Tests' and '$(MSBuildProjectName)' != 'Trivium.Generators' and '$(MSBuildProjectName)' != 'Trivium.Generators.CodeFixes' and '$(MSBuildProjectName)' != 'Trivium.AppHost'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)src/analyzers/Trivium.Analyzers/Trivium.Analyzers.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
