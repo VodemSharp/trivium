@@ -86,9 +86,10 @@ src/
   analyzers/                 in-house Roslyn analyzers + code fixes
 samples/                     five runnable samples + Aspire AppHost (M9); Persistence owns its schema and stores (M6)
   Trivium.AppHost/           container orchestration for the samples
-tests/                       unit, integration, generators, analyzers
+tests/                       unit, integration, generators, analyzers, generator smoke
 scripts/
   docs/                      link, anchor and freshness tooling
+  smoke/                     generator design-time and publish smoke
 docs/
   fundamental/               how we build
   reference/                 what exists / support matrices
@@ -103,6 +104,7 @@ dotnet build Trivium.slnx -c Release
 dotnet test Trivium.slnx
 dotnet format Trivium.slnx --verify-no-changes
 dotnet pack Trivium.slnx -c Release -o artifacts
+bash scripts/smoke/generator.sh
 
 bun install
 bun run docs:test
