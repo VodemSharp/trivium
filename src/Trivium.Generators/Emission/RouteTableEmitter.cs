@@ -53,6 +53,23 @@ internal static class RouteTableEmitter
         file.Append(SymbolDisplay.FormatLiteral(entry.Handler.Name, quote: true));
         file.AppendLine(",");
 
+        if (entry.Handler.Bots.Count > 0)
+        {
+            file.Append("                Bots = [");
+
+            for (var index = 0; index < entry.Handler.Bots.Count; index++)
+            {
+                if (index > 0)
+                {
+                    file.Append(", ");
+                }
+
+                file.Append(SymbolDisplay.FormatLiteral(entry.Handler.Bots.Items[index].Name, quote: true));
+            }
+
+            file.AppendLine("],");
+        }
+
         if (canCarryCatalogMetadata && metadata.Description is not null)
         {
             file.Append("                Description = ");

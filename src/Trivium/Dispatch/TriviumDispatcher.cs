@@ -40,6 +40,10 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     /// The ingress filters that run before routing, or <see langword="null"/> to run none.
     /// </param>
     /// <param name="errorHandler">The handler for escaped exceptions, or <see langword="null"/> to rethrow them.</param>
+    /// <param name="botName">
+    /// The bot name route scopes are matched against, or <see langword="null"/> when the caller has none. The M3
+    /// registry supplies it per bot.
+    /// </param>
     /// <param name="botUsername">
     /// This bot's username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. Multi-bot usernames
     /// arrive with the bot registry in M3.
@@ -59,6 +63,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         IReadOnlyList<IUpdateMiddleware> middleware,
         IUpdateIngress? ingress = null,
         IUpdateErrorHandler? errorHandler = null,
+        string? botName = null,
         string? botUsername = null,
         TimeProvider? timeProvider = null)
     {
@@ -103,8 +108,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         }
 
         _bots = bots.ToDictionary(pair => pair.Key, pair => pair.Value);
-        _matcher = new RouteMatcher(table, botUsername);
-        _fallback = table.Fallback;
+        _matcher = new RouteMatcher(table, botName, botUsername);
+        _fallback = table.FindFallback(botName);
         _invoker = invoker;
         _scopeFactory = scopeFactory;
         _guards = [.. guards];

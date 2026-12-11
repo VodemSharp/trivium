@@ -29,6 +29,7 @@ Trivium.Testing.TriviumTestHostBuilder.UseGuards(params Trivium.Dispatch.IUpdate
 Trivium.Testing.TriviumTestHostBuilder.UseIngress(Trivium.Dispatch.IUpdateIngress! ingress) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.UseMiddleware(params Trivium.Dispatch.IUpdateMiddleware![]! middleware) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithBotId(long botId) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.WithBotName(string! botName) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithBotUsername(string! botUsername) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithTimeProvider(System.TimeProvider! timeProvider) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.UpdateBuilder

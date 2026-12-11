@@ -15,6 +15,7 @@
  TRIVIUM0008   | Trivium.Routing | Error | Route targets UpdateKind.Unknown
  TRIVIUM0009   | Trivium.Routing | Error | Handler class mixes static and instance handlers
  TRIVIUM0010   | Trivium.Routing | Warning | Route has no description
+ TRIVIUM0011   | Trivium.Routing | Error | Invalid bot name
  TRIVIUM0012   | Trivium.Routing | Error | More than one CancellationToken parameter
  TRIVIUM0013   | Trivium.Routing | Error | Handler is not accessible to generated code
  TRIVIUM0014   | Trivium.Routing | Error | Handler method is generic

@@ -228,6 +228,84 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenTheRouteServesAnotherBot_DoesNotInvokeTheHandler()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, botName: "admin");
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.False(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheFallbackIsScoped_UsesTheBotsFallback()
+    {
+        // Arrange
+        var route = new CallbackQueryRoute("menu:{id}");
+        var main = new FallbackRoute
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new FallbackRoute
+        {
+            Bots = ["admin"]
+        };
+
+        var table = TriviumRouteTable.Create([route, main, admin]);
+        var mainInvoked = false;
+        var adminInvoked = false;
+        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+        {
+            [route.Id] = (_, _) => throw new CallbackDataDecodeException(
+                typeof(string),
+                CallbackDataDecodeFailure.Malformed),
+            [main.Id] = (_, _) =>
+            {
+                mainInvoked = true;
+
+                return ValueTask.CompletedTask;
+            },
+            [admin.Id] = (_, _) =>
+            {
+                adminInvoked = true;
+
+                return ValueTask.CompletedTask;
+            }
+        };
+
+        var invoker = new DictionaryHandlerInvoker(handlers);
+        var dispatcher = CreateDispatcher(table, invoker, botName: "admin");
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.False(mainInvoked);
+        Assert.True(adminInvoked);
+    }
+
+    [Fact]
     public async Task DispatchAsync_WhenTheHandlerThrows_ReportsToTheErrorHandler()
     {
         // Arrange
@@ -978,7 +1056,8 @@ public sealed class TriviumDispatcherTests
         IReadOnlyList<IUpdateMiddleware>? middleware = null,
         IUpdateErrorHandler? errorHandler = null,
         TimeProvider? timeProvider = null,
-        IUpdateIngress? ingress = null)
+        IUpdateIngress? ingress = null,
+        string? botName = null)
     {
         var bots = new Dictionary<BotId, ITelegramBotClient>
         {
@@ -994,6 +1073,7 @@ public sealed class TriviumDispatcherTests
             middleware ?? [],
             ingress,
             errorHandler,
+            botName,
             "TestBot",
             timeProvider);
     }

@@ -32,6 +32,35 @@ public sealed class TriviumTestHostTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenTheHostHasTheRoutesBotName_ReachesTheHandler()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+
+        await using var host = new TriviumTestHostBuilder(table)
+            .WithBotName("main")
+            .AddHandler(route, (_, _) =>
+            {
+                invoked = true;
+
+                return ValueTask.CompletedTask;
+            })
+            .Build();
+
+        // Act
+        await host.DispatchAsync(UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.True(invoked);
+    }
+
+    [Fact]
     public async Task DispatchAsync_ResolvesScopedServicesPerUpdate()
     {
         // Arrange

@@ -385,4 +385,195 @@ public sealed class RouteConflictTests
         Assert.Empty(run.CompilationErrors);
         Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
     }
+
+    [Fact]
+    public void Routes_ForDifferentBots_AreNotDuplicates()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot("main")]
+                [MessageCommand("/start", Description = "Main")]
+                public static Task MainStart()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [MessageCommand("/start", Description = "Admin")]
+                public static Task AdminStart()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
+    public void Routes_WhenOneIsUnscoped_AreDuplicates()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "All")]
+                public static Task AllStart()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("main")]
+                [MessageCommand("/start", Description = "Main")]
+                public static Task MainStart()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0001"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+
+    [Fact]
+    public void Routes_WhenScopesOverlap_AreDuplicates()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot("main")]
+                [Bot("admin")]
+                [MessageCommand("/start", Description = "Shared")]
+                public static Task SharedStart()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [MessageCommand("/start", Description = "Admin")]
+                public static Task AdminStart()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0001"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+
+    [Fact]
+    public void Defaults_ForDifferentBots_AreAllowed()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot("main")]
+                [MessageCommand]
+                public static Task MainDefault()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [MessageCommand]
+                public static Task AdminDefault()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
+    public void Fallbacks_ForDifferentBots_AreAllowed()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot("main")]
+                [UpdateHandler]
+                public static Task MainFallback()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [UpdateHandler]
+                public static Task AdminFallback()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
+    public void Fallbacks_WhenOneIsUnscoped_Conflict()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [UpdateHandler]
+                public static Task AllFallback()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("main")]
+                [UpdateHandler]
+                public static Task MainFallback()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0003"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
 }

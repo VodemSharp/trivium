@@ -50,6 +50,7 @@ public sealed partial class RouteTableSnapshotTests
                     new global::Trivium.Routing.MessageRoute(global::Trivium.Updates.UpdateKind.Message, "/start")
                     {
                         Name = "Handlers.Start",
+                        Bots = ["main"],
                         Description = "Start the bot",
                         Order = 2,
                     },
@@ -89,6 +90,7 @@ public sealed partial class RouteTableSnapshotTests
             [BotController]
             internal static class Handlers
             {
+                [Bot("main")]
                 [MessageCommand("/start", Description = "Start the bot", Order = 2)]
                 public static Task Start()
                 {

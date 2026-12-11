@@ -148,6 +148,37 @@ public sealed class RoutingDiagnosticApprovalTests
     }
 
     [Fact]
+    public void InvalidBotName_IsAnErrorOnTheAttribute()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot(" ")]
+                [MessageCommand("/start", Description = "Start")]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+        var diagnostic = Assert.Single(run.Diagnostics);
+
+        // Assert
+        Assert.Equal("TRIVIUM0011", diagnostic.Id);
+        Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal(
+            "Handler 'Handlers.Start' is scoped to an invalid bot name ' '",
+            GetMessage(diagnostic));
+
+        Assert.Equal("Bot(\" \")", GetSpanText(diagnostic));
+    }
+
+    [Fact]
     public void CatalogMetadataWithoutATemplate_IsAWarningOnTheAttribute()
     {
         // Arrange

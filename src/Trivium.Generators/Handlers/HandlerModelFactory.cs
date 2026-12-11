@@ -11,6 +11,7 @@ internal static class HandlerModelFactory
     internal const string IgnoreCaseName = "IgnoreCase";
     internal const string HiddenName = "Hidden";
     internal const string CallbackDataAttribute = "Trivium.Routing.Attributes.CallbackDataAttribute";
+    internal const string BotAttribute = "Trivium.Routing.Attributes.BotAttribute";
     internal const string ContextType = "Trivium.TriviumContext";
     internal const string CommandArgumentsType = "Trivium.Routing.CommandArguments";
 
@@ -30,6 +31,7 @@ internal static class HandlerModelFactory
         var parameters = CreateParameters(method, routes);
         var containingType = method.ContainingType;
         var typeName = containingType.ToDisplayString();
+        var bots = CreateBots(method, ct);
 
         return new HandlerDeclaration(
             $"{typeName}.{method.Name}",
@@ -40,9 +42,48 @@ internal static class HandlerModelFactory
             IsSupportedReturnType(method.ReturnType),
             IsAccessible(method),
             method.IsGenericMethod,
+            bots,
             routes,
             parameters,
             method.Locations[0]);
+    }
+
+    private static EquatableArray<BotDeclaration> CreateBots(IMethodSymbol method, CancellationToken ct)
+    {
+        var methodBots = ReadBots(method.GetAttributes(), method.Locations[0], ct);
+
+        return methodBots.Count > 0
+            ? methodBots
+            : ReadBots(method.ContainingType.GetAttributes(), method.ContainingType.Locations[0], ct);
+    }
+
+    private static EquatableArray<BotDeclaration> ReadBots(
+        ImmutableArray<AttributeData> attributes,
+        Location fallbackLocation,
+        CancellationToken ct)
+    {
+        var builder = ImmutableArray.CreateBuilder<BotDeclaration>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var attribute in attributes)
+        {
+            if (attribute.AttributeClass is not { } attributeClass
+                || !string.Equals(attributeClass.ToDisplayString(), BotAttribute, StringComparison.Ordinal)
+                || attribute.ConstructorArguments.Length == 0
+                || attribute.ConstructorArguments[0].Value is not string name
+                || !names.Add(name))
+            {
+                continue;
+            }
+
+            var location = attribute.ApplicationSyntaxReference is { } reference
+                ? reference.GetSyntax(ct).GetLocation()
+                : fallbackLocation;
+
+            builder.Add(new BotDeclaration(name, location));
+        }
+
+        return new EquatableArray<BotDeclaration>(builder.ToImmutable());
     }
 
     private static EquatableArray<RouteDeclaration> CreateRoutes(IMethodSymbol method, CancellationToken ct)

@@ -14,6 +14,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         bool returnsSupportedType,
         bool isAccessible,
         bool isGeneric,
+        EquatableArray<BotDeclaration> bots,
         EquatableArray<RouteDeclaration> routes,
         EquatableArray<ParameterDeclaration> parameters,
         Location location)
@@ -26,6 +27,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         ReturnsSupportedType = returnsSupportedType;
         IsAccessible = isAccessible;
         IsGeneric = isGeneric;
+        Bots = bots;
         Routes = routes;
         Parameters = parameters;
         Location = location;
@@ -55,6 +57,9 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
     /// <summary>Gets a value indicating whether the method declares type parameters.</summary>
     internal bool IsGeneric { get; }
 
+    /// <summary>Gets the bots this handler serves; empty when it serves every bot.</summary>
+    internal EquatableArray<BotDeclaration> Bots { get; }
+
     /// <summary>Gets the route attributes on the method.</summary>
     internal EquatableArray<RouteDeclaration> Routes { get; }
 
@@ -63,6 +68,19 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 
     /// <summary>Gets the method location, used for diagnostics.</summary>
     internal Location Location { get; }
+
+    /// <summary>Gets a value indicating whether this handler's routes serve the given bot.</summary>
+    /// <param name="botName">The bot name, or <see langword="null"/> when the caller has none.</param>
+    internal bool Serves(string? botName)
+    {
+        if (Bots.Count == 0)
+        {
+            return true;
+        }
+
+        return botName is not null
+            && Bots.Items.Any(bot => string.Equals(bot.Name, botName, StringComparison.Ordinal));
+    }
 
     public bool Equals(HandlerDeclaration? other)
     {
@@ -75,6 +93,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
             && ReturnsSupportedType == other.ReturnsSupportedType
             && IsAccessible == other.IsAccessible
             && IsGeneric == other.IsGeneric
+            && Bots.Equals(other.Bots)
             && Routes.Equals(other.Routes)
             && Parameters.Equals(other.Parameters)
             && Location.Equals(other.Location);
@@ -96,6 +115,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         hash = (hash * 397) ^ (ReturnsSupportedType ? 1 : 0);
         hash = (hash * 397) ^ (IsAccessible ? 1 : 0);
         hash = (hash * 397) ^ (IsGeneric ? 1 : 0);
+        hash = (hash * 397) ^ Bots.GetHashCode();
         hash = (hash * 397) ^ Routes.GetHashCode();
         hash = (hash * 397) ^ Parameters.GetHashCode();
         hash = (hash * 397) ^ Location.GetHashCode();

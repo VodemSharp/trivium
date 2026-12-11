@@ -410,10 +410,181 @@ public sealed class RouteMatcherTests
         Assert.Null(match);
     }
 
+    [Fact]
+    public void Match_WhenTheRouteServesTheBot_Matches()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var matcher = CreateBotMatcher("main", route);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(route, match.Route);
+    }
+
+    [Fact]
+    public void Match_WhenTheRouteServesAnotherBot_ReturnsNull()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var matcher = CreateBotMatcher("admin", route);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start");
+
+        // Assert
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void Match_WhenTheRouteIsScopedAndNoBotNameIsConfigured_ReturnsNull()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var matcher = new RouteMatcher(TriviumRouteTable.Create([route]));
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start");
+
+        // Assert
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void Match_WhenTheRouteIsUnscoped_MatchesEveryBot()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var matcher = CreateBotMatcher("main", route);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(route, match.Route);
+    }
+
+    [Fact]
+    public void Match_WhenTwoExactRoutesServeDifferentBots_SelectsTheRightOne()
+    {
+        // Arrange
+        var main = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["admin"]
+        };
+
+        var matcher = CreateBotMatcher("admin", main, admin);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(admin, match.Route);
+    }
+
+    [Fact]
+    public void Match_WhenASpecificRouteServesAnotherBot_UsesTheLessSpecificOne()
+    {
+        // Arrange
+        var specific = new MessageRoute(UpdateKind.Message, "/move north {steps}")
+        {
+            Bots = ["main"]
+        };
+
+        var generic = new MessageRoute(UpdateKind.Message, "/move {direction}");
+        var matcher = CreateBotMatcher("admin", specific, generic);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/move north 2");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(generic, match.Route);
+    }
+
+    [Fact]
+    public void Match_WhenTheDefaultIsScoped_SelectsTheBotsDefault()
+    {
+        // Arrange
+        var main = new DefaultRoute(UpdateKind.Message)
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new DefaultRoute(UpdateKind.Message)
+        {
+            Bots = ["admin"]
+        };
+
+        var matcher = CreateBotMatcher("admin", main, admin);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "hello");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(admin, match.Route);
+        Assert.Equal(RouteMatchQuality.Default, match.Quality);
+    }
+
+    [Fact]
+    public void Match_WhenTheFallbackIsScoped_SelectsTheBotsFallback()
+    {
+        // Arrange
+        var main = new FallbackRoute
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new FallbackRoute
+        {
+            Bots = ["admin"]
+        };
+
+        var matcher = CreateBotMatcher("admin", main, admin);
+
+        // Act
+        var match = matcher.Match(UpdateKind.CallbackQuery, "menu");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(admin, match.Route);
+        Assert.Equal(RouteMatchQuality.Fallback, match.Quality);
+    }
+
     private static RouteMatcher CreateMatcher(params Route[] routes)
     {
         var table = TriviumRouteTable.Create(routes);
 
-        return new RouteMatcher(table, "TestBot");
+        return new RouteMatcher(table, botUsername: "TestBot");
+    }
+
+    private static RouteMatcher CreateBotMatcher(string botName, params Route[] routes)
+    {
+        var table = TriviumRouteTable.Create(routes);
+
+        return new RouteMatcher(table, botName, "TestBot");
     }
 }

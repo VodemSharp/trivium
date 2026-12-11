@@ -22,8 +22,39 @@ public abstract class Route
     /// <summary>Gets the optional name diagnostics and generated catalogs use for the route.</summary>
     public string? Name { get; init; }
 
+    /// <summary>
+    /// Gets the bots this route serves, or an empty list when it serves every bot. Names match the names the
+    /// application registers bots under.
+    /// </summary>
+    public IReadOnlyList<string> Bots { get; init; } = [];
+
     /// <summary>Gets the optional tags generated catalogs and diagnostics can group routes by.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>Gets a value indicating whether this route applies to the given bot.</summary>
+    /// <param name="botName">The bot name, or <see langword="null"/> when the caller has none.</param>
+    internal bool AppliesTo(string? botName)
+    {
+        if (Bots.Count == 0)
+        {
+            return true;
+        }
+
+        return botName is not null
+            && Bots.Any(name => string.Equals(name, botName, StringComparison.Ordinal));
+    }
+
+    /// <summary>Gets a value indicating whether two routes can serve the same bot.</summary>
+    internal bool SharesScopeWith(Route other)
+    {
+        if (Bots.Count == 0 || other.Bots.Count == 0)
+        {
+            return true;
+        }
+
+        return Bots.Any(
+            left => other.Bots.Any(right => string.Equals(left, right, StringComparison.Ordinal)));
+    }
 
     internal abstract UpdateKind? RouteKind { get; }
 

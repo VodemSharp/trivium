@@ -61,7 +61,7 @@ public sealed class AllowedUpdateSetEmissionTests
         var run = GeneratorTestHost.Run(Source);
 
         // Act
-        var types = CreateSet(run);
+        var types = CreateSet(run, "main");
 
         // Assert
         Assert.Equal([UpdateType.Message, UpdateType.CallbackQuery, UpdateType.Poll], types);
@@ -84,7 +84,7 @@ public sealed class AllowedUpdateSetEmissionTests
             """;
 
         // Act
-        var types = CreateSet(GeneratorTestHost.Run(source));
+        var types = CreateSet(GeneratorTestHost.Run(source), "main");
 
         // Assert
         var expected = Enum.GetValues<UpdateType>()
@@ -93,6 +93,86 @@ public sealed class AllowedUpdateSetEmissionTests
 
         Assert.Equal(expected.Length, types.Count);
         Assert.All(expected, type => Assert.Contains(type, types));
+    }
+
+    [Fact]
+    public void GeneratedSet_SelectsKindsForTheBot()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot("main")]
+                [MessageCommand("/start", Description = "Start")]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [CallbackQuery("menu:{id}")]
+                public static Task Menu()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Poll]
+                public static Task OnPoll()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        var run = GeneratorTestHost.Run(source);
+
+        // Act
+        var main = CreateSet(run, "main");
+        var admin = CreateSet(run, "admin");
+        var other = CreateSet(run, "other");
+
+        // Assert
+        Assert.Equal([UpdateType.Message, UpdateType.Poll], main);
+        Assert.Equal([UpdateType.CallbackQuery, UpdateType.Poll], admin);
+        Assert.Equal([UpdateType.Poll], other);
+    }
+
+    [Fact]
+    public void GeneratedSet_WhenTheFallbackIsScoped_AppliesItToThatBotOnly()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [Bot("main")]
+                [UpdateHandler]
+                public static Task Fallback()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Poll]
+                public static Task OnPoll()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        var run = GeneratorTestHost.Run(source);
+
+        // Act
+        var main = CreateSet(run, "main");
+        var admin = CreateSet(run, "admin");
+
+        // Assert
+        var allTypes = Enum.GetValues<UpdateType>();
+
+        Assert.Equal(allTypes.Length - 1, main.Count);
+        Assert.Contains(UpdateType.CallbackQuery, main);
+        Assert.Equal([UpdateType.Poll], admin);
     }
 
     [Fact]
@@ -126,13 +206,13 @@ public sealed class AllowedUpdateSetEmissionTests
             """;
 
         // Act
-        var types = CreateSet(GeneratorTestHost.Run(source));
+        var types = CreateSet(GeneratorTestHost.Run(source), "main");
 
         // Assert
         Assert.Empty(types);
     }
 
-    private static IReadOnlyList<UpdateType> CreateSet(GeneratorRun run)
+    private static IReadOnlyList<UpdateType> CreateSet(GeneratorRun run, string botName)
     {
         using var stream = new MemoryStream();
         var result = run.Compilation.Emit(stream);
@@ -142,8 +222,8 @@ public sealed class AllowedUpdateSetEmissionTests
         var assembly = Assembly.Load(stream.ToArray());
         var set = assembly.GetType("Trivium.Generated.TriviumAllowedUpdateSet", throwOnError: true)!;
         var method = set.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var create = method.CreateDelegate<Func<IReadOnlyList<UpdateType>>>();
+        var create = method.CreateDelegate<Func<string, IReadOnlyList<UpdateType>>>();
 
-        return create();
+        return create(botName);
     }
 }

@@ -13,8 +13,8 @@ internal static class RouteConflictValidator
 
     internal static void Report(ImmutableArray<HandlerDeclaration> handlers, SourceProductionContext context)
     {
-        var defaults = new Dictionary<UpdateKind, HandlerDeclaration>();
-        HandlerDeclaration? fallback = null;
+        var defaults = new Dictionary<UpdateKind, List<HandlerDeclaration>>();
+        var fallbacks = new List<HandlerDeclaration>();
         var templates = new List<TemplateEntry>();
 
         foreach (var handler in handlers)
@@ -25,13 +25,13 @@ internal static class RouteConflictValidator
                 {
                     ReportCatalogMetadataWithoutTemplate(context, route, handler);
 
-                    if (fallback is not null)
+                    if (fallbacks.Any(existing => SharesScope(existing, handler)))
                     {
                         ReportMultipleDefaults(context, route, handler);
                     }
                     else
                     {
-                        fallback = handler;
+                        fallbacks.Add(handler);
                     }
 
                     continue;
@@ -41,13 +41,19 @@ internal static class RouteConflictValidator
                 {
                     ReportCatalogMetadataWithoutTemplate(context, route, handler);
 
-                    if (defaults.ContainsKey(kind))
+                    if (!defaults.TryGetValue(kind, out var scopedDefaults))
+                    {
+                        scopedDefaults = [];
+                        defaults[kind] = scopedDefaults;
+                    }
+
+                    if (scopedDefaults.Any(existing => SharesScope(existing, handler)))
                     {
                         ReportMultipleDefaults(context, route, handler);
                     }
                     else
                     {
-                        defaults.Add(kind, handler);
+                        scopedDefaults.Add(handler);
                     }
 
                     continue;
@@ -86,7 +92,9 @@ internal static class RouteConflictValidator
             {
                 var right = templates[rightIndex];
 
-                if (left.Route.Kind != right.Route.Kind || !left.Template.Overlaps(right.Template))
+                if (left.Route.Kind != right.Route.Kind
+                    || !SharesScope(left.Handler, right.Handler)
+                    || !left.Template.Overlaps(right.Template))
                 {
                     continue;
                 }
@@ -115,6 +123,18 @@ internal static class RouteConflictValidator
                 }
             }
         }
+    }
+
+    private static bool SharesScope(HandlerDeclaration left, HandlerDeclaration right)
+    {
+        if (left.Bots.Count == 0 || right.Bots.Count == 0)
+        {
+            return true;
+        }
+
+        return left.Bots.Items.Any(
+            leftBot => right.Bots.Items.Any(
+                rightBot => string.Equals(leftBot.Name, rightBot.Name, StringComparison.Ordinal)));
     }
 
     private static void ReportCatalogMetadataWithoutTemplate(

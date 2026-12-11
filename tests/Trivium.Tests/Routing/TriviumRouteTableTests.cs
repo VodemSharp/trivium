@@ -291,4 +291,162 @@ public sealed class TriviumRouteTableTests
         // Assert
         Assert.Equal(2, table.Routes.Count);
     }
+
+    [Fact]
+    public void Create_AllowsTheSameTemplateForDifferentBots()
+    {
+        // Arrange
+        var main = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["admin"]
+        };
+
+        // Act
+        var table = TriviumRouteTable.Create([main, admin]);
+
+        // Assert
+        Assert.Equal(2, table.Routes.Count);
+    }
+
+    [Fact]
+    public void Create_RejectsTheSameTemplateWhenOneRouteServesEveryBot()
+    {
+        // Arrange
+        var scoped = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
+        var unscoped = new MessageRoute(UpdateKind.Message, "/start");
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([scoped, unscoped]));
+
+        // Assert
+        Assert.Contains("can both match", exception.Message);
+    }
+
+    [Fact]
+    public void Create_RejectsTheSameTemplateWhenScopesOverlap()
+    {
+        // Arrange
+        var first = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main", "admin"]
+        };
+
+        var second = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["admin"]
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([first, second]));
+
+        // Assert
+        Assert.Contains("can both match", exception.Message);
+    }
+
+    [Fact]
+    public void Create_AllowsADefaultPerBot()
+    {
+        // Arrange
+        var main = new DefaultRoute(UpdateKind.Message)
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new DefaultRoute(UpdateKind.Message)
+        {
+            Bots = ["admin"]
+        };
+
+        // Act
+        var table = TriviumRouteTable.Create([main, admin]);
+
+        // Assert
+        Assert.Equal(2, table.Routes.Count);
+    }
+
+    [Fact]
+    public void Create_RejectsOverlappingDefaults()
+    {
+        // Arrange
+        var scoped = new DefaultRoute(UpdateKind.Message)
+        {
+            Bots = ["main"]
+        };
+
+        var unscoped = new DefaultRoute(UpdateKind.Message);
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([scoped, unscoped]));
+
+        // Assert
+        Assert.Contains("both claim the default slot", exception.Message);
+    }
+
+    [Fact]
+    public void Create_AllowsAFallbackPerBot()
+    {
+        // Arrange
+        var main = new FallbackRoute
+        {
+            Bots = ["main"]
+        };
+
+        var admin = new FallbackRoute
+        {
+            Bots = ["admin"]
+        };
+
+        // Act
+        var table = TriviumRouteTable.Create([main, admin]);
+
+        // Assert
+        Assert.Equal(2, table.Routes.Count);
+    }
+
+    [Fact]
+    public void Create_RejectsOverlappingFallbacks()
+    {
+        // Arrange
+        var scoped = new FallbackRoute
+        {
+            Bots = ["main"]
+        };
+
+        var unscoped = new FallbackRoute();
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create([scoped, unscoped]));
+
+        // Assert
+        Assert.Contains("both claim the fallback slot", exception.Message);
+    }
+
+    [Fact]
+    public void Create_RejectsAnEmptyBotName()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = [" "]
+        };
+
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(() => TriviumRouteTable.Create([route]));
+
+        // Assert
+        Assert.Contains("empty bot name", exception.Message);
+    }
 }
