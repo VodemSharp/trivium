@@ -12,6 +12,7 @@ public sealed class RouteMatcher
     private readonly TriviumRouteTable _table;
     private readonly string? _botUsername;
     private readonly string? _botName;
+    private readonly string[] _botUsernameAliases;
 
     /// <summary>Initializes a matcher for one bot.</summary>
     /// <param name="table">The table to match against.</param>
@@ -20,17 +21,26 @@ public sealed class RouteMatcher
     /// to a bot only match when their scope contains this name.
     /// </param>
     /// <param name="botUsername">
-    /// This bot's username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. When it is
-    /// <see langword="null"/>, a mentioned command is treated as addressed to another bot.
+    /// This bot's canonical username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. When it and
+    /// every alias are <see langword="null"/>, a mentioned command is treated as addressed to another bot.
+    /// </param>
+    /// <param name="botUsernameAliases">
+    /// Additional usernames accepted for <c>/command@username</c> normalization, such as the previous username during a
+    /// rename, or <see langword="null"/> when there are none.
     /// </param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="table"/> is <see langword="null"/>.</exception>
-    public RouteMatcher(TriviumRouteTable table, string? botName = null, string? botUsername = null)
+    public RouteMatcher(
+        TriviumRouteTable table,
+        string? botName = null,
+        string? botUsername = null,
+        IReadOnlyList<string>? botUsernameAliases = null)
     {
         ArgumentNullException.ThrowIfNull(table);
 
         _table = table;
         _botName = botName;
         _botUsername = botUsername;
+        _botUsernameAliases = botUsernameAliases is null ? [] : [.. botUsernameAliases];
     }
 
     /// <summary>Matches the text that belongs to an update kind.</summary>
@@ -156,7 +166,7 @@ public sealed class RouteMatcher
             return true;
         }
 
-        if (_botUsername is null || !string.Equals(token[(at + 1)..], _botUsername, StringComparison.OrdinalIgnoreCase))
+        if (!AcceptsUsername(token[(at + 1)..]))
         {
             return false;
         }
@@ -164,6 +174,18 @@ public sealed class RouteMatcher
         normalized = string.Concat(token[..at], text[token.Length..]);
 
         return true;
+    }
+
+    private bool AcceptsUsername(string candidate)
+    {
+        if (_botUsername is not null
+            && string.Equals(candidate, _botUsername, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return _botUsernameAliases.Any(
+            alias => string.Equals(candidate, alias, StringComparison.OrdinalIgnoreCase));
     }
 
     private static bool TryMatchTemplate(RoutePattern pattern, string text, out RouteTemplateMatch match)

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Trivium.Bots;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
 using Trivium.Routing;
@@ -28,6 +29,9 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     private readonly IUpdateErrorHandler? _errorHandler;
     private readonly TimeProvider _timeProvider;
     private readonly UpdatePipeline _pipeline;
+    private readonly string? _botName;
+    private readonly string? _botUsername;
+    private readonly string[] _botUsernameAliases;
 
     /// <summary>Initializes the dispatcher and validates the startup invariants.</summary>
     /// <param name="table">The route table to match against.</param>
@@ -45,8 +49,11 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     /// registry supplies it per bot.
     /// </param>
     /// <param name="botUsername">
-    /// This bot's username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. Multi-bot usernames
-    /// arrive with the bot registry in M3.
+    /// This bot's canonical username without the leading <c>@</c>, used to normalize <c>/command@bot</c>.
+    /// </param>
+    /// <param name="botUsernameAliases">
+    /// Additional usernames accepted for <c>/command@username</c> normalization, such as the previous username during a
+    /// rename, or <see langword="null"/> when there are none.
     /// </param>
     /// <param name="timeProvider">The clock used to stamp the envelope; defaults to <see cref="TimeProvider.System"/>.</param>
     /// <exception cref="ArgumentNullException">Thrown when a required argument is <see langword="null"/>.</exception>
@@ -65,6 +72,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         IUpdateErrorHandler? errorHandler = null,
         string? botName = null,
         string? botUsername = null,
+        IReadOnlyList<string>? botUsernameAliases = null,
         TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -108,7 +116,10 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         }
 
         _bots = bots.ToDictionary(pair => pair.Key, pair => pair.Value);
-        _matcher = new RouteMatcher(table, botName, botUsername);
+        _botName = botName;
+        _botUsername = botUsername;
+        _botUsernameAliases = botUsernameAliases is null ? [] : [.. botUsernameAliases];
+        _matcher = new RouteMatcher(table, botName, botUsername, _botUsernameAliases);
         _fallback = table.FindFallback(botName);
         _invoker = invoker;
         _scopeFactory = scopeFactory;
@@ -149,7 +160,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         }
 
         await using var scope = _scopeFactory.CreateAsyncScope();
-        var context = new TriviumContext(envelope, bot, scope.ServiceProvider, ct, match);
+        var botInfo = new BotInfo(_botName, botId, _botUsername, _botUsernameAliases);
+        var context = new TriviumContext(envelope, bot, scope.ServiceProvider, ct, match, botInfo);
 
         try
         {
@@ -215,7 +227,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
             context.Bot,
             context.Services,
             context.CancellationToken,
-            match);
+            match,
+            context.BotInfo);
 
         foreach (var pair in context.Items)
         {

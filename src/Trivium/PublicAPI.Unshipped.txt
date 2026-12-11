@@ -1,4 +1,10 @@
 #nullable enable
+Trivium.Bots.BotInfo
+Trivium.Bots.BotInfo.BotInfo(string? name, Trivium.Identifiers.BotId id, string? username, System.Collections.Generic.IReadOnlyList<string!>! usernameAliases) -> void
+Trivium.Bots.BotInfo.Id.get -> Trivium.Identifiers.BotId
+Trivium.Bots.BotInfo.Name.get -> string?
+Trivium.Bots.BotInfo.Username.get -> string?
+Trivium.Bots.BotInfo.UsernameAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Dispatch.GuardResult
 Trivium.Dispatch.GuardResult.Deconstruct(out bool IsAllowed, out string? Reason) -> void
 Trivium.Dispatch.GuardResult.Equals(Trivium.Dispatch.GuardResult other) -> bool
@@ -29,7 +35,7 @@ Trivium.Dispatch.IngressOutcome.Continue = 0 -> Trivium.Dispatch.IngressOutcome
 Trivium.Dispatch.IngressOutcome.Defer = 2 -> Trivium.Dispatch.IngressOutcome
 Trivium.Dispatch.TriviumDispatcher
 Trivium.Dispatch.TriviumDispatcher.DispatchAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
-Trivium.Dispatch.TriviumDispatcher.TriviumDispatcher(Trivium.Routing.TriviumRouteTable! table, System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.BotId, Telegram.Bot.ITelegramBotClient!>! bots, Trivium.Dispatch.IHandlerInvoker! invoker, Microsoft.Extensions.DependencyInjection.IServiceScopeFactory! scopeFactory, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateGuard!>! guards, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateMiddleware!>! middleware, Trivium.Dispatch.IUpdateIngress? ingress = null, Trivium.Dispatch.IUpdateErrorHandler? errorHandler = null, string? botName = null, string? botUsername = null, System.TimeProvider? timeProvider = null) -> void
+Trivium.Dispatch.TriviumDispatcher.TriviumDispatcher(Trivium.Routing.TriviumRouteTable! table, System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.BotId, Telegram.Bot.ITelegramBotClient!>! bots, Trivium.Dispatch.IHandlerInvoker! invoker, Microsoft.Extensions.DependencyInjection.IServiceScopeFactory! scopeFactory, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateGuard!>! guards, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateMiddleware!>! middleware, Trivium.Dispatch.IUpdateIngress? ingress = null, Trivium.Dispatch.IUpdateErrorHandler? errorHandler = null, string? botName = null, string? botUsername = null, System.Collections.Generic.IReadOnlyList<string!>? botUsernameAliases = null, System.TimeProvider? timeProvider = null) -> void
 Trivium.Dispatch.DictionaryHandlerInvoker
 Trivium.Dispatch.DictionaryHandlerInvoker.CanInvoke(Trivium.Identifiers.RouteId routeId) -> bool
 Trivium.Dispatch.DictionaryHandlerInvoker.InvokeAsync(Trivium.Identifiers.RouteId routeId, Trivium.TriviumContext! ctx, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
@@ -248,7 +254,7 @@ Trivium.Routing.RouteMatchQuality.Fallback = 3 -> Trivium.Routing.RouteMatchQual
 Trivium.Routing.RouteMatchQuality.Prefix = 1 -> Trivium.Routing.RouteMatchQuality
 Trivium.Routing.RouteMatcher
 Trivium.Routing.RouteMatcher.Match(Trivium.Updates.UpdateKind kind, string? text) -> Trivium.Routing.RouteMatch?
-Trivium.Routing.RouteMatcher.RouteMatcher(Trivium.Routing.TriviumRouteTable! table, string? botName = null, string? botUsername = null) -> void
+Trivium.Routing.RouteMatcher.RouteMatcher(Trivium.Routing.TriviumRouteTable! table, string? botName = null, string? botUsername = null, System.Collections.Generic.IReadOnlyList<string!>? botUsernameAliases = null) -> void
 Trivium.Routing.RouteParameters
 Trivium.Routing.RouteParameters.Count.get -> int
 Trivium.Routing.RouteParameters.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -266,13 +272,14 @@ Trivium.TriviumContext.Bot.get -> Telegram.Bot.ITelegramBotClient!
 Trivium.TriviumContext.CancellationToken.get -> System.Threading.CancellationToken
 Trivium.TriviumContext.EditAsync(string! text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message?>!
 Trivium.TriviumContext.Envelope.get -> Trivium.Updates.UpdateEnvelope!
+Trivium.TriviumContext.BotInfo.get -> Trivium.Bots.BotInfo?
 Trivium.TriviumContext.Items.get -> System.Collections.Generic.IDictionary<object!, object?>!
 Trivium.TriviumContext.Match.get -> Trivium.Routing.RouteMatch?
 Trivium.TriviumContext.Parameters.get -> Trivium.Routing.RouteParameters!
 Trivium.TriviumContext.ReplyAsync(string! text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
 Trivium.TriviumContext.SendAsync(string! text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
 Trivium.TriviumContext.Services.get -> System.IServiceProvider!
-Trivium.TriviumContext.TriviumContext(Trivium.Updates.UpdateEnvelope! envelope, Telegram.Bot.ITelegramBotClient! bot, System.IServiceProvider! services, System.Threading.CancellationToken ct, Trivium.Routing.RouteMatch? match = null) -> void
+Trivium.TriviumContext.TriviumContext(Trivium.Updates.UpdateEnvelope! envelope, Telegram.Bot.ITelegramBotClient! bot, System.IServiceProvider! services, System.Threading.CancellationToken ct, Trivium.Routing.RouteMatch? match = null, Trivium.Bots.BotInfo? botInfo = null) -> void
 Trivium.Updates.Actor
 Trivium.Updates.ActorKind
 Trivium.Updates.ActorKind.Chat = 1 -> Trivium.Updates.ActorKind

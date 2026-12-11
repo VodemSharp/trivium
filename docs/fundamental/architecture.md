@@ -173,13 +173,15 @@ public sealed class TriviumContext
         ITelegramBotClient bot,
         IServiceProvider services,
         CancellationToken ct,
-        RouteMatch? match = null);
+        RouteMatch? match = null,
+        BotInfo? botInfo = null);
 
     public UpdateEnvelope Envelope { get; }
     public ITelegramBotClient Bot { get; }
     public IServiceProvider Services { get; }
     public CancellationToken CancellationToken { get; }
     public RouteMatch? Match { get; }
+    public BotInfo? BotInfo { get; }
     public RouteParameters Parameters { get; }
     public CommandArguments Arguments { get; }
     public IDictionary<object, object?> Items { get; }
@@ -193,8 +195,9 @@ public sealed class TriviumContext
 
 `TriviumContext` takes the resolved `UpdateEnvelope`, so the bot id, kind, actor and chat cannot contradict the update.
 The envelope exposes what was resolved; the context adds what the pipeline provides — client, scope, token, items,
-route and arguments. It never renames envelope fields and never re-exposes payloads: a handler receives the typed
-payload as a parameter, and middleware that needs a specific payload reads it from `Envelope.Update`.
+route, arguments and the current bot identity (`BotInfo`). It never renames envelope fields and never re-exposes payloads:
+a handler receives the typed payload as a parameter, and middleware that needs a specific payload reads it from
+`Envelope.Update`.
 It is a sealed class, not a struct: it holds service references, a dictionary and is passed through async boundaries.
 The four helpers are deliberately minimal — they carry the text and the update's own identifiers, and every advanced Bot API option stays
 on `Bot`. A helper whose update cannot support it throws `InvalidOperationException` before calling Telegram. Value
@@ -488,30 +491,40 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
     trivium.AddBot("support", bot => bot
         .UsePolling()
         .WithToken("100:secret")
+        .WithUsername("support_bot")
         .UseRoutes<SupportRoutes>());
 
     trivium.AddBot("shop", bot => bot
         .UseWebhook("/telegram/shop")
         .WithToken("200:secret")
+        .WithUsername("shop_bot")
         .UseRoutes<ShopRoutes>());
-
-    trivium.AddBotsFromConfiguration(configuration.GetSection("Trivium:Bots"));
 });
 ```
 
+Bot registration stays fluent. Applications that load bot definitions from configuration read the section themselves and
+call `AddBot` in a loop; Trivium does not ship a configuration schema, because the section shape, the secret source and
+the transport defaults are application policy. Validation is source-agnostic: `AddTrivium` rejects empty or duplicate
+names, missing or malformed tokens, duplicate token ids, missing transports, routes without handlers and route scopes
+naming an unconfigured bot.
+
 Design:
 
-- `IBotRegistry` is immutable after startup; `BotDescriptor` carries the name, the `BotId` derived from the token prefix
-  and the transport. The username (resolved via `GetMe` or explicit configuration) and the per-bot route scope join the
-  descriptor as the transports are wired. Adding/removing bots requires a restart; there is no hot reload in 1.0.
+- `IBotRegistry` is immutable after startup; `BotDescriptor` carries the name, the `BotId` derived from the token prefix,
+  the transport, the canonical `Username` and any `UsernameAliases`. Explicit usernames come from `WithUsername` and
+  `WithUsernameAlias`; `GetMe` resolution joins the canonical name when the transports are wired. Adding/removing bots
+  requires a restart; there is no hot reload in 1.0.
+- Renaming a bot: set the new canonical username and keep the old one as an alias for the migration window, then remove
+  the alias promptly. The old username is released on rename and another bot can claim it, so an alias is a temporary
+  aid, not permanent configuration.
 - `ITelegramBotClient` and `IUpdateDispatcher` are registered as keyed singletons per enabled bot; `AddTrivium` resolves
-  guards, middleware and the ingress from DI and registers `LoggingUpdateErrorHandler` as the default error handler. A
-  scoped `BotContext` exposing the current bot lands with the transports.
+  guards, middleware and the ingress from DI and registers `LoggingUpdateErrorHandler` as the default error handler.
+  `TriviumContext.BotInfo` exposes the current bot's name, id, canonical username and aliases to handlers.
 - Routes are global by default; `[Bot("name")]` or `UseRoutes<T>()` narrows them. The startup route inventory logs the
   effective matrix.
 - Application storage includes `bot_id`; every query is scoped to one bot and cannot accidentally read across bots.
 - Transports are independent: one bot can poll while another uses a webhook.
-- No ambient static current-bot state; `TriviumContext.Envelope.BotId` is authoritative.
+- No ambient static current-bot state; `TriviumContext.Envelope.BotId` and `TriviumContext.BotInfo` are authoritative.
 
 ## Hosting
 

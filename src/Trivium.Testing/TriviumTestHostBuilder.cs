@@ -22,6 +22,7 @@ public sealed class TriviumTestHostBuilder
     private IUpdateIngress? _ingress;
     private IUpdateErrorHandler? _errorHandler;
     private string? _botUsername;
+    private readonly List<string> _botUsernameAliases = [];
     private string? _botName;
     private TimeProvider? _timeProvider;
     private long _botId = 1;
@@ -151,6 +152,21 @@ public sealed class TriviumTestHostBuilder
         return this;
     }
 
+    /// <summary>Adds an additional bot username accepted to normalize command mentions.</summary>
+    /// <param name="botUsernameAlias">The additional username without the leading <c>@</c>.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="botUsernameAlias"/> is <see langword="null"/>.
+    /// </exception>
+    public TriviumTestHostBuilder WithBotUsernameAlias(string botUsernameAlias)
+    {
+        ArgumentNullException.ThrowIfNull(botUsernameAlias);
+
+        _botUsernameAliases.Add(botUsernameAlias);
+
+        return this;
+    }
+
     /// <summary>Sets the bot name route scopes are matched against.</summary>
     /// <param name="botName">The bot name, as registered with <c>AddBot</c>.</param>
     /// <returns>This builder.</returns>
@@ -222,6 +238,7 @@ public sealed class TriviumTestHostBuilder
                 _errorHandler,
                 _botName,
                 _botUsername,
+                _botUsernameAliases,
                 _timeProvider);
 
             return new TriviumTestHost(provider, dispatcher, client, botId);

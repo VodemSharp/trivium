@@ -538,26 +538,28 @@ and clean shutdown.
 - [x] `AddTrivium<TApplication>(Action<TriviumBuilder>)` on `IServiceCollection`, where `TApplication` is the generated
       `TriviumApplication` implementing `ITriviumApplication`; the table and invoker are built once, validated and
       registered as singletons (a missing handler or an unknown bot scope is a startup error).
-- [x] `TriviumBuilder.AddBot(string name, Action<BotBuilder>)` with `UsePolling()`, `UseWebhook()` and `UseNone()`;
-      `AddBotsFromConfiguration(IConfiguration)` is still open.
+- [x] `TriviumBuilder.AddBot(string name, Action<BotBuilder>)` with `UsePolling()`, `UseWebhook()`, `UseNone()`,
+      `WithToken`, `WithUsername` and `WithUsernameAlias`.
+- [x] Bot registration stays fluent; a framework configuration binder is a non-goal. Applications read
+      `IConfiguration` themselves and call `AddBot`; validation is source-agnostic and tokens are never logged.
 - [x] `TriviumOptions` carries the configured bots; shutdown timeout, allowed-update policy and telemetry switches are
       still open.
-- [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`) and the `BotId` derived from the token
-      prefix; webhook options, command sync, rate limits and route scope are still open.
-- [ ] Configuration binding with `IOptions` validation and `IOptions`-friendly secret providers; never log tokens.
+- [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`), the `BotId` derived from the token prefix,
+      the canonical username and its aliases; webhook options, command sync, rate limits and route scope are still open.
 - [x] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` derived from the token prefix and validated.
 - [x] `AddTrivium` registers a keyed `IUpdateDispatcher` per enabled bot, resolves guards, middleware and the ingress
       from DI, and registers `LoggingUpdateErrorHandler` through `TryAddSingleton`.
-- [ ] Scoped `BotDescriptor`/`BotContext` exposing the current bot per update.
+- [x] `TriviumContext.BotInfo` exposes the current bot's name, id, canonical username and aliases; no ambient static.
 - [x] `IBotRegistry` immutable after startup; duplicate bot names/ids are startup errors. Adding/removing bots requires a
       restart (no hot reload in 1.0).
-- [ ] `TriviumContext.Bot` and `TriviumContext.Envelope.BotId` resolve from the current bot; no ambient static.
+- [x] `TriviumContext.Bot` and `TriviumContext.Envelope.BotId` resolve from the current bot; no ambient static.
 
 #### 3.2 Multi-bot
 
 - [x] Derive `BotId` from the token prefix; validate it is numeric and unique.
-- [ ] Resolve the bot username at startup (`GetMe` or explicit configuration) and use it for `/command@username`
-      normalization.
+- [x] Accept explicit canonical usernames and aliases (`WithUsername`, `WithUsernameAlias`) for `/command@username`
+      normalization; an alias covers a rename window and is removed afterwards.
+- [ ] Resolve the bot username at startup via `GetMe` when it is not configured explicitly.
 - [ ] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
 - [ ] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
 - [ ] Per-bot data partition (`bot_id`) is available to application code from scoped services; the framework itself never

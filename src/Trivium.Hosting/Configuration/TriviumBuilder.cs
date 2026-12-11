@@ -35,7 +35,7 @@ public sealed class TriviumBuilder
 
         configure(builder);
 
-        _bots.Add(new BotDefinition(name, builder.Transport, builder.Token));
+        _bots.Add(new BotDefinition(name, builder.Transport, builder.Token, builder.Username, builder.UsernameAliases));
 
         return this;
     }
@@ -67,10 +67,22 @@ public sealed class TriviumBuilder
                 ids.Add(id, definition.Name);
             }
 
-            bots[index] = new BotOptions(definition.Name, transport, botId, definition.Token);
+            bots[index] = new BotOptions(
+                definition.Name,
+                transport,
+                botId,
+                definition.Token,
+                definition.Username,
+                ResolveAliases(definition));
         }
 
         return new TriviumOptions(bots);
+    }
+
+    private static string[] ResolveAliases(BotDefinition definition)
+    {
+        return [.. definition.UsernameAliases.Where(
+            alias => !string.Equals(alias, definition.Username, StringComparison.OrdinalIgnoreCase))];
     }
 
     private static BotTransport RequireTransport(BotDefinition definition)
@@ -124,11 +136,18 @@ public sealed class TriviumBuilder
 
     private sealed class BotDefinition
     {
-        internal BotDefinition(string name, BotTransport? transport, string? token)
+        internal BotDefinition(
+            string name,
+            BotTransport? transport,
+            string? token,
+            string? username,
+            IReadOnlyList<string> usernameAliases)
         {
             Name = name;
             Transport = transport;
             Token = token;
+            Username = username;
+            UsernameAliases = usernameAliases;
         }
 
         internal string Name { get; }
@@ -136,5 +155,9 @@ public sealed class TriviumBuilder
         internal BotTransport? Transport { get; }
 
         internal string? Token { get; }
+
+        internal string? Username { get; }
+
+        internal IReadOnlyList<string> UsernameAliases { get; }
     }
 }

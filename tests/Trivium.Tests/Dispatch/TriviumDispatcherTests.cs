@@ -42,6 +42,67 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_PopulatesTheBotInfoOnTheContext()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        TriviumContext? handled = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            handled = ctx;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(
+            table,
+            invoker,
+            botName: "main",
+            botUsernameAliases: ["OldBot"]);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(handled);
+
+        var info = handled.BotInfo;
+
+        Assert.NotNull(info);
+        Assert.Equal("main", info.Name);
+        Assert.Equal(new BotId(1), info.Id);
+        Assert.Equal("TestBot", info.Username);
+        Assert.Equal(["OldBot"], info.UsernameAliases);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheMentionUsesAnAlias_NormalizesIt()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoked = false;
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, botUsernameAliases: ["OldBot"]);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage("/start@OldBot"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.True(invoked);
+    }
+
+    [Fact]
     public async Task DispatchAsync_WhenNothingMatches_DoesNotInvokeTheHandler()
     {
         // Arrange
@@ -1057,7 +1118,8 @@ public sealed class TriviumDispatcherTests
         IUpdateErrorHandler? errorHandler = null,
         TimeProvider? timeProvider = null,
         IUpdateIngress? ingress = null,
-        string? botName = null)
+        string? botName = null,
+        IReadOnlyList<string>? botUsernameAliases = null)
     {
         var bots = new Dictionary<BotId, ITelegramBotClient>
         {
@@ -1075,7 +1137,8 @@ public sealed class TriviumDispatcherTests
             errorHandler,
             botName,
             "TestBot",
-            timeProvider);
+            botUsernameAliases,
+            timeProvider: timeProvider);
     }
 
     private static DictionaryHandlerInvoker CreateInvoker(

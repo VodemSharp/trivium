@@ -5,12 +5,20 @@ namespace Trivium.Hosting.Configuration;
 /// <summary>The validated configuration of one bot.</summary>
 public sealed class BotOptions
 {
-    internal BotOptions(string name, BotTransport transport, BotId? botId, string? token)
+    internal BotOptions(
+        string name,
+        BotTransport transport,
+        BotId? botId,
+        string? token,
+        string? username,
+        IReadOnlyList<string> usernameAliases)
     {
         Name = name;
         Transport = transport;
         BotId = botId;
         Token = token;
+        Username = username;
+        UsernameAliases = [.. usernameAliases];
     }
 
     /// <summary>Gets the bot name routes are scoped with.</summary>
@@ -24,6 +32,12 @@ public sealed class BotOptions
     /// token (a disabled bot that only reserves a name).
     /// </summary>
     public BotId? BotId { get; }
+
+    /// <summary>Gets the canonical username, or <see langword="null"/> when none was configured.</summary>
+    public string? Username { get; }
+
+    /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
+    public IReadOnlyList<string> UsernameAliases { get; }
 
     /// <summary>Gets the token the Telegram client is created from, when one was configured.</summary>
     internal string? Token { get; }
