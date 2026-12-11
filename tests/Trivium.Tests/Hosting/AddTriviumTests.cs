@@ -18,7 +18,7 @@ public sealed class AddTriviumTests
         // Act
         services.AddTrivium<HealthyApplication>(
             builder => builder
-                .AddBot("main", bot => bot.UsePolling())
+                .AddBot("main", bot => bot.UsePolling().WithToken("100:secret"))
                 .AddBot("admin", bot => bot.UseNone()));
 
         using var provider = services.BuildServiceProvider();
@@ -75,7 +75,7 @@ public sealed class AddTriviumTests
         // Act
         var exception = Assert.Throws<TriviumConfigurationException>(
             () => services.AddTrivium<UnhandledRouteApplication>(
-                builder => builder.AddBot("main", bot => bot.UsePolling())));
+                builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret"))));
 
         // Assert
         Assert.Contains("has no handler", exception.Message);
@@ -90,7 +90,7 @@ public sealed class AddTriviumTests
         // Act
         var exception = Assert.Throws<TriviumConfigurationException>(
             () => services.AddTrivium<UnknownBotApplication>(
-                builder => builder.AddBot("main", bot => bot.UsePolling())));
+                builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret"))));
 
         // Assert
         Assert.Contains("'ghost'", exception.Message);

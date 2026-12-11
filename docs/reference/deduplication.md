@@ -67,9 +67,9 @@ outcome.
 ## Registering deduplication
 
 ```csharp
-builder.Services.AddTrivium<TriviumRouteTable>(trivium =>
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 {
-    trivium.AddBot("main", bot => bot.UsePolling());
+    trivium.AddBot("main", bot => bot.UsePolling().WithToken("100:secret"));
     trivium.UseDeduplication(); // in-memory, single process
 });
 ```
