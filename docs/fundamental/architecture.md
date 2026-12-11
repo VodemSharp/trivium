@@ -535,6 +535,8 @@ Design:
 
 - `StartupBannerService` runs first and logs the hosting assembly version, the bot count, each bot's transport and the
   route count. It never reads a token.
+- Per-update logs are scoped with `BotId`, `BotName`, `UpdateId`, `UpdateKind` and `Route`. `AddTrivium` installs the
+  scope middleware as the outermost stage, and `LoggingUpdateErrorHandler` opens the same scope for failures.
 
 ### Polling (`Trivium.Hosting`)
 

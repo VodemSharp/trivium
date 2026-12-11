@@ -615,7 +615,8 @@ and clean shutdown.
 
 - [x] `AddTriviumHealthChecks()`: bot registry and each bot's transport, with per-bot data and `trivium`/`ready` tags.
       Applications add their own checks for whatever stores they use.
-- [ ] `LoggerMessage` source-generated logs with scopes `BotId`, `BotName`, `UpdateId`, `UpdateKind`, `Route`.
+- [x] `LoggerMessage` source-generated logs with scopes `BotId`, `BotName`, `UpdateId`, `UpdateKind`, `Route`;
+      `AddTrivium` installs the scope middleware as the outermost stage and the default error handler reopens the scope.
 - [x] Startup banner lists bots, transports, route count and the hosting assembly version — no secrets.
 - [ ] Graceful shutdown order: stop intake → drain → dispose clients → flush telemetry. Polling drain is implemented;
       client disposal and telemetry flush remain.

@@ -26,6 +26,8 @@ public sealed partial class LoggingUpdateErrorHandler : IUpdateErrorHandler
         ArgumentNullException.ThrowIfNull(ctx);
         ArgumentNullException.ThrowIfNull(exception);
 
+        using var scope = _logger.BeginScope(UpdateLogScope.Create(ctx));
+
         if (ctx.Match is { } match)
         {
             LogUpdateFailed(
