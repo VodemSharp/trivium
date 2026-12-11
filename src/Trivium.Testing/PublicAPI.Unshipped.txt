@@ -31,6 +31,7 @@ Trivium.Testing.TriviumTestHostBuilder.UseMiddleware(params Trivium.Dispatch.IUp
 Trivium.Testing.TriviumTestHostBuilder.WithBotId(long botId) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithBotName(string! botName) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithBotUsername(string! botUsername) -> Trivium.Testing.TriviumTestHostBuilder!
+Trivium.Testing.TriviumTestHostBuilder.WithBotUsernameAlias(string! botUsernameAlias) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithTimeProvider(System.TimeProvider! timeProvider) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.UpdateBuilder
 static Trivium.Testing.UpdateBuilder.CreateCallbackQuery(string! data = "menu", long chatId = 1, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!

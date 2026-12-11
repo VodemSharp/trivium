@@ -312,6 +312,36 @@ public sealed class RouteMatcherTests
     }
 
     [Fact]
+    public void Match_WhenMentionIsAnAlias_StripsTheMention()
+    {
+        // Arrange
+        var table = TriviumRouteTable.Create([new MessageRoute(UpdateKind.Message, "/start")]);
+        var matcher = new RouteMatcher(table, botUsername: "NewBot", botUsernameAliases: ["OldBot"]);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start@oldbot now");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Equal(RouteMatchQuality.Prefix, match.Quality);
+        Assert.Equal("now", match.Arguments.Raw);
+    }
+
+    [Fact]
+    public void Match_WhenMentionIsNotAnAlias_ReturnsNull()
+    {
+        // Arrange
+        var table = TriviumRouteTable.Create([new MessageRoute(UpdateKind.Message, "/start")]);
+        var matcher = new RouteMatcher(table, botUsername: "NewBot", botUsernameAliases: ["OldBot"]);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start@OtherBot");
+
+        // Assert
+        Assert.Null(match);
+    }
+
+    [Fact]
     public void Match_WhenNoUsernameIsConfigured_TreatsAMentionAsAnotherBots()
     {
         // Arrange

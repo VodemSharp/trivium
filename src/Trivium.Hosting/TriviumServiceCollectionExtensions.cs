@@ -92,29 +92,27 @@ public static class TriviumServiceCollectionExtensions
                 continue;
             }
 
-            var botName = bot.Name;
-
             services.AddKeyedSingleton<IUpdateDispatcher>(
-                botName,
-                (provider, _) => CreateDispatcher(provider, options, botName));
+                bot.Name,
+                (provider, _) => CreateDispatcher(provider, options, bot));
         }
     }
 
     private static TriviumDispatcher CreateDispatcher(
         IServiceProvider provider,
         TriviumOptions options,
-        string botName)
+        BotOptions bot)
     {
         var clients = new Dictionary<BotId, ITelegramBotClient>();
 
-        foreach (var bot in options.Bots)
+        foreach (var candidate in options.Bots)
         {
-            if (bot.Transport is BotTransport.None || bot.BotId is not { } botId)
+            if (candidate.Transport is BotTransport.None || candidate.BotId is not { } botId)
             {
                 continue;
             }
 
-            clients.Add(botId, provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name));
+            clients.Add(botId, provider.GetRequiredKeyedService<ITelegramBotClient>(candidate.Name));
         }
 
         var guards = provider.GetServices<IUpdateGuard>().ToArray();
@@ -132,8 +130,9 @@ public static class TriviumServiceCollectionExtensions
             middleware,
             ingress,
             errorHandler,
-            botName: botName,
-            botUsername: null,
+            botName: bot.Name,
+            botUsername: bot.Username,
+            botUsernameAliases: bot.UsernameAliases,
             timeProvider: timeProvider);
     }
 

@@ -1,5 +1,6 @@
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Trivium.Bots;
 using Trivium.Routing;
 using Trivium.Updates;
 
@@ -18,6 +19,7 @@ public sealed class TriviumContext
     /// <param name="services">The service scope the update runs in.</param>
     /// <param name="ct">The update's cancellation token.</param>
     /// <param name="match">The matched route, or <see langword="null"/> when nothing matched.</param>
+    /// <param name="botInfo">The identity of the bot handling the update, or <see langword="null"/> when it is unknown.</param>
     /// <exception cref="ArgumentNullException">
     /// Thrown when <paramref name="envelope"/>, <paramref name="bot"/> or <paramref name="services"/> is
     /// <see langword="null"/>.
@@ -27,7 +29,8 @@ public sealed class TriviumContext
         ITelegramBotClient bot,
         IServiceProvider services,
         CancellationToken ct,
-        RouteMatch? match = null)
+        RouteMatch? match = null,
+        BotInfo? botInfo = null)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentNullException.ThrowIfNull(bot);
@@ -38,6 +41,7 @@ public sealed class TriviumContext
         Services = services;
         CancellationToken = ct;
         Match = match;
+        BotInfo = botInfo;
     }
 
     /// <summary>Gets the resolved update.</summary>
@@ -54,6 +58,12 @@ public sealed class TriviumContext
 
     /// <summary>Gets the matched route, or <see langword="null"/> when no route or fallback matched.</summary>
     public RouteMatch? Match { get; }
+
+    /// <summary>
+    /// Gets the identity of the bot handling the update, or <see langword="null"/> when the context was created without
+    /// one.
+    /// </summary>
+    public BotInfo? BotInfo { get; }
 
     /// <summary>Gets the values the matched template captured; empty when nothing matched or nothing was captured.</summary>
     public RouteParameters Parameters => Match?.Parameters ?? RouteParameters.Empty;

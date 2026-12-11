@@ -3,11 +3,19 @@ namespace Trivium.Hosting.Configuration;
 /// <summary>Configures one bot inside <see cref="TriviumBuilder.AddBot"/>.</summary>
 public sealed class BotBuilder
 {
+    private readonly List<string> _usernameAliases = [];
+
     /// <summary>Gets the chosen transport, or <see langword="null"/> when none was chosen yet.</summary>
     internal BotTransport? Transport { get; private set; }
 
     /// <summary>Gets the bot token, or <see langword="null"/> when none was supplied.</summary>
     internal string? Token { get; private set; }
+
+    /// <summary>Gets the canonical username, or <see langword="null"/> when none was supplied.</summary>
+    internal string? Username { get; private set; }
+
+    /// <summary>Gets the additional usernames accepted for command mentions.</summary>
+    internal IReadOnlyList<string> UsernameAliases => _usernameAliases;
 
     /// <summary>Configures the bot to receive updates through long polling.</summary>
     /// <returns>This builder.</returns>
@@ -47,5 +55,61 @@ public sealed class BotBuilder
         Token = token;
 
         return this;
+    }
+
+    /// <summary>Sets the bot's canonical username, used to normalize <c>/command@username</c>.</summary>
+    /// <param name="username">The username, with or without the leading <c>@</c>.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="username"/> is empty, contains <c>@</c> after the optional leading one, or contains
+    /// whitespace.
+    /// </exception>
+    public BotBuilder WithUsername(string username)
+    {
+        Username = NormalizeUsername(username, nameof(username));
+
+        return this;
+    }
+
+    /// <summary>
+    /// Adds an additional username accepted for <c>/command@username</c>, such as the previous username during a rename.
+    /// </summary>
+    /// <param name="alias">The alias, with or without the leading <c>@</c>.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="alias"/> is empty, contains <c>@</c> after the optional leading one, or contains
+    /// whitespace.
+    /// </exception>
+    public BotBuilder WithUsernameAlias(string alias)
+    {
+        var normalized = NormalizeUsername(alias, nameof(alias));
+
+        if (!_usernameAliases.Contains(normalized, StringComparer.OrdinalIgnoreCase))
+        {
+            _usernameAliases.Add(normalized);
+        }
+
+        return this;
+    }
+
+    private static string NormalizeUsername(string username, string paramName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(username, paramName);
+
+        var normalized = username.Trim();
+
+        if (normalized.StartsWith('@'))
+        {
+            normalized = normalized[1..];
+        }
+
+        if (normalized.Length == 0 || normalized.Contains('@') || normalized.Any(char.IsWhiteSpace))
+        {
+            throw new ArgumentException(
+                "A bot username must not be empty and must not contain '@' or whitespace.",
+                paramName);
+        }
+
+        return normalized;
     }
 }

@@ -136,6 +136,83 @@ public sealed class BotRegistrationTests
     }
 
     [Fact]
+    public void AddTrivium_StoresTheCanonicalUsernameAndAliases()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddTrivium<HealthyApplication>(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("@MainBot")
+                    .WithUsernameAlias("OldMainBot")));
+
+        using var provider = services.BuildServiceProvider();
+        var registry = provider.GetRequiredService<IBotRegistry>();
+
+        // Assert
+        Assert.True(registry.TryFindByName("main", out var main));
+        Assert.NotNull(main);
+        Assert.Equal("MainBot", main.Username);
+        Assert.Equal(["OldMainBot"], main.UsernameAliases);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenAnAliasEqualsTheUsername_DropsIt()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddTrivium<HealthyApplication>(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("MainBot")
+                    .WithUsernameAlias("mainbot")));
+
+        using var provider = services.BuildServiceProvider();
+        var registry = provider.GetRequiredService<IBotRegistry>();
+
+        // Assert
+        Assert.True(registry.TryFindByName("main", out var main));
+        Assert.NotNull(main);
+        Assert.Empty(main.UsernameAliases);
+    }
+
+    [Fact]
+    public void WithUsername_WhenTheUsernameHasWhitespace_Throws()
+    {
+        // Arrange
+        var builder = new BotBuilder();
+
+        // Act
+        var exception = Assert.Throws<ArgumentException>(() => builder.WithUsername("Bad Bot"));
+
+        // Assert
+        Assert.Equal("username", exception.ParamName);
+    }
+
+    [Fact]
+    public void WithUsernameAlias_WhenTheAliasHasWhitespace_Throws()
+    {
+        // Arrange
+        var builder = new BotBuilder();
+
+        // Act
+        var exception = Assert.Throws<ArgumentException>(() => builder.WithUsernameAlias("Bad Alias"));
+
+        // Assert
+        Assert.Equal("alias", exception.ParamName);
+    }
+
+    [Fact]
     public void BotRegistry_WhenNothingMatches_ReturnsFalse()
     {
         // Arrange
