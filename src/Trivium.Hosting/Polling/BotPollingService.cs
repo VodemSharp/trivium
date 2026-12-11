@@ -1,0 +1,209 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Telegram.Bot;
+using Telegram.Bot.Exceptions;
+using Telegram.Bot.Polling;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using Trivium.Dispatch;
+using Trivium.Identifiers;
+
+namespace Trivium.Hosting.Polling;
+
+/// <summary>
+/// Receives updates for one bot with long polling and dispatches them through the bot's keyed dispatcher. The dispatcher
+/// is resolved when the loop starts, after <see cref="Bots.BotIdentityService"/> has resolved usernames and materialized
+/// the dispatchers, and polling errors are retried forever with a capped backoff until host shutdown.
+/// </summary>
+internal sealed partial class BotPollingService : BackgroundService
+{
+    private readonly string _botName;
+    private readonly BotId _botId;
+    private readonly ITelegramBotClient _client;
+    private readonly IServiceProvider _provider;
+    private readonly IReadOnlyList<UpdateType> _allowedUpdates;
+    private readonly ILogger<BotPollingService> _logger;
+    private readonly TimeProvider _timeProvider;
+    private int _consecutiveFailures;
+    private DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
+
+    internal BotPollingService(
+        string botName,
+        BotId botId,
+        ITelegramBotClient client,
+        IServiceProvider provider,
+        IReadOnlyList<UpdateType> allowedUpdates,
+        ILogger<BotPollingService> logger,
+        TimeProvider timeProvider)
+    {
+        _botName = botName;
+        _botId = botId;
+        _client = client;
+        _provider = provider;
+        _allowedUpdates = allowedUpdates;
+        _logger = logger;
+        _timeProvider = timeProvider;
+    }
+
+    /// <inheritdoc />
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var dispatcher = _provider.GetRequiredKeyedService<IUpdateDispatcher>(_botName);
+        var options = new ReceiverOptions
+        {
+            AllowedUpdates = [.. _allowedUpdates]
+        };
+
+        LogStarted(_logger, _botName);
+
+        try
+        {
+            _client.StartReceiving(
+                async (_, update, ct) =>
+                {
+                    await HandleUpdateAsync(dispatcher, update, ct);
+                },
+                async (_, exception, source, ct) =>
+                {
+                    await HandleErrorAsync(exception, source, ct);
+                },
+                options,
+                stoppingToken);
+
+            await Task.Delay(Timeout.Infinite, stoppingToken);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            LogStopped(_logger, _botName);
+        }
+    }
+
+    /// <summary>Dispatches one received update and resets the retry counter.</summary>
+    /// <param name="dispatcher">The bot's dispatcher.</param>
+    /// <param name="update">The received update.</param>
+    /// <param name="ct">The receiver's cancellation token.</param>
+    /// <returns>A task that completes when the update is handled.</returns>
+    private async Task HandleUpdateAsync(IUpdateDispatcher dispatcher, Update update, CancellationToken ct)
+    {
+        await dispatcher.DispatchAsync(_botId, update, ct);
+        _consecutiveFailures = 0;
+    }
+
+    /// <summary>Handles a polling, update-handler or fatal error from the receiving loop.</summary>
+    /// <param name="exception">The error.</param>
+    /// <param name="source">Where the error came from.</param>
+    /// <param name="ct">The receiver's cancellation token.</param>
+    /// <returns>A task that completes after the retry delay.</returns>
+    private async Task HandleErrorAsync(Exception exception, HandleErrorSource source, CancellationToken ct)
+    {
+        switch (source)
+        {
+            case HandleErrorSource.HandleUpdateError:
+            {
+                LogUpdateFailed(_logger, _botName, exception);
+                return;
+            }
+            case HandleErrorSource.FatalError:
+            {
+                LogFatal(_logger, _botName, exception);
+                return;
+            }
+            case HandleErrorSource.PollingError:
+            {
+                var now = _timeProvider.GetUtcNow();
+
+                if (now - _lastErrorAt > PollingRetryPolicy.MaxDelay)
+                {
+                    _consecutiveFailures = 0;
+                }
+
+                _lastErrorAt = now;
+                _consecutiveFailures++;
+
+                var delay = PollingRetryPolicy.GetDelay(_consecutiveFailures, exception, Random.Shared.NextDouble());
+
+                switch (exception)
+                {
+                    case ApiRequestException { ErrorCode: 401 or 409 } api:
+                    {
+                        LogPollingFailure(_logger, _botName, api.ErrorCode, delay, exception);
+                        break;
+                    }
+                    case ApiRequestException { ErrorCode: 429 }:
+                    {
+                        LogRateLimited(_logger, _botName, delay, exception);
+                        break;
+                    }
+                    default:
+                    {
+                        LogRetrying(_logger, _botName, delay, exception);
+                        break;
+                    }
+                }
+
+                await Task.Delay(delay, _timeProvider, ct);
+                return;
+            }
+            default:
+                return;
+        }
+    }
+
+    [LoggerMessage(
+        EventId = 1,
+        EventName = "PollingStarted",
+        Level = LogLevel.Information,
+        Message = "Polling started for bot {BotName}.")]
+    private static partial void LogStarted(ILogger logger, string botName);
+
+    [LoggerMessage(
+        EventId = 2,
+        EventName = "PollingStopped",
+        Level = LogLevel.Information,
+        Message = "Polling stopped for bot {BotName}.")]
+    private static partial void LogStopped(ILogger logger, string botName);
+
+    [LoggerMessage(
+        EventId = 3,
+        EventName = "PollingUpdateFailed",
+        Level = LogLevel.Error,
+        Message = "Update handling failed for bot {BotName}; polling continues.")]
+    private static partial void LogUpdateFailed(ILogger logger, string botName, Exception exception);
+
+    [LoggerMessage(
+        EventId = 4,
+        EventName = "PollingRetry",
+        Level = LogLevel.Warning,
+        Message = "Polling failed for bot {BotName}; retrying in {Delay}.")]
+    private static partial void LogRetrying(ILogger logger, string botName, TimeSpan delay, Exception exception);
+
+    [LoggerMessage(
+        EventId = 5,
+        EventName = "PollingRateLimited",
+        Level = LogLevel.Warning,
+        Message = "Polling for bot {BotName} was rate limited; retrying in {Delay}.")]
+    private static partial void LogRateLimited(ILogger logger, string botName, TimeSpan delay, Exception exception);
+
+    [LoggerMessage(
+        EventId = 6,
+        EventName = "PollingUnauthorizedOrConflict",
+        Level = LogLevel.Error,
+        Message = "Polling for bot {BotName} failed with status {ErrorCode}; retrying in {Delay}. A 401 means the token is invalid and needs a restart; a 409 means another poller is using this bot.")]
+    private static partial void LogPollingFailure(
+        ILogger logger,
+        string botName,
+        int errorCode,
+        TimeSpan delay,
+        Exception exception);
+
+    [LoggerMessage(
+        EventId = 7,
+        EventName = "PollingFatal",
+        Level = LogLevel.Critical,
+        Message = "Polling stopped for bot {BotName} after a fatal error.")]
+    private static partial void LogFatal(ILogger logger, string botName, Exception exception);
+}

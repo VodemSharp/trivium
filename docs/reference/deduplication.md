@@ -1,6 +1,6 @@
 ---
 title: Deduplication
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-11
 code_globs:
   - src/Trivium/**
   - src/Trivium.Deduplication/**
@@ -98,6 +98,10 @@ How a webhook answers an in-progress duplicate:
   and `InProgress` stays a concurrency case rather than an everyday one.
 
 Polling defers by not advancing its offset and never returns a status code.
+
+> **Status:** the polling transport currently advances the offset for every update, including an `IngressOutcome.Defer`;
+> surfacing the deferral back to the receiver waits for the dispatch-result work. Duplicate `Acknowledge` behaves as
+> documented. See the polling section in the [architecture guide](../fundamental/architecture.md).
 
 ## In-memory implementation
 
