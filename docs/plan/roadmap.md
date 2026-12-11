@@ -546,6 +546,8 @@ and clean shutdown.
       prefix; webhook options, command sync, rate limits and route scope are still open.
 - [ ] Configuration binding with `IOptions` validation and `IOptions`-friendly secret providers; never log tokens.
 - [x] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` derived from the token prefix and validated.
+- [x] `AddTrivium` registers a keyed `IUpdateDispatcher` per enabled bot, resolves guards, middleware and the ingress
+      from DI, and registers `LoggingUpdateErrorHandler` through `TryAddSingleton`.
 - [ ] Scoped `BotDescriptor`/`BotContext` exposing the current bot per update.
 - [x] `IBotRegistry` immutable after startup; duplicate bot names/ids are startup errors. Adding/removing bots requires a
       restart (no hot reload in 1.0).
