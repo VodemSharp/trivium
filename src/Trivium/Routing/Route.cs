@@ -22,17 +22,6 @@ public abstract class Route
     /// <summary>Gets the optional name diagnostics and generated catalogs use for the route.</summary>
     public string? Name { get; init; }
 
-    /// <summary>Gets the optional description generated command catalogs show.</summary>
-    public string? Description { get; init; }
-
-    /// <summary>
-    /// Gets the order the route is listed in generated catalogs. It does not affect matching or the route identifier.
-    /// </summary>
-    public int Order { get; init; }
-
-    /// <summary>Gets a value indicating whether generated command catalogs leave the route out.</summary>
-    public bool Hidden { get; init; }
-
     /// <summary>Gets the optional tags generated catalogs and diagnostics can group routes by.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 

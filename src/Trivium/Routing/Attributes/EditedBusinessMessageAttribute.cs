@@ -7,7 +7,7 @@ namespace Trivium.Routing.Attributes;
 /// <c>[UpdateHandler(UpdateKind.EditedBusinessMessage)]</c>.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-public sealed class EditedBusinessMessageAttribute : TemplateHandlerAttribute
+public sealed class EditedBusinessMessageAttribute : CommandHandlerAttribute
 {
     /// <summary>Initializes the attribute.</summary>
     /// <param name="text">

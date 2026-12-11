@@ -10,7 +10,8 @@ namespace Trivium.Routing.Attributes;
 /// <remarks>
 /// It sits between <see cref="UpdateHandlerAttribute"/> and the kind-specific attributes for the same reason
 /// <see cref="TemplateRoute"/> sits between <see cref="Route"/> and the route shapes: only a text route carries a
-/// template and can ignore case, and a default route cannot express either.
+/// template and can ignore case, and a default route cannot express either. Command-like message attributes derive
+/// <see cref="CommandHandlerAttribute"/> for the catalog metadata.
 /// </remarks>
 public abstract class TemplateHandlerAttribute : UpdateHandlerAttribute
 {

@@ -23,6 +23,8 @@ internal static class RouteConflictValidator
             {
                 if (route.Kind is not { } kind)
                 {
+                    ReportCatalogMetadataWithoutTemplate(context, route, handler);
+
                     if (fallback is not null)
                     {
                         ReportMultipleDefaults(context, route, handler);
@@ -37,6 +39,8 @@ internal static class RouteConflictValidator
 
                 if (route.Metadata.Text is not { } text)
                 {
+                    ReportCatalogMetadataWithoutTemplate(context, route, handler);
+
                     if (defaults.ContainsKey(kind))
                     {
                         ReportMultipleDefaults(context, route, handler);
@@ -62,7 +66,9 @@ internal static class RouteConflictValidator
                     continue;
                 }
 
-                if (string.IsNullOrWhiteSpace(route.Metadata.Description) && !route.Metadata.Hidden)
+                if (kind.IsCommandKind()
+                    && string.IsNullOrWhiteSpace(route.Metadata.Description)
+                    && !route.Metadata.Hidden)
                 {
                     context.ReportDiagnostic(
                         Diagnostic.Create(TriviumDiagnostics.MissingDescription, route.Location, handler.Name));
@@ -109,6 +115,20 @@ internal static class RouteConflictValidator
                 }
             }
         }
+    }
+
+    private static void ReportCatalogMetadataWithoutTemplate(
+        SourceProductionContext context,
+        RouteDeclaration route,
+        HandlerDeclaration handler)
+    {
+        if (!route.Metadata.HasCatalogMetadata)
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(
+            Diagnostic.Create(TriviumDiagnostics.CatalogMetadataWithoutTemplate, route.Location, handler.Name));
     }
 
     private static void ReportMultipleDefaults(

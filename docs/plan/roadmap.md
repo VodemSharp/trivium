@@ -362,7 +362,8 @@ catalog and callback-data codecs, with build-time diagnostics for every routing 
       `[PurchasedPaidMedia]`, `[GuestMessage]`, `[ManagedBot]`, `[Subscription]`,
       `[StoppedMessageGeneration]`, and `[UpdateHandler]` (catch-all when no kind is specified; with a kind it targets
       that update).
-- [x] Route metadata: `Text`, `Description`, `Order`, `Bot`, `IgnoreCase`, `Hidden`.
+- [x] Route metadata: `Text`, `IgnoreCase`, `Description`, `Order`, `Bot`, `Hidden`; catalog metadata lives on a
+      command-specific base, so default, callback and inline-query routes cannot carry it.
 - [x] `[CommandGroup("admin")]` for class-level composition (prefix/metadata; not a runtime group object).
 - [x] `[Bot("main")]` for per-bot route scoping; absence means all bots.
 - [x] `[BotController]` for every class that declares handlers; `[ControllerLifetime]` sets the container lifetime of
@@ -409,7 +410,9 @@ public sealed class AdminCommands
 - [x] `TriviumHandlerInvoker.g.cs`: direct method-group calls in route-table order; instance handlers resolved via
       `GetRequiredService<THandler>()`; a failed `[CallbackData]` decode throws `CallbackDataDecodeException`.
 - [x] `TriviumServiceMap.g.cs`: DI registrations for instance controllers with their declared lifetime; the host wires them in M3.
-- [ ] `TriviumCommandCatalog.g.cs`: command catalog (text, description, scope, language, hidden) for `SetMyCommands`.
+- [x] `TriviumCommandCatalog.g.cs`: `BotCommand` catalog from user-message routes with a valid command text, a
+      description and not hidden; ordered by `Order`, one entry per command. Per-bot grouping and scope/language metadata
+      land with the M3 sync host.
 - [x] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` per `[CallbackData]` type, written with
       `Utf8JsonWriter`/`JsonDocument` and no `JsonSerializerContext` (the generator test host cannot run that source
       generator).
@@ -440,6 +443,7 @@ public sealed class AdminCommands
 | `TRIVIUM0014` | Error    | Handler method is generic                                                                 |
 | `TRIVIUM0015` | Error    | Invalid route template                                                                    |
 | `TRIVIUM0016` | Error    | Handler class is not a valid `[BotController]` controller                                 |
+| `TRIVIUM0017` | Warning  | Command metadata is set on a route without a template                                     |
 
 House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 [in-house analyzers](../fundamental/quality.md#In-house%20analyzers) and in the

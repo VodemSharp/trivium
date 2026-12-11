@@ -33,7 +33,7 @@ public sealed class AotSafetyTests
             [BotController]
             internal sealed class Menu
             {
-                [CallbackQuery("menu:{id}", Description = "Open the menu")]
+                [CallbackQuery("menu:{id}")]
                 public Task Open(TriviumContext ctx, MenuCallback data, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -49,7 +49,7 @@ public sealed class AotSafetyTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(4, run.GeneratedTrees.Length);
+        Assert.Equal(5, run.GeneratedTrees.Length);
 
         var generated = string.Join("\n", run.GeneratedTrees.Select(static tree => tree.ToString()));
 

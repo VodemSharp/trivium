@@ -48,6 +48,18 @@ internal static class UpdateKindExtensions
             };
         }
 
+        /// <summary>
+        /// Gets a value indicating whether a command typed by a user can arrive as this kind. Channel posts are
+        /// excluded, because the command menu does not advertise them.
+        /// </summary>
+        internal bool IsCommandKind()
+        {
+            return kind is UpdateKind.Message
+                or UpdateKind.EditedMessage
+                or UpdateKind.BusinessMessage
+                or UpdateKind.EditedBusinessMessage;
+        }
+
         internal bool IsMessageKind()
         {
             return kind is UpdateKind.Message

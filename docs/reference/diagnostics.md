@@ -23,7 +23,7 @@ Trivium diagnostics fall into two groups:
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
 >
-> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0016`
+> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0017`
 > ship with the generator: handler shapes, controllers, template validity, route conflicts, callback data and catalog
 > quality. The callback-data codec follows; bot-name validation (`0011`) comes with per-bot scopes.
 
@@ -40,13 +40,14 @@ Trivium diagnostics fall into two groups:
 | `TRIVIUM0007` | Warning  | Callback payload may exceed 64 bytes                                           | Shorten the literal callback text or capture the variable part                                                                                   |
 | `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                                                                      |
 | `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                               | Make every handler in the class static, or every handler an instance method                                                                      |
-| `TRIVIUM0010` | Warning  | Route has no description and is not hidden                                     | Add `Description`, or mark the route `Hidden`                                                                                                    |
+| `TRIVIUM0010` | Warning  | Command route has no description and is not hidden                             | Add `Description`, or mark the route `Hidden`                                                                                                    |
 | `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid                                               | Use a non-empty, valid bot name; unknown names fail at startup                                                                                   |
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                    | Remove the duplicate                                                                                                                             |
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible) | Make the handler class and method `public` or `internal` and the containing type accessible                                                      |
 | `TRIVIUM0014` | Error    | Handler method is generic                                                      | Remove the type parameters; the closed signature set has no generic handlers                                                                     |
 | `TRIVIUM0015` | Error    | Invalid route template                                                         | Use non-empty segments, whole-segment captures and at least one literal segment                                                                  |
 | `TRIVIUM0016` | Error    | Handler class is not a valid `[BotController]` controller                      | Mark every handler class; keep constructible controllers non-abstract and accessible; declare `[ControllerLifetime]` only with instance handlers |
+| `TRIVIUM0017` | Warning  | Command metadata is set on a route without a template                          | Remove `Description`/`Order`/`Hidden`, or give the command a template                                                                            |
 
 ### Notes
 
@@ -59,6 +60,9 @@ Trivium diagnostics fall into two groups:
   template with captures is sized at runtime. The runtime encoder enforces the 64-byte limit regardless.
 - `TRIVIUM0008` rejects `UpdateKind.Unknown`: the catch-all route is declared by omitting the kind, not by naming the
   unknown one.
+- `TRIVIUM0010` applies only to command-like message templates: `Message`, `EditedMessage`, `BusinessMessage` and
+  `EditedBusinessMessage`. Callback and inline-query routes are not advertised in the command catalog and produce no
+  warning.
 - `TRIVIUM0011` only validates the shape of the name. Whether the bot is declared in configuration is a **startup**
   concern (see below).
 - `TRIVIUM0013` is resolved by making the handler (and its containing type) accessible to generated code. Generated
@@ -67,6 +71,8 @@ Trivium diagnostics fall into two groups:
   class declares at least one handler; a controller with instance handlers must be non-abstract, non-generic and
   accessible; and `[ControllerLifetime]` appears only on a controller whose handlers are instance methods. Without the
   attribute the lifetime is `Scoped`.
+- `TRIVIUM0017` fires when a command attribute omits the template but sets `Description`, `Order` or `Hidden`. The route
+  is the kind's default route, which the catalog never advertises, so the metadata is ignored.
 
 ## House-style analyzers (repository only)
 

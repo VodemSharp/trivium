@@ -267,6 +267,54 @@ public sealed class RouteConflictTests
     }
 
     [Fact]
+    public void CallbackRoute_WithoutADescription_IsClean()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [CallbackQuery("menu:{id}")]
+                public static Task Menu()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
+    public void InlineQueryRoute_WithoutADescription_IsClean()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [InlineQuery("gif {query}")]
+                public static Task Search()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
     public void HiddenRoute_WithoutADescription_IsClean()
     {
         // Arrange
@@ -298,7 +346,7 @@ public sealed class RouteConflictTests
             [BotController]
             internal static class Handlers
             {
-                [CallbackQuery("menu::settings", Description = "Menu")]
+                [CallbackQuery("menu::settings")]
                 public static Task Menu()
                 {
                     return Task.CompletedTask;

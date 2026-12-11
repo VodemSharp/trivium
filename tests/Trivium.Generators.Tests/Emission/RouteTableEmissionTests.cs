@@ -126,7 +126,7 @@ public sealed class RouteTableEmissionTests
             [BotController]
             internal static class Handlers
             {
-                [CallbackQuery("menu:{id}", Description = "Menu", IgnoreCase = true, Hidden = true)]
+                [CallbackQuery("menu:{id}", IgnoreCase = true)]
                 public static Task Menu()
                 {
                     return Task.CompletedTask;
@@ -147,7 +147,6 @@ public sealed class RouteTableEmissionTests
         var callback = Assert.IsType<CallbackQueryRoute>(table.Routes[0]);
         Assert.Equal("menu:{id}", callback.Text);
         Assert.True(callback.IgnoreCase);
-        Assert.True(callback.Hidden);
 
         var inline = Assert.IsType<InlineQueryRoute>(table.Routes[1]);
         Assert.Equal("gif {query}", inline.Text);

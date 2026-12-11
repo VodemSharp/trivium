@@ -17,14 +17,11 @@ public sealed class TemplateHandlerAttributeTests
         // Arrange
         Type[] expected =
         [
-            typeof(MessageCommandAttribute),
-            typeof(EditedMessageCommandAttribute),
+            typeof(CommandHandlerAttribute),
             typeof(ChannelPostCommandAttribute),
             typeof(EditedChannelPostCommandAttribute),
             typeof(CallbackQueryAttribute),
             typeof(InlineQueryAttribute),
-            typeof(BusinessMessageAttribute),
-            typeof(EditedBusinessMessageAttribute),
             typeof(GuestMessageAttribute)
         ];
 
@@ -42,6 +39,36 @@ public sealed class TemplateHandlerAttributeTests
             .ToArray();
 
         // Assert
+        Assert.Equal(expectedNames, actual);
+    }
+
+    [Fact]
+    public void CommandHandlerAttribute_IsTheBaseOfTheCommandAttributes()
+    {
+        // Arrange
+        Type[] expected =
+        [
+            typeof(MessageCommandAttribute),
+            typeof(EditedMessageCommandAttribute),
+            typeof(BusinessMessageAttribute),
+            typeof(EditedBusinessMessageAttribute)
+        ];
+
+        // Act
+        var actual = typeof(CommandHandlerAttribute).Assembly
+            .GetTypes()
+            .Where(static type => type.BaseType == typeof(CommandHandlerAttribute))
+            .Select(static type => type.Name)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        var expectedNames = expected
+            .Select(static type => type.Name)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        // Assert
+        Assert.True(typeof(CommandHandlerAttribute).IsAbstract);
         Assert.Equal(expectedNames, actual);
     }
 
