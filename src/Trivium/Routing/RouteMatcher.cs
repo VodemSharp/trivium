@@ -70,8 +70,10 @@ public sealed class RouteMatcher
                 ? _table.FindCallbackTemplates(CountSegments(normalizedText, isColonSeparated: true))
                 : _table.FindTemplates(kind);
 
-            foreach (var route in candidates)
+            for (var candidateIndex = 0; candidateIndex < candidates.Length; candidateIndex++)
             {
+                var route = candidates[candidateIndex];
+
                 if (!route.AppliesTo(_botName)
                     || !TryMatchTemplate(route.Pattern, normalizedText, out var match))
                 {
@@ -133,8 +135,9 @@ public sealed class RouteMatcher
 
         var previous = true;
 
-        foreach (var character in text)
+        for (var index = 0; index < text.Length; index++)
         {
+            var character = text[index];
             var whitespace = char.IsWhiteSpace(character);
 
             if (whitespace && (character != ' ' || previous))
@@ -201,14 +204,14 @@ public sealed class RouteMatcher
             return false;
         }
 
-        var captures = new string[pattern.Parameters.Length];
-        var captureIndex = 0;
+        var comparison = pattern.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         var index = 0;
         var consumed = 0;
-        var comparison = pattern.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
-        foreach (var segment in segments)
+        for (var segmentIndex = 0; segmentIndex < segments.Length; segmentIndex++)
         {
+            var segment = segments[segmentIndex];
+
             if (!TryReadSegment(text, ref index, isColonSeparated, out var start, out var length))
             {
                 return false;
@@ -220,8 +223,6 @@ public sealed class RouteMatcher
                 {
                     return false;
                 }
-
-                captures[captureIndex++] = text.Substring(start, length);
             }
             else if (!text.AsSpan(start, length).Equals(segment.Literal, comparison))
             {
@@ -231,33 +232,73 @@ public sealed class RouteMatcher
             consumed = start + length;
         }
 
+        var captures = CaptureSegments(pattern, text, isColonSeparated);
+
         if (isColonSeparated)
         {
-            match = new RouteTemplateMatch(pattern.Parameters.Length == 0, captures, string.Empty);
+            match = new RouteTemplateMatch(captures.Length == 0, captures, string.Empty);
 
             return true;
         }
 
         var arguments = text[consumed..].Trim();
 
-        match = new RouteTemplateMatch(pattern.Parameters.Length == 0 && arguments.Length == 0, captures, arguments);
+        match = new RouteTemplateMatch(captures.Length == 0 && arguments.Length == 0, captures, arguments);
 
         return true;
+    }
+
+    private static string[] CaptureSegments(RoutePattern pattern, string text, bool isColonSeparated)
+    {
+        if (pattern.Parameters.Length == 0)
+        {
+            return [];
+        }
+
+        var captures = new string[pattern.Parameters.Length];
+        var captureIndex = 0;
+        var index = 0;
+
+        var segments = pattern.Segments;
+
+        for (var segmentIndex = 0; segmentIndex < segments.Length; segmentIndex++)
+        {
+            var segment = segments[segmentIndex];
+
+            _ = TryReadSegment(text, ref index, isColonSeparated, out var start, out var length);
+
+            if (segment.IsParameter)
+            {
+                captures[captureIndex++] = text.Substring(start, length);
+            }
+        }
+
+        return captures;
     }
 
     private static int CountSegments(string text, bool isColonSeparated)
     {
         if (isColonSeparated)
         {
-            return 1 + text.Count(character => character == ':');
+            var separators = 1;
+
+            for (var index = 0; index < text.Length; index++)
+            {
+                if (text[index] == ':')
+                {
+                    separators++;
+                }
+            }
+
+            return separators;
         }
 
         var segments = 0;
         var open = false;
 
-        foreach (var character in text)
+        for (var index = 0; index < text.Length; index++)
         {
-            if (char.IsWhiteSpace(character))
+            if (char.IsWhiteSpace(text[index]))
             {
                 open = false;
             }

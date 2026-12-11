@@ -312,7 +312,7 @@ with attributes in M2.
 - [x] Dispatch tests: one route, zero routes, multiple matches rejected at startup, cancellation, exception, guard
       denial, middleware ordering.
 - [x] Actor resolution matrix covering every update kind.
-- [ ] Allocation tests: no-match path allocates below a documented budget.
+- [x] Allocation tests: the no-match path is allocation-free (zero bytes per call).
 - [x] Architecture test: core has no reference to hosting, ASP.NET Core or a database driver.
 
 ### Deliverables
@@ -324,11 +324,11 @@ with attributes in M2.
 ### Exit criteria
 
 - [x] A fake update can be dispatched end-to-end from a console test host (`TriviumTestHost`).
-- [ ] 100% of documented routing rules have a passing test, including the old library's failure cases:
+- [x] 100% of documented routing rules have a passing test, including the old library's failure cases:
       multiple matches, prefix ambiguity, default fallback, guard bypass.
 - [x] No reflection in `Trivium` dispatch (IL scan test, `ReflectionScanTests`).
 - [x] Public API review: names, nullability, `ValueTask` vs `Task`, cancellation tokens.
-- [ ] No unexplained allocations in the no-match path.
+- [x] No allocations in the no-match path (measured by `RouteMatcherAllocationTests`).
 
 ### Risks / watchouts
 

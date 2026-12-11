@@ -410,6 +410,10 @@ The captures land in `RouteParameters` (addressable by the names written in the 
 `CommandArguments`, which exposes `Raw`, `Values` (quote-aware), `TryGet<T>` and `IsEmpty`. Neither throws on malformed
 input: `TryGet` returns `false` and the parser treats an unbalanced quote as running to the end of the tail.
 
+The matcher's no-match path is allocation-free: `RouteMatcherAllocationTests` measures zero bytes per lookup for an empty
+table, unscoped routes, parameterized templates and routes scoped to another bot. Candidate enumeration uses indexed
+loops, scope checks avoid LINQ closures, and captures are allocated only after a template fully matches.
+
 ## Guards and middleware
 
 ### Guards

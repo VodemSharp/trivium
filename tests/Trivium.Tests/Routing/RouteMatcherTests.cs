@@ -6,6 +6,19 @@ namespace Trivium.Tests.Routing;
 public sealed class RouteMatcherTests
 {
     [Fact]
+    public void Match_WhenTheKindDoesNotMatch_ReturnsNull()
+    {
+        // Arrange
+        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "/start"));
+
+        // Act
+        var match = matcher.Match(UpdateKind.CallbackQuery, "/start");
+
+        // Assert
+        Assert.Null(match);
+    }
+
+    [Fact]
     public void Match_WhenTheTemplateEqualsTheText_IsExact()
     {
         // Arrange

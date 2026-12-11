@@ -287,6 +287,15 @@ resharper_redundant_using_directive_highlighting = warning
 # analysis, and the CI gate runs with --no-swea, so today this is an IDE-level guard.
 resharper_member_can_be_private_global_highlighting = warning
 
+# The routing kernel is on the dispatch hot path. Indexed loops with early returns are
+# deliberate so the no-match path stays allocation-free (`RouteMatcherAllocationTests`);
+# ReSharper's foreach/LINQ/invert suggestions would reintroduce interface enumerators or
+# closures, so they are off for those files.
+[src/Trivium/Routing/*.cs]
+resharper_for_can_be_converted_to_foreach_highlighting = none
+resharper_loop_can_be_converted_to_query_highlighting = none
+resharper_invert_if_highlighting = none
+
 # --- Roslynator (RCS*) -------------------------------------------------------
 # Deny-by-default: the category switches below turn every Roslynator rule off, so a
 # rule is active only when explicitly promoted to `warning`. A declined rule carries

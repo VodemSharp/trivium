@@ -36,7 +36,7 @@ internal static class HandlerInvokerEmitter
 
         AppendCanInvoke(file, routes);
         file.AppendLine();
-        AppendInvokeAsync(file, routes, decodeNames, invalid, hasInvocableRoute);
+        AppendInvoke(file, routes, decodeNames, invalid, hasInvocableRoute);
 
         file.AppendLine("}");
 
@@ -70,7 +70,7 @@ internal static class HandlerInvokerEmitter
         file.AppendLine("    }");
     }
 
-    private static void AppendInvokeAsync(
+    private static void AppendInvoke(
         GeneratedFile file,
         ImmutableArray<RouteEntry> routes,
         Dictionary<string, string> decodeNames,
