@@ -215,7 +215,7 @@ The C# conventions are:
 | Actor/chat        | Every update kind that has an actor/chat; null payload handling                                                                |
 | Generator         | Golden output, incremental cache, every diagnostic, fixes, 1,000-route perf and allocation baseline, design-time/publish smoke |
 | Callback data     | Round-trip, Unicode, max size, version mismatch, malformed, unknown fields                                                     |
-| Hosting           | Start/stop, two bots, route scoping, command sync, health, config validation, polling dedup                                    |
+| Hosting           | Start/stop, polling dispatch and retry policy, two bots, route scoping, command sync, health, config validation, polling dedup |
 | Webhook           | Secret, dedup, duplicates, oversized, malformed, backpressure, queue-full release, timeout, shutdown                           |
 | Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon; webhook 200/409 mapping                            |
 | Persistence       | Sample store: CAS race, purge by `updated_at`, cancellation; Redis dedup: duplicates, lease takeover                           |

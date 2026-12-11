@@ -287,15 +287,6 @@ resharper_redundant_using_directive_highlighting = warning
 # analysis, and the CI gate runs with --no-swea, so today this is an IDE-level guard.
 resharper_member_can_be_private_global_highlighting = warning
 
-# The routing kernel is on the dispatch hot path. Indexed loops with early returns are
-# deliberate so the no-match path stays allocation-free (`RouteMatcherAllocationTests`);
-# ReSharper's foreach/LINQ/invert suggestions would reintroduce interface enumerators or
-# closures, so they are off for those files.
-[src/Trivium/Routing/*.cs]
-resharper_for_can_be_converted_to_foreach_highlighting = none
-resharper_loop_can_be_converted_to_query_highlighting = none
-resharper_invert_if_highlighting = none
-
 # --- Roslynator (RCS*) -------------------------------------------------------
 # Deny-by-default: the category switches below turn every Roslynator rule off, so a
 # rule is active only when explicitly promoted to `warning`. A declined rule carries
@@ -327,6 +318,9 @@ dotnet_diagnostic.RCS1197.severity = warning   # optimize StringBuilder.Append/A
 dotnet_diagnostic.RCS1213.severity = warning   # remove unused member declaration
 dotnet_diagnostic.RCS1222.severity = warning   # merge preprocessor directives
 dotnet_diagnostic.RCS1238.severity = warning   # avoid nested conditional operators
+
+# declined
+dotnet_diagnostic.RCS1021.severity = none   # block-bodied lambdas are the repo style (AGENTS.md + csharp_style_expression_bodied_lambdas)
 
 # --- AsyncFixer (AsyncFixer*) ------------------------------------------------
 # Only the rules unique to AsyncFixer are promoted; 02/03 duplicate VSTHRD103/VSTHRD100
@@ -389,3 +383,12 @@ dotnet_naming_rule.async_methods_end_in_async.severity = none
 # Tests may use reflection to assert against Telegram.Bot's enum surface and may
 # construct fake clients directly.
 dotnet_diagnostic.RS0030.severity = none
+
+# The routing kernel is on the dispatch hot path. Indexed loops with early returns are
+# deliberate so the no-match path stays allocation-free (`RouteMatcherAllocationTests`);
+# ReSharper's foreach/LINQ/invert suggestions would reintroduce interface enumerators or
+# closures, so they are off for those files.
+[src/Trivium/Routing/*.cs]
+resharper_for_can_be_converted_to_foreach_highlighting = none
+resharper_loop_can_be_converted_to_query_highlighting = none
+resharper_invert_if_highlighting = none

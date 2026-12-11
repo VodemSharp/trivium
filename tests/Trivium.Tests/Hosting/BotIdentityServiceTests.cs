@@ -34,7 +34,7 @@ public sealed class BotIdentityServiceTests
             "main",
             client);
 
-        var service = provider.GetServices<IHostedService>().Single();
+        var service = provider.GetServices<IHostedService>().OfType<BotIdentityService>().Single();
 
         // Act
         await service.StartAsync(CancellationToken.None);
@@ -72,7 +72,7 @@ public sealed class BotIdentityServiceTests
             "main",
             client);
 
-        var service = provider.GetServices<IHostedService>().Single();
+        var service = provider.GetServices<IHostedService>().OfType<BotIdentityService>().Single();
 
         // Act
         await service.StartAsync(CancellationToken.None);
@@ -102,7 +102,7 @@ public sealed class BotIdentityServiceTests
             "main",
             client);
 
-        var service = provider.GetServices<IHostedService>().Single();
+        var service = provider.GetServices<IHostedService>().OfType<BotIdentityService>().Single();
 
         // Act
         var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(
@@ -123,7 +123,7 @@ public sealed class BotIdentityServiceTests
             "main",
             client);
 
-        var service = provider.GetServices<IHostedService>().Single();
+        var service = provider.GetServices<IHostedService>().OfType<BotIdentityService>().Single();
 
         // Act
         var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(

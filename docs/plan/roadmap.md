@@ -570,7 +570,7 @@ and clean shutdown.
 - [x] Resolve the bot username at startup via `GetMe` when it is not configured explicitly; `WithUsername` skips
       the call. The identity service runs before the transports and materializes the dispatchers afterwards.
 - [ ] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
-- [ ] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
+- [x] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
 - [ ] Per-bot data partition (`bot_id`) is available to application code from scoped services; the framework itself never
       queries a store.
 - [ ] Independent lifecycle: start/stop/restart one bot without touching others.
@@ -579,16 +579,21 @@ and clean shutdown.
 
 #### 3.3 Polling
 
-- [ ] `BotPollingService : BackgroundService` per bot (or one supervisor with per-bot loops).
-- [ ] `StartReceiving` with `ReceiverOptions` (`AllowedUpdates`, `Limit`, `Offset`, `DropPendingUpdates`) and the
-      `HandleErrorSource` overload.
-- [ ] Cancellation linked to host shutdown and per-bot stop; no `async void`.
-- [ ] Error handling: log, backoff (exponential with jitter), never spin on persistent 401/409/429.
-- [ ] 409 conflict (another poller) is a clear startup/runtime error with operator guidance.
-- [ ] Offsets are not persisted by Trivium; Telegram owns them. Document the implications.
+- [x] `BotPollingService : BackgroundService` per bot; registered after the identity service so usernames and dispatchers
+      are resolved before the first `GetUpdates`.
+- [x] `StartReceiving` with `ReceiverOptions` and the `HandleErrorSource` overload; `AllowedUpdates` is the generated
+      per-bot set, `Limit`, `Offset` and `DropPendingUpdates` keep their defaults until a polling options surface lands.
+- [x] Cancellation linked to host shutdown and per-bot stop; no `async void`.
+- [x] Error handling: log, backoff (exponential from 1 s to 60 s with jitter), never spin on persistent 401/409/429; 429
+      honours `retry_after`, 401/409 hold at the cap with actionable guidance and retry forever.
+- [x] 409 conflict (another poller) is logged as an actionable runtime error and retried at the cap; per-bot health
+      reporting arrives with the health slice.
+- [x] Offsets are not persisted by Trivium; Telegram owns them. Documented in the architecture guide.
 - [ ] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
-      at-least-once and handlers must be idempotent.
+      at-least-once and handlers must be idempotent. The ingress filter runs for polling, but surfacing
+      `IngressOutcome.Defer` to the offset waits for the dispatch-result work.
 - [ ] Pull-based backpressure: pause `getUpdates` while the in-flight budget is exhausted; never buffer without bound.
+      The sequential receiver keeps at most one update in flight; the configurable budget lands with concurrency.
 - [ ] Graceful shutdown: stop receiving, drain in-flight updates up to a configurable timeout.
 - [ ] Health check: polling loop alive, last successful `GetMe`/`GetUpdates` timestamp.
 

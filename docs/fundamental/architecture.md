@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-11
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -544,15 +544,17 @@ var host = builder.Build();
 await host.RunAsync();
 ```
 
-- One supervisor with one loop per polling bot, or one `BackgroundService` per bot; the implementation must isolate
-  failures so one bot's loop cannot kill another.
-- `ReceiverOptions` controls `AllowedUpdates`, `Limit`, `Offset`, `DropPendingUpdates`.
-- Optional dedup runs through the shared ingress filter when `Trivium.Deduplication` is registered. Without it, polling
-  is at-least-once: the offset is the primary acknowledgement and handlers must be idempotent.
-- Backpressure is pull-based: pause `getUpdates` while the in-flight budget is exhausted; never buffer without bound.
-- Exponential backoff with jitter on transient errors; fail fast on invalid token (401) and conflict (409).
-- Graceful shutdown stops intake, drains in-flight work, then disposes.
-- Health reports loop liveness, last successful update and last error.
+- One `BotPollingService : BackgroundService` per polling bot; the identity service is registered first, so `GetMe` and
+  dispatcher materialization finish before the first `GetUpdates`. A failure in one bot's loop does not stop another.
+- `StartReceiving` with the `HandleErrorSource` overload; `ReceiverOptions.AllowedUpdates` is the generated per-bot set.
+  Updates are dispatched sequentially through the keyed dispatcher, so `GetUpdates` pauses while an update is in flight.
+- Every polling error retries forever: exponential from 1 s to 60 s with up to 20% jitter; 429 honours `retry_after`;
+  401 and 409 hold at the 60 s cap and log actionable guidance (invalid token, or another poller). Only host
+  cancellation stops the loop.
+- The offset belongs to Telegram and is not persisted. Optional dedup runs through the shared ingress filter; without
+  it polling is at-least-once. Surfacing `IngressOutcome.Defer` to the offset waits for the dispatch-result work; until
+  then a deferred update advances the offset.
+- A configurable in-flight budget, drain-on-shutdown and per-bot health reporting are later M3 slices.
 
 ### Webhooks (`Trivium.AspNetCore`)
 

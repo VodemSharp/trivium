@@ -8,6 +8,7 @@ using Trivium.Exceptions;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Logging;
+using Trivium.Hosting.Polling;
 using Trivium.Identifiers;
 using Trivium.Routing;
 
@@ -20,7 +21,8 @@ public static class TriviumServiceCollectionExtensions
     /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
     /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
     /// and dispatchers are built once and registered as singletons. At host startup, every enabled bot without an
-    /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start.
+    /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start; polling
+    /// bots then receive updates through a per-bot hosted service.
     /// </summary>
     /// <typeparam name="TApplication">The generated application composition.</typeparam>
     /// <param name="services">The service collection.</param>
@@ -65,7 +67,32 @@ public static class TriviumServiceCollectionExtensions
             provider,
             provider.GetRequiredService<ILogger<BotIdentityService>>()));
 
+        RegisterPolling<TApplication>(services, options);
+
         return services;
+    }
+
+    private static void RegisterPolling<TApplication>(IServiceCollection services, TriviumOptions options)
+        where TApplication : ITriviumApplication
+    {
+        foreach (var bot in options.Bots)
+        {
+            if (bot.Transport is not BotTransport.Polling || bot.BotId is not { } botId)
+            {
+                continue;
+            }
+
+            var allowedUpdates = TApplication.GetAllowedUpdates(bot.Name);
+
+            services.AddSingleton<IHostedService>(provider => new BotPollingService(
+                bot.Name,
+                botId,
+                provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name),
+                provider,
+                allowedUpdates,
+                provider.GetRequiredService<ILogger<BotPollingService>>(),
+                provider.GetService<TimeProvider>() ?? TimeProvider.System));
+        }
     }
 
     private static BotRegistry RegisterBots(IServiceCollection services, TriviumOptions options)
