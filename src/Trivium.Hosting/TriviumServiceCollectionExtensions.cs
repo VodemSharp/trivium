@@ -8,6 +8,7 @@ using Trivium.Exceptions;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Commands;
 using Trivium.Hosting.Configuration;
+using Trivium.Hosting.Health;
 using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
 using Trivium.Identifiers;
@@ -62,6 +63,7 @@ public static class TriviumServiceCollectionExtensions
         var registry = RegisterBots(services, options);
 
         services.TryAddSingleton<IUpdateErrorHandler, LoggingUpdateErrorHandler>();
+        services.TryAddSingleton<BotHealthTracker>();
         RegisterDispatchers(services, options, registry);
 
         services.AddSingleton<IHostedService>(provider => new BotIdentityService(
@@ -113,6 +115,7 @@ public static class TriviumServiceCollectionExtensions
                 provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name),
                 provider,
                 allowedUpdates,
+                provider.GetRequiredService<BotHealthTracker>(),
                 provider.GetRequiredService<ILogger<BotPollingService>>(),
                 provider.GetService<TimeProvider>() ?? TimeProvider.System));
         }

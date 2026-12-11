@@ -48,6 +48,8 @@ Trivium.Hosting.ITriviumApplication.CreateRouteTable() -> Trivium.Routing.Triviu
 Trivium.Hosting.ITriviumApplication.GetAllowedUpdates(string! botName) -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Types.Enums.UpdateType>!
 Trivium.Hosting.ITriviumApplication.GetCommands(string! botName) -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Types.BotCommand!>!
 Trivium.Hosting.ITriviumApplication.RegisterServices(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+Trivium.Hosting.Health.TriviumHealthCheckExtensions
+static Trivium.Hosting.Health.TriviumHealthCheckExtensions.AddTriviumHealthChecks(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
 Trivium.Hosting.Logging.LoggingUpdateErrorHandler
 Trivium.Hosting.Logging.LoggingUpdateErrorHandler.HandleAsync(Trivium.TriviumContext! ctx, System.Exception! exception, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Trivium.Hosting.Logging.LoggingUpdateErrorHandler.LoggingUpdateErrorHandler(Microsoft.Extensions.Logging.ILogger<Trivium.Hosting.Logging.LoggingUpdateErrorHandler!>! logger) -> void
