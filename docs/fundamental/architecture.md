@@ -583,6 +583,7 @@ Classification:
 | `OperationCanceledException` (host/update token) | Not an error; log at debug; do not retry.                                          |
 | `ApiRequestException` (Telegram)                 | Log status/description, never the token; surface retry-after where available.      |
 | `GuardDeniedException`                           | Handled by the denial policy, not the error handler.                               |
+| `CallbackDataDecodeException`                    | Invokes the table's fallback route when one exists; otherwise reported.            |
 | Application data access exception                | Configurable retry for idempotent reads; writes rely on upserts.                   |
 | Handler exception                                | Log with route/handler/bot/update; return 5xx in webhook mode if not acknowledged. |
 | Unknown exception                                | Log with full exception; never crash the loop.                                     |

@@ -460,7 +460,8 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
       encoded length.
 - [x] Decode failure is a typed result (`CallbackDataDecodeResult<T>`) distinguishing malformed data from an unsupported
       version.
-- [ ] Malformed data never crashes the dispatcher and can be routed to a fallback.
+- [x] Malformed data never crashes the dispatcher: a failed decode invokes the table's fallback route when one exists,
+      otherwise it reaches the error handler. Guards and middleware are not re-run for the fallback.
 - [x] Raw string callback paths remain first-class for small/static keyboards.
 - [x] Unit tests: round-trip, Unicode, max size, version mismatch, malformed input, unknown fields.
 
