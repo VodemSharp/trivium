@@ -26,10 +26,14 @@ internal sealed partial class BotPollingService : BackgroundService
     private readonly IServiceProvider _provider;
     private readonly IReadOnlyList<UpdateType> _allowedUpdates;
     private readonly BotHealthTracker _health;
+    private readonly TimeSpan _shutdownTimeout;
+    private readonly SemaphoreSlim _handlerGate = new(1, 1);
+    private readonly CancellationTokenSource _handlerCts = new();
     private readonly ILogger<BotPollingService> _logger;
     private readonly TimeProvider _timeProvider;
     private int _consecutiveFailures;
     private DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
+    private bool _draining;
 
     /// <summary>Gets the bot name this loop serves.</summary>
     internal string BotName { get; }
@@ -41,6 +45,7 @@ internal sealed partial class BotPollingService : BackgroundService
         IServiceProvider provider,
         IReadOnlyList<UpdateType> allowedUpdates,
         BotHealthTracker health,
+        TimeSpan shutdownTimeout,
         ILogger<BotPollingService> logger,
         TimeProvider timeProvider)
     {
@@ -49,6 +54,7 @@ internal sealed partial class BotPollingService : BackgroundService
         _provider = provider;
         _allowedUpdates = allowedUpdates;
         _health = health;
+        _shutdownTimeout = shutdownTimeout;
         _logger = logger;
         _timeProvider = timeProvider;
         BotName = botName;
@@ -83,9 +89,9 @@ internal sealed partial class BotPollingService : BackgroundService
             _client.OnApiResponseReceived += responseHandler;
 
             _client.StartReceiving(
-                async (_, update, ct) =>
+                async (_, update, _) =>
                 {
-                    await HandleUpdateAsync(dispatcher, update, ct);
+                    await HandleUpdateAsync(dispatcher, update, _handlerCts.Token);
                 },
                 async (_, exception, source, ct) =>
                 {
@@ -98,6 +104,7 @@ internal sealed partial class BotPollingService : BackgroundService
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
+            await DrainAsync();
         }
         finally
         {
@@ -110,12 +117,58 @@ internal sealed partial class BotPollingService : BackgroundService
     /// <summary>Dispatches one received update and resets the retry counter.</summary>
     /// <param name="dispatcher">The bot's dispatcher.</param>
     /// <param name="update">The received update.</param>
-    /// <param name="ct">The receiver's cancellation token.</param>
+    /// <param name="ct">The handler cancellation token.</param>
     /// <returns>A task that completes when the update is handled.</returns>
     private async Task HandleUpdateAsync(IUpdateDispatcher dispatcher, Update update, CancellationToken ct)
     {
-        await dispatcher.DispatchAsync(_botId, update, ct);
-        _consecutiveFailures = 0;
+        if (Volatile.Read(ref _draining))
+        {
+            return;
+        }
+
+        await _handlerGate.WaitAsync(ct);
+
+        try
+        {
+            if (Volatile.Read(ref _draining))
+            {
+                return;
+            }
+
+            await dispatcher.DispatchAsync(_botId, update, ct);
+            _consecutiveFailures = 0;
+        }
+        finally
+        {
+            _handlerGate.Release();
+        }
+    }
+
+    /// <summary>Waits for the in-flight update, then cancels it when the shutdown budget expires.</summary>
+    private async Task DrainAsync()
+    {
+        Volatile.Write(ref _draining, true);
+
+        var drained = await _handlerGate.WaitAsync(_shutdownTimeout, CancellationToken.None);
+
+        if (drained)
+        {
+            _handlerGate.Release();
+            return;
+        }
+
+        LogDrainTimeout(_logger, BotName, _shutdownTimeout);
+        await _handlerCts.CancelAsync();
+
+        var released = await _handlerGate.WaitAsync(_shutdownTimeout, CancellationToken.None);
+
+        if (!released)
+        {
+            LogDrainAbandoned(_logger, BotName);
+            return;
+        }
+
+        _handlerGate.Release();
     }
 
     /// <summary>Handles a polling, update-handler or fatal error from the receiving loop.</summary>
@@ -125,6 +178,11 @@ internal sealed partial class BotPollingService : BackgroundService
     /// <returns>A task that completes after the retry delay.</returns>
     private async Task HandleErrorAsync(Exception exception, HandleErrorSource source, CancellationToken ct)
     {
+        if (ct.IsCancellationRequested)
+        {
+            return;
+        }
+
         switch (source)
         {
             case HandleErrorSource.HandleUpdateError:
@@ -193,6 +251,14 @@ internal sealed partial class BotPollingService : BackgroundService
         return type.Name;
     }
 
+    /// <inheritdoc />
+    public override void Dispose()
+    {
+        _handlerCts.Dispose();
+        _handlerGate.Dispose();
+        base.Dispose();
+    }
+
     [LoggerMessage(
         EventId = 1,
         EventName = "PollingStarted",
@@ -246,4 +312,18 @@ internal sealed partial class BotPollingService : BackgroundService
         Level = LogLevel.Critical,
         Message = "Polling stopped for bot {BotName} after a fatal error.")]
     private static partial void LogFatal(ILogger logger, string botName, Exception exception);
+
+    [LoggerMessage(
+        EventId = 8,
+        EventName = "PollingDrainTimeout",
+        Level = LogLevel.Warning,
+        Message = "Polling for bot {BotName} did not drain within {Timeout}; canceling the in-flight update.")]
+    private static partial void LogDrainTimeout(ILogger logger, string botName, TimeSpan timeout);
+
+    [LoggerMessage(
+        EventId = 9,
+        EventName = "PollingDrainAbandoned",
+        Level = LogLevel.Warning,
+        Message = "Polling for bot {BotName} still had an in-flight update after cancellation.")]
+    private static partial void LogDrainAbandoned(ILogger logger, string botName);
 }

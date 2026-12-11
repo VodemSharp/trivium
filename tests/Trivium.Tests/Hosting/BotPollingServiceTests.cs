@@ -152,6 +152,67 @@ public sealed class BotPollingServiceTests
         Assert.Equal("ApiRequestException 500", state.LastError);
     }
 
+    [Fact]
+    public async Task StopAsync_WhenAnUpdateIsInFlight_WaitsForItToFinish()
+    {
+        // Arrange
+        DrainApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage("/block"));
+
+        await using var provider = CreateDrainProvider(client, static _ => { });
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        await polling.StartAsync(ct);
+
+        Assert.True(DrainApplication.WaitForStart(TimeSpan.FromSeconds(5)));
+
+        // Act
+        var stop = polling.StopAsync(ct);
+
+        await Task.Delay(100, ct);
+
+        var completedEarly = stop.IsCompleted;
+
+        DrainApplication.Release();
+        await stop.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+        // Assert
+        Assert.False(completedEarly);
+    }
+
+    [Fact]
+    public async Task StopAsync_WhenTheDrainTimeoutExpires_CancelsTheInFlightUpdate()
+    {
+        // Arrange
+        DrainApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage("/block"));
+
+        await using var provider = CreateDrainProvider(
+            client,
+            static services => services.Configure<HostOptions>(
+                static options => options.ShutdownTimeout = TimeSpan.FromMilliseconds(100)));
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        await polling.StartAsync(ct);
+
+        Assert.True(DrainApplication.WaitForStart(TimeSpan.FromSeconds(5)));
+
+        // Act
+        var stop = polling.StopAsync(ct);
+
+        await stop.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+        // Assert
+        Assert.True(stop.IsCompletedSuccessfully);
+    }
+
     private static ServiceProvider CreateProvider(
         Action<TriviumBuilder> configure,
         ITelegramBotClient client)
@@ -161,6 +222,26 @@ public sealed class BotPollingServiceTests
         services.AddLogging();
         services.AddTrivium<PollingRecordingApplication>(configure);
         services.Replace(ServiceDescriptor.KeyedSingleton("main", client));
+
+        return services.BuildServiceProvider();
+    }
+
+    private static ServiceProvider CreateDrainProvider(
+        ITelegramBotClient client,
+        Action<IServiceCollection> configureServices)
+    {
+        var services = new ServiceCollection();
+
+        services.AddLogging();
+        services.AddTrivium<DrainApplication>(builder => builder.AddBot(
+            "main",
+            bot => bot
+                .UsePolling()
+                .WithToken("100:secret")
+                .WithUsername("test_bot")));
+
+        services.Replace(ServiceDescriptor.KeyedSingleton("main", client));
+        configureServices(services);
 
         return services.BuildServiceProvider();
     }
