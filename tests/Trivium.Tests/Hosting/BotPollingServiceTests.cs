@@ -2,16 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
-using Telegram.Bot.Args;
-using Telegram.Bot.Exceptions;
-using Telegram.Bot.Requests;
-using Telegram.Bot.Requests.Abstractions;
-using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Polling;
 using Trivium.Testing;
+using Trivium.Tests.Hosting.TestApplications;
 
 namespace Trivium.Tests.Hosting;
 
@@ -23,8 +19,8 @@ public sealed class BotPollingServiceTests
         // Arrange
         PollingRecordingApplication.Reset();
 
-        var update = UpdateBuilder.CreateMessage();
-        var client = new PollingFakeClient([update]);
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage());
 
         await using var provider = CreateProvider(
             builder => builder.AddBot(
@@ -48,11 +44,15 @@ public sealed class BotPollingServiceTests
 
         // Assert
         Assert.Equal(1, PollingRecordingApplication.InvokedCount);
-        Assert.NotNull(client.LastGetUpdates);
+
+        var getUpdates = client.LastGetUpdates;
+
+        Assert.NotNull(getUpdates);
+        Assert.NotNull(getUpdates.AllowedUpdates);
         Assert.Equal(new[]
         {
             UpdateType.Message
-        }, client.LastGetUpdates.AllowedUpdates);
+        }, getUpdates.AllowedUpdates);
     }
 
     private static ServiceProvider CreateProvider(
@@ -66,81 +66,5 @@ public sealed class BotPollingServiceTests
         services.Replace(ServiceDescriptor.KeyedSingleton("main", client));
 
         return services.BuildServiceProvider();
-    }
-
-    private sealed class PollingFakeClient : ITelegramBotClient
-    {
-        private readonly FakeTelegramBotClient _inner = new(100);
-        private readonly Update[] _updates;
-        private int _calls;
-
-        internal PollingFakeClient(Update[] updates)
-        {
-            _updates = updates;
-        }
-
-        internal GetUpdatesRequest? LastGetUpdates { get; private set; }
-
-        public long BotId => _inner.BotId;
-
-        public bool LocalBotServer => _inner.LocalBotServer;
-
-        public TimeSpan Timeout
-        {
-            get => _inner.Timeout;
-            set => _inner.Timeout = value;
-        }
-
-        public IExceptionParser ExceptionsParser
-        {
-            get => _inner.ExceptionsParser;
-            set => _inner.ExceptionsParser = value;
-        }
-
-        event AsyncEventHandler<ApiRequestEventArgs>? ITelegramBotClient.OnMakingApiRequest
-        {
-            add { }
-            remove { }
-        }
-
-        event AsyncEventHandler<ApiResponseEventArgs>? ITelegramBotClient.OnApiResponseReceived
-        {
-            add { }
-            remove { }
-        }
-
-        public async Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
-        {
-            if (request is not GetUpdatesRequest getUpdates)
-            {
-                return default!;
-            }
-
-            LastGetUpdates = getUpdates;
-
-            if (Interlocked.Increment(ref _calls) == 1)
-            {
-                return (T)(object)_updates;
-            }
-
-            await Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, ct);
-
-            return default!;
-        }
-
-        public Task DownloadFile(string filePath, Stream destination, CancellationToken ct)
-        {
-            return _inner.DownloadFile(filePath, destination, ct);
-        }
-
-        public Task DownloadFile(TGFile file, Stream destination, CancellationToken ct)
-        {
-            return _inner.DownloadFile(file, destination, ct);
-        }
-
-        public Task<bool> TestApi(CancellationToken ct)
-        {
-            return _inner.TestApi(ct);
-        }
     }
 }

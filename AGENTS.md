@@ -128,7 +128,9 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 - Hoist awaited calls into locals — never inline `await` in arguments or conditions (`TRIVSTYLE0002`, `TRIVSTYLE0005`).
 - Hoist access on a call or creation result — never chain a property, field or index onto `Foo()`, `new Foo()`, `new T[n]` or `new[] { … }` (`TRIVSTYLE0006`).
 - Put object initializers on their own line (`TRIVSTYLE0003`).
-- Put a blank line after a multi-line statement (`TRIVSTYLE0004`).
+- Put a blank line after a multi-line statement (`TRIVSTYLE0004`) and between adjacent multi-line member declarations
+  (fields, properties, events). The member rule is a convention, not an analyzer rule: a multi-line member at the end
+  of a data class or record needs no extra blank line before `}`.
 - Block bodies for methods, lambdas and local functions; expression bodies only for properties.
 - One public type per file, named after the type; file-scoped namespaces; no tuples in signatures.
 - Namespaces name the part of the framework a type serves (`Trivium.Updates`, `Trivium.Routing`, `Trivium.Dispatch`),

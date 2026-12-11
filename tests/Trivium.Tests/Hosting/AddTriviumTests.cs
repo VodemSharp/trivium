@@ -4,6 +4,7 @@ using Trivium.Exceptions;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Routing;
+using Trivium.Tests.Hosting.TestApplications;
 
 namespace Trivium.Tests.Hosting;
 

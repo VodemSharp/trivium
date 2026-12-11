@@ -569,13 +569,14 @@ and clean shutdown.
       normalization; an alias covers a rename window and is removed afterwards.
 - [x] Resolve the bot username at startup via `GetMe` when it is not configured explicitly; `WithUsername` skips
       the call. The identity service runs before the transports and materializes the dispatchers afterwards.
-- [ ] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
+- [x] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
 - [x] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
 - [ ] Per-bot data partition (`bot_id`) is available to application code from scoped services; the framework itself never
       queries a store.
-- [ ] Independent lifecycle: start/stop/restart one bot without touching others.
+- [ ] Independent lifecycle: start/stop/restart one bot without touching others. Starting and stopping one bot without
+      stopping the other is covered; restart waits for the lifecycle API.
 - [ ] No global mutable `Dictionary`; registry is read-only after build.
-- [ ] Tests: two bots, distinct routes, distinct clients, concurrent updates.
+- [x] Tests: two bots, distinct routes, distinct clients, concurrent updates.
 
 #### 3.3 Polling
 
@@ -630,9 +631,9 @@ and clean shutdown.
 
 ### Exit criteria
 
-- [ ] Two bots run concurrently, route independently, and stop cleanly.
-- [ ] Missing/invalid token fails at startup with an actionable message and no secret leakage.
-- [ ] Route scoping is tested for every combination (global, bot-specific, wrong bot).
+- [x] Two bots run concurrently, route independently, and stop cleanly.
+- [x] Missing/invalid token fails at startup with an actionable message and no secret leakage.
+- [x] Route scoping is tested for every combination (global, bot-specific, wrong bot).
 - [ ] Command sync is idempotent and opt-in; tests cover all scopes.
 - [ ] Health endpoint reports per-bot status.
 - [ ] No `async void`, no unobserved tasks, no `Task.Result` in the host path.
