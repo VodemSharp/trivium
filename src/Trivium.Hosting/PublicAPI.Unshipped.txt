@@ -1,4 +1,29 @@
 #nullable enable
-Trivium.Hosting.LoggingUpdateErrorHandler
-Trivium.Hosting.LoggingUpdateErrorHandler.HandleAsync(Trivium.TriviumContext! ctx, System.Exception! exception, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
-Trivium.Hosting.LoggingUpdateErrorHandler.LoggingUpdateErrorHandler(Microsoft.Extensions.Logging.ILogger<Trivium.Hosting.LoggingUpdateErrorHandler!>! logger) -> void
+Trivium.Hosting.Configuration.BotBuilder
+Trivium.Hosting.Configuration.BotBuilder.BotBuilder() -> void
+Trivium.Hosting.Configuration.BotBuilder.UseNone() -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotBuilder.UsePolling() -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotBuilder.UseWebhook() -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotOptions
+Trivium.Hosting.Configuration.BotOptions.Name.get -> string!
+Trivium.Hosting.Configuration.BotOptions.Transport.get -> Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.BotTransport.None = 0 -> Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.BotTransport.Polling = 1 -> Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.BotTransport.Webhook = 2 -> Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.TriviumBuilder
+Trivium.Hosting.Configuration.TriviumBuilder.AddBot(string! name, System.Action<Trivium.Hosting.Configuration.BotBuilder!>! configure) -> Trivium.Hosting.Configuration.TriviumBuilder!
+Trivium.Hosting.Configuration.TriviumBuilder.TriviumBuilder() -> void
+Trivium.Hosting.Configuration.TriviumOptions
+Trivium.Hosting.Configuration.TriviumOptions.Bots.get -> System.Collections.Generic.IReadOnlyList<Trivium.Hosting.Configuration.BotOptions!>!
+Trivium.Hosting.Logging.LoggingUpdateErrorHandler
+Trivium.Hosting.Logging.LoggingUpdateErrorHandler.HandleAsync(Trivium.TriviumContext! ctx, System.Exception! exception, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Hosting.Logging.LoggingUpdateErrorHandler.LoggingUpdateErrorHandler(Microsoft.Extensions.Logging.ILogger<Trivium.Hosting.Logging.LoggingUpdateErrorHandler!>! logger) -> void
+Trivium.Hosting.ITriviumApplication
+Trivium.Hosting.ITriviumApplication.CreateHandlerInvoker() -> Trivium.Dispatch.IHandlerInvoker!
+Trivium.Hosting.ITriviumApplication.CreateRouteTable() -> Trivium.Routing.TriviumRouteTable!
+Trivium.Hosting.ITriviumApplication.GetAllowedUpdates(string! botName) -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Types.Enums.UpdateType>!
+Trivium.Hosting.ITriviumApplication.GetCommands(string! botName) -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Types.BotCommand!>!
+Trivium.Hosting.ITriviumApplication.RegisterServices(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+Trivium.Hosting.TriviumServiceCollectionExtensions
+static Trivium.Hosting.TriviumServiceCollectionExtensions.AddTrivium<TApplication>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Trivium.Hosting.Configuration.TriviumBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
-using Trivium.Hosting;
+using Trivium.Hosting.Logging;
 using Trivium.Identifiers;
 using Trivium.Routing;
 using Trivium.Testing;
 using Trivium.Updates;
 
-namespace Trivium.Tests.Hosting;
+namespace Trivium.Tests.Hosting.Logging;
 
 public sealed class LoggingUpdateErrorHandlerTests
 {

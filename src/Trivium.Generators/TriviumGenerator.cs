@@ -10,8 +10,8 @@ namespace Trivium.Generators;
 
 /// <summary>
 /// Entry point for the Trivium generator. It discovers the attribute-first handlers, validates their shape and
-/// controllers, and emits the route table, service map, callback-data codec, handler invoker, command catalog and
-/// allowed-update set; per-bot scopes land with the host in M3.
+/// controllers, and emits the route table, service map, callback-data codec, handler invoker, command catalog,
+/// allowed-update set and the application composition the host consumes.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class TriviumGenerator : IIncrementalGenerator
@@ -71,6 +71,10 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             static (compilation, _) =>
                 compilation.GetTypeByMetadataName("Trivium.Routing.TriviumRouteTable") is not null);
 
+        var hasHosting = context.CompilationProvider.Select(
+            static (compilation, _) =>
+                compilation.GetTypeByMetadataName("Trivium.Hosting.ITriviumApplication") is not null);
+
         var payloads = callbackData
             .Collect()
             .Select(static (types, _) => CallbackDataValidator.SelectValid(types));
@@ -121,6 +125,22 @@ public sealed class TriviumGenerator : IIncrementalGenerator
                 var catalog = CommandCatalogEmitter.Emit(input.Right);
 
                 productionContext.AddSource(CommandCatalogEmitter.HintName, SourceText.From(catalog, Encoding.UTF8));
+            });
+
+        context.RegisterSourceOutput(
+            hasKernel.Combine(hasHosting),
+            static (productionContext, input) =>
+            {
+                if (!input.Left || !input.Right)
+                {
+                    return;
+                }
+
+                var application = ApplicationEmitter.Emit();
+
+                productionContext.AddSource(
+                    ApplicationEmitter.HintName,
+                    SourceText.From(application, Encoding.UTF8));
             });
 
         context.RegisterSourceOutput(
