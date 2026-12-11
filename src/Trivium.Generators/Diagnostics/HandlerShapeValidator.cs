@@ -39,17 +39,18 @@ internal static class HandlerShapeValidator
         }
     }
 
-    internal static void Report(HandlerDeclaration handler, SourceProductionContext context)
+    internal static HandlerShapeValidation Validate(HandlerDeclaration handler)
     {
+        var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
+
         foreach (var route in handler.Routes.Items.Where(static route => route.Kind == UpdateKind.Unknown))
         {
-            context.ReportDiagnostic(
-                Diagnostic.Create(TriviumDiagnostics.UnknownKind, route.Location, handler.Name));
+            diagnostics.Add(Diagnostic.Create(TriviumDiagnostics.UnknownKind, route.Location, handler.Name));
         }
 
         if (!handler.ReturnsSupportedType)
         {
-            context.ReportDiagnostic(
+            diagnostics.Add(
                 Diagnostic.Create(
                     TriviumDiagnostics.UnsupportedReturnType,
                     handler.Location,
@@ -59,14 +60,12 @@ internal static class HandlerShapeValidator
 
         if (!handler.IsAccessible)
         {
-            context.ReportDiagnostic(
-                Diagnostic.Create(TriviumDiagnostics.InaccessibleHandler, handler.Location, handler.Name));
+            diagnostics.Add(Diagnostic.Create(TriviumDiagnostics.InaccessibleHandler, handler.Location, handler.Name));
         }
 
         if (handler.IsGeneric)
         {
-            context.ReportDiagnostic(
-                Diagnostic.Create(TriviumDiagnostics.GenericHandler, handler.Location, handler.Name));
+            diagnostics.Add(Diagnostic.Create(TriviumDiagnostics.GenericHandler, handler.Location, handler.Name));
         }
 
         var contextParameters = 0;
@@ -80,7 +79,7 @@ internal static class HandlerShapeValidator
         {
             if (!parameter.IsByValue)
             {
-                ReportUnsupported(context, handler, parameter, "ref, out and params parameters are not supported");
+                ReportUnsupported(diagnostics, handler, parameter, "ref, out and params parameters are not supported");
 
                 continue;
             }
@@ -93,7 +92,11 @@ internal static class HandlerShapeValidator
 
                     if (contextParameters > 1)
                     {
-                        ReportUnsupported(context, handler, parameter, "only one TriviumContext parameter is allowed");
+                        ReportUnsupported(
+                            diagnostics,
+                            handler,
+                            parameter,
+                            "only one TriviumContext parameter is allowed");
                     }
 
                     break;
@@ -105,7 +108,7 @@ internal static class HandlerShapeValidator
 
                     if (cancellationTokens > 1)
                     {
-                        context.ReportDiagnostic(
+                        diagnostics.Add(
                             Diagnostic.Create(
                                 TriviumDiagnostics.MultipleCancellationTokens,
                                 parameter.Location,
@@ -122,7 +125,7 @@ internal static class HandlerShapeValidator
                     if (argumentsParameters > 1)
                     {
                         ReportUnsupported(
-                            context,
+                            diagnostics,
                             handler,
                             parameter,
                             "only one CommandArguments parameter is allowed");
@@ -137,12 +140,16 @@ internal static class HandlerShapeValidator
 
                     if (callbackDataParameters > 1)
                     {
-                        ReportUnsupported(context, handler, parameter, "only one [CallbackData] parameter is allowed");
+                        ReportUnsupported(
+                            diagnostics,
+                            handler,
+                            parameter,
+                            "only one [CallbackData] parameter is allowed");
                     }
                     else if (!onlyCallbackRoutes)
                     {
                         ReportUnsupported(
-                            context,
+                            diagnostics,
                             handler,
                             parameter,
                             "[CallbackData] payloads are only supported on callback routes");
@@ -157,12 +164,12 @@ internal static class HandlerShapeValidator
 
                     if (payloadParameters > 1)
                     {
-                        ReportUnsupported(context, handler, parameter, "only one payload parameter is allowed");
+                        ReportUnsupported(diagnostics, handler, parameter, "only one payload parameter is allowed");
                     }
                     else if (!parameter.MatchesEveryRoutePayload)
                     {
                         ReportUnsupported(
-                            context,
+                            diagnostics,
                             handler,
                             parameter,
                             "the payload type must match every route on the handler");
@@ -174,7 +181,7 @@ internal static class HandlerShapeValidator
                 case ParameterSlot.Unsupported:
                 {
                     ReportUnsupported(
-                        context,
+                        diagnostics,
                         handler,
                         parameter,
                         "use TriviumContext, the typed payload, CancellationToken, CommandArguments or a [CallbackData] payload");
@@ -184,12 +191,14 @@ internal static class HandlerShapeValidator
 
                 default:
                 {
-                    ReportUnsupported(context, handler, parameter, "the parameter slot is not recognized");
+                    ReportUnsupported(diagnostics, handler, parameter, "the parameter slot is not recognized");
 
                     break;
                 }
             }
         }
+
+        return new HandlerShapeValidation(handler, diagnostics.ToImmutable());
     }
 
     private static bool AreOnlyCallbackRoutes(EquatableArray<RouteDeclaration> routes)
@@ -199,12 +208,12 @@ internal static class HandlerShapeValidator
     }
 
     private static void ReportUnsupported(
-        SourceProductionContext context,
+        ImmutableArray<Diagnostic>.Builder diagnostics,
         HandlerDeclaration handler,
         ParameterDeclaration parameter,
         string reason)
     {
-        context.ReportDiagnostic(
+        diagnostics.Add(
             Diagnostic.Create(
                 TriviumDiagnostics.UnsupportedParameter,
                 parameter.Location,

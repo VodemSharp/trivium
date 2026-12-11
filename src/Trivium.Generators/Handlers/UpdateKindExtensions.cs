@@ -59,6 +59,45 @@ internal static class UpdateKindExtensions
                 or UpdateKind.GuestMessage;
         }
 
+        /// <summary>
+        /// Gets the <c>Update</c> property that carries the kind's payload, or <see langword="null"/> when the kind has
+        /// none. The generator cannot reference Telegram.Bot, so the property name mirror is kept here.
+        /// </summary>
+        internal string? GetUpdatePropertyName()
+        {
+            return kind switch
+            {
+                UpdateKind.Message => "Message",
+                UpdateKind.EditedMessage => "EditedMessage",
+                UpdateKind.ChannelPost => "ChannelPost",
+                UpdateKind.EditedChannelPost => "EditedChannelPost",
+                UpdateKind.CallbackQuery => "CallbackQuery",
+                UpdateKind.InlineQuery => "InlineQuery",
+                UpdateKind.ChosenInlineResult => "ChosenInlineResult",
+                UpdateKind.ShippingQuery => "ShippingQuery",
+                UpdateKind.PreCheckoutQuery => "PreCheckoutQuery",
+                UpdateKind.Poll => "Poll",
+                UpdateKind.PollAnswer => "PollAnswer",
+                UpdateKind.ChatMember => "ChatMember",
+                UpdateKind.MyChatMember => "MyChatMember",
+                UpdateKind.ChatJoinRequest => "ChatJoinRequest",
+                UpdateKind.BusinessConnection => "BusinessConnection",
+                UpdateKind.BusinessMessage => "BusinessMessage",
+                UpdateKind.EditedBusinessMessage => "EditedBusinessMessage",
+                UpdateKind.DeletedBusinessMessages => "DeletedBusinessMessages",
+                UpdateKind.MessageReaction => "MessageReaction",
+                UpdateKind.MessageReactionCount => "MessageReactionCount",
+                UpdateKind.ChatBoost => "ChatBoost",
+                UpdateKind.RemovedChatBoost => "RemovedChatBoost",
+                UpdateKind.PurchasedPaidMedia => "PurchasedPaidMedia",
+                UpdateKind.GuestMessage => "GuestMessage",
+                UpdateKind.ManagedBot => "ManagedBot",
+                UpdateKind.Subscription => "Subscription",
+                UpdateKind.StoppedMessageGeneration => "StoppedMessageGeneration",
+                _ => null
+            };
+        }
+
         internal string? GetPayloadTypeName()
         {
             return kind switch

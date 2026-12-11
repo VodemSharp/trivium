@@ -10,8 +10,8 @@ namespace Trivium.Generators;
 
 /// <summary>
 /// Entry point for the Trivium generator. It discovers the attribute-first handlers, validates their shape and
-/// controllers, and emits the route table and service map; the invoker, command catalog and callback-data codec land
-/// later in M2.
+/// controllers, and emits the route table, service map, callback-data codec and handler invoker; the command catalog and
+/// per-bot scopes land later in M2.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class TriviumGenerator : IIncrementalGenerator
@@ -41,9 +41,18 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             .Where(static type => type is not null)
             .Select(static (type, _) => type!);
 
+        var handlerValidation = handlers.Select(
+            static (handler, _) => HandlerShapeValidator.Validate(handler));
+
         context.RegisterSourceOutput(
-            handlers,
-            static (productionContext, handler) => HandlerShapeValidator.Report(handler, productionContext));
+            handlerValidation,
+            static (productionContext, validation) =>
+            {
+                foreach (var diagnostic in validation.Diagnostics)
+                {
+                    productionContext.ReportDiagnostic(diagnostic);
+                }
+            });
 
         context.RegisterSourceOutput(
             handlers,
@@ -62,18 +71,24 @@ public sealed class TriviumGenerator : IIncrementalGenerator
             static (compilation, _) =>
                 compilation.GetTypeByMetadataName("Trivium.Routing.TriviumRouteTable") is not null);
 
+        var payloads = callbackData
+            .Collect()
+            .Select(static (types, _) => CallbackDataValidator.SelectValid(types));
+
         context.RegisterSourceOutput(
-            callbackData.Collect().Combine(hasKernel),
+            callbackData.Collect(),
+            static (productionContext, types) => CallbackDataValidator.Report(types, productionContext));
+
+        context.RegisterSourceOutput(
+            payloads.Combine(hasKernel),
             static (productionContext, input) =>
             {
-                var registered = CallbackDataValidator.Report(input.Left, productionContext);
-
-                if (!input.Right || registered.Length == 0)
+                if (!input.Right || input.Left.Length == 0)
                 {
                     return;
                 }
 
-                var serializer = CallbackDataSerializerEmitter.Emit(registered);
+                var serializer = CallbackDataSerializerEmitter.Emit(input.Left);
 
                 productionContext.AddSource(
                     CallbackDataSerializerEmitter.HintName,
@@ -92,6 +107,20 @@ public sealed class TriviumGenerator : IIncrementalGenerator
                 var routeTable = RouteTableEmitter.Emit(input.Right);
 
                 productionContext.AddSource(RouteTableEmitter.HintName, SourceText.From(routeTable, Encoding.UTF8));
+            });
+
+        context.RegisterSourceOutput(
+            handlerValidation.Collect().Combine(payloads).Combine(hasKernel),
+            static (productionContext, input) =>
+            {
+                if (!input.Right)
+                {
+                    return;
+                }
+
+                var invoker = HandlerInvokerEmitter.Emit(input.Left.Left, input.Left.Right);
+
+                productionContext.AddSource(HandlerInvokerEmitter.HintName, SourceText.From(invoker, Encoding.UTF8));
             });
 
         context.RegisterSourceOutput(
