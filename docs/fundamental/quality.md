@@ -1,6 +1,6 @@
 ---
 title: Quality gates
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-11
 code_globs:
   - .editorconfig
   - BannedSymbols.txt
@@ -82,6 +82,7 @@ dotnet test Trivium.slnx
 dotnet format Trivium.slnx --verify-no-changes
 dotnet format analyzers Trivium.slnx --no-restore --severity info
 dotnet pack Trivium.slnx -c Release -o artifacts
+bash scripts/smoke/generator.sh
 ```
 
 Integration tests use MTP filtering:
@@ -187,7 +188,8 @@ The C# conventions are:
 | -------------------------- | ----------------------------------------------------------------------------------- |
 | `Trivium.Tests`            | Unit: routing, dispatch, guards, middleware, context, arguments, helpers, dedup     |
 | `Trivium.Analyzers.Tests`  | In-house analyzer diagnostics and code fixes                                        |
-| `Trivium.Generators.Tests` | Generator snapshots, incremental behavior, compile-time diagnostics                 |
+| `Trivium.Generators.Tests` | Generator snapshots, incremental behavior, compile-time diagnostics, cost baseline  |
+| `Trivium.Generators.Smoke` | Design-time compile and `dotnet publish` fixture for the generator                  |
 | `Trivium.IntegrationTests` | Webhook + Aspire + host lifecycle; the persistence sample's store and dedup backend |
 
 ### Test architecture
@@ -206,20 +208,20 @@ The C# conventions are:
 
 ### Coverage matrix
 
-| Area              | Required tests                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| Routing           | Exact, prefix, longest prefix, boundary, case, mention, default, duplicate, ambiguous, no match               |
-| Dispatch          | One route, no route, multiple matches rejected, guard deny, middleware order, cancellation, handler exception |
-| Actor/chat        | Every update kind that has an actor/chat; null payload handling                                               |
-| Generator         | Golden output, incremental cache, every diagnostic, fixes, 1,000-route perf                                   |
-| Callback data     | Round-trip, Unicode, max size, version mismatch, malformed, unknown fields                                    |
-| Hosting           | Start/stop, two bots, route scoping, command sync, health, config validation, polling dedup                   |
-| Webhook           | Secret, dedup, duplicates, oversized, malformed, backpressure, queue-full release, timeout, shutdown          |
-| Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon; webhook 200/409 mapping           |
-| Persistence       | Sample store: CAS race, purge by `updated_at`, cancellation; Redis dedup: duplicates, lease takeover          |
-| Telegram coverage | One test per update kind, golden JSON, drift check                                                            |
-| AOT/trimming      | Trim analysis clean; reflection IL scan; generated code compiles                                              |
-| Architecture      | Dependency direction; no forbidden references; public API snapshot                                            |
+| Area              | Required tests                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Routing           | Exact, prefix, longest prefix, boundary, case, mention, default, duplicate, ambiguous, no match                                |
+| Dispatch          | One route, no route, multiple matches rejected, guard deny, middleware order, cancellation, handler exception                  |
+| Actor/chat        | Every update kind that has an actor/chat; null payload handling                                                                |
+| Generator         | Golden output, incremental cache, every diagnostic, fixes, 1,000-route perf and allocation baseline, design-time/publish smoke |
+| Callback data     | Round-trip, Unicode, max size, version mismatch, malformed, unknown fields                                                     |
+| Hosting           | Start/stop, two bots, route scoping, command sync, health, config validation, polling dedup                                    |
+| Webhook           | Secret, dedup, duplicates, oversized, malformed, backpressure, queue-full release, timeout, shutdown                           |
+| Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon; webhook 200/409 mapping                            |
+| Persistence       | Sample store: CAS race, purge by `updated_at`, cancellation; Redis dedup: duplicates, lease takeover                           |
+| Telegram coverage | One test per update kind, golden JSON, drift check                                                                             |
+| AOT/trimming      | Trim analysis clean; reflection IL scan; generated code compiles                                                               |
+| Architecture      | Dependency direction; no forbidden references; public API snapshot                                                             |
 
 ### Architecture tests
 
@@ -244,13 +246,14 @@ Every pull request runs:
 2. `dotnet format Trivium.slnx --verify-no-changes`
 3. `dotnet build -c Release` (warnings as errors; includes the public API snapshot analyzer)
 4. ReSharper inspections (`jb inspectcode`, no issues above `HINT`)
-5. `dotnet test` unit + generators + analyzers
-6. `dotnet pack` into `artifacts/` (README, icon, XML docs, symbols)
-7. Docs build + link check + markdown lint (`.github/workflows/docs.yml`)
-8. CodeQL (`.github/workflows/codeql.yml`), dependency review on pull requests
+5. `dotnet test` unit + generators + analyzers (includes the 1,000-route allocation baseline)
+6. `bash scripts/smoke/generator.sh` (design-time compile, publish and run of the generator smoke app)
+7. `dotnet pack` into `artifacts/` (README, icon, XML docs, symbols)
+8. Docs build + link check + markdown lint (`.github/workflows/docs.yml`)
+9. CodeQL (`.github/workflows/codeql.yml`), dependency review on pull requests
    (`.github/workflows/dependency-review.yml`), secret scanning
-9. Integration tests (Aspire AppHost, Linux) — from M6, when the AppHost and containers exist
-10. Trim analysis (`PublishTrimmed` sample build) — once a host sample exists (M3 onwards)
+10. Integration tests (Aspire AppHost, Linux) — from M6, when the AppHost and containers exist
+11. Trim analysis (`PublishTrimmed` sample build) — once a host sample exists (M3 onwards)
 
 Release tags additionally run:
 

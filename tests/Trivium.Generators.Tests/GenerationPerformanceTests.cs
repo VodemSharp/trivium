@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace Trivium.Generators.Tests;
@@ -19,7 +18,7 @@ public sealed class GenerationPerformanceTests
     public void Generator_WhenThereAreAThousandRoutes_StaysUnderTheBudget()
     {
         // Arrange
-        var source = CreateCommands(1_000);
+        var source = SyntheticRouteSource.CreateCommands(1_000);
         var compilation = GeneratorTestHost.CreateCompilation(source);
         var driver = CSharpGeneratorDriver.Create(new TriviumGenerator());
 
@@ -54,32 +53,6 @@ public sealed class GenerationPerformanceTests
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"Generating 1,000 routes took {stopwatch.Elapsed}; the budget is {_budget}."));
-    }
-
-    private static string CreateCommands(int count)
-    {
-        var builder = new StringBuilder();
-
-        builder.AppendLine("[BotController]");
-        builder.AppendLine("internal static class Handlers");
-        builder.AppendLine("{");
-
-        for (var index = 0; index < count; index++)
-        {
-            var number = index.ToString(CultureInfo.InvariantCulture);
-            var attribute = $"    [MessageCommand(\"/command{number}\", Description = \"Command {number}\")]";
-
-            builder.AppendLine(attribute);
-            builder.AppendLine(CultureInfo.InvariantCulture, $"    public static Task Command{number}()");
-            builder.AppendLine("    {");
-            builder.AppendLine("        return Task.CompletedTask;");
-            builder.AppendLine("    }");
-            builder.AppendLine();
-        }
-
-        builder.AppendLine("}");
-
-        return builder.ToString();
     }
 
     private static int CountRoutes(string generated)

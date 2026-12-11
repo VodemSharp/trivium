@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # Trivium — Roadmap & Milestones
@@ -480,12 +480,15 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 - [x] Rules the generator must reach at build time are mirrored from the kernel and guarded by parity tests that run
       the same cases through both copies.
 - [x] No generation when unrelated code changes (incremental cache test).
-- [ ] Generator works with IDE design-time builds and `dotnet publish` (AOT/trimming); `dotnet build` and packaging are
-      covered by the repo build.
+- [x] Generator runs in an MSBuild design-time command-line pass and a design-time compile, and a framework-dependent
+      `dotnet publish` of `tests/Trivium.Generators.Smoke` succeeds and runs (`scripts/smoke/generator.sh`, CI).
+      Trimmed and AOT publish stay in 2.7 and the M9 sample.
 - [x] Snapshot tests for generated source: whole-file, with the generator version normalized.
 - [x] Approval tests for diagnostics: severity, exact message and the span they point at.
 - [x] Performance test: 1,000 routes generate in under a 5 s ceiling (observed ~0.5 s).
-- [ ] Track generation time across releases and flag a regression above 20%; needs a CI baseline.
+- [x] Track generation cost across releases and flag a regression above 20%: a committed allocation baseline for 1,000
+      routes fails the build above the 20% ceiling, and the 1,000-route wall-clock budget stays at 5 s. Allocation is the
+      deterministic proxy; a wall-clock baseline is not portable between machines and shared CI runners.
 
 #### 2.7 AOT/trimming
 

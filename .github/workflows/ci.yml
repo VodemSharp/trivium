@@ -51,6 +51,9 @@ jobs:
       - name: Test
         run: dotnet test Trivium.slnx --no-build --configuration Release
 
+      - name: Generator design-time and publish smoke
+        run: bash scripts/smoke/generator.sh
+
       - name: Pack
         run: dotnet pack Trivium.slnx --no-build --configuration Release --output artifacts
 

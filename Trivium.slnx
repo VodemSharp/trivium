@@ -48,6 +48,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Trivium.Analyzers.Tests/Trivium.Analyzers.Tests.csproj" />
+    <Project Path="tests/Trivium.Generators.Smoke/Trivium.Generators.Smoke.csproj" />
     <Project Path="tests/Trivium.Generators.Tests/Trivium.Generators.Tests.csproj" />
     <Project Path="tests/Trivium.IntegrationTests/Trivium.IntegrationTests.csproj" />
     <Project Path="tests/Trivium.Tests/Trivium.Tests.csproj" />
