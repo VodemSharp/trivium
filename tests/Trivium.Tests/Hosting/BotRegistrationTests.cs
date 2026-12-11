@@ -5,6 +5,7 @@ using Trivium.Hosting;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
 using Trivium.Identifiers;
+using Trivium.Tests.Hosting.TestApplications;
 
 namespace Trivium.Tests.Hosting;
 

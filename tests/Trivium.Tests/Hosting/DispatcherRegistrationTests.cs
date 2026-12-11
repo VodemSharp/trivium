@@ -4,6 +4,7 @@ using Trivium.Hosting;
 using Trivium.Hosting.Logging;
 using Trivium.Identifiers;
 using Trivium.Testing;
+using Trivium.Tests.Hosting.TestApplications;
 
 namespace Trivium.Tests.Hosting;
 

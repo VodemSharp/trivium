@@ -18,7 +18,6 @@ namespace Trivium.Hosting.Polling;
 /// </summary>
 internal sealed partial class BotPollingService : BackgroundService
 {
-    private readonly string _botName;
     private readonly BotId _botId;
     private readonly ITelegramBotClient _client;
     private readonly IServiceProvider _provider;
@@ -27,6 +26,9 @@ internal sealed partial class BotPollingService : BackgroundService
     private readonly TimeProvider _timeProvider;
     private int _consecutiveFailures;
     private DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
+
+    /// <summary>Gets the bot name this loop serves.</summary>
+    internal string BotName { get; }
 
     internal BotPollingService(
         string botName,
@@ -37,25 +39,25 @@ internal sealed partial class BotPollingService : BackgroundService
         ILogger<BotPollingService> logger,
         TimeProvider timeProvider)
     {
-        _botName = botName;
         _botId = botId;
         _client = client;
         _provider = provider;
         _allowedUpdates = allowedUpdates;
         _logger = logger;
         _timeProvider = timeProvider;
+        BotName = botName;
     }
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var dispatcher = _provider.GetRequiredKeyedService<IUpdateDispatcher>(_botName);
+        var dispatcher = _provider.GetRequiredKeyedService<IUpdateDispatcher>(BotName);
         var options = new ReceiverOptions
         {
             AllowedUpdates = [.. _allowedUpdates]
         };
 
-        LogStarted(_logger, _botName);
+        LogStarted(_logger, BotName);
 
         try
         {
@@ -78,7 +80,7 @@ internal sealed partial class BotPollingService : BackgroundService
         }
         finally
         {
-            LogStopped(_logger, _botName);
+            LogStopped(_logger, BotName);
         }
     }
 
@@ -104,12 +106,12 @@ internal sealed partial class BotPollingService : BackgroundService
         {
             case HandleErrorSource.HandleUpdateError:
             {
-                LogUpdateFailed(_logger, _botName, exception);
+                LogUpdateFailed(_logger, BotName, exception);
                 return;
             }
             case HandleErrorSource.FatalError:
             {
-                LogFatal(_logger, _botName, exception);
+                LogFatal(_logger, BotName, exception);
                 return;
             }
             case HandleErrorSource.PollingError:
@@ -130,17 +132,17 @@ internal sealed partial class BotPollingService : BackgroundService
                 {
                     case ApiRequestException { ErrorCode: 401 or 409 } api:
                     {
-                        LogPollingFailure(_logger, _botName, api.ErrorCode, delay, exception);
+                        LogPollingFailure(_logger, BotName, api.ErrorCode, delay, exception);
                         break;
                     }
                     case ApiRequestException { ErrorCode: 429 }:
                     {
-                        LogRateLimited(_logger, _botName, delay, exception);
+                        LogRateLimited(_logger, BotName, delay, exception);
                         break;
                     }
                     default:
                     {
-                        LogRetrying(_logger, _botName, delay, exception);
+                        LogRetrying(_logger, BotName, delay, exception);
                         break;
                     }
                 }
