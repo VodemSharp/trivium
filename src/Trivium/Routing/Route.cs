@@ -40,8 +40,20 @@ public abstract class Route
             return true;
         }
 
-        return botName is not null
-            && Bots.Any(name => string.Equals(name, botName, StringComparison.Ordinal));
+        if (botName is null)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < Bots.Count; index++)
+        {
+            if (string.Equals(Bots[index], botName, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Gets a value indicating whether two routes can serve the same bot.</summary>

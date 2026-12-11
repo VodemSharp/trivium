@@ -240,7 +240,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
     private UpdatePipeline BuildPipeline(IReadOnlyList<IUpdateMiddleware> middleware)
     {
-        UpdatePipeline pipeline = InvokeTerminal;
+        UpdatePipeline pipeline = InvokeTerminalAsync;
 
         for (var index = middleware.Count - 1; index >= 0; index--)
         {
@@ -252,7 +252,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         return pipeline;
     }
 
-    private ValueTask InvokeTerminal(TriviumContext ctx)
+    private ValueTask InvokeTerminalAsync(TriviumContext ctx)
     {
         var match = ctx.Match
             ?? throw new TriviumInvocationException("The terminal step ran without a matched route.");

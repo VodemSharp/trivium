@@ -176,24 +176,44 @@ public sealed class TriviumRouteTable
             return false;
         }
 
-        var match = routes.FirstOrDefault(candidate => candidate.AppliesTo(botName));
+        for (var index = 0; index < routes.Length; index++)
+        {
+            var candidate = routes[index];
 
-        route = match!;
+            if (candidate.AppliesTo(botName))
+            {
+                route = candidate;
 
-        return match is not null;
+                return true;
+            }
+        }
+
+        route = null;
+
+        return false;
     }
 
     internal FallbackRoute? FindFallback(string? botName)
     {
-        return _fallbackRoutes.FirstOrDefault(fallback => fallback.AppliesTo(botName));
+        for (var index = 0; index < _fallbackRoutes.Length; index++)
+        {
+            var fallback = _fallbackRoutes[index];
+
+            if (fallback.AppliesTo(botName))
+            {
+                return fallback;
+            }
+        }
+
+        return null;
     }
 
-    internal IReadOnlyList<TemplateRoute> FindTemplates(UpdateKind kind)
+    internal TemplateRoute[] FindTemplates(UpdateKind kind)
     {
         return _templateRoutesByKind.TryGetValue(kind, out var routes) ? routes : [];
     }
 
-    internal IReadOnlyList<TemplateRoute> FindCallbackTemplates(int segmentCount)
+    internal TemplateRoute[] FindCallbackTemplates(int segmentCount)
     {
         return _callbackRoutesBySegmentCount.TryGetValue(segmentCount, out var routes) ? routes : [];
     }
@@ -234,11 +254,21 @@ public sealed class TriviumRouteTable
             return false;
         }
 
-        var match = routes.FirstOrDefault(candidate => candidate.AppliesTo(botName));
+        for (var index = 0; index < routes.Count; index++)
+        {
+            var candidate = routes[index];
 
-        route = match!;
+            if (candidate.AppliesTo(botName))
+            {
+                route = candidate;
 
-        return match is not null;
+                return true;
+            }
+        }
+
+        route = null;
+
+        return false;
     }
 
     private static void RejectOverlaps(Route[] routes)

@@ -836,6 +836,41 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenAGuardDenies_DoesNotFallThroughToTheFallback()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var fallback = new FallbackRoute();
+        var table = TriviumRouteTable.Create([route, fallback]);
+        var invoked = new List<string>();
+        var invoker = new DictionaryHandlerInvoker(
+            new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+            {
+                [route.Id] = (_, _) =>
+                {
+                    invoked.Add("route");
+
+                    return ValueTask.CompletedTask;
+                },
+                [fallback.Id] = (_, _) =>
+                {
+                    invoked.Add("fallback");
+
+                    return ValueTask.CompletedTask;
+                }
+            });
+
+        var guard = new DelegateGuard(_ => GuardResult.Deny("not allowed"));
+        var dispatcher = CreateDispatcher(table, invoker, guards: [guard]);
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Empty(invoked);
+    }
+
+    [Fact]
     public async Task DispatchAsync_WhenAGuardDenies_DoesNotEvaluateLaterGuards()
     {
         // Arrange
