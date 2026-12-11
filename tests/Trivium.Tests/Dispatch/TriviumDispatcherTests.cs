@@ -246,6 +246,150 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenCallbackDataCannotBeDecoded_InvokesTheFallback()
+    {
+        // Arrange
+        var route = new CallbackQueryRoute("menu:{id}");
+        var fallback = new FallbackRoute();
+        var table = TriviumRouteTable.Create([route, fallback]);
+        TriviumContext? fallbackContext = null;
+
+        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+        {
+            [route.Id] = (_, _) => throw new CallbackDataDecodeException(
+                typeof(string),
+                CallbackDataDecodeFailure.Malformed),
+            [fallback.Id] = (ctx, _) =>
+            {
+                fallbackContext = ctx;
+
+                return ValueTask.CompletedTask;
+            }
+        };
+
+        var invoker = new DictionaryHandlerInvoker(handlers);
+        var errors = new CapturingErrorHandler();
+        var middlewareRuns = 0;
+        var middleware = new DelegateMiddleware(async (ctx, pipeline) =>
+        {
+            middlewareRuns++;
+            ctx.Items["marker"] = "middleware";
+
+            await pipeline(ctx);
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, middleware: [middleware], errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, middlewareRuns);
+        Assert.Null(errors.Exception);
+        Assert.NotNull(fallbackContext);
+        Assert.Same(fallback, fallbackContext.Match?.Route);
+        Assert.Equal(RouteMatchQuality.Fallback, fallbackContext.Match?.Quality);
+        Assert.Equal("middleware", fallbackContext.Items["marker"]);
+        Assert.True(fallbackContext.Arguments.IsEmpty);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenCallbackDataCannotBeDecodedWithoutAFallback_ReportsIt()
+    {
+        // Arrange
+        var route = new CallbackQueryRoute("menu:{id}");
+        var table = TriviumRouteTable.Create([route]);
+
+        var invoker = CreateInvoker(
+            route,
+            (_, _) => throw new CallbackDataDecodeException(typeof(string), CallbackDataDecodeFailure.Malformed));
+
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.IsType<CallbackDataDecodeException>(errors.Exception);
+        Assert.Same(route, errors.Context?.Match?.Route);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheFallbackHandlerThrows_ReportsTheFallbackFailure()
+    {
+        // Arrange
+        var failure = new InvalidOperationException("fallback");
+        var route = new CallbackQueryRoute("menu:{id}");
+        var fallback = new FallbackRoute();
+        var table = TriviumRouteTable.Create([route, fallback]);
+
+        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+        {
+            [route.Id] = (_, _) => throw new CallbackDataDecodeException(
+                typeof(string),
+                CallbackDataDecodeFailure.Malformed),
+            [fallback.Id] = (_, _) => throw failure
+        };
+
+        var invoker = new DictionaryHandlerInvoker(handlers);
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Same(failure, errors.Exception);
+        Assert.Same(fallback, errors.Context?.Match?.Route);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenANonDecodeExceptionEscapes_DoesNotInvokeTheFallback()
+    {
+        // Arrange
+        var failure = new InvalidOperationException("handler");
+        var route = new CallbackQueryRoute("menu:{id}");
+        var fallback = new FallbackRoute();
+        var table = TriviumRouteTable.Create([route, fallback]);
+        var fallbackInvoked = false;
+
+        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+        {
+            [route.Id] = (_, _) => throw failure,
+            [fallback.Id] = (_, _) =>
+            {
+                fallbackInvoked = true;
+
+                return ValueTask.CompletedTask;
+            }
+        };
+
+        var invoker = new DictionaryHandlerInvoker(handlers);
+        var errors = new CapturingErrorHandler();
+        var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.False(fallbackInvoked);
+        Assert.Same(failure, errors.Exception);
+    }
+
+    [Fact]
     public async Task DispatchAsync_WhenCancellationEscapes_DoesNotReportItAsAnError()
     {
         // Arrange
@@ -257,10 +401,9 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
 
         // Act
-        var exception = await Assert.ThrowsAsync<OperationCanceledException>(
-            () => dispatcher
-                .DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None)
-                .AsTask());
+        var exception = await Assert.ThrowsAsync<OperationCanceledException>(() => dispatcher
+            .DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None)
+            .AsTask());
 
         // Assert
         Assert.Same(cancellation, exception);
@@ -278,10 +421,9 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker);
 
         // Act
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => dispatcher
-                .DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None)
-                .AsTask());
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => dispatcher
+            .DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None)
+            .AsTask());
 
         // Assert
         Assert.Same(failure, exception);
@@ -297,10 +439,9 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker);
 
         // Act
-        var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(
-            () => dispatcher
-                .DispatchAsync(new BotId(2), UpdateBuilder.CreateMessage(), CancellationToken.None)
-                .AsTask());
+        var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(() => dispatcher
+            .DispatchAsync(new BotId(2), UpdateBuilder.CreateMessage(), CancellationToken.None)
+            .AsTask());
 
         // Assert
         Assert.Contains("not registered", exception.Message);
@@ -407,14 +548,13 @@ public sealed class TriviumDispatcherTests
         var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
 
         // Act
-        var exception = Assert.Throws<TriviumConfigurationException>(
-            () => new TriviumDispatcher(
-                table,
-                new Dictionary<BotId, ITelegramBotClient>(),
-                invoker,
-                new TrackingScopeFactory(),
-                [],
-                []));
+        var exception = Assert.Throws<TriviumConfigurationException>(() => new TriviumDispatcher(
+            table,
+            new Dictionary<BotId, ITelegramBotClient>(),
+            invoker,
+            new TrackingScopeFactory(),
+            [],
+            []));
 
         // Assert
         Assert.Contains("at least one bot", exception.Message);
@@ -451,8 +591,8 @@ public sealed class TriviumDispatcherTests
         var context = CreateContext();
 
         // Act
-        var exception = await Assert.ThrowsAsync<TriviumInvocationException>(
-            () => invoker.InvokeAsync(new RouteId(0), context, CancellationToken.None).AsTask());
+        var exception = await Assert.ThrowsAsync<TriviumInvocationException>(() =>
+            invoker.InvokeAsync(new RouteId(0), context, CancellationToken.None).AsTask());
 
         // Assert
         Assert.Contains("no handler", exception.Message);
@@ -791,8 +931,8 @@ public sealed class TriviumDispatcherTests
         };
 
         // Act
-        var exception = Assert.Throws<TriviumConfigurationException>(
-            () => new TriviumDispatcher(table, bots, invoker, new TrackingScopeFactory(), [], []));
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            new TriviumDispatcher(table, bots, invoker, new TrackingScopeFactory(), [], []));
 
         // Assert
         Assert.Contains("has no client", exception.Message);
@@ -807,8 +947,8 @@ public sealed class TriviumDispatcherTests
         var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
 
         // Act
-        var exception = Assert.Throws<TriviumConfigurationException>(
-            () => CreateDispatcher(table, invoker, guards: [null!]));
+        var exception =
+            Assert.Throws<TriviumConfigurationException>(() => CreateDispatcher(table, invoker, guards: [null!]));
 
         // Assert
         Assert.Contains("guard cannot be null", exception.Message);
@@ -823,8 +963,8 @@ public sealed class TriviumDispatcherTests
         var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
 
         // Act
-        var exception = Assert.Throws<TriviumConfigurationException>(
-            () => CreateDispatcher(table, invoker, middleware: [null!]));
+        var exception =
+            Assert.Throws<TriviumConfigurationException>(() => CreateDispatcher(table, invoker, middleware: [null!]));
 
         // Assert
         Assert.Contains("middleware cannot be null", exception.Message);
@@ -914,9 +1054,12 @@ public sealed class TriviumDispatcherTests
     {
         public Exception? Exception { get; private set; }
 
+        public TriviumContext? Context { get; private set; }
+
         public ValueTask HandleAsync(TriviumContext ctx, Exception exception, CancellationToken ct)
         {
             Exception = exception;
+            Context = ctx;
 
             return ValueTask.CompletedTask;
         }
