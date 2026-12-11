@@ -542,19 +542,20 @@ and clean shutdown.
       `AddBotsFromConfiguration(IConfiguration)` is still open.
 - [x] `TriviumOptions` carries the configured bots; shutdown timeout, allowed-update policy and telemetry switches are
       still open.
-- [x] `BotOptions` carries the name and transport (`Polling`, `Webhook`, `None`); token, webhook options, command sync,
-      rate limits and route scope are still open.
-- [ ] Configuration binding with `IOptions` validation; fail fast on missing token or invalid bot id.
-- [ ] Expand environment variables and support `IOptions`-friendly secret providers; never log tokens.
-- [ ] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` and `BotDescriptor` scoped.
-- [ ] `IBotRegistry` immutable after startup; duplicate bot names/ids are startup errors. Adding/removing bots requires a
+- [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`) and the `BotId` derived from the token
+      prefix; webhook options, command sync, rate limits and route scope are still open.
+- [ ] Configuration binding with `IOptions` validation and `IOptions`-friendly secret providers; never log tokens.
+- [x] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` derived from the token prefix and validated.
+- [ ] Scoped `BotDescriptor`/`BotContext` exposing the current bot per update.
+- [x] `IBotRegistry` immutable after startup; duplicate bot names/ids are startup errors. Adding/removing bots requires a
       restart (no hot reload in 1.0).
 - [ ] `TriviumContext.Bot` and `TriviumContext.Envelope.BotId` resolve from the current bot; no ambient static.
 
 #### 3.2 Multi-bot
 
-- [ ] Derive `BotId` from the token prefix; validate it is numeric and unique. Resolve the bot username at startup
-      (`GetMe` or explicit configuration) and use it for `/command@username` normalization.
+- [x] Derive `BotId` from the token prefix; validate it is numeric and unique.
+- [ ] Resolve the bot username at startup (`GetMe` or explicit configuration) and use it for `/command@username`
+      normalization.
 - [ ] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
 - [ ] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
 - [ ] Per-bot data partition (`bot_id`) is available to application code from scoped services; the framework itself never

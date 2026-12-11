@@ -265,7 +265,7 @@ catalog and allowed-update set. The application registers it once:
 ```csharp
 builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 {
-    trivium.AddBot("main", bot => bot.UsePolling());
+    trivium.AddBot("main", bot => bot.UsePolling().WithToken("100:secret"));
 });
 ```
 
@@ -487,10 +487,12 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 {
     trivium.AddBot("support", bot => bot
         .UsePolling()
+        .WithToken("100:secret")
         .UseRoutes<SupportRoutes>());
 
     trivium.AddBot("shop", bot => bot
         .UseWebhook("/telegram/shop")
+        .WithToken("200:secret")
         .UseRoutes<ShopRoutes>());
 
     trivium.AddBotsFromConfiguration(configuration.GetSection("Trivium:Bots"));
@@ -499,10 +501,10 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 
 Design:
 
-- `IBotRegistry` is immutable after startup; `BotDescriptor` contains name, `BotId`, username, transport, route scope and
-  options. The username is resolved via `GetMe` or explicit configuration and used for `/cmd@bot` normalization.
-  Adding/removing bots requires a restart; there is no hot reload in 1.0.
-- `ITelegramBotClient` is registered as a keyed singleton per bot; a scoped `BotContext` exposes the current bot.
+- `IBotRegistry` is immutable after startup; `BotDescriptor` carries the name, the `BotId` derived from the token prefix
+  and the transport. The username (resolved via `GetMe` or explicit configuration) and the per-bot route scope join the
+  descriptor as the transports are wired. Adding/removing bots requires a restart; there is no hot reload in 1.0.
+- `ITelegramBotClient` is registered as a keyed singleton per enabled bot; a scoped `BotContext` exposes the current bot.
 - Routes are global by default; `[Bot("name")]` or `UseRoutes<T>()` narrows them. The startup route inventory logs the
   effective matrix.
 - Application storage includes `bot_id`; every query is scoped to one bot and cannot accidentally read across bots.
@@ -515,7 +517,8 @@ Design:
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(a => a.AddBot("main", b => b.UsePolling()));
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(
+    a => a.AddBot("main", b => b.UsePolling().WithToken("100:secret")));
 builder.Services.AddTriviumHealthChecks();
 var host = builder.Build();
 await host.RunAsync();

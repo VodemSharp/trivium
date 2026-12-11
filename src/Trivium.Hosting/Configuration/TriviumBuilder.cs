@@ -1,4 +1,6 @@
+using System.Globalization;
 using Trivium.Exceptions;
+using Trivium.Identifiers;
 
 namespace Trivium.Hosting.Configuration;
 
@@ -9,7 +11,7 @@ public sealed class TriviumBuilder
 
     /// <summary>Adds one bot.</summary>
     /// <param name="name">The bot name routes are scoped with.</param>
-    /// <param name="configure">Configures the bot's transport.</param>
+    /// <param name="configure">Configures the bot's transport and token.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentException">
     /// Thrown when <paramref name="name"/> is empty or already configured.
@@ -33,7 +35,7 @@ public sealed class TriviumBuilder
 
         configure(builder);
 
-        _bots.Add(new BotDefinition(name, builder.Transport));
+        _bots.Add(new BotDefinition(name, builder.Transport, builder.Token));
 
         return this;
     }
@@ -46,34 +48,93 @@ public sealed class TriviumBuilder
         }
 
         var bots = new BotOptions[_bots.Count];
+        var ids = new Dictionary<BotId, string>();
 
         for (var index = 0; index < _bots.Count; index++)
         {
             var definition = _bots[index];
+            var transport = RequireTransport(definition);
+            var botId = ResolveBotId(definition, transport);
 
-            if (definition.Transport is not { } transport)
+            if (botId is { } id)
             {
-                throw new TriviumConfigurationException(
-                    $"Bot '{definition.Name}' has no transport configured; " +
-                    "call UsePolling(), UseWebhook() or UseNone().");
+                if (ids.TryGetValue(id, out var other))
+                {
+                    throw new TriviumConfigurationException(
+                        $"Bots '{other}' and '{definition.Name}' use the same token id {id.Value}.");
+                }
+
+                ids.Add(id, definition.Name);
             }
 
-            bots[index] = new BotOptions(definition.Name, transport);
+            bots[index] = new BotOptions(definition.Name, transport, botId, definition.Token);
         }
 
         return new TriviumOptions(bots);
     }
 
+    private static BotTransport RequireTransport(BotDefinition definition)
+    {
+        if (definition.Transport is not { } transport)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has no transport configured; " +
+                "call UsePolling(), UseWebhook() or UseNone().");
+        }
+
+        return transport;
+    }
+
+    private static BotId? ResolveBotId(BotDefinition definition, BotTransport transport)
+    {
+        if (definition.Token is { } token)
+        {
+            return ParseBotId(token, definition.Name);
+        }
+
+        if (transport is BotTransport.None)
+        {
+            return null;
+        }
+
+        throw new TriviumConfigurationException(
+            $"Bot '{definition.Name}' has no token configured; call WithToken(...).");
+    }
+
+    private static BotId ParseBotId(string token, string botName)
+    {
+        var separator = token.IndexOf(':', StringComparison.Ordinal);
+
+        if (separator <= 0 || separator == token.Length - 1)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{botName}' has a malformed token; expected '<bot id>:<secret>'.");
+        }
+
+        var prefix = token.AsSpan(0, separator);
+
+        if (!long.TryParse(prefix, NumberStyles.None, CultureInfo.InvariantCulture, out var value) || value <= 0)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{botName}' has a malformed token; the id before ':' must be a positive number.");
+        }
+
+        return new BotId(value);
+    }
+
     private sealed class BotDefinition
     {
-        internal BotDefinition(string name, BotTransport? transport)
+        internal BotDefinition(string name, BotTransport? transport, string? token)
         {
             Name = name;
             Transport = transport;
+            Token = token;
         }
 
         internal string Name { get; }
 
         internal BotTransport? Transport { get; }
+
+        internal string? Token { get; }
     }
 }

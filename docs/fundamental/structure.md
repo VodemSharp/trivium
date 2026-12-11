@@ -60,9 +60,10 @@ have no boundary, so they absorb anything that fits the shape and end up as a mi
 `src/Trivium/` is the `Trivium` namespace and holds entry-point types only; it stays empty until the first one lands.
 
 `Trivium.Hosting` follows the same rule. `AddTrivium` and `ITriviumApplication` stay at the root as entry points;
-`Configuration/` owns the builders and options (`TriviumBuilder`, `BotBuilder`, `TriviumOptions`, `BotOptions`,
-`BotTransport`), and `Logging/` owns the default error handler. Bot registry, polling, command sync and health checks get
-their own concepts (`Bots/`, `Polling/`, `Commands/`, `Health/`) when their first type lands.
+`Configuration/` owns the builders, options and transport enum (`TriviumBuilder`, `BotBuilder`, `TriviumOptions`,
+`BotOptions`, `BotTransport`), `Bots/` owns the immutable registry (`IBotRegistry`, `BotDescriptor`), and `Logging/`
+owns the default error handler. Polling, command sync and health checks get their own concepts (`Polling/`,
+`Commands/`, `Health/`) when their first type lands.
 
 ## Where does a new type go?
 
