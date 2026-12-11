@@ -1,6 +1,6 @@
 ---
 title: Diagnostics reference
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 code_globs:
   - src/Trivium.Generators/**
   - src/analyzers/**
@@ -19,13 +19,9 @@ Trivium diagnostics fall into two groups:
 - **House-style analyzers** (`TRIVSTYLE0001`–`TRIVSTYLE0006`) that keep this repository's code consistent with its own
   conventions, as part of the repository build.
 
-> **Status:** preliminary. This table is the planned diagnostic set; IDs and severities are confirmed as each rule
-> lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
-> removing or renaming it after 1.0 is a breaking change.
->
-> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0017`
-> ship with the generator: handler shapes, controllers, template validity, route conflicts, callback data and catalog
-> quality. The callback-data codec follows; bot-name validation (`0011`) comes with per-bot scopes.
+> **Status:** all `TRIVIUM0001`–`TRIVIUM0017` ship with the generator and have a test and a documentation entry. Once
+> 1.0 ships, an ID is a stable public identifier; removing or renaming it is a breaking change. The table is reviewed
+> at each milestone that adds a diagnostic.
 
 ## Compile-time diagnostics
 

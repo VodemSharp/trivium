@@ -421,9 +421,9 @@ public sealed class AdminCommands
 - [x] Registration is a single explicit call: `AddTrivium<Trivium.Generated.TriviumApplication>(...)`, no scanning, no
       generated extension method and no assembly attribute read by reflection; a missing or mismatched table fails at
       startup.
-- [ ] Generated type names are singular and describe the artifact they own; no plural container classes.
-- [ ] Generated code is deterministic (stable ordering, no timestamps, no machine paths).
-- [ ] Generated code is annotated `[GeneratedCode]` and excluded from coverage/analyzers where appropriate.
+- [x] Generated type names are singular and describe the artifact they own; no plural container classes.
+- [x] Generated code is deterministic (stable ordering, no timestamps, no machine paths).
+- [x] Generated code is annotated `[GeneratedCode]` and excluded from coverage/analyzers where appropriate.
 
 #### 2.4 Diagnostics and analyzers
 
@@ -452,9 +452,9 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 [diagnostics reference](../reference/diagnostics.md).
 
 - [ ] Analyzer fixes for the trivial cases: add `partial`, remove unsupported parameter, make method static/instance,
-      add description.
-- [ ] Diagnostics are documented in `docs/reference/diagnostics.md`.
-- [ ] Review the diagnostic table before M2 exits; IDs and severities are provisional until each rule lands.
+      add description. This is the remaining M2 feature.
+- [x] Diagnostics are documented in `docs/reference/diagnostics.md`.
+- [x] Diagnostic table reviewed; IDs and severities are stable public identifiers once 1.0 ships.
 - [x] Analyzer tests via `Microsoft.CodeAnalysis.Testing` or the in-house analyzer test harness.
 
 #### 2.5 Callback data
@@ -479,20 +479,21 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 - [x] Rules the generator must reach at build time are mirrored from the kernel and guarded by parity tests that run
       the same cases through both copies.
 - [x] No generation when unrelated code changes (incremental cache test).
-- [ ] Generator works with `dotnet build`, IDE design-time builds and `dotnet publish` (AOT/trimming).
+- [ ] Generator works with IDE design-time builds and `dotnet publish` (AOT/trimming); `dotnet build` and packaging are
+      covered by the repo build.
 - [x] Snapshot tests for generated source: whole-file, with the generator version normalized.
 - [x] Approval tests for diagnostics: severity, exact message and the span they point at.
 - [x] Performance test: 1,000 routes generate in under a 5 s ceiling (observed ~0.5 s).
-- [ ] Track generation time across releases and flag a regression above 20%.
+- [ ] Track generation time across releases and flag a regression above 20%; needs a CI baseline.
 
 #### 2.7 AOT/trimming
 
 - [x] `IsAotCompatible=true` on all libraries.
 - [x] No `MethodInfo.Invoke`, `DynamicInvoke`, `Activator.CreateInstance`, `MakeGenericType` in generated or core code
       (`BannedSymbols.txt` plus a generated-source guard test).
-- [ ] STJ source-gen contexts for callback data and any Trivium-owned JSON.
-- [ ] Trim analysis clean on the sample app (`PublishTrimmed=true`).
-- [ ] Full Native AOT publish is validated after 1.0, but the design must not block it.
+- [x] Callback data uses manual `Utf8JsonWriter`/`JsonDocument`; no STJ source-gen context is needed or used.
+- [ ] Trim analysis clean on the sample app (`PublishTrimmed=true`); lands with `Trivium.Sample.Polling` (M3.6).
+- [ ] Full Native AOT publish is validated after 1.0; the design must not block it.
 
 ### Deliverables
 
@@ -504,13 +505,16 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 ### Exit criteria
 
 - [ ] The sample app's route table is generated and registered with one
-      `AddTrivium<Trivium.Generated.TriviumApplication>` call; no route registration code exists.
-- [ ] IL scan proves no reflection call in the dispatch path of the sample (test-only reflection allowed).
-- [ ] Every diagnostic has a test and a documentation entry.
-- [ ] Generated code is deterministic across machines and builds.
-- [ ] A 1,000-route synthetic project builds and dispatches within the documented budget.
-- [ ] Callback-data round-trip and 64-byte enforcement are tested.
-- [ ] Trim analysis is clean; Native AOT is explicitly deferred beyond 1.0.
+      `AddTrivium<Trivium.Generated.TriviumApplication>` call; no route registration code exists. Lands with
+      `Trivium.Sample.Polling` (M3.6).
+- [x] IL scan (`ReflectionScanTests`) proves no reflection call in the dispatch path.
+- [ ] The sample's own IL scan lands with `Trivium.Sample.Polling` (M3.6).
+- [x] Every diagnostic has a test and a documentation entry.
+- [x] Generated code is deterministic across machines and builds; snapshots normalize the generator version.
+- [x] A 1,000-route synthetic project generates under the 5 s ceiling, emits, and dispatches under the 2 s ceiling.
+- [x] Callback-data round-trip and 64-byte enforcement are tested.
+- [ ] Trim analysis is clean on the libraries; the sample `PublishTrimmed` check lands with M3.6, and Native AOT is
+      explicitly deferred beyond 1.0.
 
 ### Risks / watchouts
 

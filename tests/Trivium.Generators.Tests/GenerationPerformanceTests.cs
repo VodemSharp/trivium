@@ -27,7 +27,7 @@ public sealed class GenerationPerformanceTests
         var stopwatch = Stopwatch.StartNew();
         var updated = driver.RunGeneratorsAndUpdateCompilation(
             compilation,
-            out _,
+            out var output,
             out _,
             TestContext.Current.CancellationToken);
 
@@ -37,6 +37,11 @@ public sealed class GenerationPerformanceTests
         var run = updated.GetRunResult();
 
         Assert.Empty(run.Diagnostics);
+
+        using var stream = new MemoryStream();
+        var emitted = output.Emit(stream, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
 
         var routeTable = run.GeneratedTrees.Single(
             static tree => tree.FilePath.EndsWith("TriviumRouteTable.g.cs", StringComparison.Ordinal));
