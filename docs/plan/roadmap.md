@@ -550,8 +550,8 @@ and clean shutdown.
       `WithToken`, `WithUsername` and `WithUsernameAlias`.
 - [x] Bot registration stays fluent; a framework configuration binder is a non-goal. Applications read
       `IConfiguration` themselves and call `AddBot`; validation is source-agnostic and tokens are never logged.
-- [x] `TriviumOptions` carries the configured bots; shutdown timeout, allowed-update policy and telemetry switches are
-      still open.
+- [x] `TriviumOptions` carries the configured bots; the shutdown drain uses the host's `HostOptions.ShutdownTimeout`.
+      A Trivium-specific shutdown timeout, allowed-update policy and telemetry switches are still open.
 - [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`), the `BotId` derived from the token prefix,
       the canonical username and its aliases, and the command-sync mode and scopes; webhook options, command-sync
       localization, rate limits and route scope are still open.
@@ -596,7 +596,8 @@ and clean shutdown.
       `IngressOutcome.Defer` to the offset waits for the dispatch-result work.
 - [ ] Pull-based backpressure: pause `getUpdates` while the in-flight budget is exhausted; never buffer without bound.
       The sequential receiver keeps at most one update in flight; the configurable budget lands with concurrency.
-- [ ] Graceful shutdown: stop receiving, drain in-flight updates up to a configurable timeout.
+- [x] Graceful shutdown: stop receiving, drain the in-flight update for up to `HostOptions.ShutdownTimeout`, then cancel
+      its handler token; a handler that ignores cancellation is logged and the host's timeout force-stops.
 - [x] Health check: polling loop alive, per-bot last success and failure timestamps, and consecutive failures; startup
       `GetMe` remains part of startup validation.
 
@@ -616,7 +617,8 @@ and clean shutdown.
       Applications add their own checks for whatever stores they use.
 - [ ] `LoggerMessage` source-generated logs with scopes `BotId`, `BotName`, `UpdateId`, `UpdateKind`, `Route`.
 - [ ] Startup banner lists bots, transports, route count, generated package version — no secrets.
-- [ ] Graceful shutdown order: stop intake → drain → dispose clients → flush telemetry.
+- [ ] Graceful shutdown order: stop intake → drain → dispose clients → flush telemetry. Polling drain is implemented;
+      client disposal and telemetry flush remain.
 - [ ] `IHostApplicationLifetime` integration; no `Environment.Exit` in library code.
 
 #### 3.6 Sample

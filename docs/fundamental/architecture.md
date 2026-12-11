@@ -554,7 +554,9 @@ await host.RunAsync();
 - The offset belongs to Telegram and is not persisted. Optional dedup runs through the shared ingress filter; without
   it polling is at-least-once. Surfacing `IngressOutcome.Defer` to the offset waits for the dispatch-result work; until
   then a deferred update advances the offset.
-- A configurable in-flight budget, drain-on-shutdown and per-bot health reporting are later M3 slices.
+- Shutdown stops intake, waits for the in-flight update to finish for up to `HostOptions.ShutdownTimeout`, then cancels
+  its handler token. A handler that ignores cancellation is logged; the host's shutdown timeout force-stops the process.
+- A configurable in-flight budget and webhook health reporting are later slices.
 
 ### Command synchronization (`Trivium.Hosting`)
 

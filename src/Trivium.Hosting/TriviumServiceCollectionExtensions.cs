@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
@@ -109,15 +110,22 @@ public static class TriviumServiceCollectionExtensions
 
             var allowedUpdates = TApplication.GetAllowedUpdates(bot.Name);
 
-            services.AddSingleton<IHostedService>(provider => new BotPollingService(
-                bot.Name,
-                botId,
-                provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name),
-                provider,
-                allowedUpdates,
-                provider.GetRequiredService<BotHealthTracker>(),
-                provider.GetRequiredService<ILogger<BotPollingService>>(),
-                provider.GetService<TimeProvider>() ?? TimeProvider.System));
+            services.AddSingleton<IHostedService>(provider =>
+            {
+                var hostOptions = provider.GetService<IOptions<HostOptions>>();
+                var shutdownTimeout = hostOptions?.Value.ShutdownTimeout ?? TimeSpan.FromSeconds(30);
+
+                return new BotPollingService(
+                    bot.Name,
+                    botId,
+                    provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name),
+                    provider,
+                    allowedUpdates,
+                    provider.GetRequiredService<BotHealthTracker>(),
+                    shutdownTimeout,
+                    provider.GetRequiredService<ILogger<BotPollingService>>(),
+                    provider.GetService<TimeProvider>() ?? TimeProvider.System);
+            });
         }
     }
 
