@@ -418,8 +418,9 @@ public sealed class AdminCommands
       generator).
 - [x] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set from routed kinds, per bot; a fallback route
       yields every kind for the bots it serves. The host wires it to polling in M3.
-- [ ] Registration is a single explicit call: `AddTrivium<TriviumRouteTable>(...)`, no scanning, no generated extension
-      method and no assembly attribute read by reflection; a missing or mismatched table fails at startup.
+- [x] Registration is a single explicit call: `AddTrivium<Trivium.Generated.TriviumApplication>(...)`, no scanning, no
+      generated extension method and no assembly attribute read by reflection; a missing or mismatched table fails at
+      startup.
 - [ ] Generated type names are singular and describe the artifact they own; no plural container classes.
 - [ ] Generated code is deterministic (stable ordering, no timestamps, no machine paths).
 - [ ] Generated code is annotated `[GeneratedCode]` and excluded from coverage/analyzers where appropriate.
@@ -502,8 +503,8 @@ House-style analyzers `TRIVSTYLE0001`–`TRIVSTYLE0006` are listed in
 
 ### Exit criteria
 
-- [ ] The sample app's route table is generated and registered with one `AddTrivium<TriviumRouteTable>` call; no route
-      registration code exists.
+- [ ] The sample app's route table is generated and registered with one
+      `AddTrivium<Trivium.Generated.TriviumApplication>` call; no route registration code exists.
 - [ ] IL scan proves no reflection call in the dispatch path of the sample (test-only reflection allowed).
 - [ ] Every diagnostic has a test and a documentation entry.
 - [ ] Generated code is deterministic across machines and builds.
@@ -534,13 +535,15 @@ and clean shutdown.
 
 #### 3.1 Options and DI
 
-- [ ] `AddTrivium<TRouteTable>(Action<TriviumBuilder>)` on `IServiceCollection`, where `TRouteTable` is the generated
-      `TriviumRouteTable`; the table is resolved once at startup and validated (missing or mismatched type is a startup
-      error).
-- [ ] `TriviumBuilder.AddBot(string name, Action<BotBuilder>)` and `AddBotsFromConfiguration(IConfiguration)`.
-- [ ] `TriviumOptions`: default transport, shutdown timeout, allowed updates policy, telemetry switches.
-- [ ] `BotOptions`: token, transport (`Polling`, `Webhook`, `None`), webhook options, command sync, rate limits,
-      route scope.
+- [x] `AddTrivium<TApplication>(Action<TriviumBuilder>)` on `IServiceCollection`, where `TApplication` is the generated
+      `TriviumApplication` implementing `ITriviumApplication`; the table and invoker are built once, validated and
+      registered as singletons (a missing handler or an unknown bot scope is a startup error).
+- [x] `TriviumBuilder.AddBot(string name, Action<BotBuilder>)` with `UsePolling()`, `UseWebhook()` and `UseNone()`;
+      `AddBotsFromConfiguration(IConfiguration)` is still open.
+- [x] `TriviumOptions` carries the configured bots; shutdown timeout, allowed-update policy and telemetry switches are
+      still open.
+- [x] `BotOptions` carries the name and transport (`Polling`, `Webhook`, `None`); token, webhook options, command sync,
+      rate limits and route scope are still open.
 - [ ] Configuration binding with `IOptions` validation; fail fast on missing token or invalid bot id.
 - [ ] Expand environment variables and support `IOptions`-friendly secret providers; never log tokens.
 - [ ] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` and `BotDescriptor` scoped.

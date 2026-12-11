@@ -257,18 +257,24 @@ fluent — `AddBot`, `UsePolling` and `AddGroup(...).UseMiddleware<T>()` are bui
 
 ### Route table contract
 
-The generator emits a `Trivium.Generated.TriviumRouteTableProvider` into the consuming assembly; its `Create()`
-builds the runtime table from the declared routes, and the application registers the provider once:
+The generator emits the artifacts into the consuming assembly and, when `Trivium.Hosting` is referenced, one
+composition root, `Trivium.Generated.TriviumApplication`. It implements the public
+`Trivium.Hosting.ITriviumApplication` with static abstract members for the table, invoker, controller services, command
+catalog and allowed-update set. The application registers it once:
 
 ```csharp
-builder.Services.AddTrivium<Trivium.Generated.TriviumRouteTableProvider>(trivium =>
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 {
     trivium.AddBot("main", bot => bot.UsePolling());
 });
 ```
 
-The provider is emitted only when the compilation references the kernel, so a project that shares the generator package
-without the framework stays clean.
+`AddTrivium` builds the table and invoker once, validates every route has a handler and every `[Bot]` scope names a
+configured bot, registers the generated controller services and stores the bot options as singletons. No scanning or
+reflection is involved.
+
+The artifacts are emitted only when the compilation references the kernel, and the application composition additionally
+requires `Trivium.Hosting`, so a project that shares the generator package without the framework stays clean.
 
 The table and its route descriptors are public because generated code lives in the user's assembly. A descriptor is
 one of three shapes: a `TemplateRoute` that matches text — `MessageRoute`, `CallbackQueryRoute` and `InlineQueryRoute`
@@ -330,6 +336,7 @@ There is no partial-class hook for hand-written registrations: the attribute set
 
 | Generated file                       | Contents                                                                   |
 | ------------------------------------ | -------------------------------------------------------------------------- |
+| `TriviumApplication.g.cs`            | Composition root implementing `ITriviumApplication` (hosting only)         |
 | `TriviumRouteTable.g.cs`             | Provider that builds the route table from the declared routes and defaults |
 | `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                |
 | `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
@@ -476,7 +483,7 @@ and the group composition bugs.
 ## Multi-bot
 
 ```csharp
-builder.Services.AddTrivium(trivium =>
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 {
     trivium.AddBot("support", bot => bot
         .UsePolling()
@@ -508,7 +515,7 @@ Design:
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddTrivium(a => a.AddBot("main", b => b.UsePolling()));
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(a => a.AddBot("main", b => b.UsePolling()));
 builder.Services.AddTriviumHealthChecks();
 var host = builder.Build();
 await host.RunAsync();

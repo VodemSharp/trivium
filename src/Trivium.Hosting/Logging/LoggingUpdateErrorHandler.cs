@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Trivium.Dispatch;
 
-namespace Trivium.Hosting;
+namespace Trivium.Hosting.Logging;
 
 /// <summary>
 /// The default error handler: logs the bot, the update, the matched route and the exception at error level.
