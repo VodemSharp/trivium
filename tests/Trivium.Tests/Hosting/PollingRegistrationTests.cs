@@ -5,6 +5,7 @@ using Telegram.Bot;
 using Trivium.Hosting;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
+using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
 using Trivium.Testing;
 using Trivium.Tests.Hosting.TestApplications;
@@ -14,7 +15,7 @@ namespace Trivium.Tests.Hosting;
 public sealed class PollingRegistrationTests
 {
     [Fact]
-    public void AddTrivium_WhenTheBotUsesPolling_RegistersIdentityThenPolling()
+    public void AddTrivium_WhenTheBotUsesPolling_RegistersBannerThenIdentityThenPolling()
     {
         // Arrange
         using var provider = CreateProvider(bot => bot.UsePolling().WithToken("100:secret"));
@@ -23,8 +24,9 @@ public sealed class PollingRegistrationTests
         var hosted = provider.GetServices<IHostedService>().ToArray();
 
         // Assert
-        Assert.IsType<BotIdentityService>(hosted[0]);
-        Assert.IsType<BotPollingService>(hosted[1]);
+        Assert.IsType<StartupBannerService>(hosted[0]);
+        Assert.IsType<BotIdentityService>(hosted[1]);
+        Assert.IsType<BotPollingService>(hosted[2]);
     }
 
     [Fact]

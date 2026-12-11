@@ -67,6 +67,11 @@ public static class TriviumServiceCollectionExtensions
         services.TryAddSingleton<BotHealthTracker>();
         RegisterDispatchers(services, options, registry);
 
+        services.AddSingleton<IHostedService>(provider => new StartupBannerService(
+            provider.GetRequiredService<IBotRegistry>(),
+            provider.GetRequiredService<TriviumRouteTable>(),
+            provider.GetRequiredService<ILogger<StartupBannerService>>()));
+
         services.AddSingleton<IHostedService>(provider => new BotIdentityService(
             provider.GetRequiredService<IBotRegistry>(),
             provider,

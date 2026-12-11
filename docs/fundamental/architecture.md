@@ -533,6 +533,9 @@ Design:
 
 ## Hosting
 
+- `StartupBannerService` runs first and logs the hosting assembly version, the bot count, each bot's transport and the
+  route count. It never reads a token.
+
 ### Polling (`Trivium.Hosting`)
 
 ```csharp
