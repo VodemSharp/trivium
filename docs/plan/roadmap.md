@@ -416,7 +416,8 @@ public sealed class AdminCommands
 - [x] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` per `[CallbackData]` type, written with
       `Utf8JsonWriter`/`JsonDocument` and no `JsonSerializerContext` (the generator test host cannot run that source
       generator).
-- [ ] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set derived from registered routes, per bot.
+- [x] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set from routed kinds; a fallback route yields
+      every kind. Per-bot partitioning lands with the M3 host.
 - [ ] Registration is a single explicit call: `AddTrivium<TriviumRouteTable>(...)`, no scanning, no generated extension
       method and no assembly attribute read by reflection; a missing or mismatched table fails at startup.
 - [ ] Generated type names are singular and describe the artifact they own; no plural container classes.
