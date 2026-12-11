@@ -7,7 +7,7 @@ namespace Trivium.Generators.Tests;
 /// <summary>Runs the generator against a source snippet and returns its diagnostics.</summary>
 internal static class GeneratorTestHost
 {
-    private const string Prelude = """
+    internal const string Prelude = """
         using System.Threading;
         using Microsoft.Extensions.DependencyInjection;
         using System.Threading.Tasks;
@@ -18,7 +18,7 @@ internal static class GeneratorTestHost
         using Trivium.Updates;
         """;
 
-    private static readonly MetadataReference[] _references = CreateReferences();
+    internal static MetadataReference[] References { get; } = CreateReferences();
 
     internal static GeneratorRun Run(string snippet)
     {
@@ -42,7 +42,7 @@ internal static class GeneratorTestHost
         return CSharpCompilation.Create(
             "GeneratorTestSource_" + Guid.NewGuid().ToString("N"),
             [syntaxTree],
-            _references,
+            References,
             new CSharpCompilationOptions(
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable));

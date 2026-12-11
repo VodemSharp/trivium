@@ -19,6 +19,13 @@
     <InternalsVisibleTo Include="Trivium.Generators.Tests" />
   </ItemGroup>
 
+  <!-- Build-order only: the code-fix assembly ships in this package, but the generator does not compile against it. -->
+  <ItemGroup>
+    <ProjectReference Include="../Trivium.Generators.CodeFixes/Trivium.Generators.CodeFixes.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>

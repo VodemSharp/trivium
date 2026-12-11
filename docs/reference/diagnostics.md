@@ -25,6 +25,8 @@ Trivium diagnostics fall into two groups:
 
 ## Compile-time diagnostics
 
+`TRIVIUM0006` and `TRIVIUM0010` ship with code fixes (`partial`, `Description`); the rest are manual fixes.
+
 | ID            | Severity | Rule                                                                           | Typical fix                                                                                                                                      |
 | ------------- | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `TRIVIUM0001` | Error    | Duplicate route: same update kind, exact key and bot scope                     | Remove one route or change its text/path/bot scope                                                                                               |

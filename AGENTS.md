@@ -38,7 +38,10 @@ Dependency direction is enforced by architecture tests and must not be broken:
 - `Trivium.Hosting` references `Trivium` + `Microsoft.Extensions.*`.
 - `Trivium.Deduplication` references `Trivium.Hosting`; no server client and no database driver.
 - `Trivium.AspNetCore` references `Trivium.Hosting` and ASP.NET Core; never `Trivium.Deduplication`.
-- `Trivium.Generators` references Roslyn only; no `Microsoft.CodeAnalysis.Workspaces`.
+- `Trivium.Generators` references Roslyn only; no `Microsoft.CodeAnalysis.Workspaces`. The generator's code fixes
+  live in `Trivium.Generators.CodeFixes`, which references Roslyn Workspaces and ships inside the generator
+  package; the generator itself never references Workspaces. The build-order project reference between them is not
+  a compile dependency.
 - No project under `src` references Npgsql, Dapper, a database provider or a migration tool.
   Persistence is application code; the samples show how to write it.
 
@@ -76,6 +79,7 @@ src/
   Trivium.Hosting/          polling, DI, multi-bot
   Trivium.AspNetCore/       webhook host
   Trivium.Generators/       source generator
+  Trivium.Generators.CodeFixes/  generator code fixes (ships in the generator package)
   Trivium.OpenTelemetry/    instrumentation (M8)
   Trivium.Testing/          test harness
   Trivium.Templates/        dotnet new templates
