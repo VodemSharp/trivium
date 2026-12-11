@@ -240,7 +240,8 @@ and reads whatever principal your application already owns.
 attribute hierarchy mirrors the route shapes: `UpdateHandlerAttribute` carries the kind, `TemplateHandlerAttribute` adds
 `Text` and `IgnoreCase`, and `CommandHandlerAttribute` adds the catalog metadata (`Description`, `Order`, `Hidden`) that
 only a command-like message attribute exposes. A default route therefore cannot claim a template or case-insensitivity,
-and a callback or inline-query route cannot claim command-catalog metadata. Bot scoping comes from `[Bot("main")]`, and
+and a callback or inline-query route cannot claim command-catalog metadata. Bot scoping comes from `[Bot("main")]`: a
+method-level `[Bot]` replaces the class-level scope, a method without one inherits it, and neither means every bot.
 `[CommandGroup("admin")]` labels the group without rewriting route text.
 
 Class-level attributes compose onto every handler in the class: your guard attributes become guards, `[Bot]` scopes the
@@ -276,10 +277,12 @@ matches, or the single `FallbackRoute`. Invalid combinations are therefore not e
 text, a route without text cannot claim `IgnoreCase`, and only a `MessageRoute` carries the command-catalog metadata.
 
 They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
-scopes. Every descriptor carries an optional name and tags; a message route also carries the catalog metadata — a
-description, a catalog order and a hidden flag — used by diagnostics and generated command catalogs. Metadata never
-affects matching. They are the compilation target, not a second way to write handlers, and `Trivium.Testing` populates the
-same types so tests can dispatch a small table without a generator. A missing or mismatched table fails at startup.
+scopes. Every descriptor carries an optional name, tags and the bot names it serves (empty means every bot); a message
+route also carries the catalog metadata — a description, a catalog order and a hidden flag — used by diagnostics and
+generated command catalogs. The matcher only considers routes whose scope contains the current bot, and validation
+treats routes as conflicting only when their scopes overlap. Metadata never affects matching. They are the compilation
+target, not a second way to write handlers, and `Trivium.Testing` populates the same types so tests can dispatch a small
+table without a generator. A missing or mismatched table fails at startup.
 
 Dispatch is direct call sites: no `Delegate`, no `DynamicInvoke` and no runtime type inspection anywhere in routing or
 dispatch.
@@ -330,9 +333,9 @@ There is no partial-class hook for hand-written registrations: the attribute set
 | `TriviumRouteTable.g.cs`             | Provider that builds the route table from the declared routes and defaults |
 | `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                |
 | `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
-| `TriviumCommandCatalog.g.cs`         | Catalog for `SetMyCommands` (command, description, order; scopes in M3)    |
+| `TriviumCommandCatalog.g.cs`         | Per-bot catalog for `SetMyCommands` (command, description, order)          |
 | `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode with `System.Text.Json`, no reflection               |
-| `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set from routed kinds (per bot in M3)             |
+| `TriviumAllowedUpdateSet.g.cs`       | Per-bot minimal `AllowedUpdates` set from routed kinds                     |
 | `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                     |
 
 File names and boundaries in this table are indicative; the exact generated surface is settled by tests in M2.

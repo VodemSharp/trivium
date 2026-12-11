@@ -11,19 +11,25 @@ public sealed class RouteMatcher
 {
     private readonly TriviumRouteTable _table;
     private readonly string? _botUsername;
+    private readonly string? _botName;
 
     /// <summary>Initializes a matcher for one bot.</summary>
     /// <param name="table">The table to match against.</param>
+    /// <param name="botName">
+    /// The bot name route scopes are matched against, or <see langword="null"/> when the caller has none. Routes scoped
+    /// to a bot only match when their scope contains this name.
+    /// </param>
     /// <param name="botUsername">
     /// This bot's username without the leading <c>@</c>, used to normalize <c>/command@bot</c>. When it is
     /// <see langword="null"/>, a mentioned command is treated as addressed to another bot.
     /// </param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="table"/> is <see langword="null"/>.</exception>
-    public RouteMatcher(TriviumRouteTable table, string? botUsername = null)
+    public RouteMatcher(TriviumRouteTable table, string? botName = null, string? botUsername = null)
     {
         ArgumentNullException.ThrowIfNull(table);
 
         _table = table;
+        _botName = botName;
         _botUsername = botUsername;
     }
 
@@ -56,7 +62,8 @@ public sealed class RouteMatcher
 
             foreach (var route in candidates)
             {
-                if (!TryMatchTemplate(route.Pattern, normalizedText, out var match))
+                if (!route.AppliesTo(_botName)
+                    || !TryMatchTemplate(route.Pattern, normalizedText, out var match))
                 {
                     continue;
                 }
@@ -71,7 +78,7 @@ public sealed class RouteMatcher
             }
         }
 
-        if (_table.TryFindDefault(kind, out var defaultRoute))
+        if (_table.TryFindDefault(kind, _botName, out var defaultRoute))
         {
             return new RouteMatch(
                 defaultRoute,
@@ -80,7 +87,7 @@ public sealed class RouteMatcher
                 RouteMatchQuality.Default);
         }
 
-        var fallback = _table.Fallback;
+        var fallback = _table.FindFallback(_botName);
 
         return fallback is null
             ? null
@@ -91,7 +98,7 @@ public sealed class RouteMatcher
     {
         if (text is null
             || !IsCanonical(text, kind == UpdateKind.CallbackQuery)
-            || !_table.TryFindExact(kind, text, out var route))
+            || !_table.TryFindExact(kind, text, _botName, out var route))
         {
             match = null;
 

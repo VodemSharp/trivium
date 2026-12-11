@@ -154,6 +154,41 @@ public sealed class RouteTableEmissionTests
     }
 
     [Fact]
+    public void GeneratedTable_ScopesRoutesToTheirBots()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            [Bot("main")]
+            internal static class Handlers
+            {
+                [MessageCommand("/start", Description = "Start")]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [MessageCommand("/help", Description = "Help")]
+                public static Task Help()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var table = CreateTable(GeneratorTestHost.Run(source));
+
+        // Assert
+        var help = Assert.IsType<MessageRoute>(table.Routes[0]);
+        var start = Assert.IsType<MessageRoute>(table.Routes[1]);
+
+        Assert.Equal(["admin"], help.Bots);
+        Assert.Equal(["main"], start.Bots);
+    }
+
+    [Fact]
     public void GeneratedTable_WithoutHandlers_IsEmpty()
     {
         // Arrange

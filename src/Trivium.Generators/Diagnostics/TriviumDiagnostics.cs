@@ -15,6 +15,7 @@ internal static class TriviumDiagnostics
     private const string UnknownKindId = "TRIVIUM0008";
     private const string MixedStaticAndInstanceHandlersId = "TRIVIUM0009";
     private const string MissingDescriptionId = "TRIVIUM0010";
+    private const string InvalidBotNameId = "TRIVIUM0011";
     private const string MultipleCancellationTokensId = "TRIVIUM0012";
     private const string InaccessibleHandlerId = "TRIVIUM0013";
     private const string GenericHandlerId = "TRIVIUM0014";
@@ -117,6 +118,15 @@ internal static class TriviumDiagnostics
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "Generated command catalogs need a description unless the route is intentionally hidden.");
+
+    public static readonly DiagnosticDescriptor InvalidBotName = new(
+        InvalidBotNameId,
+        "Invalid bot name",
+        "Handler '{0}' is scoped to an invalid bot name '{1}'",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A bot name must be non-empty; it matches the name the application registers with AddBot.");
 
     public static readonly DiagnosticDescriptor MultipleCancellationTokens = new(
         MultipleCancellationTokensId,

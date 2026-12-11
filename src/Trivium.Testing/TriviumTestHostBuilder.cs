@@ -22,6 +22,7 @@ public sealed class TriviumTestHostBuilder
     private IUpdateIngress? _ingress;
     private IUpdateErrorHandler? _errorHandler;
     private string? _botUsername;
+    private string? _botName;
     private TimeProvider? _timeProvider;
     private long _botId = 1;
 
@@ -150,6 +151,19 @@ public sealed class TriviumTestHostBuilder
         return this;
     }
 
+    /// <summary>Sets the bot name route scopes are matched against.</summary>
+    /// <param name="botName">The bot name, as registered with <c>AddBot</c>.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="botName"/> is <see langword="null"/>.</exception>
+    public TriviumTestHostBuilder WithBotName(string botName)
+    {
+        ArgumentNullException.ThrowIfNull(botName);
+
+        _botName = botName;
+
+        return this;
+    }
+
     /// <summary>Sets the clock used to stamp envelopes.</summary>
     /// <param name="timeProvider">The clock.</param>
     /// <returns>This builder.</returns>
@@ -206,6 +220,7 @@ public sealed class TriviumTestHostBuilder
                 _middleware,
                 _ingress,
                 _errorHandler,
+                _botName,
                 _botUsername,
                 _timeProvider);
 

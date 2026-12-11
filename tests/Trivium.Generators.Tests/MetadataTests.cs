@@ -142,6 +142,13 @@ public sealed class MetadataTests
     }
 
     [Fact]
+    public void BotAttributeName_MatchesTheKernel()
+    {
+        // Assert
+        Assert.Equal(HandlerModelFactory.BotAttribute, typeof(BotAttribute).FullName);
+    }
+
+    [Fact]
     public void BotControllerAttributeName_MatchesTheKernel()
     {
         // Assert

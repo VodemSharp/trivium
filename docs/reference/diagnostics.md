@@ -23,7 +23,7 @@ Trivium diagnostics fall into two groups:
 > lands in M2 and reviewed before M2 exits. Once a diagnostic ships, its ID is a stable public identifier, and
 > removing or renaming it after 1.0 is a breaking change.
 >
-> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0010` and `TRIVIUM0012`–`TRIVIUM0017`
+> **Landed in M2 so far:** `TRIVIUM0001`–`TRIVIUM0017`
 > ship with the generator: handler shapes, controllers, template validity, route conflicts, callback data and catalog
 > quality. The callback-data codec follows; bot-name validation (`0011`) comes with per-bot scopes.
 
@@ -64,7 +64,8 @@ Trivium diagnostics fall into two groups:
   `EditedBusinessMessage`. Callback and inline-query routes are not advertised in the command catalog and produce no
   warning.
 - `TRIVIUM0011` only validates the shape of the name. Whether the bot is declared in configuration is a **startup**
-  concern (see below).
+  concern (see below). A method-level `[Bot]` replaces the class-level scope, so only the names that apply to a handler
+  are validated for it.
 - `TRIVIUM0013` is resolved by making the handler (and its containing type) accessible to generated code. Generated
   code lives in the same assembly, so `internal` is sufficient unless the handler is nested in a private type.
 - `TRIVIUM0016` covers the controller contract: every class that declares handlers is marked `[BotController]`; a marked

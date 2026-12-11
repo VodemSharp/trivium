@@ -68,6 +68,12 @@ internal static class HandlerShapeValidator
             diagnostics.Add(Diagnostic.Create(TriviumDiagnostics.GenericHandler, handler.Location, handler.Name));
         }
 
+        foreach (var bot in handler.Bots.Items.Where(static bot => string.IsNullOrWhiteSpace(bot.Name)))
+        {
+            diagnostics.Add(
+                Diagnostic.Create(TriviumDiagnostics.InvalidBotName, bot.Location, handler.Name, bot.Name));
+        }
+
         var contextParameters = 0;
         var argumentsParameters = 0;
         var callbackDataParameters = 0;

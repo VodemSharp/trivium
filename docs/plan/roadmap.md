@@ -297,9 +297,9 @@ The immutable table the generator emits into and tests populate. It is data, not
 with attributes in M2.
 
 - [x] Public `TriviumRouteTable` and route descriptor types: exact-match dictionary, sorted prefix array, callback
-      dictionary and defaults; per-bot scopes arrive with the multi-bot registry in M3.
-- [x] Descriptors carry route metadata: name, description, order and tags (for docs/command catalog); a route bot
-      scope arrives with the multi-bot registry in M3.
+      dictionary, defaults and per-bot scopes; the multi-bot registry wires the scopes to transports in M3.
+- [x] Descriptors carry route metadata: name, tags, and the bot scopes; message routes add the command-catalog
+      description, order and hidden flag.
 - [x] Construction is deterministic (stable ordering) and validates on build; no mutation after build.
 - [x] Validation errors are descriptive and point at the route name.
 - [x] `Trivium.Testing` populates the same types, so tests dispatch a small table without a generator.
@@ -406,18 +406,18 @@ public sealed class AdminCommands
 
 - [x] `TriviumRouteTable.g.cs`: a provider that builds the immutable route table with every declared route, its
       default and the route metadata.
-- [ ] Per-bot scopes (`[Bot]`) in the generated table, wired with the host in M3.
+- [x] Per-bot scopes (`[Bot]`) in the generated table and matcher; the host wires the bot name in M3.
 - [x] `TriviumHandlerInvoker.g.cs`: direct method-group calls in route-table order; instance handlers resolved via
       `GetRequiredService<THandler>()`; a failed `[CallbackData]` decode throws `CallbackDataDecodeException`.
 - [x] `TriviumServiceMap.g.cs`: DI registrations for instance controllers with their declared lifetime; the host wires them in M3.
 - [x] `TriviumCommandCatalog.g.cs`: `BotCommand` catalog from user-message routes with a valid command text, a
-      description and not hidden; ordered by `Order`, one entry per command. Per-bot grouping and scope/language metadata
-      land with the M3 sync host.
+      description and not hidden; ordered by `Order`, one entry per command, grouped per bot at generation. Scope and
+      language metadata land with the M3 sync host.
 - [x] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` per `[CallbackData]` type, written with
       `Utf8JsonWriter`/`JsonDocument` and no `JsonSerializerContext` (the generator test host cannot run that source
       generator).
-- [x] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set from routed kinds; a fallback route yields
-      every kind. Per-bot partitioning lands with the M3 host.
+- [x] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set from routed kinds, per bot; a fallback route
+      yields every kind for the bots it serves. The host wires it to polling in M3.
 - [ ] Registration is a single explicit call: `AddTrivium<TriviumRouteTable>(...)`, no scanning, no generated extension
       method and no assembly attribute read by reflection; a missing or mismatched table fails at startup.
 - [ ] Generated type names are singular and describe the artifact they own; no plural container classes.

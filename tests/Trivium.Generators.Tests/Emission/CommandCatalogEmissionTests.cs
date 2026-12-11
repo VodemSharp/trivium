@@ -102,13 +102,93 @@ public sealed class CommandCatalogEmissionTests
         var run = GeneratorTestHost.Run(Source);
 
         // Act
-        var commands = CreateCatalog(run);
+        var commands = CreateCatalog(run, "main");
 
         // Assert
         Assert.Equal(["help", "start", "biz"], commands.Select(static command => command.Command));
         Assert.Equal(
             ["Help on a topic", "Start the bot", "Business command"],
             commands.Select(static command => command.Description));
+    }
+
+    [Fact]
+    public void GeneratedCatalog_SelectsCommandsForTheBot()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Commands
+            {
+                [Bot("main")]
+                [MessageCommand("/maincmd", Description = "Main command", Order = 1)]
+                public static Task MainCommand()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [MessageCommand("/admincmd", Description = "Admin command", Order = 2)]
+                public static Task AdminCommand()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [MessageCommand("/allcmd", Description = "All bots", Order = 3)]
+                public static Task AllCommand()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        var run = GeneratorTestHost.Run(source);
+
+        // Act
+        var main = CreateCatalog(run, "main");
+        var admin = CreateCatalog(run, "admin");
+        var other = CreateCatalog(run, "other");
+
+        // Assert
+        Assert.Equal(["maincmd", "allcmd"], main.Select(static command => command.Command));
+        Assert.Equal(["admincmd", "allcmd"], admin.Select(static command => command.Command));
+        Assert.Equal(["allcmd"], other.Select(static command => command.Command));
+    }
+
+    [Fact]
+    public void GeneratedCatalog_WhenTheMethodOverridesTheClassScope_UsesTheMethodScope()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            [Bot("main")]
+            internal static class Commands
+            {
+                [MessageCommand("/classcmd", Description = "Class command")]
+                public static Task ClassCommand()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [Bot("admin")]
+                [MessageCommand("/overridecmd", Description = "Override command")]
+                public static Task OverrideCommand()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        var run = GeneratorTestHost.Run(source);
+
+        // Act
+        var main = CreateCatalog(run, "main");
+        var admin = CreateCatalog(run, "admin");
+        var other = CreateCatalog(run, "other");
+
+        // Assert
+        Assert.Equal(["classcmd"], main.Select(static command => command.Command));
+        Assert.Equal(["overridecmd"], admin.Select(static command => command.Command));
+        Assert.Empty(other);
     }
 
     [Fact]
@@ -137,13 +217,13 @@ public sealed class CommandCatalogEmissionTests
             """;
 
         // Act
-        var commands = CreateCatalog(GeneratorTestHost.Run(source));
+        var commands = CreateCatalog(GeneratorTestHost.Run(source), "main");
 
         // Assert
         Assert.Empty(commands);
     }
 
-    private static IReadOnlyList<BotCommand> CreateCatalog(GeneratorRun run)
+    private static IReadOnlyList<BotCommand> CreateCatalog(GeneratorRun run, string botName)
     {
         using var stream = new MemoryStream();
         var result = run.Compilation.Emit(stream);
@@ -153,8 +233,8 @@ public sealed class CommandCatalogEmissionTests
         var assembly = Assembly.Load(stream.ToArray());
         var catalog = assembly.GetType("Trivium.Generated.TriviumCommandCatalog", throwOnError: true)!;
         var method = catalog.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var create = method.CreateDelegate<Func<IReadOnlyList<BotCommand>>>();
+        var create = method.CreateDelegate<Func<string, IReadOnlyList<BotCommand>>>();
 
-        return create();
+        return create(botName);
     }
 }
