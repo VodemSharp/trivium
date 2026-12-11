@@ -6,6 +6,7 @@ using Trivium.Hosting;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Commands;
 using Trivium.Hosting.Configuration;
+using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
 using Trivium.Tests.Hosting.TestApplications;
 
@@ -14,7 +15,7 @@ namespace Trivium.Tests.Hosting;
 public sealed class CommandSyncRegistrationTests
 {
     [Fact]
-    public void AddTrivium_WhenCommandSyncIsEnabled_RegistersIdentityThenCommandSyncThenPolling()
+    public void AddTrivium_WhenCommandSyncIsEnabled_RegistersBannerThenIdentityThenCommandSyncThenPolling()
     {
         // Arrange
         using var provider = CreateProvider(bot => bot
@@ -28,6 +29,7 @@ public sealed class CommandSyncRegistrationTests
         // Assert
         Assert.Collection(
             hosted,
+            static service => Assert.IsType<StartupBannerService>(service),
             static service => Assert.IsType<BotIdentityService>(service),
             static service => Assert.IsType<BotCommandSyncService>(service),
             static service => Assert.IsType<BotPollingService>(service));
