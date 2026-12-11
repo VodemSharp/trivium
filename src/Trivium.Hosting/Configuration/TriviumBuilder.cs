@@ -35,7 +35,13 @@ public sealed class TriviumBuilder
 
         configure(builder);
 
-        _bots.Add(new BotDefinition(name, builder.Transport, builder.Token, builder.Username, builder.UsernameAliases));
+        _bots.Add(new BotDefinition(
+            name,
+            builder.Transport,
+            builder.Token,
+            builder.Username,
+            builder.UsernameAliases,
+            builder.CommandSync));
 
         return this;
     }
@@ -73,7 +79,8 @@ public sealed class TriviumBuilder
                 botId,
                 definition.Token,
                 definition.Username,
-                ResolveAliases(definition));
+                ResolveAliases(definition),
+                definition.CommandSync);
         }
 
         return new TriviumOptions(bots);
@@ -141,13 +148,15 @@ public sealed class TriviumBuilder
             BotTransport? transport,
             string? token,
             string? username,
-            IReadOnlyList<string> usernameAliases)
+            IReadOnlyList<string> usernameAliases,
+            CommandSyncOptions commandSync)
         {
             Name = name;
             Transport = transport;
             Token = token;
             Username = username;
             UsernameAliases = usernameAliases;
+            CommandSync = commandSync;
         }
 
         internal string Name { get; }
@@ -159,5 +168,7 @@ public sealed class TriviumBuilder
         internal string? Username { get; }
 
         internal IReadOnlyList<string> UsernameAliases { get; }
+
+        internal CommandSyncOptions CommandSync { get; }
     }
 }
