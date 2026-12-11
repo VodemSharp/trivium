@@ -1,6 +1,6 @@
 ---
 title: Project structure
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-12
 code_globs:
   - src/**
   - tests/**
@@ -63,8 +63,8 @@ have no boundary, so they absorb anything that fits the shape and end up as a mi
 `Trivium.Hosting` follows the same rule. `AddTrivium` and `ITriviumApplication` stay at the root as entry points;
 `Configuration/` owns the builders, options and transport enum (`TriviumBuilder`, `BotBuilder`, `TriviumOptions`,
 `BotOptions`, `BotTransport`), `Bots/` owns the immutable registry (`IBotRegistry`, `BotDescriptor`), and `Logging/`
-owns the default error handler. Polling, command sync and health checks get their own concepts (`Polling/`,
-`Commands/`, `Health/`) when their first type lands.
+owns the default error handler, the update log scope and the startup banner. Polling, command sync and health checks get
+their own concepts (`Polling/`, `Commands/`, `Health/`) when their first type lands.
 
 ## Where does a new type go?
 

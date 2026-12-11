@@ -47,6 +47,28 @@ public sealed class LoggingUpdateErrorHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_OpensTheUpdateScopeAroundTheFailure()
+    {
+        // Arrange
+        var logger = new ScopeCapturingLogger<LoggingUpdateErrorHandler>();
+        var handler = new LoggingUpdateErrorHandler(logger);
+
+        // Act
+        await handler.HandleAsync(CreateContext(), new InvalidOperationException("boom"), CancellationToken.None);
+
+        // Assert
+        var scope = Assert.Single(logger.Scopes);
+        var values = scope.Values.ToDictionary(static pair => pair.Key, static pair => pair.Value);
+
+        Assert.Equal(1L, values[UpdateLogScope.BotIdKey]);
+        Assert.Null(values[UpdateLogScope.BotNameKey]);
+        Assert.Equal(1, values[UpdateLogScope.UpdateIdKey]);
+        Assert.Equal("Message", values[UpdateLogScope.UpdateKindKey]);
+        Assert.Equal("0", values[UpdateLogScope.RouteKey]);
+        Assert.True(scope.IsDisposed);
+    }
+
+    [Fact]
     public void LoggingUpdateErrorHandler_WhenLoggerIsNull_Throws()
     {
         // Act

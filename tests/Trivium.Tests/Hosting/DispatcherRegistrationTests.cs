@@ -1,9 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Trivium.Dispatch;
 using Trivium.Hosting;
 using Trivium.Hosting.Logging;
 using Trivium.Identifiers;
 using Trivium.Testing;
+using Trivium.Tests.Hosting.Logging;
 using Trivium.Tests.Hosting.TestApplications;
 
 namespace Trivium.Tests.Hosting;
@@ -148,5 +150,39 @@ public sealed class DispatcherRegistrationTests
         // Assert
         Assert.Equal(1, middleware.Calls);
         Assert.Equal(1, RecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task AddTrivium_DispatchesAnUpdateInsideTheLogScope()
+    {
+        // Arrange
+        RecordingApplication.Reset();
+        var logger = new ScopeCapturingLogger<UpdateLogScopeMiddleware>();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<ILogger<UpdateLogScopeMiddleware>>(logger);
+        services.AddTrivium<RecordingApplication>(
+            builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")));
+
+        await using var provider = services.BuildServiceProvider();
+        var dispatcher = provider.GetRequiredKeyedService<IUpdateDispatcher>("main");
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(100),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
+
+        // Assert
+        var scope = Assert.Single(logger.Scopes);
+        var values = scope.Values.ToDictionary(static pair => pair.Key, static pair => pair.Value);
+
+        Assert.Equal(100L, values[UpdateLogScope.BotIdKey]);
+        Assert.Equal("main", values[UpdateLogScope.BotNameKey]);
+        Assert.Equal(1, values[UpdateLogScope.UpdateIdKey]);
+        Assert.Equal("Message", values[UpdateLogScope.UpdateKindKey]);
+        Assert.Equal("0", values[UpdateLogScope.RouteKey]);
+        Assert.True(scope.IsDisposed);
     }
 }

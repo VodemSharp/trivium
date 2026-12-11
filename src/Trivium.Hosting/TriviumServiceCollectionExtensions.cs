@@ -204,7 +204,14 @@ public static class TriviumServiceCollectionExtensions
         }
 
         var guards = provider.GetServices<IUpdateGuard>().ToArray();
-        var middleware = provider.GetServices<IUpdateMiddleware>().ToArray();
+        var applicationMiddleware = provider.GetServices<IUpdateMiddleware>().ToArray();
+        var middleware = new IUpdateMiddleware[applicationMiddleware.Length + 1];
+
+        middleware[0] = new UpdateLogScopeMiddleware(
+            provider.GetRequiredService<ILogger<UpdateLogScopeMiddleware>>());
+
+        applicationMiddleware.CopyTo(middleware, 1);
+
         var ingress = provider.GetService<IUpdateIngress>();
         var errorHandler = provider.GetService<IUpdateErrorHandler>();
         var timeProvider = provider.GetService<TimeProvider>() ?? TimeProvider.System;
