@@ -137,6 +137,14 @@ Trivium.Routing.Attributes.ChosenInlineResultAttribute.ChosenInlineResultAttribu
 Trivium.Routing.Attributes.CommandGroupAttribute
 Trivium.Routing.Attributes.CommandGroupAttribute.CommandGroupAttribute(string! name) -> void
 Trivium.Routing.Attributes.CommandGroupAttribute.Name.get -> string!
+Trivium.Routing.Attributes.CommandHandlerAttribute
+Trivium.Routing.Attributes.CommandHandlerAttribute.CommandHandlerAttribute(Trivium.Updates.UpdateKind kind, string? text) -> void
+Trivium.Routing.Attributes.CommandHandlerAttribute.Description.get -> string?
+Trivium.Routing.Attributes.CommandHandlerAttribute.Description.init -> void
+Trivium.Routing.Attributes.CommandHandlerAttribute.Hidden.get -> bool
+Trivium.Routing.Attributes.CommandHandlerAttribute.Hidden.init -> void
+Trivium.Routing.Attributes.CommandHandlerAttribute.Order.get -> int
+Trivium.Routing.Attributes.CommandHandlerAttribute.Order.init -> void
 Trivium.Routing.Attributes.DeletedBusinessMessagesAttribute
 Trivium.Routing.Attributes.DeletedBusinessMessagesAttribute.DeletedBusinessMessagesAttribute() -> void
 Trivium.Routing.Attributes.EditedBusinessMessageAttribute
@@ -181,13 +189,7 @@ Trivium.Routing.Attributes.TemplateHandlerAttribute.IgnoreCase.init -> void
 Trivium.Routing.Attributes.TemplateHandlerAttribute.TemplateHandlerAttribute(Trivium.Updates.UpdateKind kind, string? text) -> void
 Trivium.Routing.Attributes.TemplateHandlerAttribute.Text.get -> string?
 Trivium.Routing.Attributes.UpdateHandlerAttribute
-Trivium.Routing.Attributes.UpdateHandlerAttribute.Description.get -> string?
-Trivium.Routing.Attributes.UpdateHandlerAttribute.Description.init -> void
-Trivium.Routing.Attributes.UpdateHandlerAttribute.Hidden.get -> bool
-Trivium.Routing.Attributes.UpdateHandlerAttribute.Hidden.init -> void
 Trivium.Routing.Attributes.UpdateHandlerAttribute.Kind.get -> Trivium.Updates.UpdateKind?
-Trivium.Routing.Attributes.UpdateHandlerAttribute.Order.get -> int
-Trivium.Routing.Attributes.UpdateHandlerAttribute.Order.init -> void
 Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute() -> void
 Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute(Trivium.Updates.UpdateKind kind) -> void
 Trivium.Routing.CallbackDataDecodeFailure
@@ -217,18 +219,18 @@ Trivium.Routing.FallbackRoute.FallbackRoute() -> void
 Trivium.Routing.InlineQueryRoute
 Trivium.Routing.InlineQueryRoute.InlineQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.MessageRoute
+Trivium.Routing.MessageRoute.Description.get -> string?
+Trivium.Routing.MessageRoute.Description.init -> void
+Trivium.Routing.MessageRoute.Hidden.get -> bool
+Trivium.Routing.MessageRoute.Hidden.init -> void
 Trivium.Routing.MessageRoute.Kind.get -> Trivium.Updates.UpdateKind
 Trivium.Routing.MessageRoute.MessageRoute(Trivium.Updates.UpdateKind kind, string! text, bool ignoreCase = false) -> void
+Trivium.Routing.MessageRoute.Order.get -> int
+Trivium.Routing.MessageRoute.Order.init -> void
 Trivium.Routing.Route
-Trivium.Routing.Route.Description.get -> string?
-Trivium.Routing.Route.Description.init -> void
-Trivium.Routing.Route.Hidden.get -> bool
-Trivium.Routing.Route.Hidden.init -> void
 Trivium.Routing.Route.Id.get -> Trivium.Identifiers.RouteId
 Trivium.Routing.Route.Name.get -> string?
 Trivium.Routing.Route.Name.init -> void
-Trivium.Routing.Route.Order.get -> int
-Trivium.Routing.Route.Order.init -> void
 Trivium.Routing.Route.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Routing.Route.Tags.init -> void
 Trivium.Routing.RouteMatch

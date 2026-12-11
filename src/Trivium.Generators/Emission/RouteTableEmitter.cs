@@ -43,6 +43,7 @@ internal static class RouteTableEmitter
     private static void AppendRoute(GeneratedFile file, RouteEntry entry)
     {
         var metadata = entry.Route.Metadata;
+        var canCarryCatalogMetadata = CanCarryCatalogMetadata(entry.Route);
 
         file.Append("            ");
         file.Append(CreateRouteExpression(entry.Route));
@@ -52,26 +53,33 @@ internal static class RouteTableEmitter
         file.Append(SymbolDisplay.FormatLiteral(entry.Handler.Name, quote: true));
         file.AppendLine(",");
 
-        if (metadata.Description is not null)
+        if (canCarryCatalogMetadata && metadata.Description is not null)
         {
             file.Append("                Description = ");
             file.Append(SymbolDisplay.FormatLiteral(metadata.Description, quote: true));
             file.AppendLine(",");
         }
 
-        if (metadata.Order != 0)
+        if (canCarryCatalogMetadata && metadata.Order != 0)
         {
             file.Append("                Order = ");
             file.Append(metadata.Order.ToString(CultureInfo.InvariantCulture));
             file.AppendLine(",");
         }
 
-        if (metadata.Hidden)
+        if (canCarryCatalogMetadata && metadata.Hidden)
         {
             file.AppendLine("                Hidden = true,");
         }
 
         file.AppendLine("            },");
+    }
+
+    private static bool CanCarryCatalogMetadata(RouteDeclaration route)
+    {
+        return route.Metadata.Text is not null
+            && route.Kind is { } kind
+            && kind.IsMessageKind();
     }
 
     private static string CreateRouteExpression(RouteDeclaration route)

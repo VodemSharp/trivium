@@ -186,7 +186,7 @@ public sealed class TriviumRouteTableTests
         var table = TriviumRouteTable.Create([route]);
 
         // Assert
-        var descriptor = table.Routes[0];
+        var descriptor = Assert.IsType<MessageRoute>(table.Routes[0]);
 
         Assert.Equal("start", descriptor.Name);
         Assert.Equal("Start the bot", descriptor.Description);

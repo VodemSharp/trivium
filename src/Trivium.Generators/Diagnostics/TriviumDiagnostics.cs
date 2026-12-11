@@ -20,6 +20,7 @@ internal static class TriviumDiagnostics
     private const string GenericHandlerId = "TRIVIUM0014";
     private const string InvalidTemplateId = "TRIVIUM0015";
     private const string InvalidBotControllerId = "TRIVIUM0016";
+    private const string CatalogMetadataWithoutTemplateId = "TRIVIUM0017";
 
     private const string Category = "Trivium.Routing";
 
@@ -163,4 +164,14 @@ internal static class TriviumDiagnostics
         isEnabledByDefault: true,
         description:
             "Every class that declares route handlers is marked [BotController]. A marked class declares at least one handler; a controller with instance handlers must be constructible and accessible, and [ControllerLifetime] applies only to it.");
+
+    public static readonly DiagnosticDescriptor CatalogMetadataWithoutTemplate = new(
+        CatalogMetadataWithoutTemplateId,
+        "Command metadata without a template",
+        "Route '{0}' sets command-catalog metadata but has no template; the metadata is ignored",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description:
+            "Description, Order and Hidden describe an advertised command. A command attribute without text declares the kind's default route, which the catalog never advertises.");
 }

@@ -148,6 +148,36 @@ public sealed class RoutingDiagnosticApprovalTests
     }
 
     [Fact]
+    public void CatalogMetadataWithoutATemplate_IsAWarningOnTheAttribute()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class Handlers
+            {
+                [MessageCommand(Description = "Ignored", Order = 3)]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+        var diagnostic = Assert.Single(run.Diagnostics);
+
+        // Assert
+        Assert.Equal("TRIVIUM0017", diagnostic.Id);
+        Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
+        Assert.Equal(
+            "Route 'Handlers.Start' sets command-catalog metadata but has no template; the metadata is ignored",
+            GetMessage(diagnostic));
+
+        Assert.Equal("MessageCommand(Description = \"Ignored\", Order = 3)", GetSpanText(diagnostic));
+    }
+
+    [Fact]
     public void InvalidTemplate_ReportsTheParserReason()
     {
         // Arrange

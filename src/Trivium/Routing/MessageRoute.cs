@@ -31,6 +31,17 @@ public sealed class MessageRoute : TemplateRoute
     /// <summary>Gets the message kind the route matches.</summary>
     public UpdateKind Kind { get; }
 
+    /// <summary>Gets the optional description generated command catalogs show.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>
+    /// Gets the order the route is listed in generated catalogs. It does not affect matching or the route identifier.
+    /// </summary>
+    public int Order { get; init; }
+
+    /// <summary>Gets a value indicating whether generated command catalogs leave the route out.</summary>
+    public bool Hidden { get; init; }
+
     internal override UpdateKind? RouteKind => Kind;
 
     private static void EnsureKind(UpdateKind kind)

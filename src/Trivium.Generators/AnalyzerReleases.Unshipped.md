@@ -20,3 +20,4 @@
  TRIVIUM0014   | Trivium.Routing | Error | Handler method is generic
  TRIVIUM0015   | Trivium.Routing | Error | Invalid route template
  TRIVIUM0016   | Trivium.Routing | Error | Invalid bot controller
+ TRIVIUM0017   | Trivium.Routing | Warning | Command metadata on a route without a template

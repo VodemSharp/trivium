@@ -22,6 +22,9 @@ internal sealed class RouteMetadata : IEquatable<RouteMetadata>
 
     internal bool Hidden { get; }
 
+    /// <summary>Gets a value indicating whether the route sets any command-catalog metadata.</summary>
+    internal bool HasCatalogMetadata => Description is not null || Order != 0 || Hidden;
+
     public bool Equals(RouteMetadata? other)
     {
         return other is not null

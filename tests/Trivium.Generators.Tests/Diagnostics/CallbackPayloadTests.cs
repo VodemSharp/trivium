@@ -46,7 +46,7 @@ public sealed class CallbackPayloadTests
             "callback data must fit in 64 bytes",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
-        Assert.Equal($"CallbackQuery(\"{text}\", Description = \"Menu\")", GetSpanText(diagnostic));
+        Assert.Equal($"CallbackQuery(\"{text}\")", GetSpanText(diagnostic));
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class CallbackPayloadTests
             [BotController]
             internal static class Handlers
             {
-                [CallbackQuery("{{text}}", Description = "Menu")]
+                [CallbackQuery("{{text}}")]
                 public static Task Menu(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

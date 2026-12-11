@@ -237,10 +237,11 @@ public sealed class AdminCommands
 and reads whatever principal your application already owns.
 
 `[UpdateHandler]` without a kind is the catch-all; `[UpdateHandler(UpdateKind.X)]` targets one update kind. The
-attribute hierarchy mirrors the route shapes: `UpdateHandlerAttribute` carries `Description`, `Order` and `Hidden`,
-`TemplateHandlerAttribute` adds `Text` and `IgnoreCase`, and each kind-specific attribute derives from the one that fits
-its shape. A default route therefore cannot claim a template or case-insensitivity. Bot scoping comes from
-`[Bot("main")]`, and `[CommandGroup("admin")]` labels the group without rewriting route text.
+attribute hierarchy mirrors the route shapes: `UpdateHandlerAttribute` carries the kind, `TemplateHandlerAttribute` adds
+`Text` and `IgnoreCase`, and `CommandHandlerAttribute` adds the catalog metadata (`Description`, `Order`, `Hidden`) that
+only a command-like message attribute exposes. A default route therefore cannot claim a template or case-insensitivity,
+and a callback or inline-query route cannot claim command-catalog metadata. Bot scoping comes from `[Bot("main")]`, and
+`[CommandGroup("admin")]` labels the group without rewriting route text.
 
 Class-level attributes compose onto every handler in the class: your guard attributes become guards, `[Bot]` scopes the
 routes, and `[CommandGroup]` contributes command-catalog metadata. Every class that declares handlers is marked
@@ -272,13 +273,13 @@ The table and its route descriptors are public because generated code lives in t
 one of three shapes: a `TemplateRoute` that matches text — `MessageRoute`, `CallbackQueryRoute` and `InlineQueryRoute`
 fix the kind, the separator and the options each kind supports — a `DefaultRoute` that answers a kind when no template
 matches, or the single `FallbackRoute`. Invalid combinations are therefore not expressible: a fallback cannot carry
-text and a route without text cannot claim `IgnoreCase`.
+text, a route without text cannot claim `IgnoreCase`, and only a `MessageRoute` carries the command-catalog metadata.
 
 They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
-scopes. Descriptors also carry optional metadata — a name, a description, a catalog order, tags and a hidden flag —
-used by diagnostics and generated command catalogs; metadata never affects matching. They are the compilation target,
-not a second way to write handlers, and `Trivium.Testing` populates the same types so tests can dispatch a small table
-without a generator. A missing or mismatched table fails at startup.
+scopes. Every descriptor carries an optional name and tags; a message route also carries the catalog metadata — a
+description, a catalog order and a hidden flag — used by diagnostics and generated command catalogs. Metadata never
+affects matching. They are the compilation target, not a second way to write handlers, and `Trivium.Testing` populates the
+same types so tests can dispatch a small table without a generator. A missing or mismatched table fails at startup.
 
 Dispatch is direct call sites: no `Delegate`, no `DynamicInvoke` and no runtime type inspection anywhere in routing or
 dispatch.
@@ -329,7 +330,7 @@ There is no partial-class hook for hand-written registrations: the attribute set
 | `TriviumRouteTable.g.cs`             | Provider that builds the route table from the declared routes and defaults |
 | `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                |
 | `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
-| `TriviumCommandCatalog.g.cs`         | Command catalog for `SetMyCommands` (text, description, scope, language)   |
+| `TriviumCommandCatalog.g.cs`         | Catalog for `SetMyCommands` (command, description, order; scopes in M3)    |
 | `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode with `System.Text.Json`, no reflection               |
 | `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set per bot                                       |
 | `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                     |

@@ -6,7 +6,7 @@ namespace Trivium.Routing.Attributes;
 /// Declares a handler for an edited message, equivalent to <c>[UpdateHandler(UpdateKind.EditedMessage)]</c>.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-public sealed class EditedMessageCommandAttribute : TemplateHandlerAttribute
+public sealed class EditedMessageCommandAttribute : CommandHandlerAttribute
 {
     /// <summary>Initializes the attribute.</summary>
     /// <param name="text">

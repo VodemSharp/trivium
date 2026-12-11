@@ -229,7 +229,7 @@ public sealed class ParameterTests
             [BotController]
             internal static class Handlers
             {
-                [CallbackQuery("menu:{id}", Description = "Open the menu")]
+                [CallbackQuery("menu:{id}")]
                 public static Task Open(TriviumContext ctx, MenuCallback data, CommandArguments args, CancellationToken ct)
                 {
                     return Task.CompletedTask;

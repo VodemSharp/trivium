@@ -33,18 +33,14 @@ public sealed partial class RouteTableSnapshotTests
                     new global::Trivium.Routing.InlineQueryRoute("gif {query}")
                     {
                         Name = "Handlers.Gifs",
-                        Description = "Search gifs",
                     },
                     new global::Trivium.Routing.CallbackQueryRoute("menu:{id}")
                     {
                         Name = "Handlers.Menu",
-                        Description = "Open the menu",
-                        Hidden = true,
                     },
                     new global::Trivium.Routing.DefaultRoute(global::Trivium.Updates.UpdateKind.Poll)
                     {
                         Name = "Handlers.OnPoll",
-                        Description = "Poll update",
                     },
                     new global::Trivium.Routing.MessageRoute(global::Trivium.Updates.UpdateKind.Message, "/say {text}", ignoreCase: true)
                     {
@@ -105,19 +101,19 @@ public sealed partial class RouteTableSnapshotTests
                     return Task.CompletedTask;
                 }
 
-                [CallbackQuery("menu:{id}", Description = "Open the menu", Hidden = true)]
+                [CallbackQuery("menu:{id}")]
                 public static Task Menu()
                 {
                     return Task.CompletedTask;
                 }
 
-                [InlineQuery("gif {query}", Description = "Search gifs")]
+                [InlineQuery("gif {query}")]
                 public static Task Gifs()
                 {
                     return Task.CompletedTask;
                 }
 
-                [Poll(Description = "Poll update")]
+                [Poll]
                 public static Task OnPoll()
                 {
                     return Task.CompletedTask;

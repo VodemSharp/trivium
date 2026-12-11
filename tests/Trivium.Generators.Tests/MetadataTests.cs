@@ -54,6 +54,23 @@ public sealed class MetadataTests
     }
 
     [Fact]
+    public void CommandKinds_AreUserMessageKindsOnly()
+    {
+        // Assert
+        Assert.All(
+            _routable.Where(static kind => kind.IsCommandKind()),
+            static kind => Assert.True(kind.IsMessageKind()));
+
+        Assert.True(UpdateKind.Message.IsCommandKind());
+        Assert.True(UpdateKind.EditedMessage.IsCommandKind());
+        Assert.True(UpdateKind.BusinessMessage.IsCommandKind());
+        Assert.True(UpdateKind.EditedBusinessMessage.IsCommandKind());
+        Assert.False(UpdateKind.ChannelPost.IsCommandKind());
+        Assert.False(UpdateKind.EditedChannelPost.IsCommandKind());
+        Assert.False(UpdateKind.GuestMessage.IsCommandKind());
+    }
+
+    [Fact]
     public void AttributeMap_CoversEveryRoutableKindWithADistinctName()
     {
         // Act
@@ -68,9 +85,9 @@ public sealed class MetadataTests
     public void AttributeMemberNames_MatchTheKernel()
     {
         // Assert
-        Assert.Equal(nameof(UpdateHandlerAttribute.Description), HandlerModelFactory.DescriptionName);
-        Assert.Equal(nameof(UpdateHandlerAttribute.Order), HandlerModelFactory.OrderName);
-        Assert.Equal(nameof(UpdateHandlerAttribute.Hidden), HandlerModelFactory.HiddenName);
+        Assert.Equal(nameof(CommandHandlerAttribute.Description), HandlerModelFactory.DescriptionName);
+        Assert.Equal(nameof(CommandHandlerAttribute.Order), HandlerModelFactory.OrderName);
+        Assert.Equal(nameof(CommandHandlerAttribute.Hidden), HandlerModelFactory.HiddenName);
         Assert.Equal(nameof(TemplateHandlerAttribute.IgnoreCase), HandlerModelFactory.IgnoreCaseName);
     }
 

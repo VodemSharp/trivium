@@ -27,10 +27,10 @@ public sealed class UpdateHandlerAttributeTests
     }
 
     [Fact]
-    public void UpdateHandlerAttribute_MetadataRoundTrips()
+    public void MessageCommandAttribute_MetadataRoundTrips()
     {
         // Act
-        var attribute = new UpdateHandlerAttribute(UpdateKind.Poll)
+        var attribute = new MessageCommandAttribute("/vote")
         {
             Description = "Record the vote",
             Order = 2,
@@ -38,6 +38,7 @@ public sealed class UpdateHandlerAttributeTests
         };
 
         // Assert
+        Assert.Equal("/vote", attribute.Text);
         Assert.Equal("Record the vote", attribute.Description);
         Assert.Equal(2, attribute.Order);
         Assert.True(attribute.Hidden);
