@@ -1,6 +1,6 @@
 ---
 title: Diagnostics reference
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-12
 code_globs:
   - src/Trivium.Generators/**
   - src/analyzers/**
@@ -102,7 +102,7 @@ These are not compiler diagnostics because they depend on runtime configuration:
 | Duplicate bot name                            | Startup error                                             |
 | No transport configured                       | Startup error unless the bot is explicitly disabled       |
 | Data access configured but migrations missing | Health check failure; startup warning or error per policy |
-| Command sync failure                          | Logged; does not stop the bot unless configured           |
+| Command sync failure                          | Logged; does not stop the bot or the other scopes         |
 | Unresolvable handler service                  | Startup error (DI validation)                             |
 
 Startup validation is part of the host, not the core, and runs before any transport starts.

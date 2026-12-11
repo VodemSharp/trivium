@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-12
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -555,6 +555,27 @@ await host.RunAsync();
   it polling is at-least-once. Surfacing `IngressOutcome.Defer` to the offset waits for the dispatch-result work; until
   then a deferred update advances the offset.
 - A configurable in-flight budget, drain-on-shutdown and per-bot health reporting are later M3 slices.
+
+### Command synchronization (`Trivium.Hosting`)
+
+```csharp
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(
+    a => a.AddBot("main", b => b
+        .UsePolling()
+        .WithToken("100:secret")
+        .WithCommandSync(CommandSyncMode.Replace)));
+```
+
+- Opt-in per bot with `WithCommandSync`; `CommandSyncMode.None` is the default so startup never overwrites manual
+  configuration.
+- `MissingOnly` appends catalog commands that the scope does not have and leaves existing commands untouched. `Replace`
+  sets exactly the generated catalog and deletes manual commands; an empty catalog deletes the scope's commands.
+- Scopes use Telegram's `BotCommandScope`: default, all private chats, all group chats, all chat administrators, a
+  specific chat, its administrators, or a chat member.
+- The identity service runs first; command sync runs next, before polling starts, and applies to polling and webhook bots
+  alike. One failing scope logs a warning and does not stop the bot or the other scopes.
+- The sync is idempotent: `GetMyCommands` is compared with the desired list and `SetMyCommands` is skipped when nothing
+  changed. The default language is synchronized; localized catalogs land with M7.
 
 ### Webhooks (`Trivium.AspNetCore`)
 

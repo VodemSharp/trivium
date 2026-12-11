@@ -1,3 +1,5 @@
+using Telegram.Bot.Types;
+
 namespace Trivium.Hosting.Configuration;
 
 /// <summary>Configures one bot inside <see cref="TriviumBuilder.AddBot"/>.</summary>
@@ -16,6 +18,11 @@ public sealed class BotBuilder
 
     /// <summary>Gets the additional usernames accepted for command mentions.</summary>
     internal IReadOnlyList<string> UsernameAliases => _usernameAliases;
+
+    /// <summary>
+    /// Gets the command synchronization configuration, disabled until <see cref="WithCommandSync"/> is called.
+    /// </summary>
+    internal CommandSyncOptions CommandSync { get; private set; } = new(CommandSyncMode.None);
 
     /// <summary>Configures the bot to receive updates through long polling.</summary>
     /// <returns>This builder.</returns>
@@ -88,6 +95,18 @@ public sealed class BotBuilder
         {
             _usernameAliases.Add(normalized);
         }
+
+        return this;
+    }
+
+    /// <summary>Synchronizes the generated command catalog with Telegram at startup.</summary>
+    /// <param name="mode">How the generated catalog is synchronized.</param>
+    /// <param name="scopes">The scopes to synchronize; when empty, the default scope is used.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="scopes"/> is <see langword="null"/>.</exception>
+    public BotBuilder WithCommandSync(CommandSyncMode mode, params BotCommandScope[] scopes)
+    {
+        CommandSync = new CommandSyncOptions(mode, scopes);
 
         return this;
     }

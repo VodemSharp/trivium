@@ -14,11 +14,13 @@ Trivium.Hosting.Configuration.BotBuilder.BotBuilder() -> void
 Trivium.Hosting.Configuration.BotBuilder.UseNone() -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UsePolling() -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UseWebhook() -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotBuilder.WithCommandSync(Trivium.Hosting.Configuration.CommandSyncMode mode, params Telegram.Bot.Types.BotCommandScope![]! scopes) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithToken(string! token) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithUsername(string! username) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithUsernameAlias(string! alias) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotOptions
 Trivium.Hosting.Configuration.BotOptions.BotId.get -> Trivium.Identifiers.BotId?
+Trivium.Hosting.Configuration.BotOptions.CommandSync.get -> Trivium.Hosting.Configuration.CommandSyncOptions!
 Trivium.Hosting.Configuration.BotOptions.Name.get -> string!
 Trivium.Hosting.Configuration.BotOptions.Transport.get -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotOptions.Username.get -> string?
@@ -27,6 +29,14 @@ Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotTransport.None = 0 -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotTransport.Polling = 1 -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotTransport.Webhook = 2 -> Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.CommandSyncMode
+Trivium.Hosting.Configuration.CommandSyncMode.MissingOnly = 1 -> Trivium.Hosting.Configuration.CommandSyncMode
+Trivium.Hosting.Configuration.CommandSyncMode.None = 0 -> Trivium.Hosting.Configuration.CommandSyncMode
+Trivium.Hosting.Configuration.CommandSyncMode.Replace = 2 -> Trivium.Hosting.Configuration.CommandSyncMode
+Trivium.Hosting.Configuration.CommandSyncOptions
+Trivium.Hosting.Configuration.CommandSyncOptions.CommandSyncOptions(Trivium.Hosting.Configuration.CommandSyncMode mode, params Telegram.Bot.Types.BotCommandScope![]! scopes) -> void
+Trivium.Hosting.Configuration.CommandSyncOptions.Mode.get -> Trivium.Hosting.Configuration.CommandSyncMode
+Trivium.Hosting.Configuration.CommandSyncOptions.Scopes.get -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Types.BotCommandScope!>!
 Trivium.Hosting.Configuration.TriviumBuilder
 Trivium.Hosting.Configuration.TriviumBuilder.AddBot(string! name, System.Action<Trivium.Hosting.Configuration.BotBuilder!>! configure) -> Trivium.Hosting.Configuration.TriviumBuilder!
 Trivium.Hosting.Configuration.TriviumBuilder.TriviumBuilder() -> void

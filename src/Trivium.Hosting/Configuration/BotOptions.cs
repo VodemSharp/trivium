@@ -11,14 +11,16 @@ public sealed class BotOptions
         BotId? botId,
         string? token,
         string? username,
-        IReadOnlyList<string> usernameAliases)
+        IReadOnlyList<string> usernameAliases,
+        CommandSyncOptions commandSync)
     {
         Name = name;
         Transport = transport;
         BotId = botId;
-        Token = token;
         Username = username;
         UsernameAliases = [.. usernameAliases];
+        CommandSync = commandSync;
+        Token = token;
     }
 
     /// <summary>Gets the bot name routes are scoped with.</summary>
@@ -38,6 +40,9 @@ public sealed class BotOptions
 
     /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
     public IReadOnlyList<string> UsernameAliases { get; }
+
+    /// <summary>Gets the command synchronization configuration.</summary>
+    public CommandSyncOptions CommandSync { get; }
 
     /// <summary>Gets the token the Telegram client is created from, when one was configured.</summary>
     internal string? Token { get; }

@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-12
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -147,7 +147,7 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 | Chat join request queries       | `AnswerChatJoinRequestQuery`, `SendChatJoinRequestWebApp` (10.1)                                                                                | Routed (`ChatJoinRequest`), Helper, Passthrough | M7        |
 | Mini Apps                       | `AnswerWebAppQuery`, `SavePreparedInlineMessage`, `SavePreparedKeyboardButton`, `initData` validation                                           | Helper (validation), Passthrough                | M7/M8     |
 | Webhook management              | `SetWebhook`, `DeleteWebhook`, `GetWebhookInfo`, secret, allowed updates, max connections                                                       | Helper (hosting), Typed options                 | M3/M4     |
-| Command catalog                 | `SetMyCommands`, scopes, languages, ephemeral commands                                                                                          | Helper (sync + localization)                    | M3/M7     |
+| Command catalog                 | `SetMyCommands`, scopes, languages, ephemeral commands                                                                                          | Helper (sync; localization M7)                  | M3/M7     |
 | Custom emoji in buttons         | `icon_custom_emoji_id` (9.4)                                                                                                                    | Passthrough                                     | M7        |
 | Disabled buttons                | `disabled` / `DisabledButton` (10.3)                                                                                                            | Passthrough                                     | M7        |
 | Force reply in inline keyboards | `force_reply` (10.3)                                                                                                                            | Passthrough                                     | M7        |

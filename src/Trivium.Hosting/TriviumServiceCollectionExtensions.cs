@@ -6,6 +6,7 @@ using Telegram.Bot;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Hosting.Bots;
+using Trivium.Hosting.Commands;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
@@ -21,8 +22,9 @@ public static class TriviumServiceCollectionExtensions
     /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
     /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
     /// and dispatchers are built once and registered as singletons. At host startup, every enabled bot without an
-    /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start; polling
-    /// bots then receive updates through a per-bot hosted service.
+    /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start; command
+    /// synchronization, when enabled, then runs before polling bots receive updates through their per-bot hosted
+    /// service.
     /// </summary>
     /// <typeparam name="TApplication">The generated application composition.</typeparam>
     /// <param name="services">The service collection.</param>
@@ -67,9 +69,30 @@ public static class TriviumServiceCollectionExtensions
             provider,
             provider.GetRequiredService<ILogger<BotIdentityService>>()));
 
+        RegisterCommandSync<TApplication>(services, options);
         RegisterPolling<TApplication>(services, options);
 
         return services;
+    }
+
+    private static void RegisterCommandSync<TApplication>(IServiceCollection services, TriviumOptions options)
+        where TApplication : ITriviumApplication
+    {
+        var enabled = options.Bots.Any(static bot =>
+            bot.CommandSync.Mode is not CommandSyncMode.None &&
+            bot.Transport is not BotTransport.None &&
+            bot.BotId is not null);
+
+        if (!enabled)
+        {
+            return;
+        }
+
+        services.AddSingleton<IHostedService>(provider => new BotCommandSyncService(
+            options,
+            TApplication.GetCommands,
+            provider,
+            provider.GetRequiredService<ILogger<BotCommandSyncService>>()));
     }
 
     private static void RegisterPolling<TApplication>(IServiceCollection services, TriviumOptions options)

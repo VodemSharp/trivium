@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-12
 ---
 
 # Trivium — Roadmap & Milestones
@@ -553,7 +553,8 @@ and clean shutdown.
 - [x] `TriviumOptions` carries the configured bots; shutdown timeout, allowed-update policy and telemetry switches are
       still open.
 - [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`), the `BotId` derived from the token prefix,
-      the canonical username and its aliases; webhook options, command sync, rate limits and route scope are still open.
+      the canonical username and its aliases, and the command-sync mode and scopes; webhook options, command-sync
+      localization, rate limits and route scope are still open.
 - [x] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` derived from the token prefix and validated.
 - [x] `AddTrivium` registers a keyed `IUpdateDispatcher` per enabled bot, resolves guards, middleware and the ingress
       from DI, and registers `LoggingUpdateErrorHandler` through `TryAddSingleton`.
@@ -600,12 +601,13 @@ and clean shutdown.
 
 #### 3.4 Command synchronization
 
-- [ ] Generated command catalog → `SetMyCommands` per bot, scope and language.
-- [ ] Scopes: default, all private, all group, chat, chat administrators, chat member (per Telegram API).
+- [x] Generated command catalog → `SetMyCommands` per bot and scope; the default language is synchronized until localized
+      catalogs land in M7.
+- [x] Scopes: default, all private, all group, chat, chat administrators, chat member (per Telegram API).
 - [ ] Localized descriptions from resources or explicit metadata; fallback to default language.
-- [ ] Opt-in `CommandSyncMode`: `None`, `MissingOnly`, `Replace` (default `None` for safety).
-- [ ] Do not delete manually managed commands unless `Replace` is explicitly chosen.
-- [ ] Startup sync is best-effort and logged; failure does not stop the bot unless configured.
+- [x] Opt-in `CommandSyncMode`: `None`, `MissingOnly`, `Replace` (default `None` for safety).
+- [x] Do not delete manually managed commands unless `Replace` is explicitly chosen.
+- [x] Startup sync is best-effort and logged; a failed scope does not stop the bot or the other scopes.
 
 #### 3.5 Health, logging and shutdown
 
@@ -634,7 +636,7 @@ and clean shutdown.
 - [x] Two bots run concurrently, route independently, and stop cleanly.
 - [x] Missing/invalid token fails at startup with an actionable message and no secret leakage.
 - [x] Route scoping is tested for every combination (global, bot-specific, wrong bot).
-- [ ] Command sync is idempotent and opt-in; tests cover all scopes.
+- [x] Command sync is idempotent and opt-in; tests cover all scopes.
 - [ ] Health endpoint reports per-bot status.
 - [ ] No `async void`, no unobserved tasks, no `Task.Result` in the host path.
 
