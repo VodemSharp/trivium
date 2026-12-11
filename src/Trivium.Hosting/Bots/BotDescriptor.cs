@@ -28,7 +28,7 @@ public sealed class BotDescriptor
     public BotTransport Transport { get; }
 
     /// <summary>Gets the canonical username, or <see langword="null"/> when none was configured.</summary>
-    public string? Username { get; }
+    public string? Username { get; internal set; }
 
     /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
     public IReadOnlyList<string> UsernameAliases { get; }

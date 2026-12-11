@@ -95,6 +95,7 @@ These are not compiler diagnostics because they depend on runtime configuration:
 | --------------------------------------------- | --------------------------------------------------------- |
 | Missing bot token                             | Startup error with the bot name, no token in the message  |
 | Invalid/duplicate bot id                      | Startup error                                             |
+| Username cannot be resolved                   | Startup error naming the bot; no token in the message     |
 | Unknown `[Bot]` name in a route               | Startup error listing the route                           |
 | Missing webhook secret in Production          | Startup error                                             |
 | Webhook URL not HTTPS in Production           | Startup error                                             |

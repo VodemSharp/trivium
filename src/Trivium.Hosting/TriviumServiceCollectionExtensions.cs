@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
@@ -17,7 +19,8 @@ public static class TriviumServiceCollectionExtensions
     /// <summary>
     /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
     /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
-    /// and dispatchers are built once and registered as singletons.
+    /// and dispatchers are built once and registered as singletons. At host startup, every enabled bot without an
+    /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start.
     /// </summary>
     /// <typeparam name="TApplication">The generated application composition.</typeparam>
     /// <param name="services">The service collection.</param>
@@ -52,14 +55,20 @@ public static class TriviumServiceCollectionExtensions
         services.AddSingleton(invoker);
         services.AddSingleton(options);
 
-        RegisterBots(services, options);
+        var registry = RegisterBots(services, options);
+
         services.TryAddSingleton<IUpdateErrorHandler, LoggingUpdateErrorHandler>();
-        RegisterDispatchers(services, options);
+        RegisterDispatchers(services, options, registry);
+
+        services.AddSingleton<IHostedService>(provider => new BotIdentityService(
+            provider.GetRequiredService<IBotRegistry>(),
+            provider,
+            provider.GetRequiredService<ILogger<BotIdentityService>>()));
 
         return services;
     }
 
-    private static void RegisterBots(IServiceCollection services, TriviumOptions options)
+    private static BotRegistry RegisterBots(IServiceCollection services, TriviumOptions options)
     {
         var descriptors = new BotDescriptor[options.Bots.Count];
 
@@ -68,7 +77,9 @@ public static class TriviumServiceCollectionExtensions
             descriptors[index] = new BotDescriptor(options.Bots[index]);
         }
 
-        services.AddSingleton<IBotRegistry>(new BotRegistry(descriptors));
+        var registry = new BotRegistry(descriptors);
+
+        services.AddSingleton<IBotRegistry>(registry);
 
         foreach (var bot in options.Bots)
         {
@@ -81,9 +92,14 @@ public static class TriviumServiceCollectionExtensions
                 bot.Name,
                 (_, _) => new TelegramBotClient(token));
         }
+
+        return registry;
     }
 
-    private static void RegisterDispatchers(IServiceCollection services, TriviumOptions options)
+    private static void RegisterDispatchers(
+        IServiceCollection services,
+        TriviumOptions options,
+        BotRegistry registry)
     {
         foreach (var bot in options.Bots)
         {
@@ -92,16 +108,22 @@ public static class TriviumServiceCollectionExtensions
                 continue;
             }
 
+            if (!registry.TryFindByName(bot.Name, out var descriptor))
+            {
+                throw new TriviumConfigurationException(
+                    $"Bot '{bot.Name}' is missing from the bot registry.");
+            }
+
             services.AddKeyedSingleton<IUpdateDispatcher>(
                 bot.Name,
-                (provider, _) => CreateDispatcher(provider, options, bot));
+                (provider, _) => CreateDispatcher(provider, options, descriptor));
         }
     }
 
     private static TriviumDispatcher CreateDispatcher(
         IServiceProvider provider,
         TriviumOptions options,
-        BotOptions bot)
+        BotDescriptor bot)
     {
         var clients = new Dictionary<BotId, ITelegramBotClient>();
 
@@ -148,8 +170,7 @@ public static class TriviumServiceCollectionExtensions
 
             foreach (var botName in route.Bots)
             {
-                var configured = options.Bots.Any(
-                    bot => string.Equals(bot.Name, botName, StringComparison.Ordinal));
+                var configured = options.Bots.Any(bot => string.Equals(bot.Name, botName, StringComparison.Ordinal));
 
                 if (!configured)
                 {
