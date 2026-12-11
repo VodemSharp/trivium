@@ -33,6 +33,7 @@ internal static class HandlerModelFactory
 
         return new HandlerDeclaration(
             $"{typeName}.{method.Name}",
+            method.Name,
             typeName,
             method.IsStatic,
             method.ReturnType.ToDisplayString(),

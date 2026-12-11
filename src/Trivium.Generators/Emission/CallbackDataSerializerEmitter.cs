@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Globalization;
-using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Trivium.Generators.Handlers;
 
@@ -24,9 +23,9 @@ internal static class CallbackDataSerializerEmitter
     {
         var ordered = payloads
             .OrderBy(static payload => payload.TypeName, StringComparer.Ordinal)
-            .ToArray();
+            .ToImmutableArray();
 
-        var decodeNames = CreateDecodeNames(ordered);
+        var decodeNames = CallbackDataDecodeNameFactory.Create(ordered);
         var file = new GeneratedFile();
 
         file.AppendLine(
@@ -42,9 +41,11 @@ internal static class CallbackDataSerializerEmitter
                 file.AppendLine();
             }
 
-            AppendEncode(file, ordered[index]);
+            var payload = ordered[index];
+
+            AppendEncode(file, payload);
             file.AppendLine();
-            AppendDecode(file, ordered[index], decodeNames[index]);
+            AppendDecode(file, payload, decodeNames[payload.TypeName]);
         }
 
         file.AppendLine("}");
@@ -99,7 +100,7 @@ internal static class CallbackDataSerializerEmitter
         file.Append(payload.TypeName);
         file.Append("> ");
         file.Append(methodName);
-        file.AppendLine("(string data)");
+        file.AppendLine("(string? data)");
         file.AppendLine("    {");
         file.AppendLine("        if (global::System.String.IsNullOrEmpty(data))");
         file.AppendLine("        {");
@@ -426,62 +427,6 @@ internal static class CallbackDataSerializerEmitter
             CallbackDataMemberKind.UInt64 => "TryGetUInt64",
             _ => "TryGetInt32"
         };
-    }
-
-    private static string[] CreateDecodeNames(CallbackDataDeclaration[] payloads)
-    {
-        var simpleNames = payloads
-            .Select(static payload => GetSimpleName(payload.TypeName))
-            .ToArray();
-
-        var duplicates = new HashSet<string>(
-            simpleNames
-                .GroupBy(static name => name, StringComparer.Ordinal)
-                .Where(static group => group.Count() > 1)
-                .Select(static group => group.Key),
-            StringComparer.Ordinal);
-
-        var names = new string[payloads.Length];
-
-        for (var index = 0; index < payloads.Length; index++)
-        {
-            var simple = simpleNames[index];
-
-            names[index] = duplicates.Contains(simple)
-                ? "TryDecode" + simple + "_" + CreateHashSuffix(payloads[index].TypeName)
-                : "TryDecode" + simple;
-        }
-
-        return names;
-    }
-
-    private static string GetSimpleName(string typeName)
-    {
-        var separator = typeName.LastIndexOf('.');
-
-        return separator < 0 ? typeName : typeName.Substring(separator + 1);
-    }
-
-    private static string CreateHashSuffix(string value)
-    {
-        var hash = 2166136261u;
-
-        foreach (var character in value)
-        {
-            hash ^= character;
-            hash *= 16777619u;
-        }
-
-        const string digits = "0123456789abcdefghijklmnopqrstuvwxyz";
-        var builder = new StringBuilder();
-
-        for (var index = 0; index < 4; index++)
-        {
-            builder.Append(digits[(int)(hash % 36)]);
-            hash /= 36u;
-        }
-
-        return builder.ToString();
     }
 
     private static string CreateMemberWrite(CallbackDataMemberDeclaration member)

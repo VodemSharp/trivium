@@ -1,3 +1,4 @@
+using Telegram.Bot.Types;
 using Trivium.Generators.Handlers;
 using Trivium.Routing;
 using Trivium.Routing.Attributes;
@@ -33,6 +34,23 @@ public sealed class MetadataTests
     {
         // Assert
         Assert.All(_routable, kind => Assert.NotNull(kind.GetPayloadTypeName()));
+    }
+
+    [Fact]
+    public void UpdatePropertyMap_MatchesTheTelegramUpdateProperties()
+    {
+        // Assert
+        Assert.All(_routable, kind =>
+        {
+            var name = kind.GetUpdatePropertyName();
+
+            Assert.Equal(kind.ToString(), name);
+
+            var property = typeof(Update).GetProperty(name!);
+
+            Assert.NotNull(property);
+            Assert.Equal(kind.GetPayloadTypeName(), property.PropertyType.FullName);
+        });
     }
 
     [Fact]

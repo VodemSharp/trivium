@@ -11,34 +11,37 @@ namespace Trivium.Generators.Diagnostics;
 /// </summary>
 internal static class CallbackDataValidator
 {
-    internal static ImmutableArray<CallbackDataDeclaration> Report(
-        ImmutableArray<CallbackDataDeclaration> types,
-        SourceProductionContext context)
+    internal static ImmutableArray<CallbackDataDeclaration> SelectValid(
+        ImmutableArray<CallbackDataDeclaration> types)
     {
-        var unique = types
-            .GroupBy(static type => type.TypeName, StringComparer.Ordinal)
-            .Select(static group => group.OrderBy(static type => type.Location.SourceSpan.Start).First())
-            .OrderBy(static type => type.TypeName, StringComparer.Ordinal)
-            .ToArray();
+        return [.. Deduplicate(types).Where(static type => GetReason(type) is null)];
+    }
 
-        var valid = ImmutableArray.CreateBuilder<CallbackDataDeclaration>(unique.Length);
-
-        foreach (var type in unique)
+    internal static void Report(ImmutableArray<CallbackDataDeclaration> types, SourceProductionContext context)
+    {
+        foreach (var type in Deduplicate(types))
         {
             var reason = GetReason(type);
 
             if (reason is null)
             {
-                valid.Add(type);
-
                 continue;
             }
 
             context.ReportDiagnostic(
                 Diagnostic.Create(TriviumDiagnostics.InvalidCallbackData, type.Location, type.TypeName, reason));
         }
+    }
 
-        return valid.ToImmutable();
+    private static ImmutableArray<CallbackDataDeclaration> Deduplicate(ImmutableArray<CallbackDataDeclaration> types)
+    {
+        return
+        [
+            .. types
+                .GroupBy(static type => type.TypeName, StringComparer.Ordinal)
+                .Select(static group => group.OrderBy(static type => type.Location.SourceSpan.Start).First())
+                .OrderBy(static type => type.TypeName, StringComparer.Ordinal)
+        ];
     }
 
     private static string? GetReason(CallbackDataDeclaration type)

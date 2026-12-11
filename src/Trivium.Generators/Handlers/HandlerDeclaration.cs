@@ -7,6 +7,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 {
     internal HandlerDeclaration(
         string name,
+        string methodName,
         string containingType,
         bool isStatic,
         string returnTypeName,
@@ -18,6 +19,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         Location location)
     {
         Name = name;
+        MethodName = methodName;
         ContainingType = containingType;
         IsStatic = isStatic;
         ReturnTypeName = returnTypeName;
@@ -31,6 +33,9 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 
     /// <summary>Gets the containing type and method name, as written in diagnostics.</summary>
     internal string Name { get; }
+
+    /// <summary>Gets the method name, used to emit the call site.</summary>
+    internal string MethodName { get; }
 
     /// <summary>Gets the containing type, as written in diagnostics.</summary>
     internal string ContainingType { get; }
@@ -63,6 +68,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
     {
         return other is not null
             && string.Equals(Name, other.Name, StringComparison.Ordinal)
+            && string.Equals(MethodName, other.MethodName, StringComparison.Ordinal)
             && string.Equals(ContainingType, other.ContainingType, StringComparison.Ordinal)
             && IsStatic == other.IsStatic
             && string.Equals(ReturnTypeName, other.ReturnTypeName, StringComparison.Ordinal)
@@ -83,6 +89,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
     {
         var hash = StringComparer.Ordinal.GetHashCode(Name);
 
+        hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(MethodName);
         hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(ContainingType);
         hash = (hash * 397) ^ (IsStatic ? 1 : 0);
         hash = (hash * 397) ^ StringComparer.Ordinal.GetHashCode(ReturnTypeName);

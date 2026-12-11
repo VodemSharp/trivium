@@ -393,9 +393,9 @@ public sealed class AdminCommands
 }
 ```
 
-- [ ] Supported parameters: `TriviumContext`, the typed update payload (`Message`, `CallbackQuery`, `InlineQuery`,
+- [x] Supported parameters: `TriviumContext`, the typed update payload (`Message`, `CallbackQuery`, `InlineQuery`,
       `ChatMemberUpdated`, …), `CancellationToken`, `CommandArguments`, and `[CallbackData]` payloads.
-- [ ] Supported return types: `Task`, `Task<T>` (result ignored or logged), `ValueTask`, `ValueTask<T>`.
+- [x] Supported return types: `Task`, `Task<T>` (the result is ignored), `ValueTask`, `ValueTask<T>`.
 - [x] No `void`, no `async void`, no `ref`/`out`, and at most one parameter per slot; a duplicate is a diagnostic.
 - [x] Instance handlers are registered with the lifetime `[ControllerLifetime]` declares (default scoped).
 - [x] The generator is the only signature validator. There is no delegate-based registration path, so no second
@@ -406,11 +406,13 @@ public sealed class AdminCommands
 - [x] `TriviumRouteTable.g.cs`: a provider that builds the immutable route table with every declared route, its
       default and the route metadata.
 - [ ] Per-bot scopes (`[Bot]`) in the generated table, wired with the host in M3.
-- [ ] `TriviumHandlerInvoker.g.cs`: direct method-group calls; instance handlers resolved via
-      `GetRequiredService<THandler>()`.
+- [x] `TriviumHandlerInvoker.g.cs`: direct method-group calls in route-table order; instance handlers resolved via
+      `GetRequiredService<THandler>()`; a failed `[CallbackData]` decode throws `CallbackDataDecodeException`.
 - [x] `TriviumServiceMap.g.cs`: DI registrations for instance controllers with their declared lifetime; the host wires them in M3.
 - [ ] `TriviumCommandCatalog.g.cs`: command catalog (text, description, scope, language, hidden) for `SetMyCommands`.
-- [ ] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` + `JsonSerializerContext` per `[CallbackData]` type.
+- [x] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` per `[CallbackData]` type, written with
+      `Utf8JsonWriter`/`JsonDocument` and no `JsonSerializerContext` (the generator test host cannot run that source
+      generator).
 - [ ] `TriviumAllowedUpdateSet.g.cs`: the minimal `AllowedUpdates` set derived from registered routes, per bot.
 - [ ] Registration is a single explicit call: `AddTrivium<TriviumRouteTable>(...)`, no scanning, no generated extension
       method and no assembly attribute read by reflection; a missing or mismatched table fails at startup.
