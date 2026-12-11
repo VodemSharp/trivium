@@ -577,6 +577,23 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(
 - The sync is idempotent: `GetMyCommands` is compared with the desired list and `SetMyCommands` is skipped when nothing
   changed. The default language is synchronized; localized catalogs land with M7.
 
+### Health checks (`Trivium.Hosting`)
+
+```csharp
+builder.Services.AddTriviumHealthChecks();
+```
+
+- Opt-in `AddTriviumHealthChecks()` registers two checks under the `trivium` and `ready` tags:
+  `trivium-bot-registry` and `trivium-bot-transports`.
+- The registry check reports the configured bots and each bot's transport. The transport check reports every polling
+  bot as healthy while its loop runs, degraded while it has consecutive polling failures, and unhealthy when it is not
+  running. Webhook and disabled bots are listed as unmonitored until M4.
+- `BotHealthTracker` records the polling loop state, the last successful update, the last failure and the consecutive
+  failure count. The recorded failure description is a sanitized classification (`ApiRequestException 500`,
+  `HttpRequestException`), never the raw transport message or a token.
+- The checks expose per-bot state in their `HealthCheckResult.Data`; the application's health endpoint writer renders
+  it. Trivium does not own the HTTP endpoint in M3.
+
 ### Webhooks (`Trivium.AspNetCore`)
 
 ```csharp

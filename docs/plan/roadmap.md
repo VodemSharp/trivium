@@ -589,7 +589,7 @@ and clean shutdown.
 - [x] Error handling: log, backoff (exponential from 1 s to 60 s with jitter), never spin on persistent 401/409/429; 429
       honours `retry_after`, 401/409 hold at the cap with actionable guidance and retry forever.
 - [x] 409 conflict (another poller) is logged as an actionable runtime error and retried at the cap; per-bot health
-      reporting arrives with the health slice.
+      reporting is available through `AddTriviumHealthChecks()`.
 - [x] Offsets are not persisted by Trivium; Telegram owns them. Documented in the architecture guide.
 - [ ] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
       at-least-once and handlers must be idempotent. The ingress filter runs for polling, but surfacing
@@ -597,7 +597,8 @@ and clean shutdown.
 - [ ] Pull-based backpressure: pause `getUpdates` while the in-flight budget is exhausted; never buffer without bound.
       The sequential receiver keeps at most one update in flight; the configurable budget lands with concurrency.
 - [ ] Graceful shutdown: stop receiving, drain in-flight updates up to a configurable timeout.
-- [ ] Health check: polling loop alive, last successful `GetMe`/`GetUpdates` timestamp.
+- [x] Health check: polling loop alive, per-bot last success and failure timestamps, and consecutive failures; startup
+      `GetMe` remains part of startup validation.
 
 #### 3.4 Command synchronization
 
@@ -611,8 +612,8 @@ and clean shutdown.
 
 #### 3.5 Health, logging and shutdown
 
-- [ ] `AddTriviumHealthChecks()`: bot registry and each bot's transport. Applications add their own checks for whatever
-      stores they use.
+- [x] `AddTriviumHealthChecks()`: bot registry and each bot's transport, with per-bot data and `trivium`/`ready` tags.
+      Applications add their own checks for whatever stores they use.
 - [ ] `LoggerMessage` source-generated logs with scopes `BotId`, `BotName`, `UpdateId`, `UpdateKind`, `Route`.
 - [ ] Startup banner lists bots, transports, route count, generated package version — no secrets.
 - [ ] Graceful shutdown order: stop intake → drain → dispose clients → flush telemetry.
@@ -637,7 +638,7 @@ and clean shutdown.
 - [x] Missing/invalid token fails at startup with an actionable message and no secret leakage.
 - [x] Route scoping is tested for every combination (global, bot-specific, wrong bot).
 - [x] Command sync is idempotent and opt-in; tests cover all scopes.
-- [ ] Health endpoint reports per-bot status.
+- [x] Health checks report per-bot status; the application's endpoint writer renders the data.
 - [ ] No `async void`, no unobserved tasks, no `Task.Result` in the host path.
 
 ### Risks / watchouts

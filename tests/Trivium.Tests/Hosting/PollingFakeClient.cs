@@ -1,3 +1,4 @@
+using System.Net;
 using System.Threading.Channels;
 using Telegram.Bot;
 using Telegram.Bot.Args;
@@ -17,6 +18,8 @@ internal sealed class PollingFakeClient : ITelegramBotClient
 {
     private readonly FakeTelegramBotClient _inner;
     private readonly Channel<Update[]> _batches = Channel.CreateUnbounded<Update[]>();
+    private AsyncEventHandler<ApiResponseEventArgs>? _responseReceived;
+    private Exception? _nextFailure;
 
     internal PollingFakeClient(long botId)
     {
@@ -31,6 +34,11 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         {
             throw new InvalidOperationException("The polling fake client is closed.");
         }
+    }
+
+    internal void FailNext(Exception exception)
+    {
+        Interlocked.Exchange(ref _nextFailure, exception);
     }
 
     public long BotId => _inner.BotId;
@@ -57,8 +65,8 @@ internal sealed class PollingFakeClient : ITelegramBotClient
 
     event AsyncEventHandler<ApiResponseEventArgs>? ITelegramBotClient.OnApiResponseReceived
     {
-        add { }
-        remove { }
+        add => _responseReceived += value;
+        remove => _responseReceived -= value;
     }
 
     public async Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
@@ -70,9 +78,33 @@ internal sealed class PollingFakeClient : ITelegramBotClient
 
         LastGetUpdates = getUpdates;
 
+        if (Interlocked.Exchange(ref _nextFailure, null) is { } failure)
+        {
+            throw failure;
+        }
+
         var updates = await _batches.Reader.ReadAsync(ct);
 
+        await RaiseResponseAsync(getUpdates, ct);
+
         return (T)(object)updates;
+    }
+
+    private async ValueTask RaiseResponseAsync(GetUpdatesRequest request, CancellationToken ct)
+    {
+        var handler = _responseReceived;
+
+        if (handler is null)
+        {
+            return;
+        }
+
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "https://example.test");
+        using var response = new HttpResponseMessage(HttpStatusCode.OK);
+        var requestArgs = new ApiRequestEventArgs(request, httpRequest);
+        var args = new ApiResponseEventArgs(response, requestArgs);
+
+        await handler(this, args, ct);
     }
 
     public Task DownloadFile(string filePath, Stream destination, CancellationToken ct)

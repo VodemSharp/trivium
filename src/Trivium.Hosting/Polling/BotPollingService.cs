@@ -2,11 +2,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
+using Telegram.Bot.Args;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Polling;
+using Telegram.Bot.Requests;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Trivium.Dispatch;
+using Trivium.Hosting.Health;
 using Trivium.Identifiers;
 
 namespace Trivium.Hosting.Polling;
@@ -22,6 +25,7 @@ internal sealed partial class BotPollingService : BackgroundService
     private readonly ITelegramBotClient _client;
     private readonly IServiceProvider _provider;
     private readonly IReadOnlyList<UpdateType> _allowedUpdates;
+    private readonly BotHealthTracker _health;
     private readonly ILogger<BotPollingService> _logger;
     private readonly TimeProvider _timeProvider;
     private int _consecutiveFailures;
@@ -36,6 +40,7 @@ internal sealed partial class BotPollingService : BackgroundService
         ITelegramBotClient client,
         IServiceProvider provider,
         IReadOnlyList<UpdateType> allowedUpdates,
+        BotHealthTracker health,
         ILogger<BotPollingService> logger,
         TimeProvider timeProvider)
     {
@@ -43,6 +48,7 @@ internal sealed partial class BotPollingService : BackgroundService
         _client = client;
         _provider = provider;
         _allowedUpdates = allowedUpdates;
+        _health = health;
         _logger = logger;
         _timeProvider = timeProvider;
         BotName = botName;
@@ -58,9 +64,24 @@ internal sealed partial class BotPollingService : BackgroundService
         };
 
         LogStarted(_logger, BotName);
+        _health.Started(BotName);
+
+        AsyncEventHandler<ApiResponseEventArgs> responseHandler = (_, args, _) =>
+        {
+            var request = args.ApiRequestEventArgs.Request;
+
+            if (request is GetUpdatesRequest && args.ResponseMessage.IsSuccessStatusCode)
+            {
+                _health.Succeeded(BotName, _timeProvider.GetUtcNow());
+            }
+
+            return ValueTask.CompletedTask;
+        };
 
         try
         {
+            _client.OnApiResponseReceived += responseHandler;
+
             _client.StartReceiving(
                 async (_, update, ct) =>
                 {
@@ -80,6 +101,8 @@ internal sealed partial class BotPollingService : BackgroundService
         }
         finally
         {
+            _client.OnApiResponseReceived -= responseHandler;
+            _health.Stopped(BotName);
             LogStopped(_logger, BotName);
         }
     }
@@ -111,6 +134,7 @@ internal sealed partial class BotPollingService : BackgroundService
             }
             case HandleErrorSource.FatalError:
             {
+                _health.Failed(BotName, _timeProvider.GetUtcNow(), DescribeFailure(exception));
                 LogFatal(_logger, BotName, exception);
                 return;
             }
@@ -125,6 +149,7 @@ internal sealed partial class BotPollingService : BackgroundService
 
                 _lastErrorAt = now;
                 _consecutiveFailures++;
+                _health.Failed(BotName, now, DescribeFailure(exception));
 
                 var delay = PollingRetryPolicy.GetDelay(_consecutiveFailures, exception, Random.Shared.NextDouble());
 
@@ -153,6 +178,19 @@ internal sealed partial class BotPollingService : BackgroundService
             default:
                 return;
         }
+    }
+
+    /// <summary>Returns a safe failure description that never includes a token or a raw transport message.</summary>
+    private static string DescribeFailure(Exception exception)
+    {
+        if (exception is ApiRequestException api)
+        {
+            return $"ApiRequestException {api.ErrorCode}";
+        }
+
+        var type = exception.GetType();
+
+        return type.Name;
     }
 
     [LoggerMessage(
