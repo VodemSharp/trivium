@@ -1,0 +1,149 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Trivium.Dispatch;
+using Trivium.Exceptions;
+using Trivium.Hosting;
+using Trivium.Hosting.Bots;
+using Trivium.Hosting.Configuration;
+using Trivium.Identifiers;
+using Trivium.Testing;
+
+namespace Trivium.Tests.Hosting;
+
+public sealed class BotIdentityServiceTests
+{
+    [Fact]
+    public async Task StartAsync_WhenNoUsernameIsConfigured_ResolvesItAndNormalizesMentions()
+    {
+        // Arrange
+        IdentityRecordingApplication.Reset();
+
+        var client = new FakeTelegramBotClient(100);
+        client.Enqueue(new User
+        {
+            Id = 100,
+            Username = "resolved_bot",
+            FirstName = "Bot"
+        });
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")),
+            "main",
+            client);
+
+        var service = provider.GetServices<IHostedService>().Single();
+
+        // Act
+        await service.StartAsync(CancellationToken.None);
+
+        // Assert
+        var registry = provider.GetRequiredService<IBotRegistry>();
+
+        Assert.True(registry.TryFindByName("main", out var descriptor));
+        Assert.NotNull(descriptor);
+        Assert.Equal("resolved_bot", descriptor.Username);
+
+        var dispatcher = provider.GetRequiredKeyedService<IUpdateDispatcher>("main");
+
+        await dispatcher.DispatchAsync(
+            new BotId(100),
+            UpdateBuilder.CreateMessage("/start@resolved_bot"),
+            CancellationToken.None);
+
+        Assert.Equal(1, IdentityRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenTheUsernameIsConfigured_DoesNotCallGetMe()
+    {
+        // Arrange
+        var client = new FakeTelegramBotClient(100);
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("configured_bot")),
+            "main",
+            client);
+
+        var service = provider.GetServices<IHostedService>().Single();
+
+        // Act
+        await service.StartAsync(CancellationToken.None);
+
+        // Assert
+        var registry = provider.GetRequiredService<IBotRegistry>();
+
+        Assert.True(registry.TryFindByName("main", out var descriptor));
+        Assert.NotNull(descriptor);
+        Assert.Equal("configured_bot", descriptor.Username);
+        Assert.Empty(client.Requests);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenGetMeReturnsNoUsername_Throws()
+    {
+        // Arrange
+        var client = new FakeTelegramBotClient(100);
+        client.Enqueue(new User
+        {
+            Id = 100,
+            FirstName = "Bot"
+        });
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")),
+            "main",
+            client);
+
+        var service = provider.GetServices<IHostedService>().Single();
+
+        // Act
+        var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(
+            () => service.StartAsync(CancellationToken.None));
+
+        // Assert
+        Assert.Contains("did not report a username", exception.Message);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenGetMeReturnsNull_Throws()
+    {
+        // Arrange
+        var client = new FakeTelegramBotClient(100);
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")),
+            "main",
+            client);
+
+        var service = provider.GetServices<IHostedService>().Single();
+
+        // Act
+        var exception = await Assert.ThrowsAsync<TriviumConfigurationException>(
+            () => service.StartAsync(CancellationToken.None));
+
+        // Assert
+        Assert.Contains("did not report a username", exception.Message);
+    }
+
+    private static ServiceProvider CreateProvider(
+        Action<TriviumBuilder> configure,
+        string botName,
+        ITelegramBotClient client)
+    {
+        var services = new ServiceCollection();
+
+        services.AddLogging();
+        services.AddTrivium<IdentityRecordingApplication>(configure);
+        services.Replace(ServiceDescriptor.KeyedSingleton(botName, client));
+
+        return services.BuildServiceProvider();
+    }
+}

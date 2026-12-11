@@ -564,7 +564,8 @@ and clean shutdown.
 - [x] Derive `BotId` from the token prefix; validate it is numeric and unique.
 - [x] Accept explicit canonical usernames and aliases (`WithUsername`, `WithUsernameAlias`) for `/command@username`
       normalization; an alias covers a rename window and is removed afterwards.
-- [ ] Resolve the bot username at startup via `GetMe` when it is not configured explicitly.
+- [x] Resolve the bot username at startup via `GetMe` when it is not configured explicitly; `WithUsername` skips
+      the call. The identity service runs before the transports and materializes the dispatchers afterwards.
 - [ ] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
 - [ ] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
 - [ ] Per-bot data partition (`bot_id`) is available to application code from scoped services; the framework itself never
