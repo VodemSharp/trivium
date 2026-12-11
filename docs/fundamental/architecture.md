@@ -504,7 +504,9 @@ Design:
 - `IBotRegistry` is immutable after startup; `BotDescriptor` carries the name, the `BotId` derived from the token prefix
   and the transport. The username (resolved via `GetMe` or explicit configuration) and the per-bot route scope join the
   descriptor as the transports are wired. Adding/removing bots requires a restart; there is no hot reload in 1.0.
-- `ITelegramBotClient` is registered as a keyed singleton per enabled bot; a scoped `BotContext` exposes the current bot.
+- `ITelegramBotClient` and `IUpdateDispatcher` are registered as keyed singletons per enabled bot; `AddTrivium` resolves
+  guards, middleware and the ingress from DI and registers `LoggingUpdateErrorHandler` as the default error handler. A
+  scoped `BotContext` exposing the current bot lands with the transports.
 - Routes are global by default; `[Bot("name")]` or `UseRoutes<T>()` narrows them. The startup route inventory logs the
   effective matrix.
 - Application storage includes `bot_id`; every query is scoped to one bot and cannot accidentally read across bots.
@@ -603,7 +605,7 @@ Classification:
 | Unknown exception                                | Log with full exception; never crash the loop.                                     |
 
 `Trivium.Hosting` ships `LoggingUpdateErrorHandler`, which logs the bot, update, matched route and exception through a
-source-generated `LoggerMessage`; `AddTrivium` registers it by default in M3.
+source-generated `LoggerMessage`; `AddTrivium` registers it through `TryAddSingleton`, so an application handler wins.
 
 No `async void`. No fire-and-forget without an explicit supervisor and error path.
 

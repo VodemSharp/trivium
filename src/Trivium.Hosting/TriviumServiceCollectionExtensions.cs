@@ -1,9 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Telegram.Bot;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
+using Trivium.Hosting.Logging;
+using Trivium.Identifiers;
 using Trivium.Routing;
 
 namespace Trivium.Hosting;
@@ -12,9 +15,9 @@ namespace Trivium.Hosting;
 public static class TriviumServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the generated route table, handler invoker, controller services, bot options, bot registry and one keyed
-    /// <see cref="ITelegramBotClient"/> per enabled bot. The table and invoker are built once, validated, and registered
-    /// as singletons.
+    /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
+    /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
+    /// and dispatchers are built once and registered as singletons.
     /// </summary>
     /// <typeparam name="TApplication">The generated application composition.</typeparam>
     /// <param name="services">The service collection.</param>
@@ -45,11 +48,13 @@ public static class TriviumServiceCollectionExtensions
 
         TApplication.RegisterServices(services);
 
-        RegisterBots(services, options);
-
         services.AddSingleton(table);
         services.AddSingleton(invoker);
         services.AddSingleton(options);
+
+        RegisterBots(services, options);
+        services.TryAddSingleton<IUpdateErrorHandler, LoggingUpdateErrorHandler>();
+        RegisterDispatchers(services, options);
 
         return services;
     }
@@ -76,6 +81,60 @@ public static class TriviumServiceCollectionExtensions
                 bot.Name,
                 (_, _) => new TelegramBotClient(token));
         }
+    }
+
+    private static void RegisterDispatchers(IServiceCollection services, TriviumOptions options)
+    {
+        foreach (var bot in options.Bots)
+        {
+            if (bot.Transport is BotTransport.None || bot.BotId is null)
+            {
+                continue;
+            }
+
+            var botName = bot.Name;
+
+            services.AddKeyedSingleton<IUpdateDispatcher>(
+                botName,
+                (provider, _) => CreateDispatcher(provider, options, botName));
+        }
+    }
+
+    private static TriviumDispatcher CreateDispatcher(
+        IServiceProvider provider,
+        TriviumOptions options,
+        string botName)
+    {
+        var clients = new Dictionary<BotId, ITelegramBotClient>();
+
+        foreach (var bot in options.Bots)
+        {
+            if (bot.Transport is BotTransport.None || bot.BotId is not { } botId)
+            {
+                continue;
+            }
+
+            clients.Add(botId, provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name));
+        }
+
+        var guards = provider.GetServices<IUpdateGuard>().ToArray();
+        var middleware = provider.GetServices<IUpdateMiddleware>().ToArray();
+        var ingress = provider.GetService<IUpdateIngress>();
+        var errorHandler = provider.GetService<IUpdateErrorHandler>();
+        var timeProvider = provider.GetService<TimeProvider>() ?? TimeProvider.System;
+
+        return new TriviumDispatcher(
+            provider.GetRequiredService<TriviumRouteTable>(),
+            clients,
+            provider.GetRequiredService<IHandlerInvoker>(),
+            provider.GetRequiredService<IServiceScopeFactory>(),
+            guards,
+            middleware,
+            ingress,
+            errorHandler,
+            botName: botName,
+            botUsername: null,
+            timeProvider: timeProvider);
     }
 
     private static void Validate(TriviumRouteTable table, IHandlerInvoker invoker, TriviumOptions options)

@@ -114,3 +114,80 @@ internal sealed class UnknownBotApplication : ITriviumApplication
         return [];
     }
 }
+
+internal sealed class RecordingApplication : ITriviumApplication
+{
+    private static int _invokedCount;
+    private static readonly MessageRoute _route = new(UpdateKind.Message, "/start");
+    private static readonly TriviumRouteTable _table = TriviumRouteTable.Create([_route]);
+
+    internal static int InvokedCount => Volatile.Read(ref _invokedCount);
+
+    internal static void Reset()
+    {
+        Volatile.Write(ref _invokedCount, 0);
+    }
+
+    public static TriviumRouteTable CreateRouteTable()
+    {
+        return _table;
+    }
+
+    public static IHandlerInvoker CreateHandlerInvoker()
+    {
+        return new DictionaryHandlerInvoker(
+            new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
+            {
+                [_route.Id] = static (_, _) =>
+                {
+                    Interlocked.Increment(ref _invokedCount);
+
+                    return ValueTask.CompletedTask;
+                }
+            });
+    }
+
+    public static void RegisterServices(IServiceCollection services)
+    {
+    }
+
+    public static IReadOnlyList<BotCommand> GetCommands(string botName)
+    {
+        return [];
+    }
+
+    public static IReadOnlyList<UpdateType> GetAllowedUpdates(string botName)
+    {
+        return [];
+    }
+}
+
+internal sealed class ProbeErrorHandler : IUpdateErrorHandler
+{
+    public ValueTask HandleAsync(TriviumContext ctx, Exception exception, CancellationToken ct)
+    {
+        return ValueTask.CompletedTask;
+    }
+}
+
+internal sealed class DenyingGuard : IUpdateGuard
+{
+    public ValueTask<GuardResult> EvaluateAsync(TriviumContext ctx, CancellationToken ct)
+    {
+        return ValueTask.FromResult(GuardResult.Deny("blocked"));
+    }
+}
+
+internal sealed class CountingMiddleware : IUpdateMiddleware
+{
+    private int _calls;
+
+    internal int Calls => Volatile.Read(ref _calls);
+
+    public ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+    {
+        Interlocked.Increment(ref _calls);
+
+        return pipeline(ctx);
+    }
+}
