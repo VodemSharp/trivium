@@ -332,7 +332,7 @@ There is no partial-class hook for hand-written registrations: the attribute set
 | `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
 | `TriviumCommandCatalog.g.cs`         | Catalog for `SetMyCommands` (command, description, order; scopes in M3)    |
 | `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode with `System.Text.Json`, no reflection               |
-| `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set per bot                                       |
+| `TriviumAllowedUpdateSet.g.cs`       | Minimal `AllowedUpdates` set from routed kinds (per bot in M3)             |
 | `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                     |
 
 File names and boundaries in this table are indicative; the exact generated surface is settled by tests in M2.
