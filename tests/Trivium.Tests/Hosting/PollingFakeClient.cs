@@ -20,6 +20,7 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     private readonly Channel<Update[]> _batches = Channel.CreateUnbounded<Update[]>();
     private AsyncEventHandler<ApiResponseEventArgs>? _responseReceived;
     private Exception? _nextFailure;
+    private int _fatal;
 
     internal PollingFakeClient(long botId)
     {
@@ -39,6 +40,12 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     internal void FailNext(Exception exception)
     {
         Interlocked.Exchange(ref _nextFailure, exception);
+    }
+
+    /// <summary>Makes the next poll return no batch, which the receiver treats as a fatal error.</summary>
+    internal void FailFatal()
+    {
+        Interlocked.Exchange(ref _fatal, 1);
     }
 
     public long BotId => _inner.BotId;
@@ -81,6 +88,11 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         if (Interlocked.Exchange(ref _nextFailure, null) is { } failure)
         {
             throw failure;
+        }
+
+        if (Interlocked.Exchange(ref _fatal, 0) == 1)
+        {
+            return default!;
         }
 
         var updates = await _batches.Reader.ReadAsync(ct);
