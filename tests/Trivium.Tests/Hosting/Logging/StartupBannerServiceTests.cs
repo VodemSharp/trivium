@@ -48,7 +48,7 @@ public sealed class StartupBannerServiceTests
             $"{botId}:secret",
             $"{name}_bot",
             [],
-            new CommandSyncOptions(CommandSyncMode.None)));
+            new CommandSyncOptions(CommandSyncMode.None), null));
     }
 
     private sealed record LogEntry(LogLevel Level, string Message);

@@ -1,1 +1,3 @@
 #nullable enable
+Trivium.AspNetCore.TriviumWebhookEndpointExtensions
+static Trivium.AspNetCore.TriviumWebhookEndpointExtensions.MapTriviumWebhook(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/trivium/bots/{botId}/updates") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!

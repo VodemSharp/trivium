@@ -21,7 +21,12 @@ public sealed class DispatcherRegistrationTests
         services.AddTrivium<HealthyApplication>(
             builder => builder
                 .AddBot("main", bot => bot.UsePolling().WithToken("100:secret"))
-                .AddBot("web", bot => bot.UseWebhook().WithToken("200:secret"))
+                .AddBot("web", bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "webhook-secret";
+                    })
+                    .WithToken("200:secret"))
                 .AddBot("off", bot => bot.UseNone()));
 
         using var provider = services.BuildServiceProvider();

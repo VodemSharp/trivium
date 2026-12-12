@@ -41,7 +41,8 @@ public sealed class TriviumBuilder
             builder.Token,
             builder.Username,
             builder.UsernameAliases,
-            builder.CommandSync));
+            builder.CommandSync,
+            builder.Webhook));
 
         return this;
     }
@@ -62,6 +63,8 @@ public sealed class TriviumBuilder
             var transport = RequireTransport(definition);
             var botId = ResolveBotId(definition, transport);
 
+            ValidateWebhook(definition, transport);
+
             if (botId is { } id)
             {
                 if (ids.TryGetValue(id, out var other))
@@ -80,7 +83,8 @@ public sealed class TriviumBuilder
                 definition.Token,
                 definition.Username,
                 ResolveAliases(definition),
-                definition.CommandSync);
+                definition.CommandSync,
+                definition.Webhook);
         }
 
         return new TriviumOptions(bots);
@@ -98,7 +102,7 @@ public sealed class TriviumBuilder
         {
             throw new TriviumConfigurationException(
                 $"Bot '{definition.Name}' has no transport configured; " +
-                "call UsePolling(), UseWebhook() or UseNone().");
+                "call UsePolling(), UseWebhook(...) or UseNone().");
         }
 
         return transport;
@@ -118,6 +122,46 @@ public sealed class TriviumBuilder
 
         throw new TriviumConfigurationException(
             $"Bot '{definition.Name}' has no token configured; call WithToken(...).");
+    }
+
+    private static void ValidateWebhook(BotDefinition definition, BotTransport transport)
+    {
+        if (transport is not BotTransport.Webhook)
+        {
+            return;
+        }
+
+        var webhook = definition.Webhook ?? throw new TriviumConfigurationException(
+            $"Bot '{definition.Name}' uses the webhook transport but has no webhook options.");
+
+        if (webhook.MaxBodySizeBytes <= 0)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has a non-positive webhook body size limit.");
+        }
+
+        if (webhook.Secret is not { } secret)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' uses the webhook transport but has no secret; set WebhookOptions.Secret.");
+        }
+
+        ValidateWebhookSecret(definition.Name, secret);
+    }
+
+    private static void ValidateWebhookSecret(string botName, string secret)
+    {
+        // Telegram's secret_token format: 1-256 characters from A-Z, a-z, 0-9, '_' and '-'.
+        if (secret.Length is < 1 or > 256 || secret.Any(static character => !IsWebhookSecretCharacter(character)))
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{botName}' has an invalid webhook secret; use 1-256 characters from A-Z, a-z, 0-9, '_' and '-'.");
+        }
+    }
+
+    private static bool IsWebhookSecretCharacter(char character)
+    {
+        return char.IsAsciiLetterOrDigit(character) || character is '_' or '-';
     }
 
     private static BotId ParseBotId(string token, string botName)
@@ -149,7 +193,8 @@ public sealed class TriviumBuilder
             string? token,
             string? username,
             IReadOnlyList<string> usernameAliases,
-            CommandSyncOptions commandSync)
+            CommandSyncOptions commandSync,
+            WebhookOptions? webhook)
         {
             Name = name;
             Transport = transport;
@@ -157,6 +202,7 @@ public sealed class TriviumBuilder
             Username = username;
             UsernameAliases = usernameAliases;
             CommandSync = commandSync;
+            Webhook = webhook;
         }
 
         internal string Name { get; }
@@ -170,5 +216,7 @@ public sealed class TriviumBuilder
         internal IReadOnlyList<string> UsernameAliases { get; }
 
         internal CommandSyncOptions CommandSync { get; }
+
+        internal WebhookOptions? Webhook { get; }
     }
 }

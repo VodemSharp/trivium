@@ -502,7 +502,7 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
         .UseRoutes<SupportRoutes>());
 
     trivium.AddBot("shop", bot => bot
-        .UseWebhook("/telegram/shop")
+        .UseWebhook(options => options.Secret = "shop-telegram-secret")
         .WithToken("200:secret")
         .WithUsername("shop_bot")
         .UseRoutes<ShopRoutes>());
@@ -577,6 +577,32 @@ await host.RunAsync();
   its handler token. A handler that ignores cancellation is logged; the host's shutdown timeout force-stops the process.
 - A configurable in-flight budget and webhook health reporting are later slices.
 
+### Webhooks (`Trivium.AspNetCore`)
+
+```csharp
+builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(a =>
+    a.AddBot("main", b => b
+        .UseWebhook(options =>
+        {
+            options.Secret = "a-telegram-secret";
+        })
+        .WithToken("100:secret")));
+
+app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
+```
+
+- The endpoint resolves the numeric `{botId}` through `IBotRegistry`; an unknown bot, a non-webhook bot or a missing id is
+  a 404 with no registry detail.
+- `WebhookOptions.Secret` is required. The header is compared with `CryptographicOperations.FixedTimeEquals`; a missing
+  or empty header is 401, a mismatch is 403, and the provided value is never logged. Startup fails when a webhook bot has
+  no secret.
+- The body must be `application/json`; the default limit is 1 MiB (`WebhookOptions.MaxBodySizeBytes`); a larger body is
+  413, and a stricter Kestrel or per-bot limit is never raised. Malformed JSON is 400 with no payload echo.
+- The update is deserialized with Telegram.Bot's source-generated `JsonBotSerializerContext`; no Newtonsoft.
+- Dispatch uses host shutdown, not `RequestAborted`; `Dispatched` and `Acknowledged` return 200, `Deferred` returns 409.
+- The logged remote IP is the direct connection endpoint. Behind a reverse proxy, the host must enable
+  `ForwardedHeadersMiddleware` with trusted proxies or networks; Trivium never parses forwarding headers itself.
+
 ### Command synchronization (`Trivium.Hosting`)
 
 ```csharp
@@ -608,41 +634,12 @@ builder.Services.AddTriviumHealthChecks();
   `trivium-bot-registry` and `trivium-bot-transports`.
 - The registry check reports the configured bots and each bot's transport. The transport check reports every polling
   bot as healthy while its loop runs, degraded while it has consecutive polling failures, and unhealthy when it is not
-  running. Webhook and disabled bots are listed as unmonitored until M4.
+  running. Webhook and disabled bots are listed as unmonitored until webhook health lands (M4.6).
 - `BotHealthTracker` records the polling loop state, the last successful update, the last failure and the consecutive
   failure count. The recorded failure description is a sanitized classification (`ApiRequestException 500`,
   `HttpRequestException`), never the raw transport message or a token.
 - The checks expose per-bot state in their `HealthCheckResult.Data`; the application's health endpoint writer renders
   it. Trivium does not own the HTTP endpoint in M3.
-
-### Webhooks (`Trivium.AspNetCore`)
-
-```csharp
-var app = builder.Build();
-app.MapTriviumWebhook("/trivium/telegram/{botId}");
-app.Run();
-```
-
-- Resolve the bot from `{botId}`; unknown bot → 404.
-- Validate `X-Telegram-Bot-Api-Secret-Token` with a constant-time comparison.
-- Enforce body size and JSON depth; deserialize with source-generated `System.Text.Json`.
-- Deduplicate `(bot_id, update_id)` through the ingress filter before dispatch when `Trivium.Deduplication` is
-  registered. A completed duplicate returns `200 OK`; an in-progress duplicate returns `409 Conflict` so Telegram retries
-  later. The filter never waits for the other delivery.
-- The handler token carries host shutdown and the handler timeout, not `RequestAborted`: a transport timeout must not
-  cancel work whose reply goes out through `ITelegramBotClient`.
-- Ack mode:
-  - `AfterProcess` (default): 200 after the handler completes; 5xx on failure so Telegram retries.
-  - `AfterEnqueue`: bounded channel + 200; opt-in, documented as lossy on crash.
-- Backpressure:
-  - `AfterEnqueue`: a full bounded queue returns `503 Service Unavailable`; Telegram retries non-2xx on its own
-    schedule and `Retry-After` is advisory. Release the dedup entry before returning so the retry is not treated as a
-    duplicate.
-  - `AfterProcess`: use an optional concurrency limit and return `503` when saturated instead of queuing without bound.
-  - Memory is never unbounded.
-- Webhook management: opt-in `SetWebhook`/`DeleteWebhook`/`GetWebhookInfo` with secret, allowed updates, max
-  connections and drop-pending options.
-- The endpoint works in minimal APIs and controller-based hosts; it composes with host auth/rate limiting/OpenAPI.
 
 ## Persistence boundary
 

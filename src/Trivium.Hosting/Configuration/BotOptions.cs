@@ -12,7 +12,8 @@ public sealed class BotOptions
         string? token,
         string? username,
         IReadOnlyList<string> usernameAliases,
-        CommandSyncOptions commandSync)
+        CommandSyncOptions commandSync,
+        WebhookOptions? webhook)
     {
         Name = name;
         Transport = transport;
@@ -20,6 +21,7 @@ public sealed class BotOptions
         Username = username;
         UsernameAliases = [.. usernameAliases];
         CommandSync = commandSync;
+        Webhook = webhook;
         Token = token;
     }
 
@@ -43,6 +45,11 @@ public sealed class BotOptions
 
     /// <summary>Gets the command synchronization configuration.</summary>
     public CommandSyncOptions CommandSync { get; }
+
+    /// <summary>
+    /// Gets the webhook configuration, or <see langword="null"/> when the bot does not use the webhook transport.
+    /// </summary>
+    public WebhookOptions? Webhook { get; }
 
     /// <summary>Gets the token the Telegram client is created from, when one was configured.</summary>
     internal string? Token { get; }

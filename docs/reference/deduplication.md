@@ -100,8 +100,8 @@ How a webhook answers an in-progress duplicate:
 Polling defers by not advancing its offset and never returns a status code.
 
 > **Status:** the polling transport holds the offset at a deferred update, backs off and re-reads the batch; duplicate
-> `Acknowledge` advances the offset. Both behave as documented. See the polling section in the
-> [architecture guide](../fundamental/architecture.md).
+> `Acknowledge` advances the offset. The webhook endpoint maps `Acknowledge` to `200 OK` and `Defer` to `409 Conflict`.
+> See the polling and webhook sections in the [architecture guide](../fundamental/architecture.md).
 
 ## In-memory implementation
 
