@@ -117,6 +117,9 @@ Properties:
 - **Dedup is transport-agnostic.** Polling, webhooks and in-process dispatch share `IUpdateIngressFilter`; the filter
   ships in `Trivium.Deduplication` and is enabled with `UseDeduplication()`, so it then runs on every transport. The
   polling offset remains the primary acknowledgement.
+- **Every dispatch returns a verdict.** `DispatchResult.Dispatched` after the pipeline (including no match or a denied
+  guard), `Acknowledged` when an ingress filter handled the update elsewhere, and `Deferred` when it cannot run now.
+  Transports map the verdict to 200/409 or to offset advance/backoff.
 - **One route per update.** Fan-out is not supported; compose multiple concerns inside the handler or through
   middleware.
 - **No mutable global state.** The route table, registry and options are immutable after startup.
@@ -568,8 +571,8 @@ await host.RunAsync();
 - A fatal receiver error stops the loop, marks the bot as stopped and requests host shutdown through
   `IHostApplicationLifetime.StopApplication`; the library never calls `Environment.Exit`.
 - The offset belongs to Telegram and is not persisted. Optional dedup runs through the shared ingress filter; without
-  it polling is at-least-once. Surfacing `IngressOutcome.Defer` to the offset waits for the dispatch-result work; until
-  then a deferred update advances the offset.
+  it polling is at-least-once. The dispatcher already returns `DispatchResult`; the polling transport still advances the
+  offset for every update until the `Deferred` mapping lands.
 - Shutdown stops intake, waits for the in-flight update to finish for up to `HostOptions.ShutdownTimeout`, then cancels
   its handler token. A handler that ignores cancellation is logged; the host's shutdown timeout force-stops the process.
 - A configurable in-flight budget and webhook health reporting are later slices.

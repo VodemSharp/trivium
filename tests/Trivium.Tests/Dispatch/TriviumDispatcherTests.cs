@@ -120,13 +120,14 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker);
 
         // Act
-        await dispatcher.DispatchAsync(
+        var result = await dispatcher.DispatchAsync(
             new BotId(1),
             UpdateBuilder.CreateCallbackQuery(),
             CancellationToken.None);
 
         // Assert
         Assert.False(invoked);
+        Assert.Equal(DispatchResult.Dispatched, result);
     }
 
     [Fact]
@@ -211,10 +212,14 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, guards: [guard], middleware: [middleware]);
 
         // Act
-        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
 
         // Assert
         Assert.Equal(["guard"], log);
+        Assert.Equal(DispatchResult.Dispatched, result);
     }
 
     [Fact]
@@ -606,11 +611,15 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, scopes: scopes, ingress: ingress);
 
         // Act
-        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
 
         // Assert
         Assert.False(invoked);
         Assert.Equal(0, scopes.Created);
+        Assert.Equal(DispatchResult.Acknowledged, result);
     }
 
     [Fact]
@@ -632,11 +641,15 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, scopes: scopes, ingress: ingress);
 
         // Act
-        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
 
         // Assert
         Assert.False(invoked);
         Assert.Equal(0, scopes.Created);
+        Assert.Equal(DispatchResult.Deferred, result);
     }
 
     [Fact]
@@ -657,10 +670,14 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, ingress: ingress);
 
         // Act
-        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
 
         // Assert
         Assert.True(invoked);
+        Assert.Equal(DispatchResult.Dispatched, result);
     }
 
     [Fact]

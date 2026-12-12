@@ -38,8 +38,8 @@ public sealed class TriviumTestHost : IAsyncDisposable
     /// <summary>Dispatches one update through ingress, matching, guards, middleware and the handler.</summary>
     /// <param name="update">The update to dispatch.</param>
     /// <param name="ct">The cancellation token for the dispatch.</param>
-    /// <returns>A task that completes when the dispatch finishes.</returns>
-    public ValueTask DispatchAsync(Update update, CancellationToken ct = default)
+    /// <returns>The dispatch verdict.</returns>
+    public ValueTask<DispatchResult> DispatchAsync(Update update, CancellationToken ct = default)
     {
         return _dispatcher.DispatchAsync(BotId, update, ct);
     }

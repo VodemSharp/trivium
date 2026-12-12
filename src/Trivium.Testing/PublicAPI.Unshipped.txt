@@ -17,7 +17,7 @@ Trivium.Testing.TriviumTestHost
 Trivium.Testing.TriviumTestHost.BotId.get -> Trivium.Identifiers.BotId
 Trivium.Testing.TriviumTestHost.Client.get -> Trivium.Testing.FakeTelegramBotClient!
 Trivium.Testing.TriviumTestHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Trivium.Testing.TriviumTestHost.DispatchAsync(Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Trivium.Testing.TriviumTestHost.DispatchAsync(Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Trivium.Dispatch.DispatchResult>
 Trivium.Testing.TriviumTestHost.Services.get -> System.IServiceProvider!
 Trivium.Testing.TriviumTestHostBuilder
 Trivium.Testing.TriviumTestHostBuilder.AddHandler(Trivium.Routing.Route! route, System.Func<Trivium.TriviumContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! handler) -> Trivium.Testing.TriviumTestHostBuilder!

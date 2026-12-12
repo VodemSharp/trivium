@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Requests;
 using Trivium.Bots;
+using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
 using Trivium.Routing;
@@ -24,13 +25,14 @@ public sealed class TriviumTestHostTests
             .Build();
 
         // Act
-        await host.DispatchAsync(UpdateBuilder.CreateMessage(), CancellationToken.None);
+        var result = await host.DispatchAsync(UpdateBuilder.CreateMessage(), CancellationToken.None);
 
         // Assert
         var request = Assert.Single(host.Client.Requests.OfType<SendMessageRequest>());
 
         Assert.Equal("hello", request.Text);
         Assert.Equal(1, request.ChatId.Identifier);
+        Assert.Equal(DispatchResult.Dispatched, result);
     }
 
     [Fact]
