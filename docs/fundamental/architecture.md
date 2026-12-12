@@ -514,11 +514,11 @@ naming an unconfigured bot.
 
 Design:
 
-- `IBotRegistry` is immutable after startup; `BotDescriptor` carries the name, the `BotId` derived from the token prefix,
-  the transport, the canonical `Username` and any `UsernameAliases`. Explicit usernames come from `WithUsername` and
-  `WithUsernameAlias`; at host startup every enabled bot without one resolves its canonical username with `GetMe`
-  before the transports start, and the dispatchers are materialized afterwards. Adding/removing bots requires a
-  restart; there is no hot reload in 1.0.
+- `IBotRegistry` is immutable after startup; it copies its input into a read-only collection and `BotDescriptor` carries
+  the name, the `BotId` derived from the token prefix, the transport, the canonical `Username` and any
+  `UsernameAliases`. Explicit usernames come from `WithUsername` and `WithUsernameAlias`; at host startup every enabled
+  bot without one resolves its canonical username with `GetMe` before the transports start, and the dispatchers are
+  materialized afterwards. Adding/removing bots requires a restart; there is no hot reload in 1.0.
 - Renaming a bot: set the new canonical username and keep the old one as an alias for the migration window, then remove
   the alias promptly. The old username is released on rename and another bot can claim it, so an alias is a temporary
   aid, not permanent configuration.
