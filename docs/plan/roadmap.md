@@ -574,8 +574,8 @@ and clean shutdown.
 - [x] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
 - [x] Each update scope exposes `IBotContextAccessor.BotInfo` (including `BotId`) to handlers and scoped services, so
       application code partitions its own data; the framework never queries a store.
-- [ ] Independent lifecycle: start/stop/restart one bot without touching others. Starting and stopping one bot without
-      stopping the other is covered; restart waits for the lifecycle API.
+- [x] Independent lifecycle: `IBotLifecycle` starts, stops and restarts one bot without touching the others. The polling
+      service is restartable and drains its own in-flight update before it restarts.
 - [x] The registry copies its input into a read-only collection and exposes no mutable dictionary; the set of bots never
       changes after build (usernames may resolve during startup).
 - [x] Tests: two bots, distinct routes, distinct clients, concurrent updates.

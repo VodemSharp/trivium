@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
+using Telegram.Bot.Types.Enums;
 using Trivium.Bots;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
@@ -84,6 +85,7 @@ public static class TriviumServiceCollectionExtensions
 
         RegisterCommandSync<TApplication>(services, options);
         RegisterPolling<TApplication>(services, options);
+        RegisterLifecycle(services, options);
 
         return services;
     }
@@ -120,24 +122,46 @@ public static class TriviumServiceCollectionExtensions
 
             var allowedUpdates = TApplication.GetAllowedUpdates(bot.Name);
 
-            services.AddSingleton<IHostedService>(provider =>
-            {
-                var hostOptions = provider.GetService<IOptions<HostOptions>>();
-                var shutdownTimeout = hostOptions?.Value.ShutdownTimeout ?? TimeSpan.FromSeconds(30);
+            services.AddKeyedSingleton<BotPollingService>(
+                bot.Name,
+                (provider, _) => CreatePollingService(provider, bot, botId, allowedUpdates));
 
-                return new BotPollingService(
-                    bot.Name,
-                    botId,
-                    provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name),
-                    provider,
-                    allowedUpdates,
-                    provider.GetRequiredService<BotHealthTracker>(),
-                    shutdownTimeout,
-                    provider.GetService<IHostApplicationLifetime>(),
-                    provider.GetRequiredService<ILogger<BotPollingService>>(),
-                    provider.GetService<TimeProvider>() ?? TimeProvider.System);
-            });
+            services.AddSingleton<IHostedService>(
+                provider => provider.GetRequiredKeyedService<BotPollingService>(bot.Name));
         }
+    }
+
+    private static BotPollingService CreatePollingService(
+        IServiceProvider provider,
+        BotOptions bot,
+        BotId botId,
+        IReadOnlyList<UpdateType> allowedUpdates)
+    {
+        var hostOptions = provider.GetService<IOptions<HostOptions>>();
+        var shutdownTimeout = hostOptions?.Value.ShutdownTimeout ?? TimeSpan.FromSeconds(30);
+
+        return new BotPollingService(
+            bot.Name,
+            botId,
+            provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name),
+            provider,
+            allowedUpdates,
+            provider.GetRequiredService<BotHealthTracker>(),
+            shutdownTimeout,
+            provider.GetService<IHostApplicationLifetime>(),
+            provider.GetRequiredService<ILogger<BotPollingService>>(),
+            provider.GetService<TimeProvider>() ?? TimeProvider.System);
+    }
+
+    private static void RegisterLifecycle(IServiceCollection services, TriviumOptions options)
+    {
+        var pollingBots = options.Bots
+            .Where(static bot => bot.Transport is BotTransport.Polling && bot.BotId is not null)
+            .Select(static bot => bot.Name)
+            .ToArray();
+
+        services.TryAddSingleton<IBotLifecycle>(
+            provider => new BotLifecycle(provider, pollingBots));
     }
 
     private static BotRegistry RegisterBots(IServiceCollection services, TriviumOptions options)

@@ -9,10 +9,12 @@ using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.Hosting.Polling;
 using Trivium.Testing;
+using Trivium.Tests.Fixtures;
 using Trivium.Tests.Hosting.TestApplications;
 
 namespace Trivium.Tests.Hosting;
 
+[Collection(PollingFixture.Name)]
 public sealed class BotPollingServiceTests
 {
     [Fact]

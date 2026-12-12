@@ -5,6 +5,11 @@ Trivium.Hosting.Bots.BotDescriptor.Name.get -> string!
 Trivium.Hosting.Bots.BotDescriptor.Transport.get -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Bots.BotDescriptor.Username.get -> string?
 Trivium.Hosting.Bots.BotDescriptor.UsernameAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trivium.Hosting.Bots.IBotLifecycle
+Trivium.Hosting.Bots.IBotLifecycle.IsRunning(string! botName) -> bool
+Trivium.Hosting.Bots.IBotLifecycle.RestartAsync(string! botName, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Hosting.Bots.IBotLifecycle.StartAsync(string! botName, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Hosting.Bots.IBotLifecycle.StopAsync(string! botName, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Trivium.Hosting.Bots.IBotRegistry
 Trivium.Hosting.Bots.IBotRegistry.Bots.get -> System.Collections.Generic.IReadOnlyList<Trivium.Hosting.Bots.BotDescriptor!>!
 Trivium.Hosting.Bots.IBotRegistry.TryFindById(Trivium.Identifiers.BotId botId, out Trivium.Hosting.Bots.BotDescriptor? descriptor) -> bool
