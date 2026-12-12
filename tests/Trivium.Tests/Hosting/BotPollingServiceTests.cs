@@ -192,6 +192,35 @@ public sealed class BotPollingServiceTests
     }
 
     [Fact]
+    public async Task StartAsync_WhileAnUpdateIsInFlight_DoesNotPollAgain()
+    {
+        // Arrange
+        DrainApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage("/block"));
+
+        await using var provider = CreateDrainProvider(client, static _ => { });
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        await polling.StartAsync(ct);
+
+        Assert.True(DrainApplication.WaitForStart(TimeSpan.FromSeconds(5)));
+
+        // Act
+        await Task.Delay(200, ct);
+
+        var pollsWhileBlocked = client.GetUpdatesCount;
+
+        DrainApplication.Release();
+        await polling.StopAsync(ct);
+
+        // Assert
+        Assert.Equal(1, pollsWhileBlocked);
+    }
+
+    [Fact]
     public async Task StopAsync_WhenAnUpdateIsInFlight_WaitsForItToFinish()
     {
         // Arrange

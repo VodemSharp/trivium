@@ -594,8 +594,8 @@ and clean shutdown.
 - [ ] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
       at-least-once and handlers must be idempotent. The ingress filter runs for polling, but surfacing
       `IngressOutcome.Defer` to the offset waits for the dispatch-result work.
-- [ ] Pull-based backpressure: pause `getUpdates` while the in-flight budget is exhausted; never buffer without bound.
-      The sequential receiver keeps at most one update in flight; the configurable budget lands with concurrency.
+- [x] Sequential backpressure: the receiver keeps at most one update in flight, so `getUpdates` pauses until the
+      handler returns and nothing buffers without bound. A configurable budget lands with concurrency.
 - [x] Graceful shutdown: stop receiving, drain the in-flight update for up to `HostOptions.ShutdownTimeout`, then cancel
       its handler token; a handler that ignores cancellation is logged and the host's timeout force-stops.
 - [x] Health check: polling loop alive, per-bot last success and failure timestamps, and consecutive failures; startup
