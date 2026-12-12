@@ -113,6 +113,7 @@ public sealed class BotPollingServiceTests
     {
         // Arrange
         var client = new PollingFakeClient(100);
+        var lifetime = new RecordingApplicationLifetime();
         client.FailNext(new ApiRequestException("boom", 500));
 
         await using var provider = CreateProvider(
@@ -122,7 +123,8 @@ public sealed class BotPollingServiceTests
                     .UsePolling()
                     .WithToken("100:secret")
                     .WithUsername("test_bot")),
-            client);
+            client,
+            services => services.AddSingleton<IHostApplicationLifetime>(lifetime));
 
         var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
         var tracker = provider.GetRequiredService<BotHealthTracker>();
@@ -150,6 +152,43 @@ public sealed class BotPollingServiceTests
         // Assert
         Assert.Equal(1, state.ConsecutiveFailures);
         Assert.Equal("ApiRequestException 500", state.LastError);
+        Assert.Equal(0, lifetime.StopCount);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenPollingFailsFatally_ReportsStoppedAndRequestsHostShutdown()
+    {
+        // Arrange
+        var client = new PollingFakeClient(100);
+        var lifetime = new RecordingApplicationLifetime();
+        client.FailFatal();
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client,
+            services => services.AddSingleton<IHostApplicationLifetime>(lifetime));
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var tracker = provider.GetRequiredService<BotHealthTracker>();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+        await lifetime.StopRequested.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+        var state = tracker.Get("main");
+
+        await polling.StopAsync(ct);
+
+        // Assert
+        Assert.Equal(1, lifetime.StopCount);
+        Assert.False(state.IsRunning);
+        Assert.Equal(1, state.ConsecutiveFailures);
     }
 
     [Fact]
@@ -215,13 +254,15 @@ public sealed class BotPollingServiceTests
 
     private static ServiceProvider CreateProvider(
         Action<TriviumBuilder> configure,
-        ITelegramBotClient client)
+        ITelegramBotClient client,
+        Action<IServiceCollection>? configureServices = null)
     {
         var services = new ServiceCollection();
 
         services.AddLogging();
         services.AddTrivium<PollingRecordingApplication>(configure);
         services.Replace(ServiceDescriptor.KeyedSingleton("main", client));
+        configureServices?.Invoke(services);
 
         return services.BuildServiceProvider();
     }

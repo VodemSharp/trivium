@@ -128,6 +128,7 @@ public static class TriviumServiceCollectionExtensions
                     allowedUpdates,
                     provider.GetRequiredService<BotHealthTracker>(),
                     shutdownTimeout,
+                    provider.GetService<IHostApplicationLifetime>(),
                     provider.GetRequiredService<ILogger<BotPollingService>>(),
                     provider.GetService<TimeProvider>() ?? TimeProvider.System);
             });

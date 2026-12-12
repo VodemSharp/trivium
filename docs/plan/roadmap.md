@@ -620,7 +620,8 @@ and clean shutdown.
 - [x] Startup banner lists bots, transports, route count and the hosting assembly version — no secrets.
 - [ ] Graceful shutdown order: stop intake → drain → dispose clients → flush telemetry. Polling drain is implemented;
       client disposal and telemetry flush remain.
-- [ ] `IHostApplicationLifetime` integration; no `Environment.Exit` in library code.
+- [x] A fatal receiver error stops the loop, reports the bot as stopped and requests host shutdown through
+      `IHostApplicationLifetime.StopApplication`; the library never calls `Environment.Exit`.
 
 #### 3.6 Sample
 

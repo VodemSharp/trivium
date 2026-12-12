@@ -17,7 +17,9 @@ namespace Trivium.Hosting.Polling;
 /// <summary>
 /// Receives updates for one bot with long polling and dispatches them through the bot's keyed dispatcher. The dispatcher
 /// is resolved when the loop starts, after <see cref="Bots.BotIdentityService"/> has resolved usernames and materialized
-/// the dispatchers, and polling errors are retried forever with a capped backoff until host shutdown.
+/// the dispatchers, and polling errors are retried forever with a capped backoff until host shutdown. A fatal receiver
+/// error stops the loop, reports the bot as stopped and requests host shutdown through
+/// <see cref="IHostApplicationLifetime"/>.
 /// </summary>
 internal sealed partial class BotPollingService : BackgroundService
 {
@@ -27,6 +29,7 @@ internal sealed partial class BotPollingService : BackgroundService
     private readonly IReadOnlyList<UpdateType> _allowedUpdates;
     private readonly BotHealthTracker _health;
     private readonly TimeSpan _shutdownTimeout;
+    private readonly IHostApplicationLifetime? _lifetime;
     private readonly SemaphoreSlim _handlerGate = new(1, 1);
     private readonly CancellationTokenSource _handlerCts = new();
     private readonly ILogger<BotPollingService> _logger;
@@ -46,6 +49,7 @@ internal sealed partial class BotPollingService : BackgroundService
         IReadOnlyList<UpdateType> allowedUpdates,
         BotHealthTracker health,
         TimeSpan shutdownTimeout,
+        IHostApplicationLifetime? lifetime,
         ILogger<BotPollingService> logger,
         TimeProvider timeProvider)
     {
@@ -55,6 +59,7 @@ internal sealed partial class BotPollingService : BackgroundService
         _allowedUpdates = allowedUpdates;
         _health = health;
         _shutdownTimeout = shutdownTimeout;
+        _lifetime = lifetime;
         _logger = logger;
         _timeProvider = timeProvider;
         BotName = botName;
@@ -193,7 +198,9 @@ internal sealed partial class BotPollingService : BackgroundService
             case HandleErrorSource.FatalError:
             {
                 _health.Failed(BotName, _timeProvider.GetUtcNow(), DescribeFailure(exception));
+                _health.Stopped(BotName);
                 LogFatal(_logger, BotName, exception);
+                _lifetime?.StopApplication();
                 return;
             }
             case HandleErrorSource.PollingError:
