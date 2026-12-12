@@ -593,8 +593,8 @@ and clean shutdown.
       reporting is available through `AddTriviumHealthChecks()`.
 - [x] Offsets are not persisted by Trivium; Telegram owns them. Documented in the architecture guide.
 - [ ] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
-      at-least-once and handlers must be idempotent. The ingress filter runs for polling; the dispatcher returns
-      `DispatchResult`, and the offset mapping is the remaining step.
+      at-least-once and handlers must be idempotent. The ingress filter runs for polling, the dispatcher returns
+      `DispatchResult`, and the polling transport maps `Deferred` to a held offset; the dedup implementation ships in M5.
 - [x] Sequential backpressure: the receiver keeps at most one update in flight, so `getUpdates` pauses until the
       handler returns and nothing buffers without bound. A configurable budget lands with concurrency.
 - [x] Graceful shutdown: stop receiving, drain the in-flight update for up to `HostOptions.ShutdownTimeout`, then cancel
@@ -698,7 +698,8 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
       `DispatchResult.Acknowledged` or `DispatchResult.Deferred`.
 - [ ] Webhook mapping: `Acknowledge` → `200 OK`, `Defer` → `409 Conflict`. No transport references deduplication or any
       other filter implementation.
-- [ ] Polling mapping: `Acknowledge` advances the offset; `Defer` stops the batch, backs off and re-reads.
+- [x] Polling mapping: `Acknowledge` and `Dispatched` advance the offset; `Defer` holds the offset at the deferred
+      update, backs off and re-reads the batch.
 - [ ] The handler token carries host shutdown and the handler timeout, not `RequestAborted`; a transport timeout must not
       cancel work whose reply goes out through `ITelegramBotClient`.
 - [ ] Deduplication itself ships in M5 as `Trivium.Deduplication`; M4 tests the verdict with a stub filter.

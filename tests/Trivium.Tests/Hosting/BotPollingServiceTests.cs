@@ -3,11 +3,14 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using Trivium.Dispatch;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.Hosting.Polling;
+using Trivium.Identifiers;
 using Trivium.Testing;
 using Trivium.Tests.Fixtures;
 using Trivium.Tests.Hosting.TestApplications;
@@ -283,6 +286,97 @@ public sealed class BotPollingServiceTests
         Assert.True(stop.IsCompletedSuccessfully);
     }
 
+    [Fact]
+    public async Task StartAsync_WhenAnIngressFilterAcknowledges_AdvancesTheOffset()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage(updateId: 5));
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client,
+            services => services.AddSingleton<IUpdateIngress>(
+                new UpdateIngress([new DelegateIngressFilter((_, _, _) => IngressOutcome.Acknowledge)])));
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+        await WaitForGetUpdatesAsync(client, 2, ct);
+
+        // Assert
+        Assert.Equal(6, client.LastGetUpdates?.Offset);
+        Assert.Equal(0, PollingRecordingApplication.InvokedCount);
+
+        await polling.StopAsync(ct);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenAnIngressFilterDefers_HoldsTheOffsetAndRereads()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage(updateId: 5));
+        client.Enqueue(UpdateBuilder.CreateMessage(updateId: 5));
+
+        var calls = 0;
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client,
+            services => services.AddSingleton<IUpdateIngress>(
+                new UpdateIngress([
+                    new DelegateIngressFilter((_, _, _) => Interlocked.Increment(ref calls) == 1
+                        ? IngressOutcome.Defer
+                        : IngressOutcome.Continue)
+                ])));
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+
+        Assert.True(PollingRecordingApplication.WaitForDispatch(TimeSpan.FromSeconds(5)));
+        await WaitForGetUpdatesAsync(client, 3, ct);
+
+        // Assert
+        Assert.Equal(1, PollingRecordingApplication.InvokedCount);
+        Assert.Contains(5, client.GetUpdatesOffsets);
+        Assert.Contains(6, client.GetUpdatesOffsets);
+
+        await polling.StopAsync(ct);
+    }
+
+    private static async Task WaitForGetUpdatesAsync(
+        PollingFakeClient client,
+        int count,
+        CancellationToken ct)
+    {
+        for (var attempt = 0; attempt < 100 && client.GetUpdatesCount < count; attempt++)
+        {
+            await Task.Delay(50, ct);
+        }
+
+        Assert.True(client.GetUpdatesCount >= count);
+    }
+
     private static ServiceProvider CreateProvider(
         Action<TriviumBuilder> configure,
         ITelegramBotClient client,
@@ -316,5 +410,14 @@ public sealed class BotPollingServiceTests
         configureServices(services);
 
         return services.BuildServiceProvider();
+    }
+
+    private sealed class DelegateIngressFilter(Func<BotId, Update, CancellationToken, IngressOutcome> filter)
+        : IUpdateIngressFilter
+    {
+        public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            return new ValueTask<IngressOutcome>(filter(botId, update, ct));
+        }
     }
 }
