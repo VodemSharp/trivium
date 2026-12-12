@@ -19,6 +19,7 @@ Trivium.Hosting.Configuration.BotBuilder.BotBuilder() -> void
 Trivium.Hosting.Configuration.BotBuilder.UseNone() -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UsePolling() -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UseWebhook(System.Action<Trivium.Hosting.Configuration.WebhookOptions!>! configure) -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotBuilder.UseWebhookManagement(System.Action<Trivium.Hosting.Configuration.WebhookManagementOptions!>! configure) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithCommandSync(Trivium.Hosting.Configuration.CommandSyncMode mode, params Telegram.Bot.Types.BotCommandScope![]! scopes) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithToken(string! token) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithUsername(string! username) -> Trivium.Hosting.Configuration.BotBuilder!
@@ -31,6 +32,7 @@ Trivium.Hosting.Configuration.BotOptions.Transport.get -> Trivium.Hosting.Config
 Trivium.Hosting.Configuration.BotOptions.Username.get -> string?
 Trivium.Hosting.Configuration.BotOptions.UsernameAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Hosting.Configuration.BotOptions.Webhook.get -> Trivium.Hosting.Configuration.WebhookOptions?
+Trivium.Hosting.Configuration.BotOptions.WebhookManagement.get -> Trivium.Hosting.Configuration.WebhookManagementOptions?
 Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotTransport.None = 0 -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotTransport.Polling = 1 -> Trivium.Hosting.Configuration.BotTransport
@@ -48,6 +50,24 @@ Trivium.Hosting.Configuration.TriviumBuilder.AddBot(string! name, System.Action<
 Trivium.Hosting.Configuration.TriviumBuilder.TriviumBuilder() -> void
 Trivium.Hosting.Configuration.TriviumOptions
 Trivium.Hosting.Configuration.TriviumOptions.Bots.get -> System.Collections.Generic.IReadOnlyList<Trivium.Hosting.Configuration.BotOptions!>!
+Trivium.Hosting.Configuration.WebhookManagementOptions
+Trivium.Hosting.Configuration.WebhookManagementOptions.AllowedUpdates.get -> System.Collections.Generic.IReadOnlyList<Telegram.Bot.Types.Enums.UpdateType>?
+Trivium.Hosting.Configuration.WebhookManagementOptions.AllowedUpdates.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.CertificatePath.get -> string?
+Trivium.Hosting.Configuration.WebhookManagementOptions.CertificatePath.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.DeleteOnShutdown.get -> bool
+Trivium.Hosting.Configuration.WebhookManagementOptions.DeleteOnShutdown.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.DropPendingUpdates.get -> bool
+Trivium.Hosting.Configuration.WebhookManagementOptions.DropPendingUpdates.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.IpAddress.get -> string?
+Trivium.Hosting.Configuration.WebhookManagementOptions.IpAddress.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.MaxConnections.get -> int?
+Trivium.Hosting.Configuration.WebhookManagementOptions.MaxConnections.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.Replace.get -> bool
+Trivium.Hosting.Configuration.WebhookManagementOptions.Replace.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.Url.get -> string?
+Trivium.Hosting.Configuration.WebhookManagementOptions.Url.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.WebhookManagementOptions() -> void
 Trivium.Hosting.Configuration.WebhookOptions
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.get -> long
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.set -> void

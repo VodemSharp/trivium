@@ -14,6 +14,7 @@ using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
+using Trivium.Hosting.Webhooks;
 using Trivium.Identifiers;
 using Trivium.Routing;
 
@@ -27,8 +28,8 @@ public static class TriviumServiceCollectionExtensions
     /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
     /// and dispatchers are built once and registered as singletons. At host startup, every enabled bot without an
     /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start; command
-    /// synchronization, when enabled, then runs before polling bots receive updates through their per-bot hosted
-    /// service.
+    /// synchronization, when enabled, and webhook management, when configured, then run before the transports start;
+    /// polling bots receive updates through their per-bot hosted service.
     /// </summary>
     /// <typeparam name="TApplication">The generated application composition.</typeparam>
     /// <param name="services">The service collection.</param>
@@ -84,6 +85,7 @@ public static class TriviumServiceCollectionExtensions
             provider.GetRequiredService<ILogger<BotIdentityService>>()));
 
         RegisterCommandSync<TApplication>(services, options);
+        RegisterWebhookManagement<TApplication>(services, options);
         RegisterPolling<TApplication>(services, options);
         RegisterLifecycle(services, options);
 
@@ -108,6 +110,27 @@ public static class TriviumServiceCollectionExtensions
             TApplication.GetCommands,
             provider,
             provider.GetRequiredService<ILogger<BotCommandSyncService>>()));
+    }
+
+    private static void RegisterWebhookManagement<TApplication>(IServiceCollection services, TriviumOptions options)
+        where TApplication : ITriviumApplication
+    {
+        var enabled = options.Bots.Any(static bot =>
+            bot.Transport is BotTransport.Webhook &&
+            bot.BotId is not null &&
+            bot.WebhookManagement is not null);
+
+        if (!enabled)
+        {
+            return;
+        }
+
+        services.AddSingleton<IHostedService>(provider => new BotWebhookManagementService(
+            options,
+            TApplication.GetAllowedUpdates,
+            provider,
+            provider.GetService<IHostEnvironment>(),
+            provider.GetRequiredService<ILogger<BotWebhookManagementService>>()));
     }
 
     private static void RegisterPolling<TApplication>(IServiceCollection services, TriviumOptions options)
