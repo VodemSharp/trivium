@@ -1,10 +1,15 @@
 #nullable enable
+Trivium.Bots.BotContextAccessor
+Trivium.Bots.BotContextAccessor.BotContextAccessor() -> void
+Trivium.Bots.BotContextAccessor.BotInfo.get -> Trivium.Bots.BotInfo?
 Trivium.Bots.BotInfo
 Trivium.Bots.BotInfo.BotInfo(string? name, Trivium.Identifiers.BotId id, string? username, System.Collections.Generic.IReadOnlyList<string!>! usernameAliases) -> void
 Trivium.Bots.BotInfo.Id.get -> Trivium.Identifiers.BotId
 Trivium.Bots.BotInfo.Name.get -> string?
 Trivium.Bots.BotInfo.Username.get -> string?
 Trivium.Bots.BotInfo.UsernameAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trivium.Bots.IBotContextAccessor
+Trivium.Bots.IBotContextAccessor.BotInfo.get -> Trivium.Bots.BotInfo?
 Trivium.Dispatch.GuardResult
 Trivium.Dispatch.GuardResult.Deconstruct(out bool IsAllowed, out string? Reason) -> void
 Trivium.Dispatch.GuardResult.Equals(Trivium.Dispatch.GuardResult other) -> bool

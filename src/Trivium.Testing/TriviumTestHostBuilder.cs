@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Telegram.Bot;
+using Trivium.Bots;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
@@ -212,6 +214,10 @@ public sealed class TriviumTestHostBuilder
         }
 
         var services = new ServiceCollection();
+
+        services.TryAddScoped<BotContextAccessor>();
+        services.TryAddScoped<IBotContextAccessor>(
+            provider => provider.GetRequiredService<BotContextAccessor>());
 
         _configureServices?.Invoke(services);
 

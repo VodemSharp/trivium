@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
+using Trivium.Bots;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Hosting.Bots;
@@ -65,6 +66,10 @@ public static class TriviumServiceCollectionExtensions
 
         services.TryAddSingleton<IUpdateErrorHandler, LoggingUpdateErrorHandler>();
         services.TryAddSingleton<BotHealthTracker>();
+        services.TryAddScoped<BotContextAccessor>();
+        services.TryAddScoped<IBotContextAccessor>(
+            provider => provider.GetRequiredService<BotContextAccessor>());
+
         RegisterDispatchers(services, options, registry);
 
         services.AddSingleton<IHostedService>(provider => new StartupBannerService(

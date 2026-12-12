@@ -524,12 +524,15 @@ Design:
   aid, not permanent configuration.
 - `ITelegramBotClient` and `IUpdateDispatcher` are registered as keyed singletons per enabled bot; `AddTrivium` resolves
   guards, middleware and the ingress from DI and registers `LoggingUpdateErrorHandler` as the default error handler.
-  `TriviumContext.BotInfo` exposes the current bot's name, id, canonical username and aliases to handlers.
+  `TriviumContext.BotInfo` exposes the current bot's name, id, canonical username and aliases to handlers. Each update
+  scope also exposes `IBotContextAccessor`; the dispatcher sets it before guards run, so handlers and scoped services can
+  partition their data by `BotId` without ambient state.
 - Routes are global by default; `[Bot("name")]` or `UseRoutes<T>()` narrows them. The startup route inventory logs the
   effective matrix.
 - Application storage includes `bot_id`; every query is scoped to one bot and cannot accidentally read across bots.
 - Transports are independent: one bot can poll while another uses a webhook.
-- No ambient static current-bot state; `TriviumContext.Envelope.BotId` and `TriviumContext.BotInfo` are authoritative.
+- No ambient static current-bot state; `TriviumContext.Envelope.BotId`, `TriviumContext.BotInfo` and
+  `IBotContextAccessor` are authoritative.
 
 ## Hosting
 

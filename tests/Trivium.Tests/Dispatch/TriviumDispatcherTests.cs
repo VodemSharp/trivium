@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Trivium.Bots;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
@@ -1090,6 +1091,44 @@ public sealed class TriviumDispatcherTests
         Assert.Equal(1, scopes.Created);
         Assert.Equal(1, scopes.DisposedAsync);
         Assert.Equal(0, scopes.Disposed);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_ExposesTheBotContextToScopedServices()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var services = new ServiceCollection();
+
+        services.AddScoped<BotContextAccessor>();
+        services.AddScoped<IBotContextAccessor>(
+            provider => provider.GetRequiredService<BotContextAccessor>());
+
+        await using var provider = services.BuildServiceProvider();
+        BotInfo? captured = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            var accessor = ctx.Services.GetRequiredService<IBotContextAccessor>();
+
+            captured = accessor.BotInfo;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(
+            table,
+            invoker,
+            scopes: provider.GetRequiredService<IServiceScopeFactory>(),
+            botName: "main");
+
+        // Act
+        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal("main", captured.Name);
+        Assert.Equal(new BotId(1), captured.Id);
     }
 
     [Fact]

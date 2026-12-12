@@ -572,8 +572,8 @@ and clean shutdown.
       the call. The identity service runs before the transports and materializes the dispatchers afterwards.
 - [x] Per-bot route scopes: routes marked `[Bot("name")]` only run for that bot; unmarked routes run for all.
 - [x] Per-bot `AllowedUpdates` from the generated set; polling requests only what is routed.
-- [ ] Per-bot data partition (`bot_id`) is available to application code from scoped services; the framework itself never
-      queries a store.
+- [x] Each update scope exposes `IBotContextAccessor.BotInfo` (including `BotId`) to handlers and scoped services, so
+      application code partitions its own data; the framework never queries a store.
 - [ ] Independent lifecycle: start/stop/restart one bot without touching others. Starting and stopping one bot without
       stopping the other is covered; restart waits for the lifecycle API.
 - [x] The registry copies its input into a read-only collection and exposes no mutable dictionary; the set of bots never
