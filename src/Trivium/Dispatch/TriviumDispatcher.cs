@@ -131,7 +131,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     }
 
     /// <inheritdoc />
-    public async ValueTask DispatchAsync(BotId botId, Update update, CancellationToken ct)
+    public async ValueTask<DispatchResult> DispatchAsync(BotId botId, Update update, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(update);
 
@@ -147,7 +147,9 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
         if (outcome != IngressOutcome.Continue)
         {
-            return;
+            return outcome == IngressOutcome.Acknowledge
+                ? DispatchResult.Acknowledged
+                : DispatchResult.Deferred;
         }
 
         var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
@@ -156,7 +158,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
         if (match is null)
         {
-            return;
+            return DispatchResult.Dispatched;
         }
 
         await using var scope = _scopeFactory.CreateAsyncScope();
@@ -177,7 +179,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
                 if (!result.IsAllowed)
                 {
-                    return;
+                    return DispatchResult.Dispatched;
                 }
             }
 
@@ -218,6 +220,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
             await _errorHandler.HandleAsync(context, exception, ct);
         }
+
+        return DispatchResult.Dispatched;
     }
 
     private static TriviumContext CreateFallbackContext(TriviumContext context, FallbackRoute fallback)

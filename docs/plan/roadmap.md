@@ -593,8 +593,8 @@ and clean shutdown.
       reporting is available through `AddTriviumHealthChecks()`.
 - [x] Offsets are not persisted by Trivium; Telegram owns them. Documented in the architecture guide.
 - [ ] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
-      at-least-once and handlers must be idempotent. The ingress filter runs for polling, but surfacing
-      `IngressOutcome.Defer` to the offset waits for the dispatch-result work.
+      at-least-once and handlers must be idempotent. The ingress filter runs for polling; the dispatcher returns
+      `DispatchResult`, and the offset mapping is the remaining step.
 - [x] Sequential backpressure: the receiver keeps at most one update in flight, so `getUpdates` pauses until the
       handler returns and nothing buffers without bound. A configurable budget lands with concurrency.
 - [x] Graceful shutdown: stop receiving, drain the in-flight update for up to `HostOptions.ShutdownTimeout`, then cancel
@@ -694,7 +694,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 - [x] `IUpdateIngressFilter` in `Trivium`: runs before routing on every transport, returns `IngressOutcome`.
 - [x] `IngressOutcome`: `Continue` (dispatch), `Acknowledge` (handled elsewhere; stop and ack),
       `Defer` (cannot run now; stop and retry later).
-- [ ] Filters run in registration order; the first non-`Continue` outcome ends the pipeline and produces
+- [x] Filters run in registration order; the first non-`Continue` outcome ends the pipeline and produces
       `DispatchResult.Acknowledged` or `DispatchResult.Deferred`.
 - [ ] Webhook mapping: `Acknowledge` → `200 OK`, `Defer` → `409 Conflict`. No transport references deduplication or any
       other filter implementation.
