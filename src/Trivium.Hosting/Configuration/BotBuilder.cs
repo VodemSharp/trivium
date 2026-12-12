@@ -19,6 +19,9 @@ public sealed class BotBuilder
     /// <summary>Gets the additional usernames accepted for command mentions.</summary>
     internal IReadOnlyList<string> UsernameAliases => _usernameAliases;
 
+    /// <summary>Gets the webhook options, or <see langword="null"/> until <see cref="UseWebhook"/> is called.</summary>
+    internal WebhookOptions? Webhook { get; private set; }
+
     /// <summary>
     /// Gets the command synchronization configuration, disabled until <see cref="WithCommandSync"/> is called.
     /// </summary>
@@ -34,10 +37,21 @@ public sealed class BotBuilder
     }
 
     /// <summary>Configures the bot to receive updates through the webhook endpoint.</summary>
+    /// <param name="configure">Configures the required secret and the optional request limit.</param>
     /// <returns>This builder.</returns>
-    public BotBuilder UseWebhook()
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="configure"/> is <see langword="null"/>.
+    /// </exception>
+    public BotBuilder UseWebhook(Action<WebhookOptions> configure)
     {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        var options = new WebhookOptions();
+
+        configure(options);
+
         Transport = BotTransport.Webhook;
+        Webhook = options;
 
         return this;
     }

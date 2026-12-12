@@ -56,6 +56,6 @@ public sealed class BotRegistryHealthCheckTests
             $"{botId}:secret",
             $"{name}_bot",
             [],
-            new CommandSyncOptions(CommandSyncMode.None)));
+            new CommandSyncOptions(CommandSyncMode.None), null));
     }
 }

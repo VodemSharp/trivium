@@ -546,15 +546,15 @@ and clean shutdown.
 - [x] `AddTrivium<TApplication>(Action<TriviumBuilder>)` on `IServiceCollection`, where `TApplication` is the generated
       `TriviumApplication` implementing `ITriviumApplication`; the table and invoker are built once, validated and
       registered as singletons (a missing handler or an unknown bot scope is a startup error).
-- [x] `TriviumBuilder.AddBot(string name, Action<BotBuilder>)` with `UsePolling()`, `UseWebhook()`, `UseNone()`,
-      `WithToken`, `WithUsername` and `WithUsernameAlias`.
+- [x] `TriviumBuilder.AddBot(string name, Action<BotBuilder>)` with `UsePolling()`, `UseWebhook(options => ...)`,
+      `UseNone()`, `WithToken`, `WithUsername` and `WithUsernameAlias`.
 - [x] Bot registration stays fluent; a framework configuration binder is a non-goal. Applications read
       `IConfiguration` themselves and call `AddBot`; validation is source-agnostic and tokens are never logged.
 - [x] `TriviumOptions` carries the configured bots; the shutdown drain uses the host's `HostOptions.ShutdownTimeout`.
       A Trivium-specific shutdown timeout, allowed-update policy and telemetry switches are still open.
 - [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`), the `BotId` derived from the token prefix,
-      the canonical username and its aliases, and the command-sync mode and scopes; webhook options, command-sync
-      localization, rate limits and route scope are still open.
+      the canonical username and its aliases, the command-sync mode and scopes, and the webhook options (`null` unless
+      the bot uses the webhook transport); command-sync localization, rate limits and route scope are still open.
 - [x] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` derived from the token prefix and validated.
 - [x] `AddTrivium` registers a keyed `IUpdateDispatcher` per enabled bot, resolves guards, middleware and the ingress
       from DI, and registers `LoggingUpdateErrorHandler` through `TryAddSingleton`.
@@ -669,25 +669,28 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 
 #### 4.1 Endpoint
 
-- [ ] `MapTriviumWebhook(this IEndpointRouteBuilder, string pattern = "/trivium/telegram/{botId}")`.
-- [ ] Per-bot route resolution from `{botId}` or an opaque path key; unknown bot → 404 without leaking registry details.
-- [ ] `POST` only; reject other verbs.
-- [ ] Request body limit (default 1 MB, configurable); reject oversized bodies with 413.
-- [ ] `Content-Type: application/json` required.
-- [ ] Deserialize with `System.Text.Json` source-gen (`UpdateJsonContext`); no Newtonsoft, no reflection fallback.
-- [ ] Malformed JSON → 400 with a generic body (no stack traces, no payload echo).
-- [ ] Request cancellation flows into dispatch.
+- [x] `MapTriviumWebhook(this IEndpointRouteBuilder, string pattern = "/trivium/bots/{botId}/updates")`.
+- [x] Per-bot route resolution from `{botId}` or an opaque path key; unknown bot → 404 without leaking registry details.
+- [x] `POST` only; reject other verbs.
+- [x] Request body limit (default 1 MiB, configurable); reject oversized bodies with 413.
+- [x] `Content-Type: application/json` required.
+- [x] Deserialize with `System.Text.Json` source-gen (Telegram.Bot's `JsonBotSerializerContext`); no Newtonsoft, no
+      reflection fallback.
+- [x] Malformed JSON → 400 with a generic body (no stack traces, no payload echo).
+- [x] Request cancellation aborts body reads; dispatch uses host shutdown, not `RequestAborted` (see 4.3).
 
 #### 4.2 Secret validation
 
-- [ ] Read `X-Telegram-Bot-Api-Secret-Token`; compare to the configured per-bot secret with
+- [x] Read `X-Telegram-Bot-Api-Secret-Token`; compare to the configured per-bot secret with
       `CryptographicOperations.FixedTimeEquals`.
-- [ ] Missing secret configuration is a startup error in Production; in Development it is a loud warning with an
-      opt-in override.
-- [ ] Wrong/missing header → 401/403, logged with bot id and remote IP, never with the provided value.
+- [x] Missing secret configuration is a startup error in every environment.
+- [x] Wrong/missing header → 401/403, logged with bot id and remote IP, never with the provided value. The remote IP is
+      the direct connection endpoint; behind a proxy the host configures `ForwardedHeadersMiddleware` with trusted
+      proxies or networks, and Trivium never parses forwarding headers itself.
 - [ ] Secret rotation documented; old secret accepted for a configurable overlap window (optional, default off).
 - [ ] Optional IP allowlist documented as defense-in-depth, not a replacement for the secret.
-- [ ] Tests: correct, wrong, missing, empty, timing-safe comparison, rotated secret.
+- [x] Tests: correct, wrong, missing and empty secret.
+- [ ] Tests: rotated secret (the comparison already uses `FixedTimeEquals`).
 
 #### 4.3 Ingress filters and the acknowledgement verdict
 
@@ -696,7 +699,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
       `Defer` (cannot run now; stop and retry later).
 - [x] Filters run in registration order; the first non-`Continue` outcome ends the pipeline and produces
       `DispatchResult.Acknowledged` or `DispatchResult.Deferred`.
-- [ ] Webhook mapping: `Acknowledge` → `200 OK`, `Defer` → `409 Conflict`. No transport references deduplication or any
+- [x] Webhook mapping: `Acknowledge` → `200 OK`, `Defer` → `409 Conflict`. No transport references deduplication or any
       other filter implementation.
 - [x] Polling mapping: `Acknowledge` and `Dispatched` advance the offset; `Defer` holds the offset at the deferred
       update, backs off and re-reads the batch.
@@ -748,13 +751,12 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 
 ### Exit criteria
 
-- [ ] A missing or invalid secret is rejected in every production configuration; the development override is explicit and
-      logged.
-- [ ] `Acknowledge` returns 200 without dispatch; `Defer` returns 409 without dispatch; neither re-runs the handler.
+- [x] A missing or invalid secret is rejected at startup in every environment.
+- [x] `Acknowledge` returns 200 without dispatch; `Defer` returns 409 without dispatch; neither re-runs the handler.
 - [ ] A full queue returns 503 and does not grow memory without bound.
-- [ ] Malformed/oversized requests are rejected without stack traces or payload echo.
+- [x] Malformed/oversized requests are rejected without stack traces or payload echo.
 - [ ] The sample processes a real Telegram webhook locally through a tunnel (documented) and via tests.
-- [ ] No Newtonsoft.Json in the dependency graph.
+- [x] No Newtonsoft.Json in the framework dependency graph.
 
 ### Risks / watchouts
 

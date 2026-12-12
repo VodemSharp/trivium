@@ -18,4 +18,8 @@
     <ProjectReference Include="../Trivium.Hosting/Trivium.Hosting.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Trivium.Tests" />
+  </ItemGroup>
+
 </Project>

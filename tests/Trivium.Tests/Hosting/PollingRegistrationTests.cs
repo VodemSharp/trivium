@@ -24,9 +24,11 @@ public sealed class PollingRegistrationTests
         var hosted = provider.GetServices<IHostedService>().ToArray();
 
         // Assert
-        Assert.IsType<StartupBannerService>(hosted[0]);
-        Assert.IsType<BotIdentityService>(hosted[1]);
-        Assert.IsType<BotPollingService>(hosted[2]);
+        Assert.Collection(
+            hosted,
+            static service => Assert.IsType<StartupBannerService>(service),
+            static service => Assert.IsType<BotIdentityService>(service),
+            static service => Assert.IsType<BotPollingService>(service));
     }
 
     [Fact]
@@ -46,7 +48,12 @@ public sealed class PollingRegistrationTests
     public void AddTrivium_WhenTheBotUsesWebhook_DoesNotRegisterPolling()
     {
         // Arrange
-        using var provider = CreateProvider(bot => bot.UseWebhook().WithToken("100:secret"));
+        using var provider = CreateProvider(bot => bot
+            .UseWebhook(options =>
+            {
+                options.Secret = "webhook-secret";
+            })
+            .WithToken("100:secret"));
 
         // Act
         var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>();
