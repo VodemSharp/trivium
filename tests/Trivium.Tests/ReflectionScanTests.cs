@@ -1,42 +1,20 @@
-using System.Buffers.Binary;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
+using Trivium.Tests.Fixtures;
 
 namespace Trivium.Tests;
 
 public sealed class ReflectionScanTests
 {
-    private const BindingFlags AllMembers =
-        BindingFlags.Public
-        | BindingFlags.NonPublic
-        | BindingFlags.Static
-        | BindingFlags.Instance
-        | BindingFlags.DeclaredOnly;
-
-    private static readonly Dictionary<short, OpCode> _opCodesByValue = CreateOpCodeMap();
-
     [Fact]
     public void TriviumAssembly_DoesNotCallReflection()
     {
         // Arrange
         var assembly = typeof(TriviumContext).Assembly;
-        var offenders = new List<string>();
 
         // Act
-        foreach (var type in assembly.GetTypes())
-        {
-            foreach (var method in type.GetMethods(AllMembers))
-            {
-                Scan(method, offenders);
-            }
-
-            foreach (var constructor in type.GetConstructors(AllMembers))
-            {
-                Scan(constructor, offenders);
-            }
-        }
+        var offenders = IlScanner.ScanAssembly(assembly, IsReflection);
 
         // Assert
         Assert.Empty(offenders);
@@ -58,7 +36,7 @@ public sealed class ReflectionScanTests
         var offenders = new List<string>();
 
         // Act
-        Scan(probe, offenders);
+        IlScanner.Scan(probe, IsReflection, offenders);
 
         // Assert
         Assert.NotEmpty(offenders);
@@ -72,55 +50,10 @@ public sealed class ReflectionScanTests
         var offenders = new List<string>();
 
         // Act
-        Scan(probe, offenders);
+        IlScanner.Scan(probe, IsReflection, offenders);
 
         // Assert
         Assert.Empty(offenders);
-    }
-
-    private static void Scan(MethodBase method, List<string> offenders)
-    {
-        var body = method.GetMethodBody();
-
-        if (body?.GetILAsByteArray() is not { } bytes)
-        {
-            return;
-        }
-
-        var module = method.Module;
-        var offset = 0;
-
-        while (offset < bytes.Length)
-        {
-            var opcode = ReadOpCode(bytes, ref offset);
-
-            if (opcode.OperandType != OperandType.InlineMethod)
-            {
-                offset += GetOperandSize(opcode, bytes, offset);
-
-                continue;
-            }
-
-            var token = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset));
-            offset += sizeof(int);
-
-            if (Resolve(module, token) is { } target && IsReflection(target))
-            {
-                offenders.Add($"{Describe(method)} calls {Describe(target)}.");
-            }
-        }
-    }
-
-    private static MethodBase? Resolve(Module module, int token)
-    {
-        try
-        {
-            return module.ResolveMethod(token);
-        }
-        catch (ArgumentException)
-        {
-            return null;
-        }
     }
 
     private static bool IsReflection(MethodBase method)
@@ -193,67 +126,6 @@ public sealed class ReflectionScanTests
             or "MakeByRefType"
             or "MakeGenericType"
             or "MakePointerType";
-    }
-
-    private static string Describe(MethodBase method)
-    {
-        var type = method.DeclaringType;
-
-        return type is null ? method.Name : $"{type.FullName ?? type.Name}.{method.Name}";
-    }
-
-    private static OpCode ReadOpCode(byte[] bytes, ref int offset)
-    {
-        var first = bytes[offset++];
-        short value;
-
-        if (first == 0xFE)
-        {
-            value = (short)(0xFE00 | bytes[offset++]);
-        }
-        else
-        {
-            value = first;
-        }
-
-        return _opCodesByValue[value];
-    }
-
-    private static int GetOperandSize(OpCode opcode, byte[] bytes, int offset)
-    {
-        return opcode.OperandType switch
-        {
-            OperandType.InlineNone => 0,
-            OperandType.ShortInlineI or OperandType.ShortInlineVar or OperandType.ShortInlineBrTarget => 1,
-            OperandType.InlineVar => 2,
-            OperandType.ShortInlineR => 4,
-            OperandType.InlineI
-                or OperandType.InlineBrTarget
-                or OperandType.InlineField
-                or OperandType.InlineMethod
-                or OperandType.InlineSig
-                or OperandType.InlineString
-                or OperandType.InlineTok
-                or OperandType.InlineType => 4,
-            OperandType.InlineI8 or OperandType.InlineR => 8,
-            OperandType.InlineSwitch => 4 + 4 * BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset)),
-            _ => 0
-        };
-    }
-
-    private static Dictionary<short, OpCode> CreateOpCodeMap()
-    {
-        var map = new Dictionary<short, OpCode>();
-
-        foreach (var field in typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static))
-        {
-            if (field.GetValue(null) is OpCode opcode)
-            {
-                map[opcode.Value] = opcode;
-            }
-        }
-
-        return map;
     }
 
     private static class ReflectionProbes
