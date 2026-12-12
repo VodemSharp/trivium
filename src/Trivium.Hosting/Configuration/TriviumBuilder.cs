@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
 
@@ -42,7 +43,8 @@ public sealed class TriviumBuilder
             builder.Username,
             builder.UsernameAliases,
             builder.CommandSync,
-            builder.Webhook));
+            builder.Webhook,
+            builder.WebhookManagement));
 
         return this;
     }
@@ -64,6 +66,7 @@ public sealed class TriviumBuilder
             var botId = ResolveBotId(definition, transport);
 
             ValidateWebhook(definition, transport);
+            ValidateWebhookManagement(definition, transport);
 
             if (botId is { } id)
             {
@@ -84,7 +87,8 @@ public sealed class TriviumBuilder
                 definition.Username,
                 ResolveAliases(definition),
                 definition.CommandSync,
-                definition.Webhook);
+                definition.Webhook,
+                definition.WebhookManagement);
         }
 
         return new TriviumOptions(bots);
@@ -164,6 +168,40 @@ public sealed class TriviumBuilder
         return char.IsAsciiLetterOrDigit(character) || character is '_' or '-';
     }
 
+    private static void ValidateWebhookManagement(BotDefinition definition, BotTransport transport)
+    {
+        if (definition.WebhookManagement is not { } management)
+        {
+            return;
+        }
+
+        if (transport is not BotTransport.Webhook)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' configures webhook management but does not use the webhook transport.");
+        }
+
+        if (string.IsNullOrWhiteSpace(management.Url) ||
+            !Uri.TryCreate(management.Url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has an invalid webhook URL; use an absolute HTTP or HTTPS URL.");
+        }
+
+        if (management.MaxConnections is < 1 or > 100)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has an invalid webhook connection limit; use 1-100.");
+        }
+
+        if (management.IpAddress is { } ipAddress && !IPAddress.TryParse(ipAddress, out _))
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has an invalid webhook IP address.");
+        }
+    }
+
     private static BotId ParseBotId(string token, string botName)
     {
         var separator = token.IndexOf(':', StringComparison.Ordinal);
@@ -194,7 +232,8 @@ public sealed class TriviumBuilder
             string? username,
             IReadOnlyList<string> usernameAliases,
             CommandSyncOptions commandSync,
-            WebhookOptions? webhook)
+            WebhookOptions? webhook,
+            WebhookManagementOptions? webhookManagement)
         {
             Name = name;
             Transport = transport;
@@ -203,6 +242,7 @@ public sealed class TriviumBuilder
             UsernameAliases = usernameAliases;
             CommandSync = commandSync;
             Webhook = webhook;
+            WebhookManagement = webhookManagement;
         }
 
         internal string Name { get; }
@@ -218,5 +258,7 @@ public sealed class TriviumBuilder
         internal CommandSyncOptions CommandSync { get; }
 
         internal WebhookOptions? Webhook { get; }
+
+        internal WebhookManagementOptions? WebhookManagement { get; }
     }
 }

@@ -23,6 +23,11 @@ public sealed class BotBuilder
     internal WebhookOptions? Webhook { get; private set; }
 
     /// <summary>
+    /// Gets the webhook management options, or <see langword="null"/> until <see cref="UseWebhookManagement"/> is called.
+    /// </summary>
+    internal WebhookManagementOptions? WebhookManagement { get; private set; }
+
+    /// <summary>
     /// Gets the command synchronization configuration, disabled until <see cref="WithCommandSync"/> is called.
     /// </summary>
     internal CommandSyncOptions CommandSync { get; private set; } = new(CommandSyncMode.None);
@@ -52,6 +57,25 @@ public sealed class BotBuilder
 
         Transport = BotTransport.Webhook;
         Webhook = options;
+
+        return this;
+    }
+
+    /// <summary>Registers the bot's Telegram webhook at startup and optionally removes it at shutdown.</summary>
+    /// <param name="configure">Configures the URL and the registration options.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="configure"/> is <see langword="null"/>.
+    /// </exception>
+    public BotBuilder UseWebhookManagement(Action<WebhookManagementOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        var options = new WebhookManagementOptions();
+
+        configure(options);
+
+        WebhookManagement = options;
 
         return this;
     }

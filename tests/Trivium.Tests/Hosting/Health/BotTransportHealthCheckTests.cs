@@ -111,6 +111,6 @@ public sealed class BotTransportHealthCheckTests
             botId is { } id ? $"{id.Value}:secret" : null,
             $"{name}_bot",
             [],
-            new CommandSyncOptions(CommandSyncMode.None), null));
+            new CommandSyncOptions(CommandSyncMode.None), null, null));
     }
 }

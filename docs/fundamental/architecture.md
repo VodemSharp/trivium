@@ -598,6 +598,11 @@ app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
   no secret.
 - The body must be `application/json`; the default limit is 1 MiB (`WebhookOptions.MaxBodySizeBytes`); a larger body is
   413, and a stricter Kestrel or per-bot limit is never raised. Malformed JSON is 400 with no payload echo.
+- Opt-in webhook management (`UseWebhookManagement`) calls `SetWebhook` at startup with the configured URL, the same
+  secret, the application's allowed updates, and the optional `DropPendingUpdates`, `MaxConnections`, IP address and
+  certificate. An existing webhook is left untouched unless `Replace` is set; one that already points to the configured
+  URL is treated as managed, so `DeleteOnShutdown` removes it, while a different URL is never deleted. The URL must be
+  HTTPS except for a loopback URL in Development.
 - The update is deserialized with Telegram.Bot's source-generated `JsonBotSerializerContext`; no Newtonsoft.
 - Dispatch uses host shutdown, not `RequestAborted`; `Dispatched` and `Acknowledged` return 200, `Deferred` returns 409.
 - The logged remote IP is the direct connection endpoint. Behind a reverse proxy, the host must enable
