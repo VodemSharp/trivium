@@ -576,7 +576,8 @@ and clean shutdown.
       queries a store.
 - [ ] Independent lifecycle: start/stop/restart one bot without touching others. Starting and stopping one bot without
       stopping the other is covered; restart waits for the lifecycle API.
-- [ ] No global mutable `Dictionary`; registry is read-only after build.
+- [x] The registry copies its input into a read-only collection and exposes no mutable dictionary; the set of bots never
+      changes after build (usernames may resolve during startup).
 - [x] Tests: two bots, distinct routes, distinct clients, concurrent updates.
 
 #### 3.3 Polling

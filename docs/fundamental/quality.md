@@ -208,20 +208,20 @@ The C# conventions are:
 
 ### Coverage matrix
 
-| Area              | Required tests                                                                                                                                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Routing           | Exact, prefix, longest prefix, boundary, case, mention, default, duplicate, ambiguous, no match                                                                                                     |
-| Dispatch          | One route, no route, multiple matches rejected, guard deny, middleware order, cancellation, handler exception                                                                                       |
-| Actor/chat        | Every update kind that has an actor/chat; null payload handling                                                                                                                                     |
-| Generator         | Golden output, incremental cache, every diagnostic, fixes, 1,000-route perf and allocation baseline, design-time/publish smoke                                                                      |
-| Callback data     | Round-trip, Unicode, max size, version mismatch, malformed, unknown fields                                                                                                                          |
-| Hosting           | Start/stop, polling dispatch and retry policy, sequential backpressure, two bots, route scoping, command sync, health, fatal shutdown, graceful drain, log scopes, config validation, polling dedup |
-| Webhook           | Secret, dedup, duplicates, oversized, malformed, backpressure, queue-full release, timeout, shutdown                                                                                                |
-| Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon; webhook 200/409 mapping                                                                                                 |
-| Persistence       | Sample store: CAS race, purge by `updated_at`, cancellation; Redis dedup: duplicates, lease takeover                                                                                                |
-| Telegram coverage | One test per update kind, golden JSON, drift check                                                                                                                                                  |
-| AOT/trimming      | Trim analysis clean; reflection IL scan; generated code compiles                                                                                                                                    |
-| Architecture      | Dependency direction; no forbidden references; public API snapshot                                                                                                                                  |
+| Area              | Required tests                                                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routing           | Exact, prefix, longest prefix, boundary, case, mention, default, duplicate, ambiguous, no match                                                                                                                         |
+| Dispatch          | One route, no route, multiple matches rejected, guard deny, middleware order, cancellation, handler exception                                                                                                           |
+| Actor/chat        | Every update kind that has an actor/chat; null payload handling                                                                                                                                                         |
+| Generator         | Golden output, incremental cache, every diagnostic, fixes, 1,000-route perf and allocation baseline, design-time/publish smoke                                                                                          |
+| Callback data     | Round-trip, Unicode, max size, version mismatch, malformed, unknown fields                                                                                                                                              |
+| Hosting           | Start/stop, polling dispatch and retry policy, sequential backpressure, two bots, read-only registry, route scoping, command sync, health, fatal shutdown, graceful drain, log scopes, config validation, polling dedup |
+| Webhook           | Secret, dedup, duplicates, oversized, malformed, backpressure, queue-full release, timeout, shutdown                                                                                                                    |
+| Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon; webhook 200/409 mapping                                                                                                                     |
+| Persistence       | Sample store: CAS race, purge by `updated_at`, cancellation; Redis dedup: duplicates, lease takeover                                                                                                                    |
+| Telegram coverage | One test per update kind, golden JSON, drift check                                                                                                                                                                      |
+| AOT/trimming      | Trim analysis clean; reflection IL scan; generated code compiles                                                                                                                                                        |
+| Architecture      | Dependency direction; no forbidden references; public API snapshot                                                                                                                                                      |
 
 ### Architecture tests
 
