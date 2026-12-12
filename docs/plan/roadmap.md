@@ -644,7 +644,8 @@ and clean shutdown.
 - [x] Route scoping is tested for every combination (global, bot-specific, wrong bot).
 - [x] Command sync is idempotent and opt-in; tests cover all scopes.
 - [x] Health checks report per-bot status; the application's endpoint writer renders the data.
-- [ ] No `async void`, no unobserved tasks, no `Task.Result` in the host path.
+- [x] No `async void`, no unobserved tasks, no `Task.Result` in the host path; `HostPathScanTests` certifies the
+      `Trivium` and `Trivium.Hosting` assemblies.
 
 ### Risks / watchouts
 
