@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Requests;
+using Trivium.Bots;
 using Trivium.Exceptions;
+using Trivium.Identifiers;
 using Trivium.Routing;
 using Trivium.Testing;
 using Trivium.Updates;
@@ -58,6 +60,36 @@ public sealed class TriviumTestHostTests
 
         // Assert
         Assert.True(invoked);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_ExposesTheBotContextToScopedServices()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        BotInfo? captured = null;
+
+        await using var host = new TriviumTestHostBuilder(table)
+            .WithBotName("main")
+            .WithBotId(100)
+            .AddHandler(route, (ctx, _) =>
+            {
+                var accessor = ctx.Services.GetRequiredService<IBotContextAccessor>();
+
+                captured = accessor.BotInfo;
+
+                return ValueTask.CompletedTask;
+            })
+            .Build();
+
+        // Act
+        await host.DispatchAsync(UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal("main", captured.Name);
+        Assert.Equal(new BotId(100), captured.Id);
     }
 
     [Fact]

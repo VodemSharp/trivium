@@ -185,4 +185,32 @@ public sealed class DispatcherRegistrationTests
         Assert.Equal("0", values[UpdateLogScope.RouteKey]);
         Assert.True(scope.IsDisposed);
     }
+
+    [Fact]
+    public async Task AddTrivium_ExposesTheBotContextToScopedServices()
+    {
+        // Arrange
+        BotContextApplication.Reset();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddTrivium<BotContextApplication>(
+            builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")));
+
+        await using var provider = services.BuildServiceProvider();
+        var dispatcher = provider.GetRequiredKeyedService<IUpdateDispatcher>("main");
+
+        // Act
+        await dispatcher.DispatchAsync(
+            new BotId(100),
+            UpdateBuilder.CreateMessage("/context"),
+            CancellationToken.None);
+
+        // Assert
+        var captured = BotContextApplication.Captured;
+
+        Assert.NotNull(captured);
+        Assert.Equal("main", captured.Name);
+        Assert.Equal(new BotId(100), captured.Id);
+    }
 }

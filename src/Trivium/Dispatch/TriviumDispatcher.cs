@@ -161,6 +161,12 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
         await using var scope = _scopeFactory.CreateAsyncScope();
         var botInfo = new BotInfo(_botName, botId, _botUsername, _botUsernameAliases);
+
+        if (scope.ServiceProvider.GetService<BotContextAccessor>() is { } botContext)
+        {
+            botContext.BotInfo = botInfo;
+        }
+
         var context = new TriviumContext(envelope, bot, scope.ServiceProvider, ct, match, botInfo);
 
         try
