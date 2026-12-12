@@ -21,6 +21,7 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     private AsyncEventHandler<ApiResponseEventArgs>? _responseReceived;
     private Exception? _nextFailure;
     private int _fatal;
+    private int _getUpdatesCount;
 
     internal PollingFakeClient(long botId)
     {
@@ -28,6 +29,9 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     }
 
     internal GetUpdatesRequest? LastGetUpdates { get; private set; }
+
+    /// <summary>Gets the number of <c>GetUpdates</c> requests the receiver has made so far.</summary>
+    internal int GetUpdatesCount => Volatile.Read(ref _getUpdatesCount);
 
     internal void Enqueue(params Update[] updates)
     {
@@ -84,6 +88,7 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         }
 
         LastGetUpdates = getUpdates;
+        Interlocked.Increment(ref _getUpdatesCount);
 
         if (Interlocked.Exchange(ref _nextFailure, null) is { } failure)
         {

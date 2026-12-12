@@ -554,7 +554,8 @@ await host.RunAsync();
   not stop another; a fatal receiver fault requests host shutdown because the bot cannot recover until the process
   restarts.
 - `StartReceiving` with the `HandleErrorSource` overload; `ReceiverOptions.AllowedUpdates` is the generated per-bot set.
-  Updates are dispatched sequentially through the keyed dispatcher, so `GetUpdates` pauses while an update is in flight.
+  Updates are dispatched sequentially through the keyed dispatcher, so `GetUpdates` pauses while an update is in flight
+  and nothing buffers without bound.
 - Every polling error retries forever: exponential from 1 s to 60 s with up to 20% jitter; 429 honours `retry_after`;
   401 and 409 hold at the 60 s cap and log actionable guidance (invalid token, or another poller). Only host
   cancellation or a fatal receiver error stops the loop.
