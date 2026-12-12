@@ -99,9 +99,8 @@ How a webhook answers an in-progress duplicate:
 
 Polling defers by not advancing its offset and never returns a status code.
 
-> **Status:** the polling transport currently advances the offset for every update, including an
-> `IngressOutcome.Defer`. The dispatcher returns `DispatchResult.Deferred`, but the polling transport mapping is still
-> pending. Duplicate `Acknowledge` behaves as documented. See the polling section in the
+> **Status:** the polling transport holds the offset at a deferred update, backs off and re-reads the batch; duplicate
+> `Acknowledge` advances the offset. Both behave as documented. See the polling section in the
 > [architecture guide](../fundamental/architecture.md).
 
 ## In-memory implementation

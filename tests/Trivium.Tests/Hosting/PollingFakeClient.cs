@@ -18,6 +18,7 @@ internal sealed class PollingFakeClient : ITelegramBotClient
 {
     private readonly FakeTelegramBotClient _inner;
     private readonly Channel<Update[]> _batches = Channel.CreateUnbounded<Update[]>();
+    private readonly List<int?> _offsets = [];
     private AsyncEventHandler<ApiResponseEventArgs>? _responseReceived;
     private Exception? _nextFailure;
     private int _fatal;
@@ -32,6 +33,9 @@ internal sealed class PollingFakeClient : ITelegramBotClient
 
     /// <summary>Gets the number of <c>GetUpdates</c> requests the receiver has made so far.</summary>
     internal int GetUpdatesCount => Volatile.Read(ref _getUpdatesCount);
+
+    /// <summary>Gets the offset sent on each <c>GetUpdates</c> request, in order.</summary>
+    internal IReadOnlyList<int?> GetUpdatesOffsets => _offsets;
 
     internal void Enqueue(params Update[] updates)
     {
@@ -88,6 +92,7 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         }
 
         LastGetUpdates = getUpdates;
+        _offsets.Add(getUpdates.Offset);
         Interlocked.Increment(ref _getUpdatesCount);
 
         if (Interlocked.Exchange(ref _nextFailure, null) is { } failure)

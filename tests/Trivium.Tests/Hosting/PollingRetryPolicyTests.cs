@@ -27,6 +27,21 @@ public sealed class PollingRetryPolicyTests
         Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), delay);
     }
 
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(3, 4)]
+    [InlineData(6, 32)]
+    [InlineData(7, 60)]
+    public void GetDeferredDelay_GrowsExponentiallyAndCapsAtOneMinute(int deferrals, int expectedSeconds)
+    {
+        // Act
+        var delay = PollingRetryPolicy.GetDeferredDelay(deferrals, jitter: 0);
+
+        // Assert
+        Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), delay);
+    }
+
     [Fact]
     public void GetDelay_WhenRateLimited_HonoursRetryAfter()
     {

@@ -571,8 +571,8 @@ await host.RunAsync();
 - A fatal receiver error stops the loop, marks the bot as stopped and requests host shutdown through
   `IHostApplicationLifetime.StopApplication`; the library never calls `Environment.Exit`.
 - The offset belongs to Telegram and is not persisted. Optional dedup runs through the shared ingress filter; without
-  it polling is at-least-once. The dispatcher already returns `DispatchResult`; the polling transport still advances the
-  offset for every update until the `Deferred` mapping lands.
+  it polling is at-least-once. The receiver owns the offset: `Dispatched` and `Acknowledged` advance it, while
+  `Deferred` holds it at the deferred update, backs off and re-reads the batch.
 - Shutdown stops intake, waits for the in-flight update to finish for up to `HostOptions.ShutdownTimeout`, then cancels
   its handler token. A handler that ignores cancellation is logged; the host's shutdown timeout force-stops the process.
 - A configurable in-flight budget and webhook health reporting are later slices.

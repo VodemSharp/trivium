@@ -132,10 +132,6 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     private async Task RunAsync(RunState run)
     {
         var dispatcher = _provider.GetRequiredKeyedService<IUpdateDispatcher>(BotName);
-        var options = new ReceiverOptions
-        {
-            AllowedUpdates = [.. _allowedUpdates]
-        };
 
         LogStarted(_logger, BotName);
         _health.Started(BotName);
@@ -157,7 +153,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
         try
         {
             _client.OnApiResponseReceived += responseHandler;
-            receive = ReceiveLoopAsync(run, dispatcher, options);
+            receive = ReceiveLoopAsync(run, dispatcher);
 
             var idle = Task.Delay(Timeout.Infinite, run.RunCts.Token);
             var completed = await Task.WhenAny(receive, idle);
@@ -203,25 +199,94 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     /// <summary>Receives updates until the run is cancelled or a fatal error escapes the receiver.</summary>
     /// <param name="run">The state that belongs to this run.</param>
     /// <param name="dispatcher">The bot's dispatcher.</param>
-    /// <param name="options">The receiver options.</param>
     /// <returns>A task that completes when the receiver has stopped.</returns>
-    private async Task ReceiveLoopAsync(RunState run, IUpdateDispatcher dispatcher, ReceiverOptions options)
+    private async Task ReceiveLoopAsync(RunState run, IUpdateDispatcher dispatcher)
     {
-        try
+        var request = new GetUpdatesRequest
         {
-            var handler = new DefaultUpdateHandler(
-                (_, update, _) => HandleUpdateAsync(run, dispatcher, update, run.HandlerCts.Token),
-                (_, exception, source, ct) => HandleErrorAsync(run, exception, source, ct));
+            Offset = 0,
+            Limit = 100,
+            AllowedUpdates = [.. _allowedUpdates]
+        };
 
-            await _client.ReceiveAsync(handler, options, run.RunCts.Token);
-        }
-        catch (OperationCanceledException) when (run.RunCts.IsCancellationRequested)
+        while (!run.RunCts.IsCancellationRequested)
         {
+            request.Timeout = (int)_client.Timeout.TotalSeconds;
+
+            object? response;
+
+            try
+            {
+                response = await _client.SendRequest(request, run.RunCts.Token);
+            }
+            catch (OperationCanceledException) when (run.RunCts.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                await HandleErrorAsync(run, exception, HandleErrorSource.PollingError, run.RunCts.Token);
+                continue;
+            }
+
+            if (response is not Update[] updates)
+            {
+                await HandleErrorAsync(
+                    run,
+                    new InvalidOperationException("The polling receiver returned a null update batch."),
+                    HandleErrorSource.FatalError,
+                    run.RunCts.Token);
+
+                return;
+            }
+
+            foreach (var update in updates)
+            {
+                DispatchResult result;
+
+                try
+                {
+                    result = await HandleUpdateAsync(run, dispatcher, update, run.HandlerCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception exception)
+                {
+                    await HandleErrorAsync(run, exception, HandleErrorSource.HandleUpdateError, run.RunCts.Token);
+                    request.Offset = update.Id + 1;
+                    continue;
+                }
+
+                if (result == DispatchResult.Deferred)
+                {
+                    request.Offset = update.Id;
+
+                    if (!run.RunCts.IsCancellationRequested)
+                    {
+                        await BackoffForDeferredAsync(run);
+                    }
+
+                    break;
+                }
+
+                request.Offset = update.Id + 1;
+            }
         }
-        catch (Exception exception)
-        {
-            await HandleErrorAsync(run, exception, HandleErrorSource.FatalError, run.RunCts.Token);
-        }
+    }
+
+    /// <summary>Backs off before re-reading an update that an ingress filter deferred.</summary>
+    /// <param name="run">The state that belongs to this run.</param>
+    /// <returns>A task that completes after the delay.</returns>
+    private Task BackoffForDeferredAsync(RunState run)
+    {
+        run._consecutiveRetries++;
+        var delay = PollingRetryPolicy.GetDeferredDelay(run._consecutiveRetries, Random.Shared.NextDouble());
+
+        LogDeferred(_logger, BotName, delay);
+
+        return Task.Delay(delay, _timeProvider, run.RunCts.Token);
     }
 
     /// <summary>Dispatches one received update and resets the retry counter.</summary>
@@ -229,8 +294,8 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     /// <param name="dispatcher">The bot's dispatcher.</param>
     /// <param name="update">The received update.</param>
     /// <param name="ct">The handler cancellation token.</param>
-    /// <returns>A task that completes when the update is handled.</returns>
-    private async Task HandleUpdateAsync(
+    /// <returns>The dispatch verdict, or <see cref="DispatchResult.Deferred"/> when the run is draining.</returns>
+    private async Task<DispatchResult> HandleUpdateAsync(
         RunState run,
         IUpdateDispatcher dispatcher,
         Update update,
@@ -238,7 +303,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     {
         if (Volatile.Read(ref run._draining) != 0)
         {
-            return;
+            return DispatchResult.Deferred;
         }
 
         await run.HandlerGate.WaitAsync(ct);
@@ -247,11 +312,17 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
         {
             if (Volatile.Read(ref run._draining) != 0)
             {
-                return;
+                return DispatchResult.Deferred;
             }
 
-            await dispatcher.DispatchAsync(_botId, update, ct);
-            run._consecutiveFailures = 0;
+            var result = await dispatcher.DispatchAsync(_botId, update, ct);
+
+            if (result != DispatchResult.Deferred)
+            {
+                run._consecutiveRetries = 0;
+            }
+
+            return result;
         }
         finally
         {
@@ -326,15 +397,15 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
 
                 if (now - run._lastErrorAt > PollingRetryPolicy.MaxDelay)
                 {
-                    run._consecutiveFailures = 0;
+                    run._consecutiveRetries = 0;
                 }
 
                 run._lastErrorAt = now;
-                run._consecutiveFailures++;
+                run._consecutiveRetries++;
                 _health.Failed(BotName, now, DescribeFailure(exception));
 
                 var delay = PollingRetryPolicy.GetDelay(
-                    run._consecutiveFailures,
+                    run._consecutiveRetries,
                     exception,
                     Random.Shared.NextDouble());
 
@@ -422,7 +493,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
 
         internal int _draining;
 
-        internal int _consecutiveFailures;
+        internal int _consecutiveRetries;
 
         internal DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
     }
@@ -501,4 +572,11 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
         Level = LogLevel.Warning,
         Message = "The receiver for bot {BotName} did not stop within {Timeout}; its run is abandoned.")]
     private static partial void LogReceiverAbandoned(ILogger logger, string botName, TimeSpan timeout);
+
+    [LoggerMessage(
+        EventId = 11,
+        EventName = "PollingDeferred",
+        Level = LogLevel.Debug,
+        Message = "Polling for bot {BotName} deferred an update; re-reading in {Delay}.")]
+    private static partial void LogDeferred(ILogger logger, string botName, TimeSpan delay);
 }
