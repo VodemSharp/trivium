@@ -531,6 +531,9 @@ Design:
   effective matrix.
 - Application storage includes `bot_id`; every query is scoped to one bot and cannot accidentally read across bots.
 - Transports are independent: one bot can poll while another uses a webhook.
+- `IBotLifecycle` starts, stops and restarts one bot's transport by name while the host keeps running. Each polling
+  service is restartable and stopping one bot drains only its own in-flight update; bots without a managed polling
+  transport reject the call with a configuration error.
 - No ambient static current-bot state; `TriviumContext.Envelope.BotId`, `TriviumContext.BotInfo` and
   `IBotContextAccessor` are authoritative.
 
@@ -552,13 +555,13 @@ var host = builder.Build();
 await host.RunAsync();
 ```
 
-- One `BotPollingService : BackgroundService` per polling bot; the identity service is registered first, so `GetMe` and
-  dispatcher materialization finish before the first `GetUpdates`. A transient polling failure in one bot's loop does
-  not stop another; a fatal receiver fault requests host shutdown because the bot cannot recover until the process
-  restarts.
-- `StartReceiving` with the `HandleErrorSource` overload; `ReceiverOptions.AllowedUpdates` is the generated per-bot set.
-  Updates are dispatched sequentially through the keyed dispatcher, so `GetUpdates` pauses while an update is in flight
-  and nothing buffers without bound.
+- One restartable `BotPollingService` (an `IHostedService`) per polling bot; the identity service is registered first,
+  so `GetMe` and dispatcher materialization finish before the first `GetUpdates`. A transient polling failure in one
+  bot's loop does not stop another; a fatal receiver fault requests host shutdown because the bot cannot recover until
+  the process restarts.
+- `ReceiveAsync` with the full `IUpdateHandler` error handler; `ReceiverOptions.AllowedUpdates` is the generated per-bot
+  set. Updates are dispatched sequentially through the keyed dispatcher, so `GetUpdates` pauses while an update is in
+  flight and nothing buffers without bound.
 - Every polling error retries forever: exponential from 1 s to 60 s with up to 20% jitter; 429 honours `retry_after`;
   401 and 409 hold at the 60 s cap and log actionable guidance (invalid token, or another poller). Only host
   cancellation or a fatal receiver error stops the loop.

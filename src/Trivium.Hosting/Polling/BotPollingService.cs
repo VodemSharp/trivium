@@ -15,13 +15,14 @@ using Trivium.Identifiers;
 namespace Trivium.Hosting.Polling;
 
 /// <summary>
-/// Receives updates for one bot with long polling and dispatches them through the bot's keyed dispatcher. The dispatcher
-/// is resolved when the loop starts, after <see cref="Bots.BotIdentityService"/> has resolved usernames and materialized
-/// the dispatchers, and polling errors are retried forever with a capped backoff until host shutdown. A fatal receiver
-/// error stops the loop, reports the bot as stopped and requests host shutdown through
-/// <see cref="IHostApplicationLifetime"/>.
+/// Receives updates for one bot with long polling and dispatches them through the bot's keyed dispatcher. The service is
+/// restartable: <see cref="StartAsync"/> and <see cref="StopAsync"/> may be called repeatedly, so one bot can be stopped
+/// or restarted without touching the others. The dispatcher is resolved when the loop starts, after
+/// <see cref="Bots.BotIdentityService"/> has resolved usernames and materialized the dispatchers, and polling errors are
+/// retried forever with a capped backoff until the run is stopped. A fatal receiver error stops the loop, reports the bot
+/// as stopped and requests host shutdown through <see cref="IHostApplicationLifetime"/>.
 /// </summary>
-internal sealed partial class BotPollingService : BackgroundService
+internal sealed partial class BotPollingService : IHostedService, IDisposable, IAsyncDisposable
 {
     private readonly BotId _botId;
     private readonly ITelegramBotClient _client;
@@ -30,16 +31,18 @@ internal sealed partial class BotPollingService : BackgroundService
     private readonly BotHealthTracker _health;
     private readonly TimeSpan _shutdownTimeout;
     private readonly IHostApplicationLifetime? _lifetime;
-    private readonly SemaphoreSlim _handlerGate = new(1, 1);
-    private readonly CancellationTokenSource _handlerCts = new();
     private readonly ILogger<BotPollingService> _logger;
     private readonly TimeProvider _timeProvider;
-    private int _consecutiveFailures;
-    private DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
-    private bool _draining;
+    private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+    private RunState? _run;
+    private Task? _runTask;
+    private bool _disposed;
 
     /// <summary>Gets the bot name this loop serves.</summary>
     internal string BotName { get; }
+
+    /// <summary>Gets whether the receiver is currently running.</summary>
+    internal bool IsRunning => _runTask is { IsCompleted: false };
 
     internal BotPollingService(
         string botName,
@@ -66,7 +69,67 @@ internal sealed partial class BotPollingService : BackgroundService
     }
 
     /// <inheritdoc />
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task StartAsync(CancellationToken ct)
+    {
+        await _lifecycleGate.WaitAsync(ct);
+
+        try
+        {
+            if (_runTask is { IsCompleted: false })
+            {
+                return;
+            }
+
+            _run = null;
+            _runTask = null;
+
+            var run = new RunState();
+            var runTask = RunAsync(run);
+
+            _run = run;
+            _runTask = runTask;
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task StopAsync(CancellationToken ct)
+    {
+        await _lifecycleGate.WaitAsync(ct);
+
+        try
+        {
+            var run = _run;
+            var runTask = _runTask;
+
+            if (run is null || runTask is null)
+            {
+                return;
+            }
+
+            await run.RunCts.CancelAsync();
+
+            await runTask.WaitAsync(ct);
+
+            if (ReferenceEquals(_runTask, runTask))
+            {
+                _run = null;
+                _runTask = null;
+            }
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
+    }
+
+    /// <summary>Runs one receive loop until it is cancelled, then drains the in-flight update.</summary>
+    /// <param name="run">The state that belongs to this run.</param>
+    /// <returns>A task that completes when the run has stopped.</returns>
+    private async Task RunAsync(RunState run)
     {
         var dispatcher = _provider.GetRequiredKeyedService<IUpdateDispatcher>(BotName);
         var options = new ReceiverOptions
@@ -89,83 +152,132 @@ internal sealed partial class BotPollingService : BackgroundService
             return ValueTask.CompletedTask;
         };
 
+        Task? receive = null;
+
         try
         {
             _client.OnApiResponseReceived += responseHandler;
+            receive = ReceiveLoopAsync(run, dispatcher, options);
 
-            _client.StartReceiving(
-                async (_, update, _) =>
-                {
-                    await HandleUpdateAsync(dispatcher, update, _handlerCts.Token);
-                },
-                async (_, exception, source, ct) =>
-                {
-                    await HandleErrorAsync(exception, source, ct);
-                },
-                options,
-                stoppingToken);
+            var idle = Task.Delay(Timeout.Infinite, run.RunCts.Token);
+            var completed = await Task.WhenAny(receive, idle);
 
-            await Task.Delay(Timeout.Infinite, stoppingToken);
-        }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-        {
-            await DrainAsync();
+            if (ReferenceEquals(completed, idle))
+            {
+                await DrainAsync(run);
+            }
         }
         finally
         {
+            await run.RunCts.CancelAsync();
+
+            if (receive is not null)
+            {
+                await WaitForReceiverAsync(receive);
+            }
+
             _client.OnApiResponseReceived -= responseHandler;
             _health.Stopped(BotName);
             LogStopped(_logger, BotName);
         }
     }
 
+    /// <summary>Waits for the receiver to finish, but never blocks shutdown on a handler that ignores cancellation.</summary>
+    /// <param name="receive">The receiver loop.</param>
+    /// <returns>A task that completes when the receiver has stopped or the shutdown budget expires.</returns>
+    private async Task WaitForReceiverAsync(Task receive)
+    {
+        try
+        {
+            await receive.WaitAsync(_shutdownTimeout);
+        }
+        catch (TimeoutException)
+        {
+            LogReceiverAbandoned(_logger, BotName, _shutdownTimeout);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    /// <summary>Receives updates until the run is cancelled or a fatal error escapes the receiver.</summary>
+    /// <param name="run">The state that belongs to this run.</param>
+    /// <param name="dispatcher">The bot's dispatcher.</param>
+    /// <param name="options">The receiver options.</param>
+    /// <returns>A task that completes when the receiver has stopped.</returns>
+    private async Task ReceiveLoopAsync(RunState run, IUpdateDispatcher dispatcher, ReceiverOptions options)
+    {
+        try
+        {
+            var handler = new DefaultUpdateHandler(
+                (_, update, _) => HandleUpdateAsync(run, dispatcher, update, run.HandlerCts.Token),
+                (_, exception, source, ct) => HandleErrorAsync(run, exception, source, ct));
+
+            await _client.ReceiveAsync(handler, options, run.RunCts.Token);
+        }
+        catch (OperationCanceledException) when (run.RunCts.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            await HandleErrorAsync(run, exception, HandleErrorSource.FatalError, run.RunCts.Token);
+        }
+    }
+
     /// <summary>Dispatches one received update and resets the retry counter.</summary>
+    /// <param name="run">The state that belongs to this run.</param>
     /// <param name="dispatcher">The bot's dispatcher.</param>
     /// <param name="update">The received update.</param>
     /// <param name="ct">The handler cancellation token.</param>
     /// <returns>A task that completes when the update is handled.</returns>
-    private async Task HandleUpdateAsync(IUpdateDispatcher dispatcher, Update update, CancellationToken ct)
+    private async Task HandleUpdateAsync(
+        RunState run,
+        IUpdateDispatcher dispatcher,
+        Update update,
+        CancellationToken ct)
     {
-        if (Volatile.Read(ref _draining))
+        if (Volatile.Read(ref run._draining) != 0)
         {
             return;
         }
 
-        await _handlerGate.WaitAsync(ct);
+        await run.HandlerGate.WaitAsync(ct);
 
         try
         {
-            if (Volatile.Read(ref _draining))
+            if (Volatile.Read(ref run._draining) != 0)
             {
                 return;
             }
 
             await dispatcher.DispatchAsync(_botId, update, ct);
-            _consecutiveFailures = 0;
+            run._consecutiveFailures = 0;
         }
         finally
         {
-            _handlerGate.Release();
+            run.HandlerGate.Release();
         }
     }
 
     /// <summary>Waits for the in-flight update, then cancels it when the shutdown budget expires.</summary>
-    private async Task DrainAsync()
+    /// <param name="run">The state that belongs to this run.</param>
+    /// <returns>A task that completes when the drain has finished or the update was abandoned.</returns>
+    private async Task DrainAsync(RunState run)
     {
-        Volatile.Write(ref _draining, true);
+        Volatile.Write(ref run._draining, 1);
 
-        var drained = await _handlerGate.WaitAsync(_shutdownTimeout, CancellationToken.None);
+        var drained = await run.HandlerGate.WaitAsync(_shutdownTimeout, CancellationToken.None);
 
         if (drained)
         {
-            _handlerGate.Release();
+            run.HandlerGate.Release();
             return;
         }
 
         LogDrainTimeout(_logger, BotName, _shutdownTimeout);
-        await _handlerCts.CancelAsync();
+        await run.HandlerCts.CancelAsync();
 
-        var released = await _handlerGate.WaitAsync(_shutdownTimeout, CancellationToken.None);
+        var released = await run.HandlerGate.WaitAsync(_shutdownTimeout, CancellationToken.None);
 
         if (!released)
         {
@@ -173,15 +285,20 @@ internal sealed partial class BotPollingService : BackgroundService
             return;
         }
 
-        _handlerGate.Release();
+        run.HandlerGate.Release();
     }
 
     /// <summary>Handles a polling, update-handler or fatal error from the receiving loop.</summary>
+    /// <param name="run">The state that belongs to this run.</param>
     /// <param name="exception">The error.</param>
     /// <param name="source">Where the error came from.</param>
     /// <param name="ct">The receiver's cancellation token.</param>
     /// <returns>A task that completes after the retry delay.</returns>
-    private async Task HandleErrorAsync(Exception exception, HandleErrorSource source, CancellationToken ct)
+    private async Task HandleErrorAsync(
+        RunState run,
+        Exception exception,
+        HandleErrorSource source,
+        CancellationToken ct)
     {
         if (ct.IsCancellationRequested)
         {
@@ -207,16 +324,19 @@ internal sealed partial class BotPollingService : BackgroundService
             {
                 var now = _timeProvider.GetUtcNow();
 
-                if (now - _lastErrorAt > PollingRetryPolicy.MaxDelay)
+                if (now - run._lastErrorAt > PollingRetryPolicy.MaxDelay)
                 {
-                    _consecutiveFailures = 0;
+                    run._consecutiveFailures = 0;
                 }
 
-                _lastErrorAt = now;
-                _consecutiveFailures++;
+                run._lastErrorAt = now;
+                run._consecutiveFailures++;
                 _health.Failed(BotName, now, DescribeFailure(exception));
 
-                var delay = PollingRetryPolicy.GetDelay(_consecutiveFailures, exception, Random.Shared.NextDouble());
+                var delay = PollingRetryPolicy.GetDelay(
+                    run._consecutiveFailures,
+                    exception,
+                    Random.Shared.NextDouble());
 
                 switch (exception)
                 {
@@ -246,6 +366,8 @@ internal sealed partial class BotPollingService : BackgroundService
     }
 
     /// <summary>Returns a safe failure description that never includes a token or a raw transport message.</summary>
+    /// <param name="exception">The error.</param>
+    /// <returns>The failure description.</returns>
     private static string DescribeFailure(Exception exception)
     {
         if (exception is ApiRequestException api)
@@ -259,11 +381,50 @@ internal sealed partial class BotPollingService : BackgroundService
     }
 
     /// <inheritdoc />
-    public override void Dispose()
+    public void Dispose()
     {
-        _handlerCts.Dispose();
-        _handlerGate.Dispose();
-        base.Dispose();
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _run?.RunCts.Cancel();
+        _lifecycleGate.Dispose();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        await StopAsync(CancellationToken.None);
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _lifecycleGate.Dispose();
+    }
+
+    private sealed class RunState
+    {
+        internal CancellationTokenSource RunCts { get; } = new();
+
+        internal CancellationTokenSource HandlerCts { get; } = new();
+
+        internal SemaphoreSlim HandlerGate { get; } = new(1, 1);
+
+        internal int _draining;
+
+        internal int _consecutiveFailures;
+
+        internal DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
     }
 
     [LoggerMessage(
@@ -333,4 +494,11 @@ internal sealed partial class BotPollingService : BackgroundService
         Level = LogLevel.Warning,
         Message = "Polling for bot {BotName} still had an in-flight update after cancellation.")]
     private static partial void LogDrainAbandoned(ILogger logger, string botName);
+
+    [LoggerMessage(
+        EventId = 10,
+        EventName = "PollingReceiverAbandoned",
+        Level = LogLevel.Warning,
+        Message = "The receiver for bot {BotName} did not stop within {Timeout}; its run is abandoned.")]
+    private static partial void LogReceiverAbandoned(ILogger logger, string botName, TimeSpan timeout);
 }
