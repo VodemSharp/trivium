@@ -5,13 +5,16 @@ using Trivium.Dispatch;
 namespace Trivium.AspNetCore.Webhooks;
 
 /// <summary>
-/// Drains the bounded webhook queue of one bot through the keyed dispatcher with the ingress already applied. On
-/// shutdown the queue is completed and drained until the host's shutdown timeout, then in-flight handlers are cancelled.
+/// Drains the bounded webhook queue of one bot through the keyed dispatcher with the ingress already applied. Each
+/// handler is bounded by the configured timeout. On shutdown the queue is completed and drained until the host's
+/// shutdown timeout, then in-flight handlers are cancelled.
 /// </summary>
 internal sealed partial class BotWebhookDispatchService(
     string botName,
     WebhookDispatchQueue queue,
     IUpdateDispatcher dispatcher,
+    TimeSpan? handlerTimeout,
+    TimeProvider timeProvider,
     ILogger<BotWebhookDispatchService> logger) : IHostedService, IDisposable
 {
     private readonly CancellationTokenSource _dispatch = new();
@@ -60,17 +63,36 @@ internal sealed partial class BotWebhookDispatchService(
     {
         await foreach (var item in queue.ReadAllAsync(CancellationToken.None))
         {
+            CancellationTokenSource? timeout = null;
+            CancellationTokenSource? linked = null;
+
             try
             {
-                await dispatcher.DispatchAsync(item.BotId, item.Update, IngressMode.Skip, _dispatch.Token);
+                if (handlerTimeout is { } value)
+                {
+                    timeout = new CancellationTokenSource(value, timeProvider);
+                    linked = CancellationTokenSource.CreateLinkedTokenSource(_dispatch.Token, timeout.Token);
+                }
+
+                var ct = linked?.Token ?? _dispatch.Token;
+                await dispatcher.DispatchAsync(item.BotId, item.Update, IngressMode.Skip, ct);
             }
             catch (OperationCanceledException) when (_dispatch.IsCancellationRequested)
             {
                 return;
             }
+            catch (OperationCanceledException) when (timeout is { IsCancellationRequested: true })
+            {
+                LogHandlerTimedOut(logger, botName, handlerTimeout.GetValueOrDefault());
+            }
             catch (Exception exception)
             {
                 LogDispatchFailed(logger, botName, exception);
+            }
+            finally
+            {
+                linked?.Dispose();
+                timeout?.Dispose();
             }
         }
     }
@@ -95,4 +117,11 @@ internal sealed partial class BotWebhookDispatchService(
         Level = LogLevel.Warning,
         Message = "The webhook queue for bot {BotName} did not drain before the shutdown timeout; queued updates may be lost.")]
     private static partial void LogDrainTimedOut(ILogger logger, string botName);
+
+    [LoggerMessage(
+        EventId = 4,
+        EventName = "WebhookHandlerTimedOut",
+        Level = LogLevel.Warning,
+        Message = "The handler for a queued update for bot {BotName} timed out after {Timeout}.")]
+    private static partial void LogHandlerTimedOut(ILogger logger, string botName, TimeSpan timeout);
 }

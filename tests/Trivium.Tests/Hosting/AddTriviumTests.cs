@@ -124,4 +124,116 @@ public sealed class AddTriviumTests
         // Assert
         Assert.Equal("name", exception.ParamName);
     }
+
+    [Fact]
+    public void AddTrivium_WhenTheWebhookQueueCapacityIsNotPositive_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.AckMode = AckMode.AfterEnqueue;
+                        options.QueueCapacity = 0;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("queue capacity", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenTheWebhookConcurrencyLimitIsNegative_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.ConcurrencyLimit = -1;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("concurrency limit", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenTheWebhookConcurrencyLimitIsUsedWithAfterEnqueue_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.AckMode = AckMode.AfterEnqueue;
+                        options.ConcurrencyLimit = 1;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("QueueCapacity", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenTheWebhookHandlerTimeoutIsNotPositive_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.HandlerTimeout = TimeSpan.Zero;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("handler timeout", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenTheWebhookRetryAfterIsNegative_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.RetryAfterSeconds = -1;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("Retry-After", exception.Message, StringComparison.Ordinal);
+    }
 }

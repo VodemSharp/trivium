@@ -8,13 +8,14 @@ using Trivium.Hosting.Configuration;
 
 namespace Trivium.AspNetCore;
 
-/// <summary>Registers the services the webhook endpoint needs for queued acknowledgement.</summary>
+/// <summary>Registers the services the webhook endpoint needs for queued acknowledgement and backpressure.</summary>
 public static class TriviumWebhookServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the bounded enqueue queues and background dispatchers for bots using
-    /// <see cref="AckMode.AfterEnqueue"/>. Call it after <c>AddTrivium</c>. The queue is in memory: updates acknowledged
-    /// before processing are lost if the process crashes.
+    /// <see cref="AckMode.AfterEnqueue"/>, and the concurrency gates for bots using
+    /// <see cref="AckMode.AfterProcess"/> with a <see cref="WebhookOptions.ConcurrencyLimit"/>. Call it after
+    /// <c>AddTrivium</c>. The queue is in memory: updates acknowledged before processing are lost if the process crashes.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The service collection.</returns>
@@ -30,8 +31,19 @@ public static class TriviumWebhookServiceCollectionExtensions
 
         foreach (var bot in options.Bots)
         {
-            if (bot.Transport is not BotTransport.Webhook ||
-                bot.Webhook is not { AckMode: AckMode.AfterEnqueue } webhook)
+            if (bot.Transport is not BotTransport.Webhook || bot.Webhook is not { } webhook)
+            {
+                continue;
+            }
+
+            if (webhook.AckMode is AckMode.AfterProcess && webhook.ConcurrencyLimit > 0)
+            {
+                var limit = webhook.ConcurrencyLimit;
+
+                services.AddKeyedSingleton(bot.Name, (_, _) => new WebhookConcurrencyGate(limit));
+            }
+
+            if (webhook.AckMode is not AckMode.AfterEnqueue)
             {
                 continue;
             }
@@ -43,6 +55,8 @@ public static class TriviumWebhookServiceCollectionExtensions
                 bot.Name,
                 queue,
                 provider.GetRequiredKeyedService<IUpdateDispatcher>(bot.Name),
+                webhook.HandlerTimeout,
+                provider.GetService<TimeProvider>() ?? TimeProvider.System,
                 provider.GetRequiredService<ILogger<BotWebhookDispatchService>>()));
         }
 

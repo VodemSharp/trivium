@@ -118,8 +118,9 @@ Properties:
   ships in `Trivium.Deduplication` and is enabled with `UseDeduplication()`, so it then runs on every transport. The
   polling offset remains the primary acknowledgement.
 - **Every dispatch returns a verdict.** `DispatchResult.Dispatched` after the pipeline (including no match or a denied
-  guard), `Acknowledged` when an ingress filter handled the update elsewhere, and `Deferred` when it cannot run now.
-  Transports map the verdict to 200/409 or to offset advance/backoff.
+  guard), `Acknowledged` when an ingress filter handled the update elsewhere, `Deferred` when it cannot run now, and
+  `Failed` when the configured error handler handled a pipeline failure. Transports map the verdict to 200/409/500 or to
+  offset advance/backoff.
 - **One route per update.** Fan-out is not supported; compose multiple concerns inside the handler or through
   middleware.
 - **No mutable global state.** The route table, registry and options are immutable after startup.
@@ -576,7 +577,7 @@ await host.RunAsync();
   offset advances; polling does not retry that update.
 - Shutdown stops intake, waits for the in-flight update to finish for up to `HostOptions.ShutdownTimeout`, then cancels
   its handler token. A handler that ignores cancellation is logged; the host's shutdown timeout force-stops the process.
-- A configurable in-flight budget and webhook health reporting are later slices.
+- A configurable polling in-flight budget is a later slice; webhook health reporting lives in the hosting health checks.
 
 ### Webhooks (`Trivium.AspNetCore`)
 
@@ -588,6 +589,8 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(a =>
             options.Secret = "a-telegram-secret";
         })
         .WithToken("100:secret")));
+
+builder.Services.AddTriviumWebhook();
 
 app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
 ```
@@ -606,16 +609,22 @@ app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
   HTTPS except for a loopback URL in Development.
 - `AckMode.AfterProcess` (default) dispatches inline and returns 200 after the pipeline. A failure reported to the error
   handler returns `DispatchResult.Failed` and the endpoint returns 500, so Telegram retries; a crash before the 200 also
-  makes Telegram retry. Handlers must therefore be idempotent.
+  makes Telegram retry. An optional `ConcurrencyLimit` returns 503 when the bot is saturated, and `HandlerTimeout` links
+  the handler token to host shutdown and cancels it after the timeout, returning 500. Handlers must therefore be
+  idempotent.
 - `AckMode.AfterEnqueue` runs the ingress filters in the request path, enqueues into a bounded channel (`QueueCapacity`,
   default 1000) and returns 200 before processing. A full queue returns 503, which Telegram retries, but accepted updates
   are at-most-once: the queue is in memory, so a crash loses them and Telegram does not retry. A shutdown drain that
-  exceeds the host timeout also loses the remainder. Use it only for loss-tolerant, idempotent work; a durable outbox is
-  application code.
-- Register the queue with `AddTriviumWebhook()` before mapping the endpoint; the background dispatcher drains it with
-  graceful shutdown. Deduplication (M5) reduces duplicates; it does not make the queue durable.
+  exceeds the host timeout also loses the remainder. The same `HandlerTimeout` bounds each queued handler; a timeout is
+  logged and the update is dropped. Use it only for loss-tolerant, idempotent work; a durable outbox is application code.
+- Register the queue and the optional concurrency gate with `AddTriviumWebhook()` before mapping the endpoint; the
+  background dispatcher drains the queue with graceful shutdown. Deduplication (M5) reduces duplicates; it does not make
+  the queue durable.
+- `RetryAfterSeconds` (default 1) sets the advisory `Retry-After` header on 409, 500 and 503; 0 omits it. Telegram
+  retries non-2xx on its own schedule.
 - The update is deserialized with Telegram.Bot's source-generated `JsonBotSerializerContext`; no Newtonsoft.
-- Dispatch uses host shutdown, not `RequestAborted`; `Dispatched` and `Acknowledged` return 200, `Deferred` returns 409.
+- Dispatch uses host shutdown and the optional handler timeout, not `RequestAborted`; `Dispatched` and `Acknowledged`
+  return 200, `Deferred` returns 409, `Failed` and a timeout return 500, and a saturated concurrency limit returns 503.
 - The logged remote IP is the direct connection endpoint. Behind a reverse proxy, the host must enable
   `ForwardedHeadersMiddleware` with trusted proxies or networks; Trivium never parses forwarding headers itself.
 

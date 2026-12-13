@@ -5,6 +5,7 @@ public sealed class WebhookOptions
 {
     private const long DefaultMaxBodySizeBytes = 1024 * 1024;
     private const int DefaultQueueCapacity = 1000;
+    private const int DefaultRetryAfterSeconds = 1;
 
     /// <summary>
     /// Gets or sets the secret Telegram sends in the <c>X-Telegram-Bot-Api-Secret-Token</c> header. The secret is
@@ -28,4 +29,24 @@ public sealed class WebhookOptions
     /// The default is 1000; a full queue returns 503. Queued updates live in memory and are lost on a crash.
     /// </summary>
     public int QueueCapacity { get; set; } = DefaultQueueCapacity;
+
+    /// <summary>
+    /// Gets or sets the maximum number of <see cref="AckMode.AfterProcess"/> updates handled concurrently. The default 0
+    /// means unlimited; when the limit is reached the endpoint returns 503. The endpoint needs
+    /// <c>AddTriviumWebhook()</c> when a limit is set.
+    /// </summary>
+    public int ConcurrencyLimit { get; set; }
+
+    /// <summary>
+    /// Gets or sets the timeout for one webhook handler. When set, the handler token is canceled after the timeout; an
+    /// <see cref="AckMode.AfterProcess"/> update returns 500 and a queued update is logged and dropped. The default
+    /// <see langword="null"/> means no timeout.
+    /// </summary>
+    public TimeSpan? HandlerTimeout { get; set; }
+
+    /// <summary>
+    /// Gets or sets the advisory <c>Retry-After</c> header value in seconds for 409, 500 and 503 responses. The default
+    /// is 1; 0 omits the header.
+    /// </summary>
+    public int RetryAfterSeconds { get; set; } = DefaultRetryAfterSeconds;
 }

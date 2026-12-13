@@ -267,6 +267,7 @@ public sealed class TriviumWebhookEndpointTests
 
         // Assert
         Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
+        Assert.Equal("1", context.Response.Headers.RetryAfter.ToString());
         Assert.Equal(0, PollingRecordingApplication.InvokedCount);
     }
 
@@ -282,6 +283,71 @@ public sealed class TriviumWebhookEndpointTests
 
         // Assert
         Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+        Assert.Equal("1", context.Response.Headers.RetryAfter.ToString());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenTheConcurrencyLimitIsReached_Returns503()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var middleware = new BlockingMiddleware();
+
+        await using var provider = CreateProvider(
+            configureWebhook: options =>
+            {
+                options.ConcurrencyLimit = 1;
+                options.RetryAfterSeconds = 7;
+            },
+            middleware: middleware,
+            addWebhookServices: true);
+
+        var first = CreateContext(provider, CreateUpdateJson());
+        var firstRequest = TriviumWebhookEndpoint.HandleAsync(first);
+
+        try
+        {
+            await middleware.Entered;
+
+            var second = CreateContext(provider, CreateUpdateJson());
+
+            // Act
+            await TriviumWebhookEndpoint.HandleAsync(second);
+
+            // Assert
+            Assert.Equal(StatusCodes.Status503ServiceUnavailable, second.Response.StatusCode);
+            Assert.Equal("7", second.Response.Headers.RetryAfter.ToString());
+        }
+        finally
+        {
+            middleware.Release();
+        }
+
+        await firstRequest;
+        Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenTheHandlerTimesOut_Returns500()
+    {
+        // Arrange
+        await using var provider = CreateProvider(
+            configureWebhook: options =>
+            {
+                options.HandlerTimeout = TimeSpan.FromMilliseconds(100);
+                options.RetryAfterSeconds = 3;
+            },
+            middleware: new NeverCompletingMiddleware());
+
+        var context = CreateContext(provider, CreateUpdateJson());
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+        Assert.Equal("3", context.Response.Headers.RetryAfter.ToString());
     }
 
     [Fact]
@@ -326,11 +392,53 @@ public sealed class TriviumWebhookEndpointTests
         Assert.Contains("AddTriviumWebhook", exception.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void MapTriviumWebhook_WhenAConcurrencyLimitIsUsedWithoutAddTriviumWebhook_Throws()
+    {
+        // Arrange
+        var builder = WebApplication.CreateBuilder();
+
+        builder.Services.AddLogging();
+        builder.Services.AddTrivium<PollingRecordingApplication>(trivium => trivium.AddBot(
+            "main",
+            bot => bot
+                .UseWebhook(options =>
+                {
+                    options.Secret = Secret;
+                    options.ConcurrencyLimit = 1;
+                })
+                .WithToken("100:secret")));
+
+        using var app = builder.Build();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            () => app.MapTriviumWebhook());
+
+        // Assert
+        Assert.Contains("concurrency limit", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTriviumWebhook_WithoutAddTrivium_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            services.AddTriviumWebhook);
+
+        // Assert
+        Assert.Contains("AddTrivium", exception.Message, StringComparison.Ordinal);
+    }
+
     private static ServiceProvider CreateProvider(
         Action<WebhookOptions>? configureWebhook = null,
         IUpdateIngress? ingress = null,
         BotTransport transport = BotTransport.Webhook,
-        IUpdateMiddleware? middleware = null)
+        IUpdateMiddleware? middleware = null,
+        bool addWebhookServices = false)
     {
         var services = new ServiceCollection();
 
@@ -356,6 +464,11 @@ public sealed class TriviumWebhookEndpointTests
                 bot.WithToken("100:secret");
                 bot.WithUsername("test_bot");
             }));
+
+        if (addWebhookServices)
+        {
+            services.AddTriviumWebhook();
+        }
 
         services.Replace(ServiceDescriptor.KeyedSingleton<ITelegramBotClient>("main", new FakeTelegramBotClient(100)));
         services.AddSingleton<IHostApplicationLifetime>(new RecordingApplicationLifetime());
@@ -430,6 +543,39 @@ public sealed class TriviumWebhookEndpointTests
         public ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
         {
             throw new InvalidOperationException("boom");
+        }
+    }
+
+    private sealed class BlockingMiddleware : IUpdateMiddleware
+    {
+        private readonly TaskCompletionSource _entered =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private readonly TaskCompletionSource _release =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal Task Entered => _entered.Task;
+
+        internal void Release()
+        {
+            _release.TrySetResult();
+        }
+
+        public async ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+        {
+            _entered.TrySetResult();
+
+            await _release.Task.WaitAsync(ctx.CancellationToken);
+
+            await pipeline(ctx);
+        }
+    }
+
+    private sealed class NeverCompletingMiddleware : IUpdateMiddleware
+    {
+        public async ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, ctx.CancellationToken);
         }
     }
 }
