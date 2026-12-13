@@ -98,12 +98,14 @@ application code implementing the same contract.
 
 Applications in the repository (not packaged):
 
-| Project                   | Purpose                                                          |
-| ------------------------- | ---------------------------------------------------------------- |
-| `samples/Trivium.AppHost` | Aspire AppHost: the persistence sample with PostgreSQL and Redis |
+| Project                          | Purpose                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| `samples/Trivium.AppHost`        | Aspire AppHost: the persistence sample with PostgreSQL and Redis                |
+| `samples/Trivium.Sample.Webhook` | Minimal API webhook host: generated routes, health checks and test instructions |
 
 The samples set includes `Trivium.Sample.Persistence`, the reference for application-owned schema, stores, migrations
-and a shared dedup backend, which lands with M6.
+and a shared dedup backend, which lands with M6. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
+host; `Trivium.IntegrationTests` exercises it and the queued path with `WebApplicationFactory` and `TestServer`.
 
 ## Repository layout
 
