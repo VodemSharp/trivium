@@ -144,6 +144,12 @@ public sealed class TriviumBuilder
                 $"Bot '{definition.Name}' has a non-positive webhook body size limit.");
         }
 
+        if (webhook.AckMode is AckMode.AfterEnqueue && webhook.QueueCapacity <= 0)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has a non-positive webhook queue capacity.");
+        }
+
         if (webhook.Secret is not { } secret)
         {
             throw new TriviumConfigurationException(

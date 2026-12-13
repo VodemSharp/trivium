@@ -709,19 +709,19 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 
 #### 4.4 Acknowledgement and backpressure
 
-- [ ] `AckMode`:
-  - `AfterProcess` (default): return 200 only after the handler completes; failures return 5xx so Telegram retries.
-  - `AfterEnqueue`: enqueue into a bounded channel, return 200; opt-in for high throughput.
-- [ ] Bounded channel with configurable capacity; full queue → `503 Service Unavailable`, never unbounded growth.
+- [x] `AckMode`:
+  - [x] `AfterProcess` (default): return 200 only after the handler completes; failures return 5xx so Telegram retries.
+  - [x] `AfterEnqueue`: enqueue into a bounded channel, return 200; opt-in for high throughput, lossy on a crash.
+- [x] Bounded channel with configurable capacity; full queue → `503 Service Unavailable`, never unbounded growth.
 - [ ] `Retry-After` is advisory only; Telegram retries non-2xx on its own schedule.
 - [ ] A rejected enqueue releases the dedup entry (`AbandonAsync`, wired in M5) so the retry is not treated as a
       duplicate.
 - [ ] `AfterProcess` uses an optional concurrency limit and returns `503` when saturated.
-- [ ] Background dispatcher drains the channel with graceful shutdown.
+- [x] Background dispatcher drains the channel with graceful shutdown.
 - [ ] Handler timeout (configurable); cancellation propagates; timeout returns 5xx in `AfterProcess`.
 - [ ] No update is acknowledged before dedup is recorded in the configured backend.
-- [ ] Document the at-least-once model: handlers must be idempotent; dedup reduces but does not eliminate duplicates
-      across crashes.
+- [x] Document the delivery model: `AfterProcess` is at-least-once (handlers idempotent; dedup reduces but does not
+      eliminate duplicates); `AfterEnqueue` is at-most-once for queued work and loses the in-memory queue on a crash.
 
 #### 4.5 Webhook management
 
@@ -753,7 +753,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 
 - [x] A missing or invalid secret is rejected at startup in every environment.
 - [x] `Acknowledge` returns 200 without dispatch; `Defer` returns 409 without dispatch; neither re-runs the handler.
-- [ ] A full queue returns 503 and does not grow memory without bound.
+- [x] A full queue returns 503 and does not grow memory without bound.
 - [x] Malformed/oversized requests are rejected without stack traces or payload echo.
 - [ ] The sample processes a real Telegram webhook locally through a tunnel (documented) and via tests.
 - [x] No Newtonsoft.Json in the framework dependency graph.

@@ -14,6 +14,9 @@ Trivium.Hosting.Bots.IBotRegistry
 Trivium.Hosting.Bots.IBotRegistry.Bots.get -> System.Collections.Generic.IReadOnlyList<Trivium.Hosting.Bots.BotDescriptor!>!
 Trivium.Hosting.Bots.IBotRegistry.TryFindById(Trivium.Identifiers.BotId botId, out Trivium.Hosting.Bots.BotDescriptor? descriptor) -> bool
 Trivium.Hosting.Bots.IBotRegistry.TryFindByName(string! name, out Trivium.Hosting.Bots.BotDescriptor? descriptor) -> bool
+Trivium.Hosting.Configuration.AckMode
+Trivium.Hosting.Configuration.AckMode.AfterEnqueue = 1 -> Trivium.Hosting.Configuration.AckMode
+Trivium.Hosting.Configuration.AckMode.AfterProcess = 0 -> Trivium.Hosting.Configuration.AckMode
 Trivium.Hosting.Configuration.BotBuilder
 Trivium.Hosting.Configuration.BotBuilder.BotBuilder() -> void
 Trivium.Hosting.Configuration.BotBuilder.UseNone() -> Trivium.Hosting.Configuration.BotBuilder!
@@ -69,8 +72,12 @@ Trivium.Hosting.Configuration.WebhookManagementOptions.Url.get -> string?
 Trivium.Hosting.Configuration.WebhookManagementOptions.Url.set -> void
 Trivium.Hosting.Configuration.WebhookManagementOptions.WebhookManagementOptions() -> void
 Trivium.Hosting.Configuration.WebhookOptions
+Trivium.Hosting.Configuration.WebhookOptions.AckMode.get -> Trivium.Hosting.Configuration.AckMode
+Trivium.Hosting.Configuration.WebhookOptions.AckMode.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.get -> long
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.set -> void
+Trivium.Hosting.Configuration.WebhookOptions.QueueCapacity.get -> int
+Trivium.Hosting.Configuration.WebhookOptions.QueueCapacity.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.Secret.get -> string?
 Trivium.Hosting.Configuration.WebhookOptions.Secret.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.WebhookOptions() -> void

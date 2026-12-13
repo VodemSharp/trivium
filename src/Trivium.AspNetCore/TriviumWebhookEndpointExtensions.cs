@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Trivium.AspNetCore.Webhooks;
+using Trivium.Exceptions;
+using Trivium.Hosting.Configuration;
 
 namespace Trivium.AspNetCore;
 
@@ -30,6 +34,31 @@ public static class TriviumWebhookEndpointExtensions
                 nameof(pattern));
         }
 
+        ValidateQueuedDispatch(endpoints);
+
         return endpoints.MapPost(pattern, TriviumWebhookEndpoint.HandleAsync);
+    }
+
+    private static void ValidateQueuedDispatch(IEndpointRouteBuilder endpoints)
+    {
+        var options = endpoints.ServiceProvider.GetService<TriviumOptions>();
+
+        if (options is null)
+        {
+            return;
+        }
+
+        foreach (var bot in options.Bots)
+        {
+            if (bot.Transport is not BotTransport.Webhook ||
+                bot.Webhook is not { AckMode: AckMode.AfterEnqueue } ||
+                endpoints.ServiceProvider.GetKeyedService<WebhookDispatchQueue>(bot.Name) is not null)
+            {
+                continue;
+            }
+
+            throw new TriviumConfigurationException(
+                $"Bot '{bot.Name}' uses AckMode.AfterEnqueue; call AddTriviumWebhook() before mapping the endpoint.");
+        }
     }
 }

@@ -11,6 +11,7 @@ using Telegram.Bot;
 using Telegram.Bot.Types;
 using Trivium.AspNetCore;
 using Trivium.Dispatch;
+using Trivium.Exceptions;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Identifiers;
@@ -270,6 +271,20 @@ public sealed class TriviumWebhookEndpointTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenThePipelineFails_Returns500()
+    {
+        // Arrange
+        await using var provider = CreateProvider(middleware: new ThrowingMiddleware());
+        var context = CreateContext(provider, CreateUpdateJson());
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+    }
+
+    [Fact]
     public void MapTriviumWebhook_WhenThePatternHasNoBotId_Throws()
     {
         // Arrange
@@ -284,10 +299,38 @@ public sealed class TriviumWebhookEndpointTests
         Assert.Contains("{botId}", exception.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void MapTriviumWebhook_WhenAfterEnqueueIsUsedWithoutAddTriviumWebhook_Throws()
+    {
+        // Arrange
+        var builder = WebApplication.CreateBuilder();
+
+        builder.Services.AddLogging();
+        builder.Services.AddTrivium<PollingRecordingApplication>(trivium => trivium.AddBot(
+            "main",
+            bot => bot
+                .UseWebhook(options =>
+                {
+                    options.Secret = Secret;
+                    options.AckMode = AckMode.AfterEnqueue;
+                })
+                .WithToken("100:secret")));
+
+        using var app = builder.Build();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(
+            () => app.MapTriviumWebhook());
+
+        // Assert
+        Assert.Contains("AddTriviumWebhook", exception.Message, StringComparison.Ordinal);
+    }
+
     private static ServiceProvider CreateProvider(
         Action<WebhookOptions>? configureWebhook = null,
         IUpdateIngress? ingress = null,
-        BotTransport transport = BotTransport.Webhook)
+        BotTransport transport = BotTransport.Webhook,
+        IUpdateMiddleware? middleware = null)
     {
         var services = new ServiceCollection();
 
@@ -320,6 +363,11 @@ public sealed class TriviumWebhookEndpointTests
         if (ingress is not null)
         {
             services.AddSingleton(ingress);
+        }
+
+        if (middleware is not null)
+        {
+            services.AddSingleton(middleware);
         }
 
         return services.BuildServiceProvider();
@@ -375,5 +423,13 @@ public sealed class TriviumWebhookEndpointTests
         public bool IsReadOnly => false;
 
         public long? MaxRequestBodySize { get; set; }
+    }
+
+    private sealed class ThrowingMiddleware : IUpdateMiddleware
+    {
+        public ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+        {
+            throw new InvalidOperationException("boom");
+        }
     }
 }

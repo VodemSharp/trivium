@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Trivium.AspNetCore.Webhooks;
 using Trivium.Dispatch;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
@@ -95,14 +96,44 @@ internal static partial class TriviumWebhookEndpoint
             return;
         }
 
-        var dispatcher = services.GetRequiredKeyedService<IUpdateDispatcher>(bot.Name);
-        var lifetime = services.GetRequiredService<IHostApplicationLifetime>();
         var botId = bot.BotId ?? throw new InvalidOperationException("A webhook bot must have a bot id.");
+        var lifetime = services.GetRequiredService<IHostApplicationLifetime>();
+
+        if (webhook.AckMode is AckMode.AfterEnqueue)
+        {
+            var ingress = services.GetService<IUpdateIngress>();
+            var outcome = ingress is null
+                ? IngressOutcome.Continue
+                : await ingress.RunAsync(botId, update, lifetime.ApplicationStopping);
+
+            var status = outcome switch
+            {
+                IngressOutcome.Acknowledge => StatusCodes.Status200OK,
+                IngressOutcome.Defer => StatusCodes.Status409Conflict,
+                _ => (int?)null
+            };
+
+            if (status is { } value)
+            {
+                context.Response.StatusCode = value;
+                return;
+            }
+
+            var queue = services.GetRequiredKeyedService<WebhookDispatchQueue>(bot.Name);
+            context.Response.StatusCode = queue.TryEnqueue(botId, update)
+                ? StatusCodes.Status200OK
+                : StatusCodes.Status503ServiceUnavailable;
+
+            return;
+        }
+
+        var dispatcher = services.GetRequiredKeyedService<IUpdateDispatcher>(bot.Name);
         var result = await dispatcher.DispatchAsync(botId, update, lifetime.ApplicationStopping);
 
         context.Response.StatusCode = result switch
         {
             DispatchResult.Deferred => StatusCodes.Status409Conflict,
+            DispatchResult.Failed => StatusCodes.Status500InternalServerError,
             _ => StatusCodes.Status200OK
         };
     }

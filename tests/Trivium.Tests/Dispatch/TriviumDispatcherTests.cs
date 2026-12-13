@@ -384,9 +384,13 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
 
         // Act
-        await dispatcher.DispatchAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
 
         // Assert
+        Assert.Equal(DispatchResult.Failed, result);
         Assert.Same(failure, errors.Exception);
     }
 
@@ -488,12 +492,13 @@ public sealed class TriviumDispatcherTests
         var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
 
         // Act
-        await dispatcher.DispatchAsync(
+        var result = await dispatcher.DispatchAsync(
             new BotId(1),
             UpdateBuilder.CreateCallbackQuery("menu:42"),
             CancellationToken.None);
 
         // Assert
+        Assert.Equal(DispatchResult.Failed, result);
         Assert.Same(failure, errors.Exception);
         Assert.Same(fallback, errors.Context?.Match?.Route);
     }
@@ -677,6 +682,45 @@ public sealed class TriviumDispatcherTests
 
         // Assert
         Assert.True(invoked);
+        Assert.Equal(DispatchResult.Dispatched, result);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenIngressIsSkipped_DoesNotRunTheFilters()
+    {
+        // Arrange
+        var invoked = false;
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            invoked = true;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var filterCalls = 0;
+        var ingress = new UpdateIngress([
+            new DelegateIngressFilter((_, _, _) =>
+            {
+                filterCalls++;
+
+                return IngressOutcome.Acknowledge;
+            })
+        ]);
+
+        var dispatcher = CreateDispatcher(table, invoker, ingress: ingress);
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            IngressMode.Skip,
+            CancellationToken.None);
+
+        // Assert
+        Assert.True(invoked);
+        Assert.Equal(0, filterCalls);
         Assert.Equal(DispatchResult.Dispatched, result);
     }
 
