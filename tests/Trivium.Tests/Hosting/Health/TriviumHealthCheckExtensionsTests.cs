@@ -30,7 +30,7 @@ public sealed class TriviumHealthCheckExtensionsTests
 
         // Assert
         Assert.Equal(
-            ["trivium-bot-registry", "trivium-bot-transports"],
+            ["trivium-bot-registry", "trivium-bot-transports", "trivium-bot-webhooks"],
             trivium.Select(static registration => registration.Name));
 
         Assert.All(trivium, static registration => Assert.Contains("ready", registration.Tags));
@@ -56,5 +56,6 @@ public sealed class TriviumHealthCheckExtensionsTests
         Assert.Equal(HealthStatus.Healthy, report.Status);
         Assert.Contains("trivium-bot-registry", report.Entries.Keys);
         Assert.Contains("trivium-bot-transports", report.Entries.Keys);
+        Assert.Contains("trivium-bot-webhooks", report.Entries.Keys);
     }
 }

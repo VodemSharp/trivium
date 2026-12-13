@@ -635,16 +635,19 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(
 builder.Services.AddTriviumHealthChecks();
 ```
 
-- Opt-in `AddTriviumHealthChecks()` registers two checks under the `trivium` and `ready` tags:
-  `trivium-bot-registry` and `trivium-bot-transports`.
+- Opt-in `AddTriviumHealthChecks()` registers three checks under the `trivium` and `ready` tags:
+  `trivium-bot-registry`, `trivium-bot-transports` and `trivium-bot-webhooks`.
 - The registry check reports the configured bots and each bot's transport. The transport check reports every polling
   bot as healthy while its loop runs, degraded while it has consecutive polling failures, and unhealthy when it is not
-  running. Webhook and disabled bots are listed as unmonitored until webhook health lands (M4.6).
+  running. Webhook and disabled bots are listed as unmonitored by the transport check.
+- The webhook check calls `GetWebhookInfo` for every bot with managed webhooks: a missing registration or a delivery
+  error degrades the result, a failed query makes it unhealthy, and the data carries the last error date and message
+  without the secret or the webhook URL.
 - `BotHealthTracker` records the polling loop state, the last successful update, the last failure and the consecutive
   failure count. The recorded failure description is a sanitized classification (`ApiRequestException 500`,
   `HttpRequestException`), never the raw transport message or a token.
 - The checks expose per-bot state in their `HealthCheckResult.Data`; the application's health endpoint writer renders
-  it. Trivium does not own the HTTP endpoint in M3.
+  it. Trivium does not own the HTTP endpoint.
 
 ## Persistence boundary
 
