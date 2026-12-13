@@ -1,4 +1,6 @@
 #nullable enable
+Trivium.AspNetCore.TriviumHealthEndpointExtensions
+static Trivium.AspNetCore.TriviumHealthEndpointExtensions.MapTriviumHealth(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/health") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
 Trivium.AspNetCore.TriviumWebhookEndpointExtensions
 static Trivium.AspNetCore.TriviumWebhookEndpointExtensions.MapTriviumWebhook(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/trivium/bots/{botId}/updates") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
 Trivium.AspNetCore.TriviumWebhookServiceCollectionExtensions

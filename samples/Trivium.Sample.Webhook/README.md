@@ -81,6 +81,40 @@ call `builder.Services.AddOpenApi()` and `app.MapOpenApi()` to publish it.
 curl http://localhost:5000/health
 ```
 
-`/health` runs the registry, transport and managed-webhook checks registered by
-`AddTriviumHealthChecks()`. This sample does not manage its webhook unless `Telegram__WebhookUrl` is
-set, so the webhook check reports that no managed webhook bots are configured.
+`/health` is mapped by `MapTriviumHealth()` and returns JSON from the registry, transport and
+managed-webhook checks registered by `AddTriviumHealthChecks()`:
+
+```json
+{
+  "status": "Healthy",
+  "totalDuration": "00:00:00.0010000",
+  "checks": {
+    "trivium-bot-registry": {
+      "status": "Healthy",
+      "description": "1 bot(s) configured.",
+      "duration": "00:00:00.0001000",
+      "data": {
+        "main": { "transport": "Webhook" }
+      }
+    },
+    "trivium-bot-transports": {
+      "status": "Healthy",
+      "description": "No polling bots are configured.",
+      "duration": "00:00:00.0000800",
+      "data": {
+        "main": { "transport": "Webhook", "monitored": false }
+      }
+    },
+    "trivium-bot-webhooks": {
+      "status": "Healthy",
+      "description": "No managed webhook bots are configured.",
+      "duration": "00:00:00.0000500",
+      "data": {}
+    }
+  }
+}
+```
+
+When `Telegram__WebhookUrl` is set, the `trivium-bot-webhooks` entry includes the per-bot
+`registered`, `pendingUpdates`, `maxConnections`, `lastErrorAt` and `lastError` fields. Exceptions are
+never included.

@@ -25,7 +25,7 @@ every Bot API method stays available through `ITelegramBotClient`.
 | `Trivium`               | Contexts, update kinds, routes, dispatcher, ingress filters, guards, middleware, attributes |
 | `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `UseDeduplication()`         |
 | `Trivium.Hosting`       | DI, options, bot registry, polling, command sync, health, shutdown                          |
-| `Trivium.AspNetCore`    | Webhook endpoint, secret validation, request limits                                         |
+| `Trivium.AspNetCore`    | Webhook endpoint, secret validation, request limits, JSON health endpoint                   |
 | `Trivium.Generators`    | Incremental source generator + compile-time diagnostics                                     |
 | `Trivium.OpenTelemetry` | Activities, meters, instrumentation helpers                                                 |
 | `Trivium.Testing`       | Fake client, update builders, test host, fakes                                              |

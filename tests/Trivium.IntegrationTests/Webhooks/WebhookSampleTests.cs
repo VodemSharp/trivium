@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
@@ -214,8 +215,20 @@ public sealed class WebhookSampleTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        using var document = JsonDocument.Parse(body);
+        var root = document.RootElement;
 
-        Assert.Equal("Healthy", body);
+        Assert.Equal("Healthy", root.GetProperty("status").GetString());
+
+        var checks = root.GetProperty("checks");
+        Assert.True(checks.TryGetProperty("trivium-bot-registry", out var registry));
+        Assert.Equal("Healthy", registry.GetProperty("status").GetString());
+
+        var registryData = registry.GetProperty("data");
+        var main = registryData.GetProperty("main");
+        Assert.Equal("Webhook", main.GetProperty("transport").GetString());
+
+        Assert.True(checks.TryGetProperty("trivium-bot-webhooks", out _));
     }
 
     private static WebApplicationFactory<Program> CreateFactory(

@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-13
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -40,7 +40,7 @@ Trivium            core: contexts, routes, dispatch, guards, ingress filters,
                    IngressOutcome                (Telegram.Bot + DI abstractions)
 ├── Trivium.Hosting          DI, polling, multi-bot, health, filter registration
 │   ├── Trivium.Deduplication    dedup filter, in-memory default, UseDeduplication()
-│   └── Trivium.AspNetCore       webhook endpoint, secret, limits
+│   └── Trivium.AspNetCore       webhook endpoint, secret, limits, health
 ├── Trivium.OpenTelemetry    ActivitySource, Meter, instrumentation helpers
 └── Trivium.Testing          fake client, update builders, test host
 
@@ -653,6 +653,8 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(
 
 ```csharp
 builder.Services.AddTriviumHealthChecks();
+
+app.MapTriviumHealth(); // GET /health, JSON with per-check data
 ```
 
 - Opt-in `AddTriviumHealthChecks()` registers three checks under the `trivium` and `ready` tags:
@@ -666,8 +668,9 @@ builder.Services.AddTriviumHealthChecks();
 - `BotHealthTracker` records the polling loop state, the last successful update, the last failure and the consecutive
   failure count. The recorded failure description is a sanitized classification (`ApiRequestException 500`,
   `HttpRequestException`), never the raw transport message or a token.
-- The checks expose per-bot state in their `HealthCheckResult.Data`; the application's health endpoint writer renders
-  it. Trivium does not own the HTTP endpoint.
+- The checks expose per-bot state in their `HealthCheckResult.Data`; `Trivium.AspNetCore.MapTriviumHealth` maps a
+  JSON endpoint that renders the report status, duration and every check's data, including the per-bot webhook status.
+  The host still owns the route and can replace the writer with its own `MapHealthChecks` options.
 
 ## Persistence boundary
 
