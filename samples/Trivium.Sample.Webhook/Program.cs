@@ -54,6 +54,6 @@ var app = builder.Build();
 
 app.MapGet("/", () => Results.Text("Trivium webhook sample. POST Telegram updates to /trivium/bots/{botId}/updates."));
 app.MapTriviumWebhook();
-app.MapHealthChecks("/health");
+app.MapTriviumHealth();
 
 app.Run();

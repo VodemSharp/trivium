@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-13
 ---
 
 # Trivium — Roadmap & Milestones
@@ -739,7 +739,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 
 - [x] `AddTriviumWebhook()` registers endpoint services; works with minimal APIs and controllers hosts.
 - [x] `MapTriviumWebhook` participates in route groups, auth policies (host-level), rate limiting and OpenAPI.
-- [ ] Health endpoint includes webhook status per bot.
+- [x] Health endpoint includes webhook status per bot.
 - [x] `Trivium.Sample.Webhook` minimal API host.
 - [x] Integration tests with `WebApplicationFactory<Program>` and a stub ingress filter for both outcomes;
       deduplication coverage lands with M5.
