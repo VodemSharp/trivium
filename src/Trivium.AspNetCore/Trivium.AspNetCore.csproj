@@ -3,7 +3,7 @@
   <PropertyGroup>
     <RootNamespace>Trivium.AspNetCore</RootNamespace>
     <PackageId>Trivium.AspNetCore</PackageId>
-    <Description>Secure ASP.NET Core webhook hosting for Trivium bots: secret validation and request limits.</Description>
+    <Description>Secure ASP.NET Core webhook hosting for Trivium bots: secret validation, request limits and bounded queued dispatch.</Description>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>

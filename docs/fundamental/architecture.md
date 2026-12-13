@@ -571,8 +571,9 @@ await host.RunAsync();
 - A fatal receiver error stops the loop, marks the bot as stopped and requests host shutdown through
   `IHostApplicationLifetime.StopApplication`; the library never calls `Environment.Exit`.
 - The offset belongs to Telegram and is not persisted. Optional dedup runs through the shared ingress filter; without
-  it polling is at-least-once. The receiver owns the offset: `Dispatched` and `Acknowledged` advance it, while
-  `Deferred` holds it at the deferred update, backs off and re-reads the batch.
+  it polling is at-least-once. The receiver owns the offset: `Dispatched`, `Acknowledged` and `Failed` advance it, while
+  `Deferred` holds it at the deferred update, backs off and re-reads the batch. A `Failed` handler is logged and the
+  offset advances; polling does not retry that update.
 - Shutdown stops intake, waits for the in-flight update to finish for up to `HostOptions.ShutdownTimeout`, then cancels
   its handler token. A handler that ignores cancellation is logged; the host's shutdown timeout force-stops the process.
 - A configurable in-flight budget and webhook health reporting are later slices.
@@ -603,6 +604,16 @@ app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
   certificate. An existing webhook is left untouched unless `Replace` is set; one that already points to the configured
   URL is treated as managed, so `DeleteOnShutdown` removes it, while a different URL is never deleted. The URL must be
   HTTPS except for a loopback URL in Development.
+- `AckMode.AfterProcess` (default) dispatches inline and returns 200 after the pipeline. A failure reported to the error
+  handler returns `DispatchResult.Failed` and the endpoint returns 500, so Telegram retries; a crash before the 200 also
+  makes Telegram retry. Handlers must therefore be idempotent.
+- `AckMode.AfterEnqueue` runs the ingress filters in the request path, enqueues into a bounded channel (`QueueCapacity`,
+  default 1000) and returns 200 before processing. A full queue returns 503, which Telegram retries, but accepted updates
+  are at-most-once: the queue is in memory, so a crash loses them and Telegram does not retry. A shutdown drain that
+  exceeds the host timeout also loses the remainder. Use it only for loss-tolerant, idempotent work; a durable outbox is
+  application code.
+- Register the queue with `AddTriviumWebhook()` before mapping the endpoint; the background dispatcher drains it with
+  graceful shutdown. Deduplication (M5) reduces duplicates; it does not make the queue durable.
 - The update is deserialized with Telegram.Bot's source-generated `JsonBotSerializerContext`; no Newtonsoft.
 - Dispatch uses host shutdown, not `RequestAborted`; `Dispatched` and `Acknowledged` return 200, `Deferred` returns 409.
 - The logged remote IP is the direct connection endpoint. Behind a reverse proxy, the host must enable

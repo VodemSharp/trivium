@@ -13,9 +13,9 @@ namespace Trivium.Dispatch;
 /// <summary>
 /// The M1 dispatch pipeline: ingress filters, one scope per dispatched update, one matched route, guards before
 /// middleware, and a strongly typed invoker at the end. Exceptions that escape a guard, middleware or handler are
-/// reported to the configured handler; filter, envelope and matching failures escape. A callback payload that cannot be
-/// decoded invokes the table's fallback route when one exists, instead of the error handler. Cancellation is never
-/// reported as an error.
+/// reported to the configured handler and produce <see cref="DispatchResult.Failed"/>; filter, envelope and matching
+/// failures escape. A callback payload that cannot be decoded invokes the table's fallback route when one exists,
+/// instead of the error handler. Cancellation is never reported as an error.
 /// </summary>
 public sealed class TriviumDispatcher : IUpdateDispatcher
 {
@@ -131,7 +131,17 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     }
 
     /// <inheritdoc />
-    public async ValueTask<DispatchResult> DispatchAsync(BotId botId, Update update, CancellationToken ct)
+    public ValueTask<DispatchResult> DispatchAsync(BotId botId, Update update, CancellationToken ct)
+    {
+        return DispatchAsync(botId, update, IngressMode.Run, ct);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DispatchResult> DispatchAsync(
+        BotId botId,
+        Update update,
+        IngressMode ingressMode,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(update);
 
@@ -143,13 +153,16 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
                     $"Bot {botId.Value} is not registered with this dispatcher."));
         }
 
-        var outcome = await _ingress.RunAsync(botId, update, ct);
-
-        if (outcome != IngressOutcome.Continue)
+        if (ingressMode is IngressMode.Run)
         {
-            return outcome == IngressOutcome.Acknowledge
-                ? DispatchResult.Acknowledged
-                : DispatchResult.Deferred;
+            var outcome = await _ingress.RunAsync(botId, update, ct);
+
+            if (outcome != IngressOutcome.Continue)
+            {
+                return outcome == IngressOutcome.Acknowledge
+                    ? DispatchResult.Acknowledged
+                    : DispatchResult.Deferred;
+            }
         }
 
         var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
@@ -209,6 +222,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
                 }
 
                 await _errorHandler.HandleAsync(fallbackContext, fallbackException, ct);
+
+                return DispatchResult.Failed;
             }
         }
         catch (Exception exception)
@@ -219,6 +234,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
             }
 
             await _errorHandler.HandleAsync(context, exception, ct);
+
+            return DispatchResult.Failed;
         }
 
         return DispatchResult.Dispatched;

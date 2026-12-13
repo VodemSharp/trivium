@@ -13,5 +13,10 @@ public enum DispatchResult
     Acknowledged,
 
     /// <summary>An ingress filter could not run the update now; the transport should retry it later.</summary>
-    Deferred
+    Deferred,
+
+    /// <summary>
+    /// The pipeline reported an error to the configured error handler; the transport should retry the update when it can.
+    /// </summary>
+    Failed
 }

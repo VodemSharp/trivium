@@ -1,0 +1,98 @@
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Trivium.Dispatch;
+
+namespace Trivium.AspNetCore.Webhooks;
+
+/// <summary>
+/// Drains the bounded webhook queue of one bot through the keyed dispatcher with the ingress already applied. On
+/// shutdown the queue is completed and drained until the host's shutdown timeout, then in-flight handlers are cancelled.
+/// </summary>
+internal sealed partial class BotWebhookDispatchService(
+    string botName,
+    WebhookDispatchQueue queue,
+    IUpdateDispatcher dispatcher,
+    ILogger<BotWebhookDispatchService> logger) : IHostedService, IDisposable
+{
+    private readonly CancellationTokenSource _dispatch = new();
+
+    private Task? _reader;
+
+    /// <inheritdoc />
+    public Task StartAsync(CancellationToken ct)
+    {
+        LogQueueIsInMemory(logger, botName);
+
+        _reader = ReadAsync();
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public async Task StopAsync(CancellationToken ct)
+    {
+        queue.Complete();
+
+        if (_reader is not null)
+        {
+            try
+            {
+                await _reader.WaitAsync(ct);
+            }
+            catch (OperationCanceledException)
+            {
+                // The shutdown timeout expired; cancel the in-flight handler below.
+                LogDrainTimedOut(logger, botName);
+            }
+        }
+
+        await _dispatch.CancelAsync();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _dispatch.Cancel();
+        _dispatch.Dispose();
+    }
+
+    private async Task ReadAsync()
+    {
+        await foreach (var item in queue.ReadAllAsync(CancellationToken.None))
+        {
+            try
+            {
+                await dispatcher.DispatchAsync(item.BotId, item.Update, IngressMode.Skip, _dispatch.Token);
+            }
+            catch (OperationCanceledException) when (_dispatch.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                LogDispatchFailed(logger, botName, exception);
+            }
+        }
+    }
+
+    [LoggerMessage(
+        EventId = 1,
+        EventName = "WebhookDispatchFailed",
+        Level = LogLevel.Warning,
+        Message = "The background webhook dispatcher for bot {BotName} failed to process a queued update.")]
+    private static partial void LogDispatchFailed(ILogger logger, string botName, Exception exception);
+
+    [LoggerMessage(
+        EventId = 2,
+        EventName = "WebhookQueueInMemory",
+        Level = LogLevel.Warning,
+        Message = "Bot {BotName} uses AckMode.AfterEnqueue; the queue is in memory, so updates acknowledged before processing are lost if the process crashes and Telegram does not retry them.")]
+    private static partial void LogQueueIsInMemory(ILogger logger, string botName);
+
+    [LoggerMessage(
+        EventId = 3,
+        EventName = "WebhookQueueDrainTimedOut",
+        Level = LogLevel.Warning,
+        Message = "The webhook queue for bot {BotName} did not drain before the shutdown timeout; queued updates may be lost.")]
+    private static partial void LogDrainTimedOut(ILogger logger, string botName);
+}
