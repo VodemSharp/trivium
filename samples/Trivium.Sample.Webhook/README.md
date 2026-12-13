@@ -1,0 +1,68 @@
+# Trivium webhook sample
+
+A minimal ASP.NET Core host that receives Telegram updates through
+`/trivium/bots/{botId}/updates`, dispatches them with the generated route table, replies through
+`ITelegramBotClient`, and exposes the Trivium health checks at `/health`.
+
+The sample uses `AckMode.AfterProcess`, a concurrency limit of 4 and a 10-second handler timeout.
+
+## Run locally
+
+```bash
+dotnet run --project samples/Trivium.Sample.Webhook
+```
+
+The sample starts with local defaults (`100:local-token`, secret `local-webhook-secret`, username
+`sample_bot`). `dotnet run` uses the Development launch profile; outside Development the sample
+refuses to start with those placeholder credentials. Replace them with environment variables to run
+against a real bot:
+
+```bash
+Telegram__Token="123456:real-token" \
+Telegram__WebhookSecret="a-real-secret" \
+Telegram__Username="my_bot" \
+dotnet run --project samples/Trivium.Sample.Webhook
+```
+
+To let the sample register the webhook itself, set `Telegram__WebhookUrl` to the public HTTPS URL
+(or a loopback URL in Development):
+
+```bash
+Telegram__WebhookUrl="https://example.test/trivium/bots/123456/updates" \
+dotnet run --project samples/Trivium.Sample.Webhook
+```
+
+Without `Telegram__WebhookUrl`, the sample only receives updates; use a tunnel or Telegram's
+`setWebhook` yourself.
+
+## Send a test update
+
+```bash
+curl -X POST http://localhost:5000/trivium/bots/100/updates \
+  -H "Content-Type: application/json" \
+  -H "X-Telegram-Bot-Api-Secret-Token: local-webhook-secret" \
+  --data '{
+    "update_id": 1,
+    "message": {
+      "message_id": 1,
+      "date": 1710000000,
+      "chat": { "id": 1, "type": "private" },
+      "from": { "id": 1, "is_bot": false, "first_name": "Tester" },
+      "text": "/noop"
+    }
+  }'
+```
+
+`/noop` accepts an update without calling Telegram, so this works with the local placeholder token.
+`/start` and `/ping` reply through the bot client; set a real `Telegram__Token` to see their replies.
+A wrong or missing secret is rejected before dispatch.
+
+## Health
+
+```bash
+curl http://localhost:5000/health
+```
+
+`/health` runs the registry, transport and managed-webhook checks registered by
+`AddTriviumHealthChecks()`. This sample does not manage its webhook unless `Telegram__WebhookUrl` is
+set, so the webhook check reports that no managed webhook bots are configured.

@@ -13,7 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../samples/Trivium.Sample.Webhook/Trivium.Sample.Webhook.csproj" />
+    <ProjectReference Include="../../src/Trivium/Trivium.csproj" />
     <ProjectReference Include="../../src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
+    <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>

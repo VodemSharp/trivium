@@ -740,8 +740,8 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 - [ ] `AddTriviumWebhook()` registers endpoint services; works with minimal APIs and controllers hosts.
 - [ ] `MapTriviumWebhook` participates in route groups, auth policies (host-level), rate limiting and OpenAPI.
 - [ ] Health endpoint includes webhook status per bot.
-- [ ] `Trivium.Sample.Webhook` minimal API host.
-- [ ] Integration tests with `WebApplicationFactory<Program>` and a stub ingress filter for both outcomes;
+- [x] `Trivium.Sample.Webhook` minimal API host.
+- [x] Integration tests with `WebApplicationFactory<Program>` and a stub ingress filter for both outcomes;
       deduplication coverage lands with M5.
 
 ### Deliverables
@@ -757,7 +757,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 - [x] `Acknowledge` returns 200 without dispatch; `Defer` returns 409 without dispatch; neither re-runs the handler.
 - [x] A full queue returns 503 and does not grow memory without bound.
 - [x] Malformed/oversized requests are rejected without stack traces or payload echo.
-- [ ] The sample processes a real Telegram webhook locally through a tunnel (documented) and via tests.
+- [x] The sample processes a real Telegram webhook locally through a tunnel (documented) and via tests.
 - [x] No Newtonsoft.Json in the framework dependency graph.
 
 ### Risks / watchouts
