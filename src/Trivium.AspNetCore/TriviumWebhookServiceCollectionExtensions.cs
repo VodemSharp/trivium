@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Trivium.AspNetCore.Webhooks;
@@ -14,8 +16,9 @@ public static class TriviumWebhookServiceCollectionExtensions
     /// <summary>
     /// Registers the bounded enqueue queues and background dispatchers for bots using
     /// <see cref="AckMode.AfterEnqueue"/>, and the concurrency gates for bots using
-    /// <see cref="AckMode.AfterProcess"/> with a <see cref="WebhookOptions.ConcurrencyLimit"/>. Call it after
-    /// <c>AddTrivium</c>. The queue is in memory: updates acknowledged before processing are lost if the process crashes.
+    /// <see cref="AckMode.AfterProcess"/> with a <see cref="WebhookOptions.ConcurrencyLimit"/>. When API Explorer is
+    /// configured, it also registers the webhook endpoint's OpenAPI description. Call it after <c>AddTrivium</c>. The
+    /// queue is in memory: updates acknowledged before processing are lost if the process crashes.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The service collection.</returns>
@@ -28,6 +31,9 @@ public static class TriviumWebhookServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         var options = FindOptions(services);
+
+        services.TryAddEnumerable(
+            ServiceDescriptor.Transient<IApiDescriptionProvider, TriviumWebhookApiDescriptionProvider>());
 
         foreach (var bot in options.Bots)
         {
