@@ -7,8 +7,8 @@ namespace Trivium.Hosting.Health;
 public static class TriviumHealthCheckExtensions
 {
     /// <summary>
-    /// Adds the bot-registry and per-bot transport health checks. Call it after <c>AddTrivium</c>; the checks report
-    /// under the <c>trivium</c> and <c>ready</c> tags.
+    /// Adds the bot-registry, per-bot transport and managed-webhook health checks. Call it after <c>AddTrivium</c>; the
+    /// checks report under the <c>trivium</c> and <c>ready</c> tags.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The health-checks builder so further checks can be added.</returns>
@@ -27,6 +27,10 @@ public static class TriviumHealthCheckExtensions
 
         builder.AddCheck<BotTransportHealthCheck>(
             "trivium-bot-transports",
+            tags: ["trivium", "ready"]);
+
+        builder.AddCheck<BotWebhookHealthCheck>(
+            "trivium-bot-webhooks",
             tags: ["trivium", "ready"]);
 
         return builder;

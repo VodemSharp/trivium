@@ -728,7 +728,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 - [x] `UseWebhookManagement()` / options: `SetWebhook` on startup with URL, secret, `AllowedUpdates`,
       `DropPendingUpdates`, `MaxConnections`, optional certificate/IP.
 - [x] `DeleteWebhook` on shutdown only if explicitly configured (default: leave webhook registered).
-- [ ] `GetWebhookInfo` health check: last error date/message surfaced without secrets.
+- [x] `GetWebhookInfo` health check: last error date/message surfaced without secrets.
 - [x] `WebhookUrl` must be HTTPS in Production; localhost/test environment exception documented.
 - [x] Do not overwrite manually managed webhooks unless `Replace` is configured.
 - [x] Tests against a fake Telegram HTTP handler: payload shape, secret, allowed updates, idempotency.
