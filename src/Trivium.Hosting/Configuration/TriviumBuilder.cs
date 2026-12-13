@@ -183,16 +183,34 @@ public sealed class TriviumBuilder
                 $"Bot '{definition.Name}' uses the webhook transport but has no secret; set WebhookOptions.Secret.");
         }
 
-        ValidateWebhookSecret(definition.Name, secret);
+        ValidateWebhookSecret(definition.Name, "webhook secret", secret);
+
+        if (webhook.PreviousSecret is { } previousSecret)
+        {
+            ValidateWebhookSecret(definition.Name, "previous webhook secret", previousSecret);
+
+            if (webhook.PreviousSecretExpiresAt is null)
+            {
+                throw new TriviumConfigurationException(
+                    $"Bot '{definition.Name}' sets a previous webhook secret without PreviousSecretExpiresAt; " +
+                    "set the rotation deadline or remove the previous secret.");
+            }
+        }
+        else if (webhook.PreviousSecretExpiresAt is not null)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' sets PreviousSecretExpiresAt without a previous webhook secret.");
+        }
     }
 
-    private static void ValidateWebhookSecret(string botName, string secret)
+    private static void ValidateWebhookSecret(string botName, string propertyName, string secret)
     {
         // Telegram's secret_token format: 1-256 characters from A-Z, a-z, 0-9, '_' and '-'.
         if (secret.Length is < 1 or > 256 || secret.Any(static character => !IsWebhookSecretCharacter(character)))
         {
             throw new TriviumConfigurationException(
-                $"Bot '{botName}' has an invalid webhook secret; use 1-256 characters from A-Z, a-z, 0-9, '_' and '-'.");
+                $"Bot '{botName}' has an invalid {propertyName}; " +
+                "use 1-256 characters from A-Z, a-z, 0-9, '_' and '-'.");
         }
     }
 

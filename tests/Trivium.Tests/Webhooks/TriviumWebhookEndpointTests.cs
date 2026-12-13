@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Trivium.AspNetCore;
@@ -85,6 +86,166 @@ public sealed class TriviumWebhookEndpointTests
 
         await using var provider = CreateProvider();
         var context = CreateContext(provider, CreateUpdateJson(), secret: "wrong-secret");
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.Equal(0, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithThePreviousSecretInsideTheRotationWindow_Dispatches()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var now = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+        var clock = new FakeTimeProvider(now);
+
+        await using var provider = CreateProvider(
+            options =>
+            {
+                options.PreviousSecret = "previous-secret";
+                options.PreviousSecretExpiresAt = now.AddMinutes(30);
+            },
+            timeProvider: clock);
+
+        var context = CreateContext(provider, CreateUpdateJson(), secret: "previous-secret");
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+        Assert.Equal(1, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithThePreviousSecretAfterTheRotationWindow_Returns403WithoutDispatch()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var now = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+        var clock = new FakeTimeProvider(now);
+
+        await using var provider = CreateProvider(
+            options =>
+            {
+                options.PreviousSecret = "previous-secret";
+                options.PreviousSecretExpiresAt = now.AddMinutes(-1);
+            },
+            timeProvider: clock);
+
+        var context = CreateContext(provider, CreateUpdateJson(), secret: "previous-secret");
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.Equal(0, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithThePreviousSecretAtTheRotationDeadline_Returns403WithoutDispatch()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var now = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+        var clock = new FakeTimeProvider(now);
+
+        await using var provider = CreateProvider(
+            options =>
+            {
+                options.PreviousSecret = "previous-secret";
+                options.PreviousSecretExpiresAt = now;
+            },
+            timeProvider: clock);
+
+        var context = CreateContext(provider, CreateUpdateJson(), secret: "previous-secret");
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.Equal(0, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenTheRemoteAddressIsInTheAllowlist_Dispatches()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        await using var provider = CreateProvider(
+            options => options.AllowedNetworks.Add(IPNetwork.Parse("127.0.0.0/8")));
+
+        var context = CreateContext(provider, CreateUpdateJson());
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+        Assert.Equal(1, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenAnIPv4MappedAddressIsInTheAllowlist_Dispatches()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        await using var provider = CreateProvider(
+            options => options.AllowedNetworks.Add(IPNetwork.Parse("127.0.0.0/8")));
+
+        var context = CreateContext(provider, CreateUpdateJson());
+        context.Connection.RemoteIpAddress = IPAddress.Parse("::ffff:127.0.0.1");
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+        Assert.Equal(1, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenTheRemoteAddressIsOutsideTheAllowlist_Returns403WithoutDispatch()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        await using var provider = CreateProvider(
+            options => options.AllowedNetworks.Add(IPNetwork.Parse("10.0.0.0/8")));
+
+        var context = CreateContext(provider, CreateUpdateJson());
+        context.Connection.RemoteIpAddress = IPAddress.Parse("203.0.113.10");
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.Equal(0, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenTheRemoteAddressIsMissingAndAnAllowlistIsSet_Returns403()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        await using var provider = CreateProvider(
+            options => options.AllowedNetworks.Add(IPNetwork.Parse("127.0.0.0/8")));
+
+        var context = CreateContext(provider, CreateUpdateJson());
+        context.Connection.RemoteIpAddress = null;
 
         // Act
         await TriviumWebhookEndpoint.HandleAsync(context);
@@ -438,7 +599,8 @@ public sealed class TriviumWebhookEndpointTests
         IUpdateIngress? ingress = null,
         BotTransport transport = BotTransport.Webhook,
         IUpdateMiddleware? middleware = null,
-        bool addWebhookServices = false)
+        bool addWebhookServices = false,
+        TimeProvider? timeProvider = null)
     {
         var services = new ServiceCollection();
 
@@ -481,6 +643,11 @@ public sealed class TriviumWebhookEndpointTests
         if (middleware is not null)
         {
             services.AddSingleton(middleware);
+        }
+
+        if (timeProvider is not null)
+        {
+            services.AddSingleton(timeProvider);
         }
 
         return services.BuildServiceProvider();

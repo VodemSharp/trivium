@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-14
 ---
 
 # Trivium — Roadmap & Milestones
@@ -687,10 +687,10 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 - [x] Wrong/missing header → 401/403, logged with bot id and remote IP, never with the provided value. The remote IP is
       the direct connection endpoint; behind a proxy the host configures `ForwardedHeadersMiddleware` with trusted
       proxies or networks, and Trivium never parses forwarding headers itself.
-- [ ] Secret rotation documented; old secret accepted for a configurable overlap window (optional, default off).
-- [ ] Optional IP allowlist documented as defense-in-depth, not a replacement for the secret.
+- [x] Secret rotation documented; old secret accepted for a configurable overlap window (optional, default off).
+- [x] Optional IP allowlist documented as defense-in-depth, not a replacement for the secret.
 - [x] Tests: correct, wrong, missing and empty secret.
-- [ ] Tests: rotated secret (the comparison already uses `FixedTimeEquals`).
+- [x] Tests: rotated secret (the comparison already uses `FixedTimeEquals`).
 
 #### 4.3 Ingress filters and the acknowledgement verdict
 
@@ -703,7 +703,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
       other filter implementation.
 - [x] Polling mapping: `Acknowledge` and `Dispatched` advance the offset; `Defer` holds the offset at the deferred
       update, backs off and re-reads the batch.
-- [ ] The handler token carries host shutdown and the handler timeout, not `RequestAborted`; a transport timeout must not
+- [x] The handler token carries host shutdown and the handler timeout, not `RequestAborted`; a transport timeout must not
       cancel work whose reply goes out through `ITelegramBotClient`.
 - [ ] Deduplication itself ships in M5 as `Trivium.Deduplication`; M4 tests the verdict with a stub filter.
 

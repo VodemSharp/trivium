@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Trivium.Hosting.Configuration;
 
 /// <summary>Configures the webhook transport of one bot.</summary>
@@ -12,6 +14,28 @@ public sealed class WebhookOptions
     /// required and must be 1-256 characters from <c>A-Z</c>, <c>a-z</c>, <c>0-9</c>, <c>_</c> and <c>-</c>.
     /// </summary>
     public string? Secret { get; set; }
+
+    /// <summary>
+    /// Gets or sets the previous secret accepted while the secret is rotated. The previous secret is accepted only until
+    /// <see cref="PreviousSecretExpiresAt"/>; leave both properties unset to disable rotation. The default is
+    /// <see langword="null"/>.
+    /// </summary>
+    public string? PreviousSecret { get; set; }
+
+    /// <summary>
+    /// Gets or sets the instant at which <see cref="PreviousSecret"/> stops being accepted. Required when
+    /// <see cref="PreviousSecret"/> is set. Use an explicit UTC instant so the overlap window does not depend on the
+    /// host's time zone. The default is <see langword="null"/>.
+    /// </summary>
+    public DateTimeOffset? PreviousSecretExpiresAt { get; set; }
+
+    /// <summary>
+    /// Gets the optional networks allowed to deliver updates. When the list is empty, every remote address is accepted;
+    /// when it is not empty, a request from any other address is rejected with 403. This is defense-in-depth behind
+    /// <see cref="Secret"/> and never replaces it. The remote address is the direct connection endpoint, so a host
+    /// behind a proxy must configure <c>ForwardedHeadersMiddleware</c> with trusted proxies or networks.
+    /// </summary>
+    public IList<IPNetwork> AllowedNetworks { get; } = [];
 
     /// <summary>
     /// Gets or sets the maximum accepted request body size in bytes. The default is 1 MiB (1,048,576 bytes).
