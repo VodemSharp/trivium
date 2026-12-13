@@ -74,10 +74,16 @@ Trivium.Hosting.Configuration.WebhookManagementOptions.WebhookManagementOptions(
 Trivium.Hosting.Configuration.WebhookOptions
 Trivium.Hosting.Configuration.WebhookOptions.AckMode.get -> Trivium.Hosting.Configuration.AckMode
 Trivium.Hosting.Configuration.WebhookOptions.AckMode.set -> void
+Trivium.Hosting.Configuration.WebhookOptions.ConcurrencyLimit.get -> int
+Trivium.Hosting.Configuration.WebhookOptions.ConcurrencyLimit.set -> void
+Trivium.Hosting.Configuration.WebhookOptions.HandlerTimeout.get -> System.TimeSpan?
+Trivium.Hosting.Configuration.WebhookOptions.HandlerTimeout.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.get -> long
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.QueueCapacity.get -> int
 Trivium.Hosting.Configuration.WebhookOptions.QueueCapacity.set -> void
+Trivium.Hosting.Configuration.WebhookOptions.RetryAfterSeconds.get -> int
+Trivium.Hosting.Configuration.WebhookOptions.RetryAfterSeconds.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.Secret.get -> string?
 Trivium.Hosting.Configuration.WebhookOptions.Secret.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.WebhookOptions() -> void

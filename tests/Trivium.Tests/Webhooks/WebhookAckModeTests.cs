@@ -69,7 +69,10 @@ public sealed class WebhookAckModeTests
         // Arrange
         PollingRecordingApplication.Reset();
 
-        await using var provider = CreateProvider(queueCapacity: 1);
+        await using var provider = CreateProvider(
+            configureWebhook: options => options.RetryAfterSeconds = 5,
+            queueCapacity: 1);
+
         var first = CreateContext(provider, CreateUpdateJson());
         var second = CreateContext(provider, CreateUpdateJson());
 
@@ -80,6 +83,7 @@ public sealed class WebhookAckModeTests
         // Assert
         Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, second.Response.StatusCode);
+        Assert.Equal("5", second.Response.Headers.RetryAfter.ToString());
         Assert.Equal(0, PollingRecordingApplication.InvokedCount);
     }
 
@@ -99,6 +103,7 @@ public sealed class WebhookAckModeTests
 
         // Assert
         Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
+        Assert.Equal("1", context.Response.Headers.RetryAfter.ToString());
         Assert.Equal(0, PollingRecordingApplication.InvokedCount);
     }
 
@@ -168,6 +173,45 @@ public sealed class WebhookAckModeTests
         Assert.Equal(1, PollingRecordingApplication.InvokedCount);
     }
 
+    [Fact]
+    public async Task StartAsync_WhenAQueuedHandlerTimesOut_LogsTheTimeout()
+    {
+        // Arrange
+        var logger = new ListLogger<BotWebhookDispatchService>();
+
+        await using var provider = CreateProvider(
+            configureWebhook: options => options.HandlerTimeout = TimeSpan.FromMilliseconds(50),
+            logger: logger,
+            middleware: new NeverCompletingMiddleware());
+
+        var service = GetService(provider);
+        var ct = TestContext.Current.CancellationToken;
+
+        await service.StartAsync(ct);
+
+        var context = CreateContext(provider, CreateUpdateJson());
+
+        try
+        {
+            // Act
+            await TriviumWebhookEndpoint.HandleAsync(context);
+
+            // Assert
+            Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+
+            for (var attempt = 0; attempt < 250 && !logger.Contains("timed out", LogLevel.Warning); attempt++)
+            {
+                await Task.Delay(20, ct);
+            }
+
+            Assert.True(logger.Contains("timed out", LogLevel.Warning));
+        }
+        finally
+        {
+            await service.StopAsync(ct);
+        }
+    }
+
     private static BotWebhookDispatchService GetService(IServiceProvider provider)
     {
         return provider.GetServices<IHostedService>().OfType<BotWebhookDispatchService>().Single();
@@ -177,7 +221,8 @@ public sealed class WebhookAckModeTests
         Action<WebhookOptions>? configureWebhook = null,
         IUpdateIngress? ingress = null,
         int queueCapacity = 8,
-        ILogger<BotWebhookDispatchService>? logger = null)
+        ILogger<BotWebhookDispatchService>? logger = null,
+        IUpdateMiddleware? middleware = null)
     {
         var services = new ServiceCollection();
 
@@ -213,6 +258,11 @@ public sealed class WebhookAckModeTests
         if (ingress is not null)
         {
             services.AddSingleton(ingress);
+        }
+
+        if (middleware is not null)
+        {
+            services.AddSingleton(middleware);
         }
 
         return services.BuildServiceProvider();
@@ -253,9 +303,39 @@ public sealed class WebhookAckModeTests
         }
     }
 
+    private sealed class NeverCompletingMiddleware : IUpdateMiddleware
+    {
+        public async ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, ctx.CancellationToken);
+        }
+    }
+
     private sealed class ListLogger<T> : ILogger<T>
     {
-        internal List<(LogLevel Level, string Message)> Entries { get; } = [];
+        private readonly Lock _sync = new();
+        private readonly List<(LogLevel Level, string Message)> _entries = [];
+
+        internal IReadOnlyList<(LogLevel Level, string Message)> Entries
+        {
+            get
+            {
+                lock (_sync)
+                {
+                    return [.. _entries];
+                }
+            }
+        }
+
+        internal bool Contains(string text, LogLevel level)
+        {
+            lock (_sync)
+            {
+                return _entries.Any(entry =>
+                    entry.Level == level &&
+                    entry.Message.Contains(text, StringComparison.OrdinalIgnoreCase));
+            }
+        }
 
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull
@@ -275,7 +355,10 @@ public sealed class WebhookAckModeTests
             Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            Entries.Add((logLevel, formatter(state, exception)));
+            lock (_sync)
+            {
+                _entries.Add((logLevel, formatter(state, exception)));
+            }
         }
     }
 }

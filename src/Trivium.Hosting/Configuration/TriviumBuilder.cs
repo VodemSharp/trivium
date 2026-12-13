@@ -8,6 +8,8 @@ namespace Trivium.Hosting.Configuration;
 /// <summary>Configures the bots and application options passed to <c>AddTrivium</c>.</summary>
 public sealed class TriviumBuilder
 {
+    private static readonly TimeSpan _maxHandlerTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+
     private readonly List<BotDefinition> _bots = [];
 
     /// <summary>Adds one bot.</summary>
@@ -148,6 +150,31 @@ public sealed class TriviumBuilder
         {
             throw new TriviumConfigurationException(
                 $"Bot '{definition.Name}' has a non-positive webhook queue capacity.");
+        }
+
+        if (webhook.ConcurrencyLimit < 0)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has a negative webhook concurrency limit.");
+        }
+
+        if (webhook.AckMode is AckMode.AfterEnqueue && webhook.ConcurrencyLimit > 0)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' sets a concurrency limit with AckMode.AfterEnqueue; use QueueCapacity instead.");
+        }
+
+        if (webhook.HandlerTimeout is { } handlerTimeout &&
+            (handlerTimeout <= TimeSpan.Zero || handlerTimeout > _maxHandlerTimeout))
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has a webhook handler timeout outside the supported range.");
+        }
+
+        if (webhook.RetryAfterSeconds < 0)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has a negative webhook Retry-After value.");
         }
 
         if (webhook.Secret is not { } secret)

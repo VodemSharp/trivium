@@ -20,6 +20,10 @@ public static class TriviumWebhookEndpointExtensions
     /// <exception cref="ArgumentException">
     /// Thrown when <paramref name="pattern"/> is empty or does not contain a <c>{botId}</c> segment.
     /// </exception>
+    /// <exception cref="TriviumConfigurationException">
+    /// Thrown when a bot needs endpoint services (an <see cref="AckMode.AfterEnqueue"/> queue or an
+    /// <see cref="AckMode.AfterProcess"/> concurrency gate) and <c>AddTriviumWebhook</c> was not called.
+    /// </exception>
     public static IEndpointConventionBuilder MapTriviumWebhook(
         this IEndpointRouteBuilder endpoints,
         string pattern = "/trivium/bots/{botId}/updates")
@@ -34,12 +38,12 @@ public static class TriviumWebhookEndpointExtensions
                 nameof(pattern));
         }
 
-        ValidateQueuedDispatch(endpoints);
+        ValidateEndpointServices(endpoints);
 
         return endpoints.MapPost(pattern, TriviumWebhookEndpoint.HandleAsync);
     }
 
-    private static void ValidateQueuedDispatch(IEndpointRouteBuilder endpoints)
+    private static void ValidateEndpointServices(IEndpointRouteBuilder endpoints)
     {
         var options = endpoints.ServiceProvider.GetService<TriviumOptions>();
 
@@ -50,15 +54,28 @@ public static class TriviumWebhookEndpointExtensions
 
         foreach (var bot in options.Bots)
         {
-            if (bot.Transport is not BotTransport.Webhook ||
-                bot.Webhook is not { AckMode: AckMode.AfterEnqueue } ||
-                endpoints.ServiceProvider.GetKeyedService<WebhookDispatchQueue>(bot.Name) is not null)
+            if (bot.Transport is not BotTransport.Webhook || bot.Webhook is not { } webhook)
             {
                 continue;
             }
 
-            throw new TriviumConfigurationException(
-                $"Bot '{bot.Name}' uses AckMode.AfterEnqueue; call AddTriviumWebhook() before mapping the endpoint.");
+            var failure = webhook.AckMode switch
+            {
+                AckMode.AfterEnqueue when
+                    endpoints.ServiceProvider.GetKeyedService<WebhookDispatchQueue>(bot.Name) is null =>
+                    $"Bot '{bot.Name}' uses AckMode.AfterEnqueue; call AddTriviumWebhook() before mapping the endpoint.",
+                AckMode.AfterProcess when
+                    webhook.ConcurrencyLimit > 0 &&
+                    endpoints.ServiceProvider.GetKeyedService<WebhookConcurrencyGate>(bot.Name) is null =>
+                    $"Bot '{bot.Name}' sets a webhook concurrency limit; " +
+                    "call AddTriviumWebhook() before mapping the endpoint.",
+                _ => null
+            };
+
+            if (failure is not null)
+            {
+                throw new TriviumConfigurationException(failure);
+            }
         }
     }
 }

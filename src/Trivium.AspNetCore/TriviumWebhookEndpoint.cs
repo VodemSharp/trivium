@@ -116,26 +116,93 @@ internal static partial class TriviumWebhookEndpoint
             if (status is { } value)
             {
                 context.Response.StatusCode = value;
+
+                if (outcome is IngressOutcome.Defer)
+                {
+                    SetRetryAfter(context, webhook);
+                }
+
                 return;
             }
 
             var queue = services.GetRequiredKeyedService<WebhookDispatchQueue>(bot.Name);
-            context.Response.StatusCode = queue.TryEnqueue(botId, update)
-                ? StatusCodes.Status200OK
-                : StatusCodes.Status503ServiceUnavailable;
 
+            if (!queue.TryEnqueue(botId, update))
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                SetRetryAfter(context, webhook);
+                return;
+            }
+
+            context.Response.StatusCode = StatusCodes.Status200OK;
             return;
         }
 
         var dispatcher = services.GetRequiredKeyedService<IUpdateDispatcher>(bot.Name);
-        var result = await dispatcher.DispatchAsync(botId, update, lifetime.ApplicationStopping);
+        var timeProvider = services.GetService<TimeProvider>() ?? TimeProvider.System;
+        WebhookConcurrencyGate? gate = null;
 
-        context.Response.StatusCode = result switch
+        if (webhook.ConcurrencyLimit > 0)
         {
-            DispatchResult.Deferred => StatusCodes.Status409Conflict,
-            DispatchResult.Failed => StatusCodes.Status500InternalServerError,
-            _ => StatusCodes.Status200OK
-        };
+            gate = services.GetRequiredKeyedService<WebhookConcurrencyGate>(bot.Name);
+
+            if (!gate.TryEnter())
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                SetRetryAfter(context, webhook);
+                return;
+            }
+        }
+
+        CancellationTokenSource? timeout = null;
+        CancellationTokenSource? linked = null;
+
+        try
+        {
+            if (webhook.HandlerTimeout is { } handlerTimeout)
+            {
+                timeout = new CancellationTokenSource(handlerTimeout, timeProvider);
+                linked = CancellationTokenSource.CreateLinkedTokenSource(lifetime.ApplicationStopping, timeout.Token);
+            }
+
+            var ct = linked?.Token ?? lifetime.ApplicationStopping;
+            var result = await dispatcher.DispatchAsync(botId, update, ct);
+
+            context.Response.StatusCode = result switch
+            {
+                DispatchResult.Deferred => StatusCodes.Status409Conflict,
+                DispatchResult.Failed => StatusCodes.Status500InternalServerError,
+                _ => StatusCodes.Status200OK
+            };
+
+            if (result is DispatchResult.Deferred or DispatchResult.Failed)
+            {
+                SetRetryAfter(context, webhook);
+            }
+        }
+        catch (OperationCanceledException) when (
+            timeout is { IsCancellationRequested: true } &&
+            !lifetime.ApplicationStopping.IsCancellationRequested)
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            SetRetryAfter(context, webhook);
+        }
+        finally
+        {
+            linked?.Dispose();
+            timeout?.Dispose();
+            gate?.Exit();
+        }
+    }
+
+    private static void SetRetryAfter(HttpContext context, WebhookOptions webhook)
+    {
+        if (webhook.RetryAfterSeconds <= 0)
+        {
+            return;
+        }
+
+        context.Response.Headers.RetryAfter = webhook.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
     }
 
     private static bool TryResolveBot(HttpContext context, out BotOptions bot)

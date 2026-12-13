@@ -713,12 +713,14 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
   - [x] `AfterProcess` (default): return 200 only after the handler completes; failures return 5xx so Telegram retries.
   - [x] `AfterEnqueue`: enqueue into a bounded channel, return 200; opt-in for high throughput, lossy on a crash.
 - [x] Bounded channel with configurable capacity; full queue → `503 Service Unavailable`, never unbounded growth.
-- [ ] `Retry-After` is advisory only; Telegram retries non-2xx on its own schedule.
+- [x] `Retry-After` is advisory only; Telegram retries non-2xx on its own schedule. `RetryAfterSeconds` sets the header
+      on 409, 500 and 503.
 - [ ] A rejected enqueue releases the dedup entry (`AbandonAsync`, wired in M5) so the retry is not treated as a
       duplicate.
-- [ ] `AfterProcess` uses an optional concurrency limit and returns `503` when saturated.
+- [x] `AfterProcess` uses an optional `ConcurrencyLimit` and returns `503` when saturated.
 - [x] Background dispatcher drains the channel with graceful shutdown.
-- [ ] Handler timeout (configurable); cancellation propagates; timeout returns 5xx in `AfterProcess`.
+- [x] Handler timeout (`HandlerTimeout`); cancellation propagates; timeout returns 500 in `AfterProcess` and is logged for
+      queued updates.
 - [ ] No update is acknowledged before dedup is recorded in the configured backend.
 - [x] Document the delivery model: `AfterProcess` is at-least-once (handlers idempotent; dedup reduces but does not
       eliminate duplicates); `AfterEnqueue` is at-most-once for queued work and loses the in-memory queue on a crash.
