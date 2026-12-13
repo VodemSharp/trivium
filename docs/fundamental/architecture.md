@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-14
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -600,6 +600,13 @@ app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
 - `WebhookOptions.Secret` is required. The header is compared with `CryptographicOperations.FixedTimeEquals`; a missing
   or empty header is 401, a mismatch is 403, and the provided value is never logged. Startup fails when a webhook bot has
   no secret.
+- Secret rotation is opt-in: set `WebhookOptions.PreviousSecret` and `PreviousSecretExpiresAt`; the previous secret is
+  accepted with the same constant-time comparison until the explicit deadline, and each acceptance is logged without the
+  secret. Both properties are required together; leave them unset to disable rotation. The current secret always wins.
+- `WebhookOptions.AllowedNetworks` is an optional defense-in-depth allowlist of `IPNetwork` ranges. An empty list accepts
+  every remote address; otherwise an address outside every network is 403 after the secret check. The allowlist never
+  replaces the secret, and IPv4-mapped addresses are normalized to IPv4 before matching. The remote address is the direct
+  connection endpoint, so a proxy deployment configures `ForwardedHeadersMiddleware` with trusted proxies or networks.
 - The body must be `application/json`; the default limit is 1 MiB (`WebhookOptions.MaxBodySizeBytes`); a larger body is
   413, and a stricter Kestrel or per-bot limit is never raised. Malformed JSON is 400 with no payload echo.
 - Opt-in webhook management (`UseWebhookManagement`) calls `SetWebhook` at startup with the configured URL, the same

@@ -57,6 +57,37 @@ curl -X POST http://localhost:5000/trivium/bots/100/updates \
 `/start` and `/ping` reply through the bot client; set a real `Telegram__Token` to see their replies.
 A wrong or missing secret is rejected before dispatch.
 
+## Secret rotation and IP allowlist
+
+`WebhookOptions.PreviousSecret` and `PreviousSecretExpiresAt` keep the old secret valid during a rotation:
+
+```csharp
+bot.UseWebhook(options =>
+{
+    options.Secret = "new-secret";
+    options.PreviousSecret = "old-secret";
+    options.PreviousSecretExpiresAt =
+        new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+});
+```
+
+The previous secret is accepted only until the explicit deadline; leave both properties unset to disable
+rotation. Set the new secret in Telegram (`setWebhook` or `UseWebhookManagement`), deploy the host with
+both secrets, wait for Telegram to deliver with the new secret, then remove `PreviousSecret` and
+`PreviousSecretExpiresAt`. Each request that authenticates with the previous secret is logged at
+information level without the secret.
+
+`AllowedNetworks` is an optional defense-in-depth allowlist. It never replaces the secret:
+
+```csharp
+options.AllowedNetworks.Add(IPNetwork.Parse("149.154.160.0/20"));
+```
+
+A request from an address outside every configured network is rejected with 403 after the secret check;
+an empty list accepts every address. The remote address is the direct connection endpoint. Behind a proxy,
+configure `ForwardedHeadersMiddleware` with trusted proxies or networks so `RemoteIpAddress` is the client
+address.
+
 ## Host integration
 
 `MapTriviumWebhook` returns an endpoint convention builder, so the host can compose it with ASP.NET Core

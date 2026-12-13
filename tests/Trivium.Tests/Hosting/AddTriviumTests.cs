@@ -236,4 +236,73 @@ public sealed class AddTriviumTests
         // Assert
         Assert.Contains("Retry-After", exception.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void AddTrivium_WhenAPreviousSecretHasNoExpiry_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.PreviousSecret = "previous-secret";
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("PreviousSecretExpiresAt", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenThePreviousSecretExpiryHasNoSecret_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.PreviousSecretExpiresAt =
+                            new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("previous webhook secret", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenThePreviousSecretIsInvalid_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.PreviousSecret = "not a valid secret";
+                        options.PreviousSecretExpiresAt =
+                            new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("previous webhook secret", exception.Message, StringComparison.Ordinal);
+    }
 }

@@ -47,6 +47,11 @@ internal static partial class TriviumWebhookEndpoint
             return;
         }
 
+        if (!IsAllowedAddress(context, bot, webhook, logger))
+        {
+            return;
+        }
+
         if (!context.Request.HasJsonContentType())
         {
             context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
@@ -272,15 +277,69 @@ internal static partial class TriviumWebhookEndpoint
         }
 
         var providedBytes = Encoding.UTF8.GetBytes(provided);
-        var expectedBytes = Encoding.UTF8.GetBytes(expected);
 
-        if (CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes))
+        if (CryptographicOperations.FixedTimeEquals(providedBytes, Encoding.UTF8.GetBytes(expected)))
         {
+            return true;
+        }
+
+        if (webhook.PreviousSecret is { } previousSecret &&
+            IsWithinRotationWindow(context, webhook) &&
+            CryptographicOperations.FixedTimeEquals(providedBytes, Encoding.UTF8.GetBytes(previousSecret)))
+        {
+            var remoteIp = GetRemoteIp(context);
+
+            LogPreviousSecretAccepted(logger, bot.BotId?.Value ?? 0, remoteIp);
+
             return true;
         }
 
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         LogSecretRejected(logger, bot.BotId?.Value ?? 0, GetRemoteIp(context), "mismatch");
+
+        return false;
+    }
+
+    private static bool IsWithinRotationWindow(HttpContext context, WebhookOptions webhook)
+    {
+        if (webhook.PreviousSecretExpiresAt is not { } expiresAt)
+        {
+            return false;
+        }
+
+        var timeProvider = context.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System;
+
+        return timeProvider.GetUtcNow() < expiresAt;
+    }
+
+    private static bool IsAllowedAddress(
+        HttpContext context,
+        BotOptions bot,
+        WebhookOptions webhook,
+        ILogger logger)
+    {
+        if (webhook.AllowedNetworks.Count == 0)
+        {
+            return true;
+        }
+
+        var remote = context.Connection.RemoteIpAddress;
+
+        if (remote is not null)
+        {
+            if (remote.IsIPv4MappedToIPv6)
+            {
+                remote = remote.MapToIPv4();
+            }
+
+            if (webhook.AllowedNetworks.Any(network => network.Contains(remote)))
+            {
+                return true;
+            }
+        }
+
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        LogAddressRejected(logger, bot.BotId?.Value ?? 0, GetRemoteIp(context));
 
         return false;
     }
@@ -296,4 +355,20 @@ internal static partial class TriviumWebhookEndpoint
         Level = LogLevel.Warning,
         Message = "Rejected a webhook request for bot {BotId} from {RemoteIp}: {Reason}. The provided secret is never logged.")]
     private static partial void LogSecretRejected(ILogger logger, long botId, string remoteIp, string reason);
+
+    [LoggerMessage(
+        EventId = 2,
+        EventName = "WebhookPreviousSecretAccepted",
+        Level = LogLevel.Information,
+        Message = "Accepted a webhook request for bot {BotId} from {RemoteIp} with the previous secret; " +
+                  "finish the rotation before it expires.")]
+    private static partial void LogPreviousSecretAccepted(ILogger logger, long botId, string remoteIp);
+
+    [LoggerMessage(
+        EventId = 3,
+        EventName = "WebhookAddressRejected",
+        Level = LogLevel.Warning,
+        Message = "Rejected a webhook request for bot {BotId} from {RemoteIp}: " +
+                  "the address is not in the configured allowlist.")]
+    private static partial void LogAddressRejected(ILogger logger, long botId, string remoteIp);
 }
