@@ -24,7 +24,8 @@ internal static class WebhookTestSupport
         string path,
         string text,
         CancellationToken ct,
-        string? secret = Secret)
+        string? secret = Secret,
+        Action<HttpRequestMessage>? configureRequest = null)
     {
         var update = UpdateBuilder.CreateMessage(text);
         var json = JsonSerializer.Serialize(update, JsonBotSerializerContext.Default.Update);
@@ -36,6 +37,8 @@ internal static class WebhookTestSupport
         {
             request.Headers.Add(SecretHeader, secret);
         }
+
+        configureRequest?.Invoke(request);
 
         return await client.SendAsync(request, ct);
     }

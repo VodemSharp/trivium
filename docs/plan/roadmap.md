@@ -737,8 +737,8 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 
 #### 4.6 Host integration
 
-- [ ] `AddTriviumWebhook()` registers endpoint services; works with minimal APIs and controllers hosts.
-- [ ] `MapTriviumWebhook` participates in route groups, auth policies (host-level), rate limiting and OpenAPI.
+- [x] `AddTriviumWebhook()` registers endpoint services; works with minimal APIs and controllers hosts.
+- [x] `MapTriviumWebhook` participates in route groups, auth policies (host-level), rate limiting and OpenAPI.
 - [ ] Health endpoint includes webhook status per bot.
 - [x] `Trivium.Sample.Webhook` minimal API host.
 - [x] Integration tests with `WebApplicationFactory<Program>` and a stub ingress filter for both outcomes;

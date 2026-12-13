@@ -57,6 +57,24 @@ curl -X POST http://localhost:5000/trivium/bots/100/updates \
 `/start` and `/ping` reply through the bot client; set a real `Telegram__Token` to see their replies.
 A wrong or missing secret is rejected before dispatch.
 
+## Host integration
+
+`MapTriviumWebhook` returns an endpoint convention builder, so the host can compose it with ASP.NET Core
+features. This example maps the endpoint at `/telegram/bots/{botId}/updates` and applies an
+authorization policy and a rate limiter that the host configures:
+
+```csharp
+var webhooks = app.MapGroup("/telegram")
+    .RequireAuthorization("telegram-webhook")
+    .RequireRateLimiting("telegram");
+
+webhooks.MapTriviumWebhook("/bots/{botId}/updates");
+```
+
+The endpoint carries `Trivium` OpenAPI metadata: it accepts `application/json` and declares its
+200/400/401/403/404/409/413/415/500/503 responses. Add the `Microsoft.AspNetCore.OpenApi` package and
+call `builder.Services.AddOpenApi()` and `app.MapOpenApi()` to publish it.
+
 ## Health
 
 ```bash

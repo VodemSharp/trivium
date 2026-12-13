@@ -19,6 +19,7 @@
     <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
     <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
