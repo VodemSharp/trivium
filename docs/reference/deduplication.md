@@ -1,6 +1,6 @@
 ---
 title: Deduplication
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-14
 code_globs:
   - src/Trivium/**
   - src/Trivium.Deduplication/**
@@ -21,14 +21,14 @@ owns no schema and no durable data.
 
 ## Where things live
 
-| Concern                                  | Assembly                |
-| ---------------------------------------- | ----------------------- |
-| `IUpdateIngressFilter`, `IngressOutcome` | `Trivium`               |
-| `IUpdateDeduplicator`, `DedupResult`     | `Trivium.Deduplication` |
-| `UpdateDeduplicationFilter`              | `Trivium.Deduplication` |
-| In-memory deduplicator and options       | `Trivium.Deduplication` |
-| `UseDeduplication()`                     | `Trivium.Deduplication` |
-| Shared backend                           | Your application        |
+| Concern                                      | Assembly                |
+| -------------------------------------------- | ----------------------- |
+| `IUpdateIngressFilter`, `IngressOutcome`     | `Trivium`               |
+| `IUpdateDeduplicator`, `DeduplicationResult` | `Trivium.Deduplication` |
+| `UpdateDeduplicationFilter`                  | `Trivium.Deduplication` |
+| In-memory deduplicator and options           | `Trivium.Deduplication` |
+| `AddDeduplication()`                         | `Trivium.Deduplication` |
+| Shared backend                               | Your application        |
 
 The seam is core because the dispatcher runs filters before routing. The policy is a package because a filter that keeps
 a lease map, evicts entries and defines what "already handled" means is an implementation choice, not part of routing.
@@ -39,6 +39,10 @@ a lease map, evicts entries and defines what "already handled" means is an imple
 public interface IUpdateIngressFilter
 {
     ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct);
+
+    // Optional hooks; the default implementation does nothing.
+    ValueTask CompleteAsync(BotId botId, Update update, CancellationToken ct) => ValueTask.CompletedTask;
+    ValueTask AbandonAsync(BotId botId, Update update, CancellationToken ct) => ValueTask.CompletedTask;
 }
 
 public enum IngressOutcome
@@ -51,6 +55,10 @@ public enum IngressOutcome
 
 Filters run before the update context exists, so they take the bot, the raw update and the token — enough for
 deduplication, allowlists and rate limiting without building a dispatch envelope.
+
+The dispatcher calls `CompleteAsync` after a successful dispatch, including an update with no route or a denied guard,
+and `AbandonAsync` when dispatch fails or is canceled. The webhook endpoint calls `AbandonAsync` when its bounded queue
+rejects the update. A filter that does not track a claim leaves both hooks at their no-op defaults.
 
 Filters run in registration order; the first outcome other than `Continue` ends the pipeline. Transports translate it
 into their own acknowledgement:
@@ -70,11 +78,28 @@ outcome.
 builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
 {
     trivium.AddBot("main", bot => bot.UsePolling().WithToken("100:secret"));
-    trivium.UseDeduplication(); // in-memory, single process
 });
+
+builder.Services.AddDeduplication(); // in-memory, single process
 ```
 
 Deduplication is opt-in. Without it, delivery is at-least-once and handlers must be idempotent.
+
+Tune the lease, window and capacity through the options; a shared backend replaces the in-memory implementation:
+
+```csharp
+builder.Services.Configure<DeduplicationOptions>(options =>
+{
+    options.Lease = TimeSpan.FromMinutes(5);
+    options.Window = TimeSpan.FromDays(7);
+    options.Capacity = 100_000;
+});
+
+builder.Services.AddDeduplication<MyRedisDeduplicator>();
+```
+
+Both registrations are idempotent. `AddDeduplication<T>()` replaces a previously registered deduplicator, so call it
+last when the application supplies a shared backend.
 
 ## Semantics
 
@@ -105,8 +130,10 @@ Polling defers by not advancing its offset and never returns a status code.
 
 ## In-memory implementation
 
-Correct for a single process: bounded, driven by `TimeProvider`, reset on restart. Two instances without a shared
-backend will both process the same update, so a horizontally scaled deployment needs a shared backend.
+Correct for a single process: bounded, driven by `TimeProvider`, reset on restart, documented as single-process only.
+The defaults are a five-minute lease, a seven-day window and 100,000 entries; when the capacity is reached, the entry
+with the earliest expiry is evicted, so memory stays bounded at the cost of a possible missed duplicate. Two instances
+without a shared backend will both process the same update, so a horizontally scaled deployment needs a shared backend.
 
 ## Shared backend
 
@@ -136,6 +163,7 @@ Every implementation passes the same tests:
 - Crash between `TryBeginAsync` and `CompleteAsync`: the lease expires and the entry is reclaimable.
 - `AbandonAsync` lets the next attempt be `Accepted`.
 - Update ids are scoped per bot.
-- Memory stays bounded under sustained traffic.
+
+The in-memory implementation additionally tests that capacity eviction keeps memory bounded under sustained traffic.
 
 Conversation state is application code, not deduplication; `samples/Trivium.Sample.Persistence` owns that pattern.

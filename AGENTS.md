@@ -23,7 +23,7 @@ every Bot API method stays available through `ITelegramBotClient`.
 | Package                 | Responsibility                                                                              |
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `Trivium`               | Contexts, update kinds, routes, dispatcher, ingress filters, guards, middleware, attributes |
-| `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `UseDeduplication()`         |
+| `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `AddDeduplication()`         |
 | `Trivium.Hosting`       | DI, options, bot registry, polling, command sync, health, shutdown                          |
 | `Trivium.AspNetCore`    | Webhook endpoint, secret validation, request limits, JSON health endpoint                   |
 | `Trivium.Generators`    | Incremental source generator + compile-time diagnostics                                     |
@@ -132,7 +132,8 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
   (fields, properties, events). The member rule is a convention, not an analyzer rule: a multi-line member at the end
   of a data class or record needs no extra blank line before `}`.
 - Block bodies for methods, lambdas and local functions; expression bodies only for properties.
-- One public type per file, named after the type; file-scoped namespaces; no tuples in signatures.
+- One public type per file, named after the type; file-scoped namespaces; no tuples anywhere (signatures, fields,
+  locals, collection keys) — declare a named record or struct.
 - Namespaces name the part of the framework a type serves (`Trivium.Updates`, `Trivium.Routing`, `Trivium.Dispatch`),
   not the kind of declaration it is, and folders mirror namespaces; `Trivium.Identifiers` and `Trivium.Exceptions` are
   the only shared families ([structure](docs/fundamental/structure.md)).
@@ -153,7 +154,7 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 - **No guard fallback.** A denied route does not execute and does not fall through.
 - **Dedup is an ingress filter, not a transport feature.** Polling, webhooks and in-process dispatch share
   `IUpdateIngressFilter` and its `IngressOutcome`; `Trivium.Deduplication` supplies the filter and the in-memory
-  deduplicator, and `UseDeduplication()` enables them for every transport. The polling offset remains the primary
+  deduplicator, and `AddDeduplication()` enables them for every transport. The polling offset remains the primary
   acknowledgement.
 - **Scopes per update.** Scoped services live and die with the update; no ambient static bot state.
 - **Cancellation everywhere.** Transport, host shutdown and timeouts flow into the handler token. The handler token does

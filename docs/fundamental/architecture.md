@@ -39,7 +39,7 @@ code_globs:
 Trivium            core: contexts, routes, dispatch, guards, ingress filters,
                    IngressOutcome                (Telegram.Bot + DI abstractions)
 ├── Trivium.Hosting          DI, polling, multi-bot, health, filter registration
-│   ├── Trivium.Deduplication    dedup filter, in-memory default, UseDeduplication()
+│   ├── Trivium.Deduplication    dedup filter, in-memory default, AddDeduplication()
 │   └── Trivium.AspNetCore       webhook endpoint, secret, limits, health
 ├── Trivium.OpenTelemetry    ActivitySource, Meter, instrumentation helpers
 └── Trivium.Testing          fake client, update builders, test host
@@ -62,9 +62,11 @@ Dependency rules:
 - These rules are enforced by architecture tests.
 
 Ingress filters are core — the dispatcher runs them before routing — but a filter implementation is policy. Dedup ships
-in `Trivium.Deduplication`; `Trivium` only knows `IUpdateIngressFilter` and the outcome a filter returns. A shared
-backend is application code implementing `IUpdateDeduplicator`. The key layout, lease and window rules are in
-[Deduplication](../reference/deduplication.md).
+in `Trivium.Deduplication`; `Trivium` only knows `IUpdateIngressFilter` and the outcome a filter returns. The filter
+contract also has no-op `CompleteAsync` and `AbandonAsync` hooks: the dispatcher completes a claim after a successful
+dispatch and abandons it on failure or cancellation, and the webhook endpoint abandons it when the enqueue is rejected.
+The hooks carry no dedup policy. A shared backend is application code implementing `IUpdateDeduplicator`. The key
+layout, lease and window rules are in [Deduplication](../reference/deduplication.md).
 
 ## Runtime pipeline
 
@@ -115,7 +117,7 @@ Properties:
 
 - **One scope per update.** Scoped services (application stores, user context) live and die with the update.
 - **Dedup is transport-agnostic.** Polling, webhooks and in-process dispatch share `IUpdateIngressFilter`; the filter
-  ships in `Trivium.Deduplication` and is enabled with `UseDeduplication()`, so it then runs on every transport. The
+  ships in `Trivium.Deduplication` and is enabled with `AddDeduplication()`, so it then runs on every transport. The
   polling offset remains the primary acknowledgement.
 - **Every dispatch returns a verdict.** `DispatchResult.Dispatched` after the pipeline (including no match or a denied
   guard), `Acknowledged` when an ingress filter handled the update elsewhere, `Deferred` when it cannot run now, and
@@ -626,7 +628,8 @@ app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
   logged and the update is dropped. Use it only for loss-tolerant, idempotent work; a durable outbox is application code.
 - Register the queue and the optional concurrency gate with `AddTriviumWebhook()` before mapping the endpoint; the
   background dispatcher drains the queue with graceful shutdown. Deduplication (M5) reduces duplicates; it does not make
-  the queue durable.
+  the queue durable. Register it with `services.AddDeduplication()`: the filter claims the update before the endpoint
+  returns 200, the dispatcher completes the claim after dispatch, and a rejected enqueue releases it.
 - `RetryAfterSeconds` (default 1) sets the advisory `Retry-After` header on 409, 500 and 503; 0 omits it. Telegram
   retries non-2xx on its own schedule.
 - The update is deserialized with Telegram.Bot's source-generated `JsonBotSerializerContext`; no Newtonsoft.

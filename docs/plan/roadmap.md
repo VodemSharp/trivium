@@ -40,7 +40,7 @@ These decisions shape every milestone. Changing one requires an explicit review 
 | Hosting             | `Trivium.Hosting` (DI, polling, multi-bot) and `Trivium.AspNetCore` (webhook) are separate packages.                                                                                                                                                   |
 | Multi-bot           | First-class: keyed DI, immutable registry, per-bot routes, transports, commands and data partitions.                                                                                                                                                   |
 | Persistence         | Application-owned. No schema, no stores, no migrations and no state API ship with the framework. PostgreSQL for durable data and Redis-compatible servers for shared dedup are demonstrated in the persistence sample.                                 |
-| Dedup               | Policy in its own package: `Trivium.Deduplication` ships `IUpdateDeduplicator`, the filter, an in-memory implementation and `UseDeduplication()`. Core exposes only `IUpdateIngressFilter` and `IngressOutcome`. A shared backend is application code. |
+| Dedup               | Policy in its own package: `Trivium.Deduplication` ships `IUpdateDeduplicator`, the filter, an in-memory implementation and `AddDeduplication()`. Core exposes only `IUpdateIngressFilter` and `IngressOutcome`. A shared backend is application code. |
 | Local orchestration | Aspire AppHost with PostgreSQL and Redis for the persistence sample; Aspire.Hosting.Testing for integration tests.                                                                                                                                     |
 | Authorization       | Not provided. Trivium evaluates guards but ships no role or permission model; applications implement `IUpdateGuard` against their own principal.                                                                                                       |
 | Callback data       | Typed `[CallbackData]` codecs with a version byte and a 64-byte runtime guard; raw string paths remain supported.                                                                                                                                      |
@@ -592,7 +592,7 @@ and clean shutdown.
 - [x] 409 conflict (another poller) is logged as an actionable runtime error and retried at the cap; per-bot health
       reporting is available through `AddTriviumHealthChecks()`.
 - [x] Offsets are not persisted by Trivium; Telegram owns them. Documented in the architecture guide.
-- [ ] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
+- [x] Optional dedup through `IUpdateIngressFilter` when `Trivium.Deduplication` is registered; without it, polling is
       at-least-once and handlers must be idempotent. The ingress filter runs for polling, the dispatcher returns
       `DispatchResult`, and the polling transport maps `Deferred` to a held offset; the dedup implementation ships in M5.
 - [x] Sequential backpressure: the receiver keeps at most one update in flight, so `getUpdates` pauses until the
@@ -705,7 +705,7 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
       update, backs off and re-reads the batch.
 - [x] The handler token carries host shutdown and the handler timeout, not `RequestAborted`; a transport timeout must not
       cancel work whose reply goes out through `ITelegramBotClient`.
-- [ ] Deduplication itself ships in M5 as `Trivium.Deduplication`; M4 tests the verdict with a stub filter.
+- [x] Deduplication itself ships in M5 as `Trivium.Deduplication`; M4 tests the verdict with a stub filter.
 
 #### 4.4 Acknowledgement and backpressure
 
@@ -715,13 +715,13 @@ outcome to status codes without referencing deduplication. **Scope size:** L.
 - [x] Bounded channel with configurable capacity; full queue → `503 Service Unavailable`, never unbounded growth.
 - [x] `Retry-After` is advisory only; Telegram retries non-2xx on its own schedule. `RetryAfterSeconds` sets the header
       on 409, 500 and 503.
-- [ ] A rejected enqueue releases the dedup entry (`AbandonAsync`, wired in M5) so the retry is not treated as a
+- [x] A rejected enqueue releases the dedup entry (`AbandonAsync`, wired in M5) so the retry is not treated as a
       duplicate.
 - [x] `AfterProcess` uses an optional `ConcurrencyLimit` and returns `503` when saturated.
 - [x] Background dispatcher drains the channel with graceful shutdown.
 - [x] Handler timeout (`HandlerTimeout`); cancellation propagates; timeout returns 500 in `AfterProcess` and is logged for
       queued updates.
-- [ ] No update is acknowledged before dedup is recorded in the configured backend.
+- [x] No update is acknowledged before dedup is recorded in the configured backend.
 - [x] Document the delivery model: `AfterProcess` is at-least-once (handlers idempotent; dedup reduces but does not
       eliminate duplicates); `AfterEnqueue` is at-most-once for queued work and loses the in-memory queue on a crash.
 
@@ -783,44 +783,44 @@ contract.
 
 #### 5.1 Package
 
-- [ ] `src/Trivium.Deduplication` package: references `Trivium.Hosting`, packs its own nuspec, appears in `Trivium.slnx`
+- [x] `src/Trivium.Deduplication` package: references `Trivium.Hosting`, packs its own nuspec, appears in `Trivium.slnx`
       and the package map.
-- [ ] Architecture test: `Trivium` references no dedup type; `Trivium.AspNetCore` never references the dedup package.
-- [ ] Public API documented, including which assembly owns each type.
+- [x] Architecture test: `Trivium` references no dedup type; `Trivium.AspNetCore` never references the dedup package.
+- [x] Public API documented, including which assembly owns each type.
 
 #### 5.2 Contract
 
-- [ ] `IUpdateDeduplicator`:
+- [x] `IUpdateDeduplicator`:
   - `TryBeginAsync(BotId, UpdateId, CancellationToken)` → `Accepted` / `Duplicate` / `InProgress`.
   - `CompleteAsync` / `AbandonAsync` for retry semantics.
-- [ ] `TryBeginAsync` records an in-flight entry with a lease; an expired lease is reclaimable, `CompleteAsync` marks it
+- [x] `TryBeginAsync` records an in-flight entry with a lease; an expired lease is reclaimable, `CompleteAsync` marks it
       done and keeps it for the window, `AbandonAsync` removes it.
-- [ ] `DeduplicationOptions`: lease, window, capacity. Lease exceeds the handler timeout; window is at least Telegram's
+- [x] `DeduplicationOptions`: lease, window, capacity. Lease exceeds the handler timeout; window is at least Telegram's
       retry window.
-- [ ] Update ids are scoped per bot; never global.
+- [x] Update ids are scoped per bot; never global.
 
 #### 5.3 Filter and registration
 
-- [ ] `UpdateDeduplicationFilter : IUpdateIngressFilter`: `Accepted` → `Continue`, `Duplicate` → `Acknowledge`,
+- [x] `UpdateDeduplicationFilter : IUpdateIngressFilter`: `Accepted` → `Continue`, `Duplicate` → `Acknowledge`,
       `InProgress` → `Defer`.
-- [ ] `AbandonAsync` on a rejected enqueue, cancellation and handler failure, so the retry is accepted rather than
+- [x] `AbandonAsync` on a rejected enqueue, cancellation and handler failure, so the retry is accepted rather than
       dropped.
-- [ ] `UseDeduplication()` registers the filter and the in-memory deduplicator; idempotent. `UseDeduplication<T>()`
+- [x] `AddDeduplication()` registers the filter and the in-memory deduplicator; idempotent. `AddDeduplication<T>()`
       supplies a shared backend.
-- [ ] In-memory implementation: bounded, driven by `TimeProvider`, reset on restart, documented as single-process only.
+- [x] In-memory implementation: bounded, driven by `TimeProvider`, reset on restart, documented as single-process only.
 
 #### 5.4 Tests
 
-- [ ] Contract tests every implementation passes: concurrent duplicates, crash between begin and complete, lease
-      takeover, abandon-then-retry, per-bot scoping, bounded memory.
-- [ ] Webhook integration with the real filter: completed duplicate → 200, in-progress → 409, abandoned retry →
+- [x] Contract tests every implementation passes: concurrent duplicates, crash between begin and complete, lease
+      takeover, abandon-then-retry, per-bot scoping; in-memory capacity eviction keeps memory bounded.
+- [x] Webhook integration with the real filter: completed duplicate → 200, in-progress → 409, abandoned retry →
       dispatched.
 
 #### 5.5 Documentation
 
-- [ ] [Deduplication](../reference/deduplication.md): the ingress seam, the outcome mapping, contract and lease/window
+- [x] [Deduplication](../reference/deduplication.md): the ingress seam, the outcome mapping, contract and lease/window
       semantics, in-memory limits, shared-backend guidance.
-- [ ] Package map, architecture graph and AGENTS.md stay in step.
+- [x] Package map, architecture graph and AGENTS.md stay in step.
 
 ### Deliverables
 
@@ -829,11 +829,11 @@ contract.
 
 ### Exit criteria
 
-- [ ] `UseDeduplication()` needs no configuration and no server: duplicate deliveries within the window are not
+- [x] `AddDeduplication()` needs no configuration and no server: duplicate deliveries within the window are not
       dispatched twice.
-- [ ] `Trivium` contains no dedup type, and `Trivium.AspNetCore` contains no reference to deduplication.
-- [ ] `Defer` from the filter produces 409 on the webhook and no offset advance on polling.
-- [ ] The in-memory implementation is bounded and its numbers come from `TimeProvider`.
+- [x] `Trivium` contains no dedup type, and `Trivium.AspNetCore` contains no reference to deduplication.
+- [x] `Defer` from the filter produces 409 on the webhook and no offset advance on polling.
+- [x] The in-memory implementation is bounded and its numbers come from `TimeProvider`.
 
 ### Risks / watchouts
 

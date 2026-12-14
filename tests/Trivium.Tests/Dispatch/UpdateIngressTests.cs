@@ -141,6 +141,47 @@ public sealed class UpdateIngressTests
     }
 
     [Fact]
+    public async Task CompleteAsync_ForwardsToEveryFilter()
+    {
+        // Arrange
+        var filter = new RecordingIngressFilter();
+        var ingress = new UpdateIngress([filter]);
+
+        // Act
+        await ingress.CompleteAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, filter.CompleteCalls);
+        Assert.Equal(0, filter.AbandonCalls);
+    }
+
+    [Fact]
+    public async Task AbandonAsync_ForwardsToEveryFilter()
+    {
+        // Arrange
+        var filter = new RecordingIngressFilter();
+        var ingress = new UpdateIngress([filter]);
+
+        // Act
+        await ingress.AbandonAsync(new BotId(1), UpdateBuilder.CreateMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, filter.AbandonCalls);
+        Assert.Equal(0, filter.CompleteCalls);
+    }
+
+    [Fact]
+    public async Task CompleteAsync_WhenTheUpdateIsNull_Throws()
+    {
+        // Act
+        var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+            () => UpdateIngress.Empty.CompleteAsync(new BotId(1), null!, CancellationToken.None).AsTask());
+
+        // Assert
+        Assert.Equal("update", exception.ParamName);
+    }
+
+    [Fact]
     public void UpdateIngress_WhenFiltersAreNull_Throws()
     {
         // Act
@@ -166,6 +207,32 @@ public sealed class UpdateIngressTests
         public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
         {
             return ValueTask.FromResult(filter(botId, update, ct));
+        }
+    }
+
+    private sealed class RecordingIngressFilter : IUpdateIngressFilter
+    {
+        public int CompleteCalls { get; private set; }
+
+        public int AbandonCalls { get; private set; }
+
+        public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            return ValueTask.FromResult(IngressOutcome.Continue);
+        }
+
+        public ValueTask CompleteAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            CompleteCalls++;
+
+            return ValueTask.CompletedTask;
+        }
+
+        public ValueTask AbandonAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            AbandonCalls++;
+
+            return ValueTask.CompletedTask;
         }
     }
 }

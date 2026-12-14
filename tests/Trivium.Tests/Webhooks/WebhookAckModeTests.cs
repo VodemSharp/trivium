@@ -88,6 +88,30 @@ public sealed class WebhookAckModeTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenTheQueueIsFull_AbandonsTheIngressEntry()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var filter = new RecordingAbandonFilter();
+        var ingress = new UpdateIngress([filter]);
+
+        await using var provider = CreateProvider(ingress: ingress, queueCapacity: 1);
+
+        var first = CreateContext(provider, CreateUpdateJson());
+        var second = CreateContext(provider, CreateUpdateJson());
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(first);
+        await TriviumWebhookEndpoint.HandleAsync(second);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, second.Response.StatusCode);
+        Assert.Equal(1, filter.AbandonCalls);
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenAnIngressFilterDefers_Returns409WithoutEnqueue()
     {
         // Arrange
@@ -300,6 +324,23 @@ public sealed class WebhookAckModeTests
         public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
         {
             return new ValueTask<IngressOutcome>(filter(botId, update, ct));
+        }
+    }
+
+    private sealed class RecordingAbandonFilter : IUpdateIngressFilter
+    {
+        public int AbandonCalls { get; private set; }
+
+        public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            return ValueTask.FromResult(IngressOutcome.Continue);
+        }
+
+        public ValueTask AbandonAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            AbandonCalls++;
+
+            return ValueTask.CompletedTask;
         }
     }
 

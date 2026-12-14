@@ -82,7 +82,7 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 | Package                 | Responsibility                                                                                                                                               | Depends on                                |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
 | `Trivium`               | Core abstractions: `TriviumContext`, update kinds, route model, dispatcher, ingress filters, guards, middleware, attributes, argument parsing, reply helpers | `Telegram.Bot`, DI abstractions           |
-| `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `UseDeduplication()`                                                                          | `Trivium.Hosting`                         |
+| `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `AddDeduplication()`                                                                          | `Trivium.Hosting`                         |
 | `Trivium.Hosting`       | DI, options, bot registry, polling workers, command sync, health checks, graceful shutdown                                                                   | `Trivium`, `Microsoft.Extensions.Hosting` |
 | `Trivium.AspNetCore`    | Webhook endpoint mapping, secret-token validation, JSON source-gen, request limits, JSON health endpoint                                                     | `Trivium.Hosting`, ASP.NET Core           |
 | `Trivium.Generators`    | Incremental source generator + compile-time diagnostics (routes, invokers, DI, callback data)                                                                | Roslyn                                    |
@@ -91,7 +91,7 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 | `Trivium.Templates`     | `dotnet new trivium-bot` templates (polling, webhook, multi-bot)                                                                                             | —                                         |
 
 `Trivium` knows the ingress seam (`IUpdateIngressFilter`, `IngressOutcome`) but no dedup policy.
-`Trivium.Deduplication` supplies the filter and the in-memory deduplicator, and `UseDeduplication()` registers them, so
+`Trivium.Deduplication` supplies the filter and the in-memory deduplicator, and `AddDeduplication()` registers them, so
 one registration makes deduplication run on every transport — polling, webhooks and in-process dispatch.
 `Trivium.AspNetCore` never references it and maps a generic `Defer` outcome to `409 Conflict`. A shared backend is
 application code implementing the same contract.

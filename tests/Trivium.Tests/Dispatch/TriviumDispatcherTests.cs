@@ -725,6 +725,144 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenTheHandlerCompletes_CompletesTheIngress()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var filter = new RecordingIngressFilter(IngressOutcome.Continue);
+        var dispatcher = CreateDispatcher(table, invoker, ingress: new UpdateIngress([filter]));
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Dispatched, result);
+        Assert.Equal(1, filter.CompleteCalls);
+        Assert.Equal(0, filter.AbandonCalls);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheHandlerFails_AbandonsTheIngress()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => throw new InvalidOperationException("boom"));
+        var filter = new RecordingIngressFilter(IngressOutcome.Continue);
+        var dispatcher = CreateDispatcher(
+            table,
+            invoker,
+            errorHandler: new CapturingErrorHandler(),
+            ingress: new UpdateIngress([filter]));
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Failed, result);
+        Assert.Equal(0, filter.CompleteCalls);
+        Assert.Equal(1, filter.AbandonCalls);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheHandlerIsCanceled_AbandonsTheIngress()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => throw new OperationCanceledException());
+        var filter = new RecordingIngressFilter(IngressOutcome.Continue);
+        var dispatcher = CreateDispatcher(table, invoker, ingress: new UpdateIngress([filter]));
+
+        // Act
+        var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None).AsTask());
+
+        // Assert
+        Assert.NotNull(exception);
+        Assert.Equal(0, filter.CompleteCalls);
+        Assert.Equal(1, filter.AbandonCalls);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenNoRouteMatches_CompletesTheIngress()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var filter = new RecordingIngressFilter(IngressOutcome.Continue);
+        var dispatcher = CreateDispatcher(table, invoker, ingress: new UpdateIngress([filter]));
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage("/unknown"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Dispatched, result);
+        Assert.Equal(1, filter.CompleteCalls);
+        Assert.Equal(0, filter.AbandonCalls);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheIngressAcknowledges_DoesNotCompleteTheIngress()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var filter = new RecordingIngressFilter(IngressOutcome.Acknowledge);
+        var dispatcher = CreateDispatcher(table, invoker, ingress: new UpdateIngress([filter]));
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Acknowledged, result);
+        Assert.Equal(0, filter.CompleteCalls);
+        Assert.Equal(0, filter.AbandonCalls);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenIngressIsSkipped_CompletesTheClaim()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) => ValueTask.CompletedTask);
+        var filter = new RecordingIngressFilter(IngressOutcome.Continue);
+        var dispatcher = CreateDispatcher(table, invoker, ingress: new UpdateIngress([filter]));
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            IngressMode.Skip,
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Dispatched, result);
+        Assert.Equal(0, filter.FilterCalls);
+        Assert.Equal(1, filter.CompleteCalls);
+        Assert.Equal(0, filter.AbandonCalls);
+    }
+
+    [Fact]
     public void TriviumDispatcher_WhenARouteHasNoHandler_Throws()
     {
         // Arrange
@@ -1325,6 +1463,36 @@ public sealed class TriviumDispatcherTests
         public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
         {
             return ValueTask.FromResult(filter(botId, update, ct));
+        }
+    }
+
+    private sealed class RecordingIngressFilter(IngressOutcome outcome) : IUpdateIngressFilter
+    {
+        public int FilterCalls { get; private set; }
+
+        public int CompleteCalls { get; private set; }
+
+        public int AbandonCalls { get; private set; }
+
+        public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            FilterCalls++;
+
+            return ValueTask.FromResult(outcome);
+        }
+
+        public ValueTask CompleteAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            CompleteCalls++;
+
+            return ValueTask.CompletedTask;
+        }
+
+        public ValueTask AbandonAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            AbandonCalls++;
+
+            return ValueTask.CompletedTask;
         }
     }
 

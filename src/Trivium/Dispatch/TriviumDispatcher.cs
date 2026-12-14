@@ -15,7 +15,8 @@ namespace Trivium.Dispatch;
 /// middleware, and a strongly typed invoker at the end. Exceptions that escape a guard, middleware or handler are
 /// reported to the configured handler and produce <see cref="DispatchResult.Failed"/>; filter, envelope and matching
 /// failures escape. A callback payload that cannot be decoded invokes the table's fallback route when one exists,
-/// instead of the error handler. Cancellation is never reported as an error.
+/// instead of the error handler. Cancellation is never reported as an error. An ingress claim is completed after a
+/// successful dispatch and abandoned on failure or cancellation.
 /// </summary>
 public sealed class TriviumDispatcher : IUpdateDispatcher
 {
@@ -153,6 +154,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
                     $"Bot {botId.Value} is not registered with this dispatcher."));
         }
 
+        var claimed = ingressMode is IngressMode.Skip;
+
         if (ingressMode is IngressMode.Run)
         {
             var outcome = await _ingress.RunAsync(botId, update, ct);
@@ -163,8 +166,56 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
                     ? DispatchResult.Acknowledged
                     : DispatchResult.Deferred;
             }
+
+            claimed = true;
         }
 
+        try
+        {
+            var result = await DispatchUpdateAsync(botId, bot, update, ct);
+
+            if (!claimed)
+            {
+                return result;
+            }
+
+            if (result is DispatchResult.Failed)
+            {
+                await _ingress.AbandonAsync(botId, update, CancellationToken.None);
+            }
+            else
+            {
+                await _ingress.CompleteAsync(botId, update, CancellationToken.None);
+            }
+
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            if (claimed)
+            {
+                await _ingress.AbandonAsync(botId, update, CancellationToken.None);
+            }
+
+            throw;
+        }
+        catch (Exception)
+        {
+            if (claimed)
+            {
+                await _ingress.AbandonAsync(botId, update, CancellationToken.None);
+            }
+
+            throw;
+        }
+    }
+
+    private async ValueTask<DispatchResult> DispatchUpdateAsync(
+        BotId botId,
+        ITelegramBotClient bot,
+        Update update,
+        CancellationToken ct)
+    {
         var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
         var text = UpdateResolver.ResolveText(update, envelope.Kind);
         var match = _matcher.Match(envelope.Kind, text);
