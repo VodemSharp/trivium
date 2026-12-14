@@ -53,6 +53,18 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void Deduplication_DependsOnHostingOnly()
+    {
+        // Arrange
+        const string project = "src/Trivium.Deduplication/Trivium.Deduplication.csproj";
+
+        // Assert
+        Assert.Equal(["Trivium.Hosting"], ProjectReferences(project));
+        Assert.DoesNotContain("StackExchange.Redis", PackageReferences(project));
+        Assert.DoesNotContain("Npgsql", PackageReferences(project));
+    }
+
+    [Fact]
     public void FrameworkProjects_ReferenceNoDatabaseDriver()
     {
         // Act

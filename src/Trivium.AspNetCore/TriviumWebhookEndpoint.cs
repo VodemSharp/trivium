@@ -136,6 +136,12 @@ internal static partial class TriviumWebhookEndpoint
             {
                 context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
                 SetRetryAfter(context, webhook);
+
+                if (ingress is not null)
+                {
+                    await ingress.AbandonAsync(botId, update, CancellationToken.None);
+                }
+
                 return;
             }
 

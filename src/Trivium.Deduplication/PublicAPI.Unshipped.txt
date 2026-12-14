@@ -1,0 +1,33 @@
+#nullable enable
+Trivium.Deduplication.DeduplicationResult
+Trivium.Deduplication.DeduplicationResult.Accepted = 0 -> Trivium.Deduplication.DeduplicationResult
+Trivium.Deduplication.DeduplicationResult.Duplicate = 1 -> Trivium.Deduplication.DeduplicationResult
+Trivium.Deduplication.DeduplicationResult.InProgress = 2 -> Trivium.Deduplication.DeduplicationResult
+Trivium.Deduplication.DeduplicationOptions
+Trivium.Deduplication.DeduplicationOptions.Capacity.get -> int
+Trivium.Deduplication.DeduplicationOptions.Capacity.set -> void
+Trivium.Deduplication.DeduplicationOptions.DeduplicationOptions() -> void
+Trivium.Deduplication.DeduplicationOptions.Lease.get -> System.TimeSpan
+Trivium.Deduplication.DeduplicationOptions.Lease.set -> void
+Trivium.Deduplication.DeduplicationOptions.Window.get -> System.TimeSpan
+Trivium.Deduplication.DeduplicationOptions.Window.set -> void
+Trivium.Deduplication.DeduplicationServiceCollectionExtensions
+Trivium.Deduplication.DeduplicationServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+Trivium.Deduplication.DeduplicationServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddDeduplication() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Trivium.Deduplication.DeduplicationServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddDeduplication<T>() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Trivium.Deduplication.DeduplicationServiceCollectionExtensions.AddDeduplication(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Trivium.Deduplication.DeduplicationServiceCollectionExtensions.AddDeduplication<T>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Trivium.Deduplication.IUpdateDeduplicator
+Trivium.Deduplication.IUpdateDeduplicator.AbandonAsync(Trivium.Identifiers.BotId botId, Trivium.Identifiers.UpdateId updateId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Deduplication.IUpdateDeduplicator.CompleteAsync(Trivium.Identifiers.BotId botId, Trivium.Identifiers.UpdateId updateId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Deduplication.IUpdateDeduplicator.TryBeginAsync(Trivium.Identifiers.BotId botId, Trivium.Identifiers.UpdateId updateId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Deduplication.DeduplicationResult>
+Trivium.Deduplication.InMemoryUpdateDeduplicator
+Trivium.Deduplication.InMemoryUpdateDeduplicator.AbandonAsync(Trivium.Identifiers.BotId botId, Trivium.Identifiers.UpdateId updateId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Deduplication.InMemoryUpdateDeduplicator.CompleteAsync(Trivium.Identifiers.BotId botId, Trivium.Identifiers.UpdateId updateId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Deduplication.InMemoryUpdateDeduplicator.InMemoryUpdateDeduplicator(Trivium.Deduplication.DeduplicationOptions! options, System.TimeProvider? timeProvider = null) -> void
+Trivium.Deduplication.InMemoryUpdateDeduplicator.TryBeginAsync(Trivium.Identifiers.BotId botId, Trivium.Identifiers.UpdateId updateId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Deduplication.DeduplicationResult>
+Trivium.Deduplication.UpdateDeduplicationFilter
+Trivium.Deduplication.UpdateDeduplicationFilter.AbandonAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Deduplication.UpdateDeduplicationFilter.CompleteAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Trivium.Deduplication.UpdateDeduplicationFilter.FilterAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Dispatch.IngressOutcome>
+Trivium.Deduplication.UpdateDeduplicationFilter.UpdateDeduplicationFilter(Trivium.Deduplication.IUpdateDeduplicator! deduplicator, Microsoft.Extensions.Logging.ILogger<Trivium.Deduplication.UpdateDeduplicationFilter!>! logger) -> void

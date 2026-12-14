@@ -5,6 +5,7 @@ using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using Trivium.Deduplication;
 using Trivium.Dispatch;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
@@ -364,6 +365,41 @@ public sealed class BotPollingServiceTests
         await polling.StopAsync(ct);
     }
 
+    [Fact]
+    public async Task StartAsync_WhenTheDeduplicationBackendFails_DispatchesTheUpdate()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(UpdateBuilder.CreateMessage(updateId: 5));
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client,
+            services => services.AddDeduplication<FailingDeduplicator>());
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+
+        Assert.True(PollingRecordingApplication.WaitForDispatch(TimeSpan.FromSeconds(5)));
+        await WaitForGetUpdatesAsync(client, 2, ct);
+
+        // Assert
+        Assert.Equal(1, PollingRecordingApplication.InvokedCount);
+        Assert.Equal(6, client.LastGetUpdates?.Offset);
+
+        await polling.StopAsync(ct);
+    }
+
     private static async Task WaitForGetUpdatesAsync(
         PollingFakeClient client,
         int count,
@@ -418,6 +454,24 @@ public sealed class BotPollingServiceTests
         public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
         {
             return new ValueTask<IngressOutcome>(filter(botId, update, ct));
+        }
+    }
+
+    private sealed class FailingDeduplicator : IUpdateDeduplicator
+    {
+        public ValueTask<DeduplicationResult> TryBeginAsync(BotId botId, UpdateId updateId, CancellationToken ct)
+        {
+            throw new InvalidOperationException("backend down");
+        }
+
+        public ValueTask CompleteAsync(BotId botId, UpdateId updateId, CancellationToken ct)
+        {
+            throw new InvalidOperationException("backend down");
+        }
+
+        public ValueTask AbandonAsync(BotId botId, UpdateId updateId, CancellationToken ct)
+        {
+            throw new InvalidOperationException("backend down");
         }
     }
 }

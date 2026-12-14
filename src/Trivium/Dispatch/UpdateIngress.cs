@@ -45,4 +45,26 @@ public sealed class UpdateIngress : IUpdateIngress
 
         return IngressOutcome.Continue;
     }
+
+    /// <inheritdoc />
+    public async ValueTask CompleteAsync(BotId botId, Update update, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+
+        foreach (var filter in _filters)
+        {
+            await filter.CompleteAsync(botId, update, ct);
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask AbandonAsync(BotId botId, Update update, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+
+        foreach (var filter in _filters)
+        {
+            await filter.AbandonAsync(botId, update, ct);
+        }
+    }
 }
