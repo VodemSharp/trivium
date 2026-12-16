@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-16
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -89,12 +89,13 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
   kind, `false` for `Unknown`. The generator compares its own map with this projection, so handler parameter typing
   cannot drift from the kernel.
 
-Actor and chat resolution is implemented for every kind above (M1). `UpdateEnvelope.Create` resolves the acting identity
+Actor and chat resolution is implemented for every kind above. `UpdateEnvelope.Create` resolves the acting identity
 into a closed `Actor` hierarchy — `UserActor` for a user, `ChatActor` for channel, anonymous-admin and guest-caller
 cases — and exposes the conversation chat. Where the Bot API declares the actor as a complementary pair
 (`PollAnswer.User`/`VoterChat`, `MessageReactionUpdated.User`/`ActorChat`), exactly one member must be present;
 anything else, like a message with no sender at all, is a `MalformedUpdateException` rather than a `null` actor.
-Routing attributes, typed contexts and helpers remain planned.
+Every kind has a convenience routing attribute, a typed handler payload and an `UpdateBuilder` fixture. Helpers remain
+planned.
 
 ## Bot API 8–10 feature matrix
 
