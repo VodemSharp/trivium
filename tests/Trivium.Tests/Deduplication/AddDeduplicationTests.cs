@@ -51,11 +51,12 @@ public sealed class AddDeduplicationTests
 
         // Act
         services.AddDeduplication();
-        services.AddDeduplication<TestDeduplicator>();
+        var returned = services.AddDeduplication<TestDeduplicator>();
 
         using var provider = services.BuildServiceProvider();
 
         // Assert
+        Assert.Same(services, returned);
         Assert.IsType<TestDeduplicator>(provider.GetRequiredService<IUpdateDeduplicator>());
         Assert.Single(provider.GetServices<IUpdateIngressFilter>().OfType<UpdateDeduplicationFilter>());
     }

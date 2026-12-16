@@ -17,7 +17,7 @@ public sealed class TriviumHealthCheckExtensionsTests
 
         services.AddLogging();
         services.AddTrivium<HealthyApplication>(builder => builder.AddBot("main", bot => bot.UseNone()));
-        services.AddTriviumHealthChecks();
+        var healthChecks = services.AddTriviumHealthChecks();
 
         using var provider = services.BuildServiceProvider();
         var optionsAccessor = provider.GetRequiredService<IOptions<HealthCheckServiceOptions>>();
@@ -29,6 +29,7 @@ public sealed class TriviumHealthCheckExtensionsTests
             .ToArray();
 
         // Assert
+        Assert.Same(services, healthChecks.Services);
         Assert.Equal(
             ["trivium-bot-registry", "trivium-bot-transports", "trivium-bot-webhooks"],
             trivium.Select(static registration => registration.Name));

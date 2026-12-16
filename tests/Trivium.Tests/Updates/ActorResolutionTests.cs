@@ -52,11 +52,12 @@ public sealed class ActorResolutionTests
         var envelope = UpdateEnvelope.Create(new BotId(1), update, UpdateSource.InProcess, default);
 
         // Assert
-        var actor = Assert.IsType<UserActor>(envelope.Actor);
+        var userActor = Assert.IsType<UserActor>(envelope.Actor);
+        Actor actor = userActor;
 
         Assert.Equal(ActorKind.User, actor.Kind);
-        Assert.Equal(UserIdValue, actor.UserId.Value);
-        Assert.Same(user, actor.User);
+        Assert.Equal(UserIdValue, userActor.UserId.Value);
+        Assert.Same(user, userActor.User);
     }
 
     [Fact]
@@ -74,11 +75,12 @@ public sealed class ActorResolutionTests
         var envelope = UpdateEnvelope.Create(new BotId(1), update, UpdateSource.InProcess, default);
 
         // Assert
-        var actor = Assert.IsType<ChatActor>(envelope.Actor);
+        var chatActor = Assert.IsType<ChatActor>(envelope.Actor);
+        Actor actor = chatActor;
 
         Assert.Equal(ActorKind.Chat, actor.Kind);
-        Assert.Equal(ChannelIdValue, actor.ChatId.Value);
-        Assert.Same(channel, actor.Chat);
+        Assert.Equal(ChannelIdValue, chatActor.ChatId.Value);
+        Assert.Same(channel, chatActor.Chat);
     }
 
     [Fact]

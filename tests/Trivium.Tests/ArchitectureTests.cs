@@ -89,6 +89,37 @@ public sealed class ArchitectureTests
         Assert.Equal(["Microsoft.CodeAnalysis.CSharp"], PackageReferences(project));
     }
 
+    [Theory]
+    [InlineData("src")]
+    [InlineData("samples")]
+    public void Sources_DoNotSuppressReSharperInspections(string rootDirectory)
+    {
+        // Arrange
+        var root = RepositoryRoot();
+        var violations = new List<string>();
+        var sources = Directory
+            .EnumerateFiles(Path.Combine(root, rootDirectory), "*.cs", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
+            .Where(path => !path.Contains("/obj/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+
+        foreach (var source in sources)
+        {
+            var lines = File.ReadAllLines(Path.Combine(root, source));
+
+            for (var index = 0; index < lines.Length; index++)
+            {
+                if (lines[index].Contains("ReSharper disable", StringComparison.Ordinal))
+                {
+                    violations.Add($"{source}:{index + 1}");
+                }
+            }
+        }
+
+        // Assert
+        Assert.Empty(violations);
+    }
+
     /// <summary>
     /// Every project under <c>src</c> ships to consumers. Samples orchestrate containers and may reference hosting
     /// integrations; the framework itself never touches a database.

@@ -38,7 +38,6 @@ public static class DeduplicationServiceCollectionExtensions
             return services;
         }
 
-        // ReSharper disable once UnusedMethodReturnValue.Global
         /// <summary>
         /// Registers the deduplication filter and a shared backend of type <typeparamref name="T"/>, replacing a
         /// previously registered deduplicator. The backend must be safe for concurrent calls and is resolved as a

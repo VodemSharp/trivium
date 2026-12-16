@@ -6,7 +6,6 @@ namespace Trivium.Hosting.Health;
 /// <summary>Registers the Trivium health checks with the application's health-check service.</summary>
 public static class TriviumHealthCheckExtensions
 {
-    // ReSharper disable once UnusedMethodReturnValue.Global
     /// <summary>
     /// Adds the bot-registry, per-bot transport and managed-webhook health checks. Call it after <c>AddTrivium</c>; the
     /// checks report under the <c>trivium</c> and <c>ready</c> tags.
