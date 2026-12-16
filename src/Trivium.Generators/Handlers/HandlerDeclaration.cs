@@ -5,36 +5,6 @@ namespace Trivium.Generators.Handlers;
 /// <summary>A handler method reduced to the facts the shape validator needs.</summary>
 internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 {
-    internal HandlerDeclaration(
-        string name,
-        string methodName,
-        string containingType,
-        bool isStatic,
-        string returnTypeName,
-        bool returnsSupportedType,
-        bool isAccessible,
-        bool isGeneric,
-        EquatableArray<BotDeclaration> bots,
-        EquatableArray<GuardDeclaration> guards,
-        EquatableArray<RouteDeclaration> routes,
-        EquatableArray<ParameterDeclaration> parameters,
-        Location location)
-    {
-        Name = name;
-        MethodName = methodName;
-        ContainingType = containingType;
-        IsStatic = isStatic;
-        ReturnTypeName = returnTypeName;
-        ReturnsSupportedType = returnsSupportedType;
-        IsAccessible = isAccessible;
-        IsGeneric = isGeneric;
-        Bots = bots;
-        Guards = guards;
-        Routes = routes;
-        Parameters = parameters;
-        Location = location;
-    }
-
     /// <summary>Gets the containing type and method name, as written in diagnostics.</summary>
     internal string Name { get; }
 
@@ -73,6 +43,36 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 
     /// <summary>Gets the method location, used for diagnostics.</summary>
     internal Location Location { get; }
+
+    internal HandlerDeclaration(
+        string name,
+        string methodName,
+        string containingType,
+        bool isStatic,
+        string returnTypeName,
+        bool returnsSupportedType,
+        bool isAccessible,
+        bool isGeneric,
+        EquatableArray<BotDeclaration> bots,
+        EquatableArray<GuardDeclaration> guards,
+        EquatableArray<RouteDeclaration> routes,
+        EquatableArray<ParameterDeclaration> parameters,
+        Location location)
+    {
+        Name = name;
+        MethodName = methodName;
+        ContainingType = containingType;
+        IsStatic = isStatic;
+        ReturnTypeName = returnTypeName;
+        ReturnsSupportedType = returnsSupportedType;
+        IsAccessible = isAccessible;
+        IsGeneric = isGeneric;
+        Bots = bots;
+        Guards = guards;
+        Routes = routes;
+        Parameters = parameters;
+        Location = location;
+    }
 
     /// <summary>Gets a value indicating whether this handler's routes serve the given bot.</summary>
     /// <param name="botName">The bot name, or <see langword="null"/> when the caller has none.</param>

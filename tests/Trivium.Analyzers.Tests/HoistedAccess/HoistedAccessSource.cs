@@ -9,7 +9,6 @@ internal static class HoistedAccessSource
             public int Count;
 
             public int Value { get; set; }
-
             public int[] Items { get; } = new int[1];
         }
 

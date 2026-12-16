@@ -3,6 +3,18 @@ namespace Trivium.Routing;
 /// <summary>The outcome of a match: the route, the captures, the argument tail and the step that produced it.</summary>
 public sealed class RouteMatch
 {
+    /// <summary>Gets the matched route.</summary>
+    public Route Route { get; }
+
+    /// <summary>Gets the text after the template, trimmed and tokenized.</summary>
+    public CommandArguments Arguments { get; }
+
+    /// <summary>Gets the values the template captured.</summary>
+    public RouteParameters Parameters { get; }
+
+    /// <summary>Gets the precedence step that produced the match.</summary>
+    public RouteMatchQuality Quality { get; }
+
     /// <summary>Initializes a match.</summary>
     /// <param name="route">The matched route.</param>
     /// <param name="arguments">
@@ -29,16 +41,4 @@ public sealed class RouteMatch
         Parameters = parameters;
         Quality = quality;
     }
-
-    /// <summary>Gets the matched route.</summary>
-    public Route Route { get; }
-
-    /// <summary>Gets the text after the template, trimmed and tokenized.</summary>
-    public CommandArguments Arguments { get; }
-
-    /// <summary>Gets the values the template captured.</summary>
-    public RouteParameters Parameters { get; }
-
-    /// <summary>Gets the precedence step that produced the match.</summary>
-    public RouteMatchQuality Quality { get; }
 }

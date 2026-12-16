@@ -9,6 +9,8 @@ internal sealed class BotRegistry : IBotRegistry
     private readonly Dictionary<string, BotDescriptor> _byName;
     private readonly Dictionary<BotId, BotDescriptor> _byId;
 
+    public IReadOnlyList<BotDescriptor> Bots { get; }
+
     internal BotRegistry(IReadOnlyList<BotDescriptor> bots)
     {
         Bots = [.. bots];
@@ -29,8 +31,6 @@ internal sealed class BotRegistry : IBotRegistry
         _byName = byName;
         _byId = byId;
     }
-
-    public IReadOnlyList<BotDescriptor> Bots { get; }
 
     public bool TryFindByName(string name, [NotNullWhen(true)] out BotDescriptor? descriptor)
     {

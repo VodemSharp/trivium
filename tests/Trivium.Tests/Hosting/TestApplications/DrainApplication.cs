@@ -15,6 +15,7 @@ internal sealed class DrainApplication : ITriviumApplication
     private static readonly ManualResetEventSlim _started = new(false);
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/block");
     private static readonly TriviumRouteTable _table = TriviumRouteTable.Create([_route]);
+
     private static TaskCompletionSource<bool> _release = CreateSignal();
 
     public static TriviumRouteTable CreateRouteTable()

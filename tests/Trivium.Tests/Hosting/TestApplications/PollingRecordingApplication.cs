@@ -12,10 +12,11 @@ namespace Trivium.Tests.Hosting.TestApplications;
 // ReSharper disable once ClassNeverInstantiated.Global
 internal sealed class PollingRecordingApplication : ITriviumApplication
 {
-    private static int _invokedCount;
     private static readonly ManualResetEventSlim _dispatched = new(false);
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/start");
     private static readonly TriviumRouteTable _table = TriviumRouteTable.Create([_route]);
+
+    private static int _invokedCount;
 
     internal static int InvokedCount => Volatile.Read(ref _invokedCount);
 

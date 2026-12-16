@@ -6,15 +6,6 @@ namespace Trivium.Hosting.Bots;
 /// <summary>The runtime identity of one configured bot.</summary>
 public sealed class BotDescriptor
 {
-    internal BotDescriptor(BotOptions options)
-    {
-        Name = options.Name;
-        BotId = options.BotId;
-        Transport = options.Transport;
-        Username = options.Username;
-        UsernameAliases = options.UsernameAliases;
-    }
-
     /// <summary>Gets the bot name routes are scoped with.</summary>
     public string Name { get; }
 
@@ -32,4 +23,13 @@ public sealed class BotDescriptor
 
     /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
     public IReadOnlyList<string> UsernameAliases { get; }
+
+    internal BotDescriptor(BotOptions options)
+    {
+        Name = options.Name;
+        BotId = options.BotId;
+        Transport = options.Transport;
+        Username = options.Username;
+        UsernameAliases = options.UsernameAliases;
+    }
 }

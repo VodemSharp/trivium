@@ -9,8 +9,6 @@ namespace Trivium.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class HoistedAccessAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "TRIVSTYLE0006";
-
     private static readonly DiagnosticDescriptor _rule = new(
         DiagnosticId,
         "Hoist access on a call or creation result",
@@ -19,6 +17,8 @@ public sealed class HoistedAccessAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "An invocation, object creation or array creation that is immediately dereferenced or indexed is assigned to a local first, so the intermediate value has a name and one evaluation point.");
+
+    public const string DiagnosticId = "TRIVSTYLE0006";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
 

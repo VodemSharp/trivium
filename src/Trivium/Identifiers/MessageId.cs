@@ -8,6 +8,9 @@ namespace Trivium.Identifiers;
 /// </summary>
 public readonly record struct MessageId
 {
+    /// <summary>Gets the numeric identifier of the message.</summary>
+    public int Value { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="MessageId"/> structure.
     /// </summary>
@@ -24,9 +27,6 @@ public readonly record struct MessageId
 
         Value = value;
     }
-
-    /// <summary>Gets the numeric identifier of the message.</summary>
-    public int Value { get; }
 
     /// <summary>Converts a numeric value to a <see cref="MessageId"/>.</summary>
     /// <param name="value">The non-negative numeric identifier.</param>

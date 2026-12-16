@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -400,7 +400,7 @@ These rules are the contract; the tests follow them.
 | 9    | Only the message text is matched; captions and other media fields are payload.                                                                                                                                                    |
 | 10   | A failed guard stops the update. It never falls through to another route, default or unfiltered list.                                                                                                                             |
 | 11   | Exactly one route runs per update. Fan-out is not supported; compose concerns inside the handler.                                                                                                                                 |
-| 12   | No match is logged at debug/info and optionally handed to a catch-all; it is never an exception.                                                                                                                                  |
+| 12   | No match is acknowledged rather than thrown; unknown update kinds are logged and handed to the catch-all when one is configured.                                                                                                  |
 
 Arguments:
 
@@ -549,6 +549,8 @@ Design:
   route count. It never reads a token.
 - Per-update logs are scoped with `BotId`, `BotName`, `UpdateId`, `UpdateKind` and `Route`. `AddTrivium` installs the
   scope middleware as the outermost stage, and `LoggingUpdateErrorHandler` opens the same scope for failures.
+- `Unknown` updates are logged at warning level with the same scope before they reach the dispatcher, then routed to the
+  catch-all when one exists; without a catch-all they are acknowledged and dropped, never thrown.
 
 ### Polling (`Trivium.Hosting`)
 

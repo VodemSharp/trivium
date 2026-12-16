@@ -13,6 +13,36 @@ namespace Trivium;
 /// </summary>
 public sealed class TriviumContext
 {
+    /// <summary>Gets the resolved update.</summary>
+    public UpdateEnvelope Envelope { get; }
+
+    /// <summary>Gets the client of the bot that received the update.</summary>
+    public ITelegramBotClient Bot { get; }
+
+    /// <summary>Gets the service scope the update runs in.</summary>
+    public IServiceProvider Services { get; }
+
+    /// <summary>Gets the update's cancellation token.</summary>
+    public CancellationToken CancellationToken { get; }
+
+    /// <summary>Gets the matched route, or <see langword="null"/> when no route or fallback matched.</summary>
+    public RouteMatch? Match { get; }
+
+    /// <summary>
+    /// Gets the identity of the bot handling the update, or <see langword="null"/> when the context was created without
+    /// one.
+    /// </summary>
+    public BotInfo? BotInfo { get; }
+
+    /// <summary>Gets the values the matched template captured; empty when nothing matched or nothing was captured.</summary>
+    public RouteParameters Parameters => Match?.Parameters ?? RouteParameters.Empty;
+
+    /// <summary>Gets the text left after the matched template; empty when nothing matched.</summary>
+    public CommandArguments Arguments => Match?.Arguments ?? CommandArguments.Empty;
+
+    /// <summary>Gets the per-update bag middleware uses to pass data to later stages.</summary>
+    public IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
+
     /// <summary>Initializes the context for one update.</summary>
     /// <param name="envelope">The resolved update.</param>
     /// <param name="bot">The client of the bot that received the update.</param>
@@ -43,36 +73,6 @@ public sealed class TriviumContext
         Match = match;
         BotInfo = botInfo;
     }
-
-    /// <summary>Gets the resolved update.</summary>
-    public UpdateEnvelope Envelope { get; }
-
-    /// <summary>Gets the client of the bot that received the update.</summary>
-    public ITelegramBotClient Bot { get; }
-
-    /// <summary>Gets the service scope the update runs in.</summary>
-    public IServiceProvider Services { get; }
-
-    /// <summary>Gets the update's cancellation token.</summary>
-    public CancellationToken CancellationToken { get; }
-
-    /// <summary>Gets the matched route, or <see langword="null"/> when no route or fallback matched.</summary>
-    public RouteMatch? Match { get; }
-
-    /// <summary>
-    /// Gets the identity of the bot handling the update, or <see langword="null"/> when the context was created without
-    /// one.
-    /// </summary>
-    public BotInfo? BotInfo { get; }
-
-    /// <summary>Gets the values the matched template captured; empty when nothing matched or nothing was captured.</summary>
-    public RouteParameters Parameters => Match?.Parameters ?? RouteParameters.Empty;
-
-    /// <summary>Gets the text left after the matched template; empty when nothing matched.</summary>
-    public CommandArguments Arguments => Match?.Arguments ?? CommandArguments.Empty;
-
-    /// <summary>Gets the per-update bag middleware uses to pass data to later stages.</summary>
-    public IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
 
     /// <summary>Sends a text message to the update's chat.</summary>
     /// <param name="text">The message text.</param>

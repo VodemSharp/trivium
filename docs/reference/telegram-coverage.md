@@ -78,7 +78,8 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
 
 - `UpdateKind` is derived from `Update.Type`, not by probing nullable properties. Telegram.Bot computes `Update.Type`
   from the payload, so a payload that is `null` while `Type` says otherwise cannot occur; an update without a payload
-  resolves to `Unknown` and is routed to the catch-all.
+  resolves to `Unknown`, is logged at warning level with the update log scope, and is routed to the catch-all when one
+  is configured. Without a catch-all it is acknowledged and dropped; it never throws or stops the transport loop.
 - `ChannelPost`/`EditedChannelPost` have a chat but no user actor; role/state guards that require a user must deny or
   skip explicitly.
 - `MyChatMember` and `ChatMember` both carry `ChatMemberUpdated`; they are distinct update kinds but the same payload

@@ -159,14 +159,12 @@ public sealed class InMemoryUpdateDeduplicator : IUpdateDeduplicator
     private sealed class Entry(bool completed, DateTimeOffset expiresAt)
     {
         internal bool Completed { get; } = completed;
-
         internal DateTimeOffset ExpiresAt { get; } = expiresAt;
     }
 
     private sealed class Expiry(DeduplicationKey key, Entry entry)
     {
         internal DeduplicationKey Key { get; } = key;
-
         internal Entry Entry { get; } = entry;
     }
 

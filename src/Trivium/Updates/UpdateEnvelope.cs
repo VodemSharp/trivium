@@ -9,28 +9,6 @@ namespace Trivium.Updates;
 /// </summary>
 public sealed class UpdateEnvelope
 {
-    private UpdateEnvelope(
-        BotId botId,
-        UpdateId updateId,
-        Update update,
-        UpdateKind kind,
-        Actor? actor,
-        Chat? chat,
-        DateTimeOffset receivedAt,
-        UpdateSource source,
-        string? rawJson)
-    {
-        BotId = botId;
-        UpdateId = updateId;
-        Update = update;
-        Kind = kind;
-        Actor = actor;
-        Chat = chat;
-        ReceivedAt = receivedAt;
-        Source = source;
-        RawJson = rawJson;
-    }
-
     /// <summary>Gets the bot that received the update.</summary>
     public BotId BotId { get; }
 
@@ -57,6 +35,28 @@ public sealed class UpdateEnvelope
 
     /// <summary>Gets the raw JSON payload when the transport captured it; otherwise <see langword="null"/>.</summary>
     public string? RawJson { get; }
+
+    private UpdateEnvelope(
+        BotId botId,
+        UpdateId updateId,
+        Update update,
+        UpdateKind kind,
+        Actor? actor,
+        Chat? chat,
+        DateTimeOffset receivedAt,
+        UpdateSource source,
+        string? rawJson)
+    {
+        BotId = botId;
+        UpdateId = updateId;
+        Update = update;
+        Kind = kind;
+        Actor = actor;
+        Chat = chat;
+        ReceivedAt = receivedAt;
+        Source = source;
+        RawJson = rawJson;
+    }
 
     /// <summary>
     /// Creates an envelope from a Telegram update and resolves its kind, actor and chat.

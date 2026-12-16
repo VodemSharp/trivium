@@ -17,6 +17,7 @@ public sealed class GenerationBaselineTests
     private const int Samples = 3;
     private const double Tolerance = 0.20;
     private const string BaselineFile = "Baselines/generation-cost.json";
+
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true

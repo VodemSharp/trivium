@@ -8,6 +8,8 @@ namespace Trivium.Routing;
 /// </summary>
 public sealed class InlineQueryRoute : TemplateRoute
 {
+    internal override UpdateKind? RouteKind => UpdateKind.InlineQuery;
+
     /// <summary>Initializes an inline-query route.</summary>
     /// <param name="text">
     /// The template: whitespace-separated segments, each literal text or one <c>{name}</c> capture, with at least one
@@ -22,6 +24,4 @@ public sealed class InlineQueryRoute : TemplateRoute
         : base(text, ignoreCase, isColonSeparated: false)
     {
     }
-
-    internal override UpdateKind? RouteKind => UpdateKind.InlineQuery;
 }

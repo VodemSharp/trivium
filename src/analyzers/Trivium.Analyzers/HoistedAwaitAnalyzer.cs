@@ -9,8 +9,6 @@ namespace Trivium.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class HoistedAwaitAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "TRIVSTYLE0002";
-
     private static readonly DiagnosticDescriptor _rule = new(
         DiagnosticId,
         "Hoist awaited calls",
@@ -19,6 +17,8 @@ public sealed class HoistedAwaitAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "An awaited call is assigned to a local rather than passed as an argument or chained on '(await …)'.");
+
+    public const string DiagnosticId = "TRIVSTYLE0002";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
 

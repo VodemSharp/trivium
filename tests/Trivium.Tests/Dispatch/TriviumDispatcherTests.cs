@@ -1293,7 +1293,7 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
-    public async Task DispatchAsync_WhenTheKindIsUnknown_DoesNotInvokeTheHandler()
+    public async Task DispatchAsync_WhenTheKindIsUnknownAndNoFallbackExists_DoesNotInvokeOtherHandlers()
     {
         // Arrange
         var invoked = false;
@@ -1307,16 +1307,50 @@ public sealed class TriviumDispatcherTests
         });
 
         var dispatcher = CreateDispatcher(table, invoker);
-        var update = new Update
-        {
-            Id = 1
-        };
+        var update = UpdateBuilder.CreateUnknown();
 
         // Act
-        await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
+        var result = await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
 
         // Assert
         Assert.False(invoked);
+        Assert.Equal(DispatchResult.Dispatched, result);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WhenTheKindIsUnknownAndFallbackExists_UsesTheFallback()
+    {
+        // Arrange
+        var route = new FallbackRoute();
+        var table = TriviumRouteTable.Create([route]);
+        TriviumContext? handled = null;
+        var invoker = CreateInvoker(route, (ctx, _) =>
+        {
+            handled = ctx;
+
+            return ValueTask.CompletedTask;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker);
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateUnknown(updateId: 42),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Dispatched, result);
+        Assert.NotNull(handled);
+
+        var match = Assert.IsType<RouteMatch>(handled.Match);
+
+        Assert.Same(route, match.Route);
+        Assert.Equal(RouteMatchQuality.Fallback, match.Quality);
+        Assert.Equal(UpdateKind.Unknown, handled.Envelope.Kind);
+        Assert.Equal(42, handled.Envelope.UpdateId.Value);
+        Assert.Null(handled.Envelope.Actor);
+        Assert.Null(handled.Envelope.Chat);
     }
 
     [Fact]
@@ -1515,9 +1549,7 @@ public sealed class TriviumDispatcherTests
     private sealed class RecordingIngressFilter(IngressOutcome outcome) : IUpdateIngressFilter
     {
         public int FilterCalls { get; private set; }
-
         public int CompleteCalls { get; private set; }
-
         public int AbandonCalls { get; private set; }
 
         public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
@@ -1545,7 +1577,6 @@ public sealed class TriviumDispatcherTests
     private sealed class CapturingErrorHandler : IUpdateErrorHandler
     {
         public Exception? Exception { get; private set; }
-
         public TriviumContext? Context { get; private set; }
 
         public ValueTask HandleAsync(TriviumContext ctx, Exception exception, CancellationToken ct)
@@ -1560,7 +1591,6 @@ public sealed class TriviumDispatcherTests
     private sealed class TrackingScopeFactory : IServiceScopeFactory
     {
         public int Created { get; private set; }
-
         public int Disposed { get; private set; }
 
         public IServiceScope CreateScope()
@@ -1584,9 +1614,7 @@ public sealed class TriviumDispatcherTests
     private sealed class AsyncTrackingScopeFactory : IServiceScopeFactory
     {
         public int Created { get; private set; }
-
         public int Disposed { get; private set; }
-
         public int DisposedAsync { get; private set; }
 
         public IServiceScope CreateScope()

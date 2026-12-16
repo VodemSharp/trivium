@@ -471,9 +471,7 @@ public sealed class WebhookManagementTests
     private sealed class RecordingHandler : HttpMessageHandler
     {
         internal HttpMethod? Method { get; private set; }
-
         internal Uri? RequestUri { get; private set; }
-
         internal string? Body { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(
@@ -499,11 +497,8 @@ public sealed class WebhookManagementTests
     private sealed class TestHostEnvironment(string environmentName) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = environmentName;
-
         public string ApplicationName { get; set; } = "Trivium.Tests";
-
         public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
-
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }

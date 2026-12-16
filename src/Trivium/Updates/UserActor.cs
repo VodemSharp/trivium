@@ -10,6 +10,15 @@ namespace Trivium.Updates;
 /// </summary>
 public sealed class UserActor : Actor
 {
+    /// <inheritdoc />
+    public override ActorKind Kind => ActorKind.User;
+
+    /// <summary>Gets the acting user's identifier.</summary>
+    public UserId UserId { get; }
+
+    /// <summary>Gets the acting user, including whether it is a bot and its language code.</summary>
+    public User User { get; }
+
     internal UserActor(UserId userId, User user)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -25,13 +34,4 @@ public sealed class UserActor : Actor
         UserId = userId;
         User = user;
     }
-
-    /// <inheritdoc />
-    public override ActorKind Kind => ActorKind.User;
-
-    /// <summary>Gets the acting user's identifier.</summary>
-    public UserId UserId { get; }
-
-    /// <summary>Gets the acting user, including whether it is a bot and its language code.</summary>
-    public User User { get; }
 }

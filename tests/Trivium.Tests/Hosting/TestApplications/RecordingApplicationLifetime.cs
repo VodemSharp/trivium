@@ -11,13 +11,10 @@ internal sealed class RecordingApplicationLifetime : IHostApplicationLifetime
     private int _stopCount;
 
     internal Task StopRequested => _stopRequested.Task;
-
     internal int StopCount => Volatile.Read(ref _stopCount);
 
     public CancellationToken ApplicationStarted => CancellationToken.None;
-
     public CancellationToken ApplicationStopping => CancellationToken.None;
-
     public CancellationToken ApplicationStopped => CancellationToken.None;
 
     public void StopApplication()

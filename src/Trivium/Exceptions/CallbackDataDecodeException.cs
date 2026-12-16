@@ -8,6 +8,14 @@ namespace Trivium.Exceptions;
 /// </summary>
 public sealed class CallbackDataDecodeException : TriviumException
 {
+    /// <summary>Gets the callback payload type the handler declares, when the exception carries one.</summary>
+    public Type? PayloadType { get; }
+
+    /// <summary>
+    /// Gets the reason decoding failed, or <see langword="null"/> when the exception does not carry a typed failure.
+    /// </summary>
+    public CallbackDataDecodeFailure? Failure { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="CallbackDataDecodeException"/> class.
     /// </summary>
@@ -51,14 +59,6 @@ public sealed class CallbackDataDecodeException : TriviumException
         PayloadType = payloadType;
         Failure = failure;
     }
-
-    /// <summary>Gets the callback payload type the handler declares, when the exception carries one.</summary>
-    public Type? PayloadType { get; }
-
-    /// <summary>
-    /// Gets the reason decoding failed, or <see langword="null"/> when the exception does not carry a typed failure.
-    /// </summary>
-    public CallbackDataDecodeFailure? Failure { get; }
 
     private static string CreateMessage(Type payloadType, CallbackDataDecodeFailure failure)
     {

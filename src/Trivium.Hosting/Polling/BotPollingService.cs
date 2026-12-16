@@ -34,6 +34,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     private readonly ILogger<BotPollingService> _logger;
     private readonly TimeProvider _timeProvider;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+
     private RunState? _run;
     private Task? _runTask;
     private bool _disposed;
@@ -124,6 +125,38 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
         {
             _lifecycleGate.Release();
         }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _run?.RunCts.Cancel();
+        _lifecycleGate.Dispose();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        await StopAsync(CancellationToken.None);
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _lifecycleGate.Dispose();
     }
 
     /// <summary>Runs one receive loop until it is cancelled, then drains the in-flight update.</summary>
@@ -451,51 +484,15 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
         return type.Name;
     }
 
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
-        _run?.RunCts.Cancel();
-        _lifecycleGate.Dispose();
-    }
-
-    /// <inheritdoc />
-    public async ValueTask DisposeAsync()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        await StopAsync(CancellationToken.None);
-
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
-        _lifecycleGate.Dispose();
-    }
-
     private sealed class RunState
     {
-        internal CancellationTokenSource RunCts { get; } = new();
-
-        internal CancellationTokenSource HandlerCts { get; } = new();
-
-        internal SemaphoreSlim HandlerGate { get; } = new(1, 1);
-
         internal int _draining;
-
         internal int _consecutiveRetries;
-
         internal DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
+
+        internal CancellationTokenSource RunCts { get; } = new();
+        internal CancellationTokenSource HandlerCts { get; } = new();
+        internal SemaphoreSlim HandlerGate { get; } = new(1, 1);
     }
 
     [LoggerMessage(

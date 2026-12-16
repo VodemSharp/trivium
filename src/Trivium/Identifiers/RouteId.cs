@@ -7,6 +7,9 @@ namespace Trivium.Identifiers;
 /// </summary>
 public readonly record struct RouteId
 {
+    /// <summary>Gets the numeric identifier of the route.</summary>
+    public int Value { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="RouteId"/> structure.
     /// </summary>
@@ -23,9 +26,6 @@ public readonly record struct RouteId
 
         Value = value;
     }
-
-    /// <summary>Gets the numeric identifier of the route.</summary>
-    public int Value { get; }
 
     /// <summary>Converts a numeric value to a <see cref="RouteId"/>.</summary>
     /// <param name="value">The non-negative index.</param>

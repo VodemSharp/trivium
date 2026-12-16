@@ -205,19 +205,12 @@ public sealed class UpdateDeduplicationFilterTests
     private sealed class RecordingDeduplicator(DeduplicationResult result) : IUpdateDeduplicator
     {
         public int BeginCalls { get; private set; }
-
         public int CompleteCalls { get; private set; }
-
         public int AbandonCalls { get; private set; }
-
         public BotId LastBotId { get; private set; }
-
         public UpdateId LastUpdateId { get; private set; }
-
         public Exception? BeginException { get; init; }
-
         public Exception? CompleteException { get; init; }
-
         public Exception? AbandonException { get; init; }
 
         public ValueTask<DeduplicationResult> TryBeginAsync(BotId botId, UpdateId updateId, CancellationToken ct)

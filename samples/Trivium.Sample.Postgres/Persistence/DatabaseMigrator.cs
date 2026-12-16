@@ -8,6 +8,7 @@ namespace Trivium.Sample.Postgres.Persistence;
 public static class DatabaseMigrator
 {
     private const string AdvisoryLockName = "trivium:sample:persistence:migration";
+
     private static readonly string _scriptsPath = Path.Combine(AppContext.BaseDirectory, "Migrations");
 
     /// <summary>Applies every pending script and returns how many scripts ran.</summary>

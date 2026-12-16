@@ -11,13 +11,13 @@ namespace Trivium.Generators.Emission;
 /// </summary>
 internal static class CallbackDataSerializerEmitter
 {
-    internal const string HintName = "TriviumCallbackDataSerializer.g.cs";
-
     private const string Malformed =
         "new(null, global::Trivium.Routing.CallbackDataDecodeFailure.Malformed)";
 
     private const string UnsupportedVersion =
         "new(null, global::Trivium.Routing.CallbackDataDecodeFailure.UnsupportedVersion)";
+
+    internal const string HintName = "TriviumCallbackDataSerializer.g.cs";
 
     internal static string Emit(ImmutableArray<CallbackDataDeclaration> payloads)
     {

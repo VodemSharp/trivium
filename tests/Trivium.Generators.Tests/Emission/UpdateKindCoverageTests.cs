@@ -1,4 +1,6 @@
 using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
+using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Trivium.Dispatch;
@@ -327,6 +329,39 @@ public sealed class UpdateKindCoverageTests
         }
 
         Assert.Equal(kinds.Length, table.Routes.Count);
+    }
+
+    [Fact]
+    public async Task GeneratedDispatcher_RoutesUnknownUpdateToTheCatchAll()
+    {
+        // Arrange
+        var run = GeneratorTestHost.Run(Source);
+
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+
+        var assembly = BuildAssembly(run);
+        var table = CreateTable(assembly);
+        var invoker = CreateInvoker(assembly);
+        var takeCalls = CreateProbe<Func<string[]>>(assembly, "Probe", "TakeCalls");
+        await using var provider = new ServiceCollection().BuildServiceProvider();
+        var scopeFactory = provider.GetRequiredService<IServiceScopeFactory>();
+        var bots = new Dictionary<BotId, ITelegramBotClient>
+        {
+            [new BotId(1)] = new FakeTelegramBotClient()
+        };
+
+        var dispatcher = new TriviumDispatcher(table, bots, invoker, scopeFactory, [], []);
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateUnknown(updateId: 7),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Dispatched, result);
+        Assert.Equal(["Unknown:none"], takeCalls());
     }
 
     [Fact]

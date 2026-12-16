@@ -13,10 +13,10 @@ namespace Trivium.Generators.Handlers;
 /// </summary>
 internal static class CallbackDataModelFactory
 {
-    internal const string VersionName = "Version";
-
     private const string JsonPropertyNameAttribute = "System.Text.Json.Serialization.JsonPropertyNameAttribute";
     private const string VersionKey = "v";
+
+    internal const string VersionName = "Version";
 
     internal static CallbackDataDeclaration? Create(GeneratorSyntaxContext context, CancellationToken ct)
     {

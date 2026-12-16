@@ -6,15 +6,14 @@ namespace Trivium.IntegrationTests.Webhooks;
 
 internal sealed class WebhookHost : IAsyncDisposable
 {
+    internal WebApplication App { get; }
+    internal HttpClient Client { get; }
+
     private WebhookHost(WebApplication app, HttpClient client)
     {
         App = app;
         Client = client;
     }
-
-    internal WebApplication App { get; }
-
-    internal HttpClient Client { get; }
 
     internal static async Task<WebhookHost> StartAsync(
         Action<IServiceCollection>? configureServices,

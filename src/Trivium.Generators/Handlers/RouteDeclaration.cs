@@ -5,18 +5,16 @@ namespace Trivium.Generators.Handlers;
 /// <summary>One route attribute on a handler method: the update kind it targets and the metadata it carries.</summary>
 internal sealed class RouteDeclaration : IEquatable<RouteDeclaration>
 {
+    internal UpdateKind? Kind { get; }
+    internal RouteMetadata Metadata { get; }
+    internal Location Location { get; }
+
     internal RouteDeclaration(UpdateKind? kind, RouteMetadata metadata, Location location)
     {
         Kind = kind;
         Metadata = metadata;
         Location = location;
     }
-
-    internal UpdateKind? Kind { get; }
-
-    internal RouteMetadata Metadata { get; }
-
-    internal Location Location { get; }
 
     public bool Equals(RouteDeclaration? other)
     {

@@ -19,19 +19,11 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
     private readonly Dictionary<string, BotCommand[]> _commands = new(StringComparer.Ordinal);
     private readonly HashSet<string> _failingScopes = new(StringComparer.Ordinal);
 
-    internal CommandSyncFakeClient(long botId)
-    {
-        _inner = new FakeTelegramBotClient(botId);
-    }
-
     internal List<GetMyCommandsRequest> GetRequests { get; } = [];
-
     internal List<SetMyCommandsRequest> SetRequests { get; } = [];
-
     internal List<DeleteMyCommandsRequest> DeleteRequests { get; } = [];
 
     public long BotId => _inner.BotId;
-
     public bool LocalBotServer => _inner.LocalBotServer;
 
     public TimeSpan Timeout
@@ -58,6 +50,11 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
         remove { }
     }
 
+    internal CommandSyncFakeClient(long botId)
+    {
+        _inner = new FakeTelegramBotClient(botId);
+    }
+
     internal void Seed(BotCommandScope? scope, params BotCommand[] commands)
     {
         _commands[Key(scope)] = commands;
@@ -66,11 +63,6 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
     internal void Fail(BotCommandScope? scope)
     {
         _failingScopes.Add(Key(scope));
-    }
-
-    private BotCommand[] Commands(BotCommandScope? scope)
-    {
-        return _commands.TryGetValue(Key(scope), out var commands) ? commands : [];
     }
 
     public async Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
@@ -122,6 +114,11 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
     public Task<bool> TestApi(CancellationToken ct)
     {
         return _inner.TestApi(ct);
+    }
+
+    private BotCommand[] Commands(BotCommandScope? scope)
+    {
+        return _commands.TryGetValue(Key(scope), out var commands) ? commands : [];
     }
 
     private static string Key(BotCommandScope? scope)

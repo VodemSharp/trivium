@@ -15,6 +15,16 @@ namespace Trivium.Routing.Attributes;
 /// </remarks>
 public abstract class TemplateHandlerAttribute : UpdateHandlerAttribute
 {
+    /// <summary>
+    /// Gets the route template: whitespace-separated segments for message and inline-query kinds,
+    /// <c>:</c>-separated segments for callback queries, each literal text or one <c>{name}</c> capture.
+    /// <see langword="null"/> makes the route the default for <see cref="UpdateHandlerAttribute.Kind"/>.
+    /// </summary>
+    public string? Text { get; }
+
+    /// <summary>Gets a value indicating whether text matching ignores case.</summary>
+    public bool IgnoreCase { get; init; }
+
     /// <summary>Initializes a templated route for one update kind.</summary>
     /// <param name="kind">The update kind the route matches.</param>
     /// <param name="text">
@@ -25,14 +35,4 @@ public abstract class TemplateHandlerAttribute : UpdateHandlerAttribute
     {
         Text = text;
     }
-
-    /// <summary>
-    /// Gets the route template: whitespace-separated segments for message and inline-query kinds,
-    /// <c>:</c>-separated segments for callback queries, each literal text or one <c>{name}</c> capture.
-    /// <see langword="null"/> makes the route the default for <see cref="UpdateHandlerAttribute.Kind"/>.
-    /// </summary>
-    public string? Text { get; }
-
-    /// <summary>Gets a value indicating whether text matching ignores case.</summary>
-    public bool IgnoreCase { get; init; }
 }

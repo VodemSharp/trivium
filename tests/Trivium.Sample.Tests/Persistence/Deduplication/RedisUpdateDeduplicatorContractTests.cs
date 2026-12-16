@@ -14,7 +14,6 @@ public sealed class RedisUpdateDeduplicatorContractTests(PersistenceFixture fixt
     private readonly IDatabase _database = fixture.CreateRedisDatabase();
 
     protected override TimeSpan Lease => _lease;
-
     protected override TimeSpan Window => _window;
 
     protected override IUpdateDeduplicator CreateDeduplicator()

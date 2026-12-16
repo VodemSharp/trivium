@@ -8,6 +8,11 @@ namespace Trivium.Routing;
 /// </summary>
 public sealed class DefaultRoute : Route
 {
+    internal override UpdateKind? RouteKind => Kind;
+
+    /// <summary>Gets the update kind the route matches.</summary>
+    public UpdateKind Kind { get; }
+
     /// <summary>Initializes a default route for one kind.</summary>
     /// <param name="kind">The update kind the route matches.</param>
     /// <exception cref="TriviumRoutingException">The kind is <see cref="UpdateKind.Unknown"/>.</exception>
@@ -17,9 +22,4 @@ public sealed class DefaultRoute : Route
 
         Kind = kind;
     }
-
-    /// <summary>Gets the update kind the route matches.</summary>
-    public UpdateKind Kind { get; }
-
-    internal override UpdateKind? RouteKind => Kind;
 }

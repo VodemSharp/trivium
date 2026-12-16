@@ -276,6 +276,15 @@ public sealed class TriviumBuilder
 
     private sealed class BotDefinition
     {
+        internal string Name { get; }
+        internal BotTransport? Transport { get; }
+        internal string? Token { get; }
+        internal string? Username { get; }
+        internal IReadOnlyList<string> UsernameAliases { get; }
+        internal CommandSyncOptions CommandSync { get; }
+        internal WebhookOptions? Webhook { get; }
+        internal WebhookManagementOptions? WebhookManagement { get; }
+
         internal BotDefinition(
             string name,
             BotTransport? transport,
@@ -295,21 +304,5 @@ public sealed class TriviumBuilder
             Webhook = webhook;
             WebhookManagement = webhookManagement;
         }
-
-        internal string Name { get; }
-
-        internal BotTransport? Transport { get; }
-
-        internal string? Token { get; }
-
-        internal string? Username { get; }
-
-        internal IReadOnlyList<string> UsernameAliases { get; }
-
-        internal CommandSyncOptions CommandSync { get; }
-
-        internal WebhookOptions? Webhook { get; }
-
-        internal WebhookManagementOptions? WebhookManagement { get; }
     }
 }

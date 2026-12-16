@@ -10,12 +10,6 @@ namespace Trivium.Generators.Diagnostics;
 /// </summary>
 internal sealed class HandlerShapeValidation
 {
-    internal HandlerShapeValidation(HandlerDeclaration handler, ImmutableArray<Diagnostic> diagnostics)
-    {
-        Handler = handler;
-        Diagnostics = diagnostics;
-    }
-
     /// <summary>Gets the validated handler.</summary>
     internal HandlerDeclaration Handler { get; }
 
@@ -24,4 +18,10 @@ internal sealed class HandlerShapeValidation
 
     /// <summary>Gets a value indicating whether the handler can be invoked.</summary>
     internal bool IsValid => Diagnostics.IsEmpty;
+
+    internal HandlerShapeValidation(HandlerDeclaration handler, ImmutableArray<Diagnostic> diagnostics)
+    {
+        Handler = handler;
+        Diagnostics = diagnostics;
+    }
 }

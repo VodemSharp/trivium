@@ -37,8 +37,8 @@ public sealed class DispatcherRegistrationTests
         var off = provider.GetKeyedService<IUpdateDispatcher>("off");
 
         // Assert
-        Assert.IsType<TriviumDispatcher>(main);
-        Assert.IsType<TriviumDispatcher>(web);
+        Assert.IsType<LoggingUpdateDispatcher>(main);
+        Assert.IsType<LoggingUpdateDispatcher>(web);
         Assert.NotSame(main, web);
         Assert.Null(off);
     }
@@ -155,6 +155,39 @@ public sealed class DispatcherRegistrationTests
         // Assert
         Assert.Equal(1, middleware.Calls);
         Assert.Equal(1, RecordingApplication.InvokedCount);
+    }
+
+    [Fact]
+    public async Task AddTrivium_LogsAnUnknownUpdateAndAcknowledgesIt()
+    {
+        // Arrange
+        RecordingApplication.Reset();
+
+        var logger = new ScopeCapturingLogger<LoggingUpdateDispatcher>();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<ILogger<LoggingUpdateDispatcher>>(logger);
+        services.AddTrivium<RecordingApplication>(
+            builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")));
+
+        await using var provider = services.BuildServiceProvider();
+        var dispatcher = provider.GetRequiredKeyedService<IUpdateDispatcher>("main");
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(100),
+            UpdateBuilder.CreateUnknown(updateId: 9),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(DispatchResult.Dispatched, result);
+
+        var entry = Assert.Single(logger.Entries);
+
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal("UnknownUpdateReceived", entry.EventId.Name);
+        Assert.Equal(0, RecordingApplication.InvokedCount);
     }
 
     [Fact]

@@ -279,7 +279,7 @@ public static class TriviumServiceCollectionExtensions
         }
     }
 
-    private static TriviumDispatcher CreateDispatcher(
+    private static LoggingUpdateDispatcher CreateDispatcher(
         IServiceProvider provider,
         TriviumOptions options,
         BotDescriptor bot)
@@ -308,8 +308,7 @@ public static class TriviumServiceCollectionExtensions
         var ingress = provider.GetService<IUpdateIngress>();
         var errorHandler = provider.GetService<IUpdateErrorHandler>();
         var timeProvider = provider.GetService<TimeProvider>() ?? TimeProvider.System;
-
-        return new TriviumDispatcher(
+        var dispatcher = new TriviumDispatcher(
             provider.GetRequiredService<TriviumRouteTable>(),
             clients,
             provider.GetRequiredService<IHandlerInvoker>(),
@@ -322,6 +321,10 @@ public static class TriviumServiceCollectionExtensions
             botUsername: bot.Username,
             botUsernameAliases: bot.UsernameAliases,
             timeProvider: timeProvider);
+
+        var logger = provider.GetRequiredService<ILogger<LoggingUpdateDispatcher>>();
+
+        return new LoggingUpdateDispatcher(dispatcher, bot.Name, logger);
     }
 
     private static void Validate(TriviumRouteTable table, IHandlerInvoker invoker, TriviumOptions options)

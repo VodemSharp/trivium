@@ -9,8 +9,6 @@ namespace Trivium.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AwaitInConditionAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "TRIVSTYLE0005";
-
     private static readonly DiagnosticDescriptor _rule = new(
         DiagnosticId,
         "Hoist awaited calls out of conditions",
@@ -19,6 +17,8 @@ public sealed class AwaitInConditionAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "An awaited call in an if, while, do or for condition is assigned to a local first, so the branch or loop decides over a value.");
+
+    public const string DiagnosticId = "TRIVSTYLE0005";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
 

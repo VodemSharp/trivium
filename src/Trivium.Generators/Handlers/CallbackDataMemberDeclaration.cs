@@ -40,22 +40,6 @@ internal enum CallbackDataMemberKind
 /// <summary>One serializable member of a <c>[CallbackData]</c> payload, reduced to the facts the emitter needs.</summary>
 internal sealed class CallbackDataMemberDeclaration : IEquatable<CallbackDataMemberDeclaration>
 {
-    internal CallbackDataMemberDeclaration(
-        string name,
-        string typeName,
-        string key,
-        CallbackDataMemberKind kind,
-        CallbackDataMemberKind underlyingKind,
-        bool isNullable)
-    {
-        Name = name;
-        TypeName = typeName;
-        Key = key;
-        Kind = kind;
-        UnderlyingKind = underlyingKind;
-        IsNullable = isNullable;
-    }
-
     /// <summary>Gets the payload member name, as the emitter reads it.</summary>
     internal string Name { get; }
 
@@ -73,6 +57,22 @@ internal sealed class CallbackDataMemberDeclaration : IEquatable<CallbackDataMem
 
     /// <summary>Gets a value indicating whether a reference member may be <see langword="null"/>.</summary>
     internal bool IsNullable { get; }
+
+    internal CallbackDataMemberDeclaration(
+        string name,
+        string typeName,
+        string key,
+        CallbackDataMemberKind kind,
+        CallbackDataMemberKind underlyingKind,
+        bool isNullable)
+    {
+        Name = name;
+        TypeName = typeName;
+        Key = key;
+        Kind = kind;
+        UnderlyingKind = underlyingKind;
+        IsNullable = isNullable;
+    }
 
     public bool Equals(CallbackDataMemberDeclaration? other)
     {

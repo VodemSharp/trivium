@@ -136,6 +136,11 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 - Put a blank line after a multi-line statement (`TRIVSTYLE0004`) and between adjacent multi-line member declarations
   (fields, properties, events). The member rule is a convention, not an analyzer rule: a multi-line member at the end
   of a data class or record needs no extra blank line before `}`.
+- Order types as fields, properties, then constructors, with methods after. Order field and property groups by
+  visibility (`private`, `private protected`, `protected`, `internal`, `protected internal`, `public`). Within
+  visibility, fields go `const`, `static readonly`, `static`, `readonly`, mutable; properties go `static` before
+  instance. Keep each group contiguous and separate groups with a blank line. Methods are the exception to the
+  visibility order: non-private methods precede private methods.
 - Block bodies for methods, lambdas and local functions; expression bodies only for properties.
 - One public type per file, named after the type; file-scoped namespaces; no tuples anywhere (signatures, fields,
   locals, collection keys) — declare a named record or struct.

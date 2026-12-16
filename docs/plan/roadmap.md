@@ -951,7 +951,7 @@ Bot API 8–10 features are supported at the routing/typed-context/helper level.
 - [x] Typed handler payload parameters for each; no `!` null-forgiving in user-facing code.
 - [x] Actor/chat resolution for each (M1 matrix).
 - [x] `AllowedUpdates` generation includes exactly the routed update kinds, per bot.
-- [ ] `Unknown` updates are logged and routed to an optional catch-all; they never throw or crash the loop.
+- [x] `Unknown` updates are logged and routed to an optional catch-all; they never throw or crash the loop.
 - [x] One test per update kind that builds a realistic payload and asserts the handler ran with the right context.
 
 #### 7.2 Bot API 8–10 features

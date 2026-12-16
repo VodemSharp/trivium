@@ -20,11 +20,12 @@ public sealed class TriviumTestHostBuilder
     private readonly Dictionary<Route, Func<TriviumContext, CancellationToken, ValueTask>> _handlers = [];
     private readonly List<IUpdateGuard> _guards = [];
     private readonly List<IUpdateMiddleware> _middleware = [];
+    private readonly List<string> _botUsernameAliases = [];
+
     private Action<IServiceCollection>? _configureServices;
     private IUpdateIngress? _ingress;
     private IUpdateErrorHandler? _errorHandler;
     private string? _botUsername;
-    private readonly List<string> _botUsernameAliases = [];
     private string? _botName;
     private TimeProvider? _timeProvider;
     private long _botId = 1;

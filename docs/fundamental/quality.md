@@ -1,6 +1,6 @@
 ---
 title: Quality gates
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 code_globs:
   - .editorconfig
   - BannedSymbols.txt
@@ -158,6 +158,11 @@ The C# conventions are:
 - **One public type per file**, named after the type. Nested request/response types are allowed for samples/tests.
 - **Members are named by what they do**: methods and local functions are verb-first (`ResolveMessageActor`,
   `CreateUserActor`); a noun-only name belongs to a property or a type.
+- **Member ordering**: fields precede properties, properties precede constructors, and methods follow. Order field and
+  property groups by visibility (`private`, `private protected`, `protected`, `internal`, `protected internal`,
+  `public`). Within visibility, fields go `const`, `static readonly`, `static`, `readonly`, mutable; properties go
+  `static` before instance. Keep each group contiguous and separate groups with a blank line. Methods are the exception
+  to the visibility order: non-private methods precede private methods.
 - **File-scoped namespaces**, `using` directives only where needed, no fully qualified names.
 - **No tuples anywhere** — not in signatures, returns, fields, locals, dictionaries or priority queues; declare a named
   record or struct.

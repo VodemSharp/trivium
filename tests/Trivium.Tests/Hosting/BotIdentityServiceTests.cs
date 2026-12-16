@@ -154,11 +154,8 @@ public sealed class BotIdentityServiceTests
     private sealed class NullIdentityBotClient : ITelegramBotClient
     {
         public long BotId => 100;
-
         public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
-
         public IExceptionParser ExceptionsParser { get; set; } = new DefaultExceptionParser();
-
         public bool LocalBotServer => false;
 
         event AsyncEventHandler<ApiRequestEventArgs>? ITelegramBotClient.OnMakingApiRequest

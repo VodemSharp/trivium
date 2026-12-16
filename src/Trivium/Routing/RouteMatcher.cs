@@ -44,14 +44,17 @@ public sealed class RouteMatcher
     }
 
     /// <summary>Matches the text that belongs to an update kind.</summary>
-    /// <param name="kind">The update kind; <see cref="UpdateKind.Unknown"/> never matches.</param>
+    /// <param name="kind">
+    /// The update kind. <see cref="UpdateKind.Unknown"/> matches only the fallback route, when one is scoped to this
+    /// bot.
+    /// </param>
     /// <param name="text">The command or path text of the update, or <see langword="null"/> when it carries none.</param>
     /// <returns>The match, or <see langword="null"/> when nothing applies.</returns>
     public RouteMatch? Match(UpdateKind kind, string? text)
     {
         if (kind == UpdateKind.Unknown)
         {
-            return null;
+            return GetFallbackMatch();
         }
 
         if (!TryNormalizeMention(kind, text, out var normalizedText))
@@ -99,6 +102,11 @@ public sealed class RouteMatcher
                 RouteMatchQuality.Default);
         }
 
+        return GetFallbackMatch();
+    }
+
+    private RouteMatch? GetFallbackMatch()
+    {
         var fallback = _table.FindFallback(_botName);
 
         return fallback is null

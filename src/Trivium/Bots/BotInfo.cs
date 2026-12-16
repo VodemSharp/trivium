@@ -5,6 +5,18 @@ namespace Trivium.Bots;
 /// <summary>The identity of the bot handling one update.</summary>
 public sealed class BotInfo
 {
+    /// <summary>Gets the configured bot name, or <see langword="null"/> when the dispatcher has none.</summary>
+    public string? Name { get; }
+
+    /// <summary>Gets the numeric bot identifier.</summary>
+    public BotId Id { get; }
+
+    /// <summary>Gets the canonical username without the leading <c>@</c>, or <see langword="null"/> when it is unknown.</summary>
+    public string? Username { get; }
+
+    /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
+    public IReadOnlyList<string> UsernameAliases { get; }
+
     /// <summary>Initializes the identity.</summary>
     /// <param name="name">The configured bot name, or <see langword="null"/> when the dispatcher has none.</param>
     /// <param name="id">The numeric bot identifier.</param>
@@ -25,16 +37,4 @@ public sealed class BotInfo
         Username = username;
         UsernameAliases = [.. usernameAliases];
     }
-
-    /// <summary>Gets the configured bot name, or <see langword="null"/> when the dispatcher has none.</summary>
-    public string? Name { get; }
-
-    /// <summary>Gets the numeric bot identifier.</summary>
-    public BotId Id { get; }
-
-    /// <summary>Gets the canonical username without the leading <c>@</c>, or <see langword="null"/> when it is unknown.</summary>
-    public string? Username { get; }
-
-    /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
-    public IReadOnlyList<string> UsernameAliases { get; }
 }

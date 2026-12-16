@@ -9,8 +9,10 @@ namespace Trivium.Tests.Hosting.Logging;
 internal sealed class ScopeCapturingLogger<T> : ILogger<T>
 {
     private readonly List<CapturedScope> _scopes = [];
+    private readonly List<CapturedLogEntry> _entries = [];
 
     internal IReadOnlyList<CapturedScope> Scopes => _scopes;
+    internal IReadOnlyList<CapturedLogEntry> Entries => _entries;
 
     public IDisposable BeginScope<TState>(TState state)
         where TState : notnull
@@ -34,13 +36,16 @@ internal sealed class ScopeCapturingLogger<T> : ILogger<T>
         Exception? exception,
         Func<TState, Exception?, string> formatter)
     {
+        _entries.Add(new CapturedLogEntry(logLevel, eventId, formatter(state, exception)));
     }
+
+    /// <summary>One log entry captured by the logger.</summary>
+    internal sealed record CapturedLogEntry(LogLevel Level, EventId EventId, string Message);
 
     /// <summary>One scope captured by the logger.</summary>
     internal sealed class CapturedScope(IReadOnlyList<KeyValuePair<string, object?>>? values) : IDisposable
     {
         internal IReadOnlyList<KeyValuePair<string, object?>> Values { get; } = values ?? [];
-
         internal bool IsDisposed { get; private set; }
 
         public void Dispose()

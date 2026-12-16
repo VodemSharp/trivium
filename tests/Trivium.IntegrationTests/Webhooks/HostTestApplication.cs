@@ -14,6 +14,7 @@ internal sealed class HostTestApplication : ITriviumApplication
 {
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/ping");
     private static readonly TriviumRouteTable _table = TriviumRouteTable.Create([_route]);
+
     private static int _invoked;
 
     internal static int Invoked => Volatile.Read(ref _invoked);

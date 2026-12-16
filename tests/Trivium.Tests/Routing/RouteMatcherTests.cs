@@ -428,13 +428,47 @@ public sealed class RouteMatcherTests
     }
 
     [Fact]
-    public void Match_WhenKindIsUnknown_ReturnsNull()
+    public void Match_WhenKindIsUnknownAndNoFallbackExists_ReturnsNull()
     {
         // Arrange
-        var matcher = CreateMatcher(new FallbackRoute());
+        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "/start"));
 
         // Act
-        var match = matcher.Match(UpdateKind.Unknown, "/start");
+        var match = matcher.Match(UpdateKind.Unknown, text: null);
+
+        // Assert
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void Match_WhenKindIsUnknownAndFallbackExists_ReturnsTheFallback()
+    {
+        // Arrange
+        var fallback = new FallbackRoute();
+        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "/start"), fallback);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Unknown, text: null);
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(fallback, match.Route);
+        Assert.Equal(RouteMatchQuality.Fallback, match.Quality);
+    }
+
+    [Fact]
+    public void Match_WhenKindIsUnknownAndFallbackIsScopedToAnotherBot_ReturnsNull()
+    {
+        // Arrange
+        var fallback = new FallbackRoute
+        {
+            Bots = ["other"]
+        };
+
+        var matcher = CreateBotMatcher("main", fallback);
+
+        // Act
+        var match = matcher.Match(UpdateKind.Unknown, text: null);
 
         // Assert
         Assert.Null(match);

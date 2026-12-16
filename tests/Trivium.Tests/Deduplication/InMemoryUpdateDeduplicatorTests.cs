@@ -13,7 +13,6 @@ public sealed class InMemoryUpdateDeduplicatorTests : UpdateDeduplicatorContract
     private readonly FakeTimeProvider _clock = new(_now);
 
     protected override TimeSpan Lease => TimeSpan.FromSeconds(30);
-
     protected override TimeSpan Window => TimeSpan.FromMinutes(5);
 
     protected override IUpdateDeduplicator CreateDeduplicator()

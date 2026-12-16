@@ -8,6 +8,9 @@ namespace Trivium.Identifiers;
 /// </summary>
 public readonly record struct UpdateId
 {
+    /// <summary>Gets the numeric identifier of the update.</summary>
+    public int Value { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateId"/> structure.
     /// </summary>
@@ -24,9 +27,6 @@ public readonly record struct UpdateId
 
         Value = value;
     }
-
-    /// <summary>Gets the numeric identifier of the update.</summary>
-    public int Value { get; }
 
     /// <summary>Converts a numeric value to an <see cref="UpdateId"/>.</summary>
     /// <param name="value">The positive numeric identifier.</param>

@@ -3,6 +3,12 @@ namespace Trivium.Generators.Handlers;
 /// <summary>The members of a callback payload and the constructor shape that rebuilds it.</summary>
 internal sealed class CallbackDataShape : IEquatable<CallbackDataShape>
 {
+    /// <summary>Gets the serializable members in wire order.</summary>
+    internal EquatableArray<CallbackDataMemberDeclaration> Members { get; }
+
+    /// <summary>Gets a value indicating whether the payload is rebuilt through a record primary constructor.</summary>
+    internal bool UsesPrimaryConstructor { get; }
+
     internal CallbackDataShape(
         EquatableArray<CallbackDataMemberDeclaration> members,
         bool usesPrimaryConstructor)
@@ -10,12 +16,6 @@ internal sealed class CallbackDataShape : IEquatable<CallbackDataShape>
         Members = members;
         UsesPrimaryConstructor = usesPrimaryConstructor;
     }
-
-    /// <summary>Gets the serializable members in wire order.</summary>
-    internal EquatableArray<CallbackDataMemberDeclaration> Members { get; }
-
-    /// <summary>Gets a value indicating whether the payload is rebuilt through a record primary constructor.</summary>
-    internal bool UsesPrimaryConstructor { get; }
 
     public bool Equals(CallbackDataShape? other)
     {
