@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Trivium.Generators.Handlers;
 
@@ -14,6 +16,7 @@ internal static class HandlerModelFactory
     internal const string BotAttribute = "Trivium.Routing.Attributes.BotAttribute";
     internal const string ContextType = "Trivium.TriviumContext";
     internal const string CommandArgumentsType = "Trivium.Routing.CommandArguments";
+    internal const string GuardInterface = "Trivium.Dispatch.IUpdateGuard";
 
     internal static HandlerDeclaration? Create(GeneratorSyntaxContext context, CancellationToken ct)
     {
@@ -32,6 +35,7 @@ internal static class HandlerModelFactory
         var containingType = method.ContainingType;
         var typeName = containingType.ToDisplayString();
         var bots = CreateBots(method, ct);
+        var guards = CreateGuards(method);
 
         return new HandlerDeclaration(
             $"{typeName}.{method.Name}",
@@ -43,6 +47,7 @@ internal static class HandlerModelFactory
             IsAccessible(method),
             method.IsGenericMethod,
             bots,
+            guards,
             routes,
             parameters,
             method.Locations[0]);
@@ -84,6 +89,113 @@ internal static class HandlerModelFactory
         }
 
         return new EquatableArray<BotDeclaration>(builder.ToImmutable());
+    }
+
+    private static EquatableArray<GuardDeclaration> CreateGuards(IMethodSymbol method)
+    {
+        var builder = ImmutableArray.CreateBuilder<GuardDeclaration>();
+
+        AddGuards(builder, method.ContainingType.GetAttributes());
+        AddGuards(builder, method.GetAttributes());
+
+        return new EquatableArray<GuardDeclaration>(builder.ToImmutable());
+    }
+
+    private static void AddGuards(
+        ImmutableArray<GuardDeclaration>.Builder builder,
+        ImmutableArray<AttributeData> attributes)
+    {
+        foreach (var attribute in attributes)
+        {
+            if (attribute.AttributeClass is { } attributeClass && IsGuardAttribute(attributeClass))
+            {
+                builder.Add(new GuardDeclaration(CreateGuardExpression(attribute, attributeClass)));
+            }
+        }
+    }
+
+    private static bool IsGuardAttribute(INamedTypeSymbol attributeClass)
+    {
+        return attributeClass.AllInterfaces.Any(
+            implemented => string.Equals(implemented.ToDisplayString(), GuardInterface, StringComparison.Ordinal));
+    }
+
+    private static string CreateGuardExpression(AttributeData attribute, INamedTypeSymbol attributeClass)
+    {
+        var typeName = attributeClass.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        var arguments = attribute.ConstructorArguments.Select(RenderConstant);
+        var expression = $"new {typeName}({string.Join(", ", arguments)})";
+
+        if (attribute.NamedArguments.IsDefaultOrEmpty)
+        {
+            return expression;
+        }
+
+        var namedArguments = attribute.NamedArguments.Select(
+            argument => $"{argument.Key} = {RenderConstant(argument.Value)}");
+
+        return $"{expression} {{ {string.Join(", ", namedArguments)} }}";
+    }
+
+    private static string RenderConstant(TypedConstant constant)
+    {
+        return constant.Kind switch
+        {
+            TypedConstantKind.Primitive => RenderPrimitive(constant.Value),
+            TypedConstantKind.Enum => RenderEnumConstant(constant),
+            TypedConstantKind.Type => RenderTypeConstant(constant),
+            TypedConstantKind.Array => RenderArrayConstant(constant),
+            _ => "null"
+        };
+    }
+
+    private static string RenderEnumConstant(TypedConstant constant)
+    {
+        var typeName = constant.Type?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+        return $"({typeName})({RenderPrimitive(constant.Value)})";
+    }
+
+    private static string RenderTypeConstant(TypedConstant constant)
+    {
+        return constant.Value is ITypeSymbol type
+            ? $"typeof({type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})"
+            : "null";
+    }
+
+    private static string RenderArrayConstant(TypedConstant constant)
+    {
+        if (constant.Values.IsDefaultOrEmpty)
+        {
+            return "null";
+        }
+
+        var items = constant.Values.Select(RenderConstant);
+
+        return $"new[] {{ {string.Join(", ", items)} }}";
+    }
+
+    private static string RenderPrimitive(object? value)
+    {
+        return value switch
+        {
+            null => "null",
+            string text => SymbolDisplay.FormatLiteral(text, quote: true),
+            char character => SymbolDisplay.FormatLiteral(character, quote: true),
+            bool boolean => boolean ? "true" : "false",
+            int integer => integer.ToString(CultureInfo.InvariantCulture),
+            uint unsignedInteger => unsignedInteger.ToString(CultureInfo.InvariantCulture) + "U",
+            long longInteger => longInteger.ToString(CultureInfo.InvariantCulture) + "L",
+            ulong unsignedLong => unsignedLong.ToString(CultureInfo.InvariantCulture) + "UL",
+            short shortInteger => $"(short){shortInteger.ToString(CultureInfo.InvariantCulture)}",
+            ushort unsignedShort => $"(ushort){unsignedShort.ToString(CultureInfo.InvariantCulture)}",
+            byte byteValue => $"(byte){byteValue.ToString(CultureInfo.InvariantCulture)}",
+            sbyte signedByte => $"(sbyte){signedByte.ToString(CultureInfo.InvariantCulture)}",
+            float number => number.ToString("R", CultureInfo.InvariantCulture) + "F",
+            double number => number.ToString("R", CultureInfo.InvariantCulture) + "D",
+            decimal number => number.ToString(CultureInfo.InvariantCulture) + "M",
+            _ => throw new InvalidOperationException($"Unsupported guard attribute argument value '{value}'.")
+        };
     }
 
     private static EquatableArray<RouteDeclaration> CreateRoutes(IMethodSymbol method, CancellationToken ct)

@@ -13,6 +13,7 @@ public sealed class TriviumTestHost : IAsyncDisposable
 {
     private readonly ServiceProvider _provider;
     private readonly TriviumDispatcher _dispatcher;
+    private readonly BotId _botId;
 
     internal TriviumTestHost(
         ServiceProvider provider,
@@ -22,15 +23,12 @@ public sealed class TriviumTestHost : IAsyncDisposable
     {
         _provider = provider;
         _dispatcher = dispatcher;
+        _botId = botId;
         Client = client;
-        BotId = botId;
     }
 
     /// <summary>Gets the fake client that records the requests the handlers send.</summary>
     public FakeTelegramBotClient Client { get; }
-
-    /// <summary>Gets the identifier the fake bot is registered under.</summary>
-    public BotId BotId { get; }
 
     /// <summary>Gets the root provider the host creates a scope from for each dispatched update.</summary>
     public IServiceProvider Services => _provider;
@@ -41,7 +39,7 @@ public sealed class TriviumTestHost : IAsyncDisposable
     /// <returns>The dispatch verdict.</returns>
     public ValueTask<DispatchResult> DispatchAsync(Update update, CancellationToken ct = default)
     {
-        return _dispatcher.DispatchAsync(BotId, update, ct);
+        return _dispatcher.DispatchAsync(_botId, update, ct);
     }
 
     /// <inheritdoc />

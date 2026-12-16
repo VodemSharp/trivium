@@ -80,6 +80,23 @@ public sealed class MessageRouteTests
     }
 
     [Fact]
+    public void MessageRoute_ReportsCatalogMetadata()
+    {
+        // Act
+        var route = new MessageRoute(UpdateKind.Message, "/secret")
+        {
+            Description = "Hidden command",
+            Order = 7,
+            Hidden = true
+        };
+
+        // Assert
+        Assert.Equal("Hidden command", route.Description);
+        Assert.Equal(7, route.Order);
+        Assert.True(route.Hidden);
+    }
+
+    [Fact]
     public void MessageRoute_WhenTemplateIsEmpty_Throws()
     {
         // Act

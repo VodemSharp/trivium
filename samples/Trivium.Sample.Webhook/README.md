@@ -12,10 +12,10 @@ The sample uses `AckMode.AfterProcess`, a concurrency limit of 4 and a 10-second
 dotnet run --project samples/Trivium.Sample.Webhook
 ```
 
-The sample starts with local defaults (`100:local-token`, secret `local-webhook-secret`, username
-`sample_bot`). `dotnet run` uses the Development launch profile; outside Development the sample
-refuses to start with those placeholder credentials. Replace them with environment variables to run
-against a real bot:
+The sample reads Telegram settings from `Options/SampleOptions`, bound from the `Telegram`
+configuration section. `appsettings.Development.json` provides local Development placeholders
+(`100:local-token`, secret `local-webhook-secret`, username `sample_bot`); override them with
+environment variables or user-secrets for a real bot:
 
 ```bash
 Telegram__Token="123456:real-token" \

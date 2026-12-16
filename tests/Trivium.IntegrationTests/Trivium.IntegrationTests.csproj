@@ -13,7 +13,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../samples/Trivium.Sample.Webhook/Trivium.Sample.Webhook.csproj" />
     <ProjectReference Include="../../src/Trivium/Trivium.csproj" />
     <ProjectReference Include="../../src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
     <ProjectReference Include="../../src/Trivium.Deduplication/Trivium.Deduplication.csproj" />
@@ -21,6 +20,7 @@
     <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 

@@ -43,8 +43,9 @@
     <Project Path="samples/Trivium.AppHost/Trivium.AppHost.csproj" />
     <Project Path="samples/Trivium.Sample.Business/Trivium.Sample.Business.csproj" />
     <Project Path="samples/Trivium.Sample.MultiBot/Trivium.Sample.MultiBot.csproj" />
-    <Project Path="samples/Trivium.Sample.Persistence/Trivium.Sample.Persistence.csproj" />
+    <Project Path="samples/Trivium.Sample.Postgres/Trivium.Sample.Postgres.csproj" />
     <Project Path="samples/Trivium.Sample.Polling/Trivium.Sample.Polling.csproj" />
+    <Project Path="samples/Trivium.Sample.Redis/Trivium.Sample.Redis.csproj" />
     <Project Path="samples/Trivium.Sample.Webhook/Trivium.Sample.Webhook.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -52,6 +53,7 @@
     <Project Path="tests/Trivium.Generators.Smoke/Trivium.Generators.Smoke.csproj" />
     <Project Path="tests/Trivium.Generators.Tests/Trivium.Generators.Tests.csproj" />
     <Project Path="tests/Trivium.IntegrationTests/Trivium.IntegrationTests.csproj" />
+    <Project Path="tests/Trivium.Sample.Tests/Trivium.Sample.Tests.csproj" />
     <Project Path="tests/Trivium.Tests/Trivium.Tests.csproj" />
   </Folder>
 </Solution>

@@ -5,6 +5,7 @@ namespace Trivium.Exceptions;
 /// </summary>
 public class TriviumException : Exception
 {
+    // ReSharper disable once MemberCanBeProtected.Global
     /// <summary>
     /// Initializes a new instance of the <see cref="TriviumException"/> class.
     /// </summary>
@@ -12,6 +13,7 @@ public class TriviumException : Exception
     {
     }
 
+    // ReSharper disable once MemberCanBeProtected.Global
     /// <summary>
     /// Initializes a new instance of the <see cref="TriviumException"/> class with a message.
     /// </summary>
@@ -21,6 +23,7 @@ public class TriviumException : Exception
     {
     }
 
+    // ReSharper disable once MemberCanBeProtected.Global
     /// <summary>
     /// Initializes a new instance of the <see cref="TriviumException"/> class with a message and an inner exception.
     /// </summary>

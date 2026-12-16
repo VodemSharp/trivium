@@ -9,6 +9,7 @@ using Trivium.Updates;
 
 namespace Trivium.IntegrationTests.Webhooks;
 
+// ReSharper disable once ClassNeverInstantiated.Global
 internal sealed class HostTestApplication : ITriviumApplication
 {
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/ping");

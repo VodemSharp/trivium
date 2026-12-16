@@ -152,49 +152,6 @@ csharp_space_between_method_declaration_parameter_list_parentheses = false
 csharp_space_between_parentheses = false
 csharp_space_between_square_brackets = false
 
-# Xml project files
-[*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,nativeproj,locproj}]
-indent_size = 2
-
-# Xml build files
-[*.builds]
-indent_size = 2
-
-# Xml files
-[*.{resx,ruleset,slnx,stylecop,xml}]
-indent_size = 2
-
-# Xml resource files
-[*.resx]
-# match Visual Studio behavior
-insert_final_newline = false
-trim_trailing_whitespace = false
-
-# Xml config files
-[*.{props,targets,config,nuspec}]
-indent_size = 2
-
-# Data serialization
-[*.{json,yaml,yml}]
-indent_size = 2
-
-# Markdown is formatted by Prettier (see package.json / .prettierrc.json)
-[*.md]
-indent_size = 2
-max_line_length = 120
-
-# Razor components / Blazor markup. The embedded C# lives in `.razor.cs`
-# code-behind (a normal C# file, so `dotnet format` + RCS0056 cover it); this
-# section lets IDEs wrap long markup lines too.
-[*.{razor,cshtml}]
-max_line_length = 120
-
-# Shell scripts
-[*.sh]
-end_of_line = lf
-
-[*.{cmd,bat}]
-end_of_line = crlf
 
 ##############################################################################
 # Diagnostic severities
@@ -209,7 +166,6 @@ end_of_line = crlf
 # rule, add it to the "<family> — promoted" list, set `= warning`, and fix all
 # findings in the same change. See docs/fundamental/quality.md.
 ##############################################################################
-[*.cs]
 
 # --- .NET analyzers (CA*) ----------------------------------------------------
 # AnalysisMode=Recommended (Directory.Build.props) enables the recommended set,
@@ -284,7 +240,7 @@ resharper_redundant_using_directive_highlighting = warning
 # An internal member that nothing outside its own type reads is carrying surface
 # nobody uses. Rider shows it as a suggestion; promote it to a warning so it is
 # visible. `jb inspectcode` evaluates this inspection only under solution-wide
-# analysis, and the CI gate runs with --no-swea, so today this is an IDE-level guard.
+# analysis, which CI skips for speed; use Rider MCP code analysis locally.
 resharper_member_can_be_private_global_highlighting = warning
 
 # --- Roslynator (RCS*) -------------------------------------------------------
@@ -371,6 +327,50 @@ dotnet_diagnostic.VSTHRD114.severity = warning   # do not return a null Task
 dotnet_diagnostic.RS0030.severity = warning
 dotnet_diagnostic.RS0031.severity = warning
 
+# Xml project files
+[*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,nativeproj,locproj}]
+indent_size = 2
+
+# Xml build files
+[*.builds]
+indent_size = 2
+
+# Xml files
+[*.{resx,ruleset,slnx,stylecop,xml}]
+indent_size = 2
+
+# Xml resource files
+[*.resx]
+# match Visual Studio behavior
+insert_final_newline = false
+trim_trailing_whitespace = false
+
+# Xml config files
+[*.{props,targets,config,nuspec}]
+indent_size = 2
+
+# Data serialization
+[*.{json,yaml,yml}]
+indent_size = 2
+
+# Markdown is formatted by Prettier (see package.json / .prettierrc.json)
+[*.md]
+indent_size = 2
+max_line_length = 120
+
+# Razor components / Blazor markup. The embedded C# lives in `.razor.cs`
+# code-behind (a normal C# file, so `dotnet format` + RCS0056 cover it); this
+# section lets IDEs wrap long markup lines too.
+[*.{razor,cshtml}]
+max_line_length = 120
+
+# Shell scripts
+[*.sh]
+end_of_line = lf
+
+[*.{cmd,bat}]
+end_of_line = crlf
+
 # --- Path-scoped exemptions --------------------------------------------------
 # Test names follow the xUnit Given_When_Then convention, which deliberately
 # uses underscores.
@@ -378,8 +378,6 @@ dotnet_diagnostic.RS0031.severity = warning
 dotnet_diagnostic.CA1707.severity = none
 # Test methods follow the Given_When_Then convention, so they do not take the Async suffix.
 dotnet_naming_rule.async_methods_end_in_async.severity = none
-
-[tests/**/*.cs]
 # Tests may use reflection to assert against Telegram.Bot's enum surface and may
 # construct fake clients directly.
 dotnet_diagnostic.RS0030.severity = none

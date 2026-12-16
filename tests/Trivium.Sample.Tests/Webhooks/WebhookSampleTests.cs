@@ -1,3 +1,4 @@
+extern alias WebhookSample;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -7,7 +8,7 @@ using Telegram.Bot.Requests;
 using Trivium.Dispatch;
 using Trivium.Testing;
 
-namespace Trivium.IntegrationTests.Webhooks;
+namespace Trivium.Sample.Tests.Webhooks;
 
 public sealed class WebhookSampleTests
 {
@@ -231,11 +232,11 @@ public sealed class WebhookSampleTests
         Assert.True(checks.TryGetProperty("trivium-bot-webhooks", out _));
     }
 
-    private static WebApplicationFactory<Program> CreateFactory(
+    private static WebApplicationFactory<WebhookSample::Program> CreateFactory(
         FakeTelegramBotClient? bot = null,
         IUpdateIngress? ingress = null)
     {
-        return new WebApplicationFactory<Program>()
+        return new WebApplicationFactory<WebhookSample::Program>()
             .WithWebHostBuilder(builder =>
             {
                 builder.ConfigureServices(services =>

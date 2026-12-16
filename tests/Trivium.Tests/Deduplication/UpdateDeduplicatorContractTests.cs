@@ -10,7 +10,7 @@ namespace Trivium.Tests.Deduplication;
 /// </summary>
 public abstract class UpdateDeduplicatorContractTests
 {
-    protected static readonly BotId Bot = new(1);
+    private static readonly BotId _bot = new(1);
 
     protected abstract TimeSpan Lease { get; }
 
@@ -27,7 +27,7 @@ public abstract class UpdateDeduplicatorContractTests
         var deduplicator = CreateDeduplicator();
 
         // Act
-        var result = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var result = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Accepted, result);
@@ -39,10 +39,10 @@ public abstract class UpdateDeduplicatorContractTests
         // Arrange
         var deduplicator = CreateDeduplicator();
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Act
-        var result = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var result = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.InProgress, result);
@@ -54,11 +54,11 @@ public abstract class UpdateDeduplicatorContractTests
         // Arrange
         var deduplicator = CreateDeduplicator();
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
         await AdvanceAsync(Lease + TimeSpan.FromSeconds(1));
 
         // Act
-        var result = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var result = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Accepted, result);
@@ -70,11 +70,11 @@ public abstract class UpdateDeduplicatorContractTests
         // Arrange
         var deduplicator = CreateDeduplicator();
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
-        await deduplicator.CompleteAsync(Bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.CompleteAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Act
-        var result = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var result = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Duplicate, result);
@@ -86,15 +86,15 @@ public abstract class UpdateDeduplicatorContractTests
         // Arrange
         var deduplicator = CreateDeduplicator();
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
-        await deduplicator.CompleteAsync(Bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.CompleteAsync(_bot, new UpdateId(1), CancellationToken.None);
         await AdvanceAsync(Window / 2);
 
         // Act
-        var insideWindow = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var insideWindow = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         await AdvanceAsync(Window);
-        var afterWindow = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var afterWindow = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Duplicate, insideWindow);
@@ -107,11 +107,11 @@ public abstract class UpdateDeduplicatorContractTests
         // Arrange
         var deduplicator = CreateDeduplicator();
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
-        await deduplicator.AbandonAsync(Bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.AbandonAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Act
-        var result = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var result = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Accepted, result);
@@ -123,12 +123,12 @@ public abstract class UpdateDeduplicatorContractTests
         // Arrange
         var deduplicator = CreateDeduplicator();
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
-        await deduplicator.CompleteAsync(Bot, new UpdateId(1), CancellationToken.None);
-        await deduplicator.AbandonAsync(Bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.CompleteAsync(_bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.AbandonAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Act
-        var result = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
+        var result = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Duplicate, result);
@@ -157,7 +157,7 @@ public abstract class UpdateDeduplicatorContractTests
 
         var tasks = Enumerable.Range(0, 32)
             .Select(_ => Task.Run(() => deduplicator
-                .TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None)
+                .TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None)
                 .AsTask()));
 
         // Act

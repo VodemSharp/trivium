@@ -22,6 +22,4 @@ public sealed class DefaultRoute : Route
     public UpdateKind Kind { get; }
 
     internal override UpdateKind? RouteKind => Kind;
-
-    internal override RoutePattern? Pattern => null;
 }

@@ -52,4 +52,39 @@ public sealed class CallbackDataDecodeExceptionTests
         Assert.Null(exception.PayloadType);
         Assert.Null(exception.Failure);
     }
+
+    [Fact]
+    public void CallbackDataDecodeException_DefaultConstructor_CreatesAnEmptyException()
+    {
+        // Act
+        var exception = new CallbackDataDecodeException();
+
+        // Assert
+        Assert.IsAssignableFrom<Exception>(exception);
+        Assert.NotEmpty(exception.Message);
+    }
+
+    [Fact]
+    public void CallbackDataDecodeException_MessageConstructor_KeepsTheMessage()
+    {
+        // Act
+        var exception = new CallbackDataDecodeException("custom");
+
+        // Assert
+        Assert.Equal("custom", exception.Message);
+    }
+
+    [Fact]
+    public void CallbackDataDecodeException_InnerExceptionConstructor_KeepsTheInnerException()
+    {
+        // Arrange
+        var inner = new InvalidOperationException("inner");
+
+        // Act
+        var exception = new CallbackDataDecodeException("custom", inner);
+
+        // Assert
+        Assert.Equal("custom", exception.Message);
+        Assert.Same(inner, exception.InnerException);
+    }
 }

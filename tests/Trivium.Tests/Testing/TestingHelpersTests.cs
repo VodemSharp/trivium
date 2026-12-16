@@ -28,6 +28,20 @@ public sealed class TestingHelpersTests
     }
 
     [Fact]
+    public void CreateEditedMessage_ProducesResolvableUpdate()
+    {
+        // Arrange
+        var update = UpdateBuilder.CreateEditedMessage(text: "/edited");
+
+        // Act
+        var envelope = UpdateEnvelope.Create(new BotId(1), update, UpdateSource.InProcess, default);
+
+        // Assert
+        Assert.Equal(UpdateKind.EditedMessage, envelope.Kind);
+        Assert.Equal("/edited", update.EditedMessage?.Text);
+    }
+
+    [Fact]
     public void CreateChannelPost_ProducesResolvableUpdate()
     {
         // Arrange

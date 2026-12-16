@@ -23,35 +23,76 @@ namespace Trivium.Hosting;
 /// <summary>Registers a generated Trivium application with the service collection.</summary>
 public static class TriviumServiceCollectionExtensions
 {
-    /// <summary>
-    /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
-    /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
-    /// and dispatchers are built once and registered as singletons. At host startup, every enabled bot without an
-    /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start; command
-    /// synchronization, when enabled, and webhook management, when configured, then run before the transports start;
-    /// polling bots receive updates through their per-bot hosted service.
-    /// </summary>
-    /// <typeparam name="TApplication">The generated application composition.</typeparam>
-    /// <param name="services">The service collection.</param>
-    /// <param name="configure">Configures the bots.</param>
-    /// <returns>The service collection.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null"/>.</exception>
-    /// <exception cref="TriviumConfigurationException">
-    /// Thrown when no bot is configured, a bot has no transport, an enabled bot has no token, a token is malformed, two
-    /// bots share an id, a route has no handler, or a route is scoped to a bot that is not configured.
-    /// </exception>
-    public static IServiceCollection AddTrivium<TApplication>(
-        this IServiceCollection services,
-        Action<TriviumBuilder> configure)
+    extension(IServiceCollection services)
+    {
+        /// <summary>
+        /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
+        /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot. The table, invoker
+        /// and dispatchers are built once and registered as singletons. At host startup, every enabled bot without an
+        /// explicit <c>WithUsername(...)</c> resolves its username with <c>GetMe</c> before the transports start; command
+        /// synchronization, when enabled, and webhook management, when configured, then run before the transports start;
+        /// polling bots receive updates through their per-bot hosted service.
+        /// </summary>
+        /// <typeparam name="TApplication">The generated application composition.</typeparam>
+        /// <param name="configure">Configures the bots.</param>
+        /// <returns>The service collection.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null"/>.</exception>
+        /// <exception cref="TriviumConfigurationException">
+        /// Thrown when no bot is configured, a bot has no transport, an enabled bot has no token, a token is malformed, two
+        /// bots share an id, a route has no handler, or a route is scoped to a bot that is not configured.
+        /// </exception>
+        public IServiceCollection AddTrivium<TApplication>(
+            Action<TriviumBuilder> configure)
+            where TApplication : ITriviumApplication
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configure);
+
+            var builder = new TriviumBuilder();
+
+            configure(builder);
+
+            return AddTriviumCore<TApplication>(services, builder);
+        }
+
+        /// <summary>
+        /// Registers the generated route table, handler invoker, controller services, bot options, bot registry, one keyed
+        /// <see cref="ITelegramBotClient"/> and one keyed <see cref="IUpdateDispatcher"/> per enabled bot, resolving bot
+        /// configuration from a service provider. The provider contains the services registered so far, so options
+        /// configured with <c>Configure</c> or configuration binding are available inside <paramref name="configure"/>.
+        /// </summary>
+        /// <typeparam name="TApplication">The generated application composition.</typeparam>
+        /// <param name="configure">Configures the bots from the resolved services.</param>
+        /// <returns>The service collection.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null"/>.</exception>
+        /// <exception cref="TriviumConfigurationException">
+        /// Thrown when no bot is configured, a bot has no transport, an enabled bot has no token, a token is malformed, two
+        /// bots share an id, a route has no handler, or a route is scoped to a bot that is not configured.
+        /// </exception>
+        // ReSharper disable once UnusedMethodReturnValue.Global
+        public IServiceCollection AddTrivium<TApplication>(
+            Action<TriviumBuilder, IServiceProvider> configure)
+            where TApplication : ITriviumApplication
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configure);
+
+            var builder = new TriviumBuilder();
+
+            using (var providers = services.BuildServiceProvider())
+            {
+                configure(builder, providers);
+            }
+
+            return AddTriviumCore<TApplication>(services, builder);
+        }
+    }
+
+    private static IServiceCollection AddTriviumCore<TApplication>(
+        IServiceCollection services,
+        TriviumBuilder builder)
         where TApplication : ITriviumApplication
     {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configure);
-
-        var builder = new TriviumBuilder();
-
-        configure(builder);
-
         var options = builder.Build();
         var table = TApplication.CreateRouteTable();
         var invoker = TApplication.CreateHandlerInvoker();

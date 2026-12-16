@@ -1,5 +1,6 @@
 namespace Trivium.Exceptions;
 
+// ReSharper disable once UnusedType.Global
 /// <summary>
 /// Thrown when a guard fails in a way that is not an ordinary denial.
 /// </summary>

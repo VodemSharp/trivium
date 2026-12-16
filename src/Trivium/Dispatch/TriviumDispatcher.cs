@@ -237,14 +237,18 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
         try
         {
-            foreach (var guard in _guards)
-            {
-                var result = await guard.EvaluateAsync(context, ct);
+            var globalAllowed = await EvaluateGuardsAsync(context, _guards, ct);
 
-                if (!result.IsAllowed)
-                {
-                    return DispatchResult.Dispatched;
-                }
+            if (!globalAllowed)
+            {
+                return DispatchResult.Dispatched;
+            }
+
+            var routeAllowed = await EvaluateGuardsAsync(context, match.Route.Guards, ct);
+
+            if (!routeAllowed)
+            {
+                return DispatchResult.Dispatched;
             }
 
             await _pipeline(context);
@@ -314,6 +318,24 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         }
 
         return fallbackContext;
+    }
+
+    private static async ValueTask<bool> EvaluateGuardsAsync(
+        TriviumContext context,
+        IReadOnlyList<IUpdateGuard> guards,
+        CancellationToken ct)
+    {
+        foreach (var guard in guards)
+        {
+            var result = await guard.EvaluateAsync(context, ct);
+
+            if (!result.IsAllowed)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private UpdatePipeline BuildPipeline(IReadOnlyList<IUpdateMiddleware> middleware)

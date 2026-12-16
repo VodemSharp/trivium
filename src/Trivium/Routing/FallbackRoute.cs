@@ -11,6 +11,4 @@ public sealed class FallbackRoute : Route
     }
 
     internal override UpdateKind? RouteKind => null;
-
-    internal override RoutePattern? Pattern => null;
 }

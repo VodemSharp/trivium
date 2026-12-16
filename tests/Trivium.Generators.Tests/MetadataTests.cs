@@ -1,4 +1,5 @@
 using Telegram.Bot.Types;
+using Trivium.Dispatch;
 using Trivium.Generators.Handlers;
 using Trivium.Routing;
 using Trivium.Routing.Attributes;
@@ -146,6 +147,13 @@ public sealed class MetadataTests
     {
         // Assert
         Assert.Equal(HandlerModelFactory.BotAttribute, typeof(BotAttribute).FullName);
+    }
+
+    [Fact]
+    public void GuardInterfaceName_MatchesTheKernel()
+    {
+        // Assert
+        Assert.Equal(HandlerModelFactory.GuardInterface, typeof(IUpdateGuard).FullName);
     }
 
     [Fact]

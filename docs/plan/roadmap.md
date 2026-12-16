@@ -39,9 +39,9 @@ These decisions shape every milestone. Changing one requires an explicit review 
 | Core                | Stores nothing. No users, state, schema or database types in `Trivium`; ingress filters are the seam, not a policy.                                                                                                                                    |
 | Hosting             | `Trivium.Hosting` (DI, polling, multi-bot) and `Trivium.AspNetCore` (webhook) are separate packages.                                                                                                                                                   |
 | Multi-bot           | First-class: keyed DI, immutable registry, per-bot routes, transports, commands and data partitions.                                                                                                                                                   |
-| Persistence         | Application-owned. No schema, no stores, no migrations and no state API ship with the framework. PostgreSQL for durable data and Redis-compatible servers for shared dedup are demonstrated in the persistence sample.                                 |
+| Persistence         | Application-owned. No schema, no stores, no migrations and no state API ship with the framework. PostgreSQL for durable data and Redis-compatible servers for shared dedup are demonstrated in separate samples.                                       |
 | Dedup               | Policy in its own package: `Trivium.Deduplication` ships `IUpdateDeduplicator`, the filter, an in-memory implementation and `AddDeduplication()`. Core exposes only `IUpdateIngressFilter` and `IngressOutcome`. A shared backend is application code. |
-| Local orchestration | Aspire AppHost with PostgreSQL and Redis for the persistence sample; Aspire.Hosting.Testing for integration tests.                                                                                                                                     |
+| Local orchestration | Aspire AppHost with PostgreSQL and Redis for the persistence and Redis samples; Aspire.Hosting.Testing for `Trivium.Sample.Tests`.                                                                                                                     |
 | Authorization       | Not provided. Trivium evaluates guards but ships no role or permission model; applications implement `IUpdateGuard` against their own principal.                                                                                                       |
 | Callback data       | Typed `[CallbackData]` codecs with a version byte and a 64-byte runtime guard; raw string paths remain supported.                                                                                                                                      |
 | Webhooks            | Secret validation in 1.0; the ingress verdict makes transports dedup-agnostic: `Acknowledge` → 200, `Defer` → 409. Durable outbox is deferred.                                                                                                         |
@@ -119,7 +119,7 @@ tests until the sample infrastructure exists in M6, and the DocFX API reference 
 - [x] `Directory.Build.targets` (in-house analyzers/generator wiring) and `Directory.Packages.props` with central
       package management and pinned versions:
       `Telegram.Bot 22.10.3.3`, `Microsoft.Extensions.* 10.0.x`, `Aspire.Hosting.*`, `xunit.v3`, Roslyn, Roslynator,
-      AsyncFixer, VSTHRD, BannedApi. Database packages (`Npgsql`, `Dapper`, `Dapper.AOT`, `DbUp.PostgreSQL`,
+      AsyncFixer, VSTHRD, BannedApi. Database packages (`Npgsql`, `Dapper`, `DbUp.PostgreSQL`,
       `StackExchange.Redis`) are pinned centrally and referenced only by samples.
 - [x] `.editorconfig` with the house conventions: `ct` naming, block bodies, line length 120, file-scoped namespaces,
       one type per file, no implicit `var` where unclear, LF endings.
@@ -845,7 +845,7 @@ contract.
 
 ## M6 — Persistence and the reference sample
 
-**Goal:** prove, in one runnable sample, that application-owned persistence and a shared dedup backend compose with the
+**Goal:** prove, in runnable samples, that application-owned persistence and a shared dedup backend compose with the
 framework without living in it: the app owns the schema, the store, the guard and the Redis-compatible deduplicator.
 
 **Depends on:** M5. **Scope size:** M.
@@ -857,63 +857,64 @@ pattern in the framework docs.
 
 #### 6.1 Sample schema and migration
 
-- [ ] `Migrations/0001_conversation_state.sql`: `app.conversation_states` keyed by
+- [x] `Migrations/0001_conversation_state.sql`: `app.conversation_states` keyed by
       `(bot_id, user_id, chat_id, state_key)` with `payload jsonb`, `version bigint`, `created_at`, `updated_at` and an
       index on `updated_at`.
-- [ ] The sample owns the SQL: no `EmbeddedResource` in a package, no framework migrator.
-- [ ] `--migrate` applies the scripts with DbUp, streams structured logs, sets the exit code and stops; no HTTP server.
-- [ ] Advisory lock around the upgrade; journal table documented; forward-only policy stated in the sample README.
-- [ ] `dotnet run -- --migrate` works outside Aspire with a connection string from configuration; no secrets in code.
-- [ ] Tests: empty database → migrate; migrate twice → no-op; schema assertions.
+- [x] The sample owns the SQL: no `EmbeddedResource` in a package, no framework migrator.
+- [x] `--migrate` applies the scripts with DbUp, streams structured logs, sets the exit code and stops; no HTTP server.
+- [x] Advisory lock around the upgrade; journal table documented; forward-only policy stated in the sample README.
+- [x] `dotnet run -- --migrate` works outside Aspire with a connection string from configuration; no secrets in code.
+- [x] Tests: empty database → migrate; migrate twice → no-op; schema assertions.
 
-#### 6.2 State store and guard
+#### 6.2 State repository and guard
 
-- [ ] `ConversationStateStore` with Dapper + `Dapper.AOT` and explicit SQL: get, upsert with `version`,
+- [x] `ConversationStateRepository` with Dapper and explicit SQL: get, upsert with `version`,
       compare-and-swap, delete.
-- [ ] Typed payloads with source-generated `System.Text.Json`; a raw `JsonDocument` overload for application-owned
-      payloads.
-- [ ] `RequireStateAttribute : Attribute, IUpdateGuard`: denies a route until the flow exists. An ordinary guard; it is
+- [x] Typed payloads with `System.Text.Json`; a raw `JsonDocument` overload for application-owned payloads.
+- [x] `RequireStateAttribute : Attribute, IUpdateGuard`: denies a route until the flow exists. An ordinary guard; it is
       the reference for state gating.
-- [ ] Multiple parallel flows via distinct `state_key` values; zero `chat_id` means user-global, a real id scopes to the
+- [x] Multiple parallel flows via distinct `state_key` values; zero `chat_id` means user-global, a real id scopes to the
       chat or topic.
-- [ ] No automatic expiry: a purge query on `updated_at` and the retention decision live in the sample README.
-- [ ] Tests: CAS race, parallel flows, chat scoping, purge by `updated_at`, cancellation.
+- [x] No automatic expiry: a purge query on `updated_at` and the retention decision live in the sample README.
+- [x] Tests: CAS race, parallel flows, chat scoping, purge by `updated_at`, cancellation.
 
 #### 6.3 Shared dedup backend
 
-- [ ] `RedisUpdateDeduplicator` implementing `IUpdateDeduplicator` over `SET NX PX`, `GET`, `SET XX PX` and `DEL`; keys
-      `trivium:dedup:{bot_id}:{update_id}`.
-- [ ] Lease and window from `DeduplicationOptions`; the lease exceeds the handler timeout.
-- [ ] `StackExchange.Redis` is referenced by the sample only.
-- [ ] TLS and credentials from the connection string; never logged.
-- [ ] Sample tests: concurrent duplicate delivery, lease takeover, abandoned key, TTL expiry — the same contract tests as
+- [x] `RedisUpdateDeduplicator` implementing `IUpdateDeduplicator` over `SET NX PX`, `GET`, `SET XX PX` and `DEL`; keys
+      `trivium:deduplication:{bot_id}:{update_id}`.
+- [x] Lease and window from `DeduplicationOptions`; the lease exceeds the handler timeout.
+- [x] `StackExchange.Redis` is referenced by the Redis sample only.
+- [x] TLS and credentials from the connection string; never logged.
+- [x] Sample tests: concurrent duplicate delivery, lease takeover, abandoned key, TTL expiry — the same contract tests as
       M5.
 
 #### 6.4 Aspire AppHost
 
-- [ ] `samples/Trivium.AppHost` with PostgreSQL and Redis containers and the persistence sample.
-- [ ] The sample's `--migrate` run is a one-shot resource: `WaitFor(db)`, then `WaitForCompletion(migration)` on the bot.
-- [ ] Connection strings injected as references, not hardcoded; ephemeral containers in test mode.
-- [ ] AppHost starts and stops cleanly; `aspire run` documented.
+- [x] `samples/Trivium.AppHost` with PostgreSQL and Redis containers, the PostgreSQL sample and the Redis sample.
+- [x] The Postgres sample's `--migrate` run is a one-shot resource: `WaitFor(db)`, then `WaitForCompletion(migration)` on the bot.
+- [x] Connection strings injected as references, not hardcoded; ephemeral containers in test mode.
+- [x] AppHost starts and stops cleanly; `aspire run` documented.
 
 #### 6.5 Sample documentation
 
-- [ ] Sample README: migration, store, guard, shared backend, schema ownership and the production runbook for the
-      migration job.
-- [ ] The README is the only place the state pattern is documented; framework docs stay feature-only.
+- [x] Sample READMEs: migration, repository, guard, schema ownership and the production runbook for the migration job;
+      shared backend in the Redis sample README.
+- [x] The READMEs are the only place the state and shared-backend patterns are documented; framework docs stay
+      feature-only.
 
 ### Deliverables
 
-- `Trivium.Sample.Persistence` with its schema, migration, store, guard and Redis-compatible backend.
+- `Trivium.Sample.Postgres` with its schema, migration, repository and guard; `Trivium.Sample.Redis` with its
+  Redis-compatible deduplication backend.
 - Aspire AppHost wiring, tests and the sample README.
 
 ### Exit criteria
 
-- [ ] The sample migrates an empty database and is idempotent.
-- [ ] A shared backend implements the same contract and passes the M5 contract tests, including lease takeover.
-- [ ] The store passes CAS, scoping and cancellation tests.
-- [ ] The bot runs with neither PostgreSQL nor Redis configured.
-- [ ] No project under `src` references a database driver, a migration tool or a schema.
+- [x] The sample migrates an empty database and is idempotent.
+- [x] A shared backend implements the same contract and passes the M5 contract tests, including lease takeover.
+- [x] The repository passes CAS, scoping and cancellation tests.
+- [x] The Postgres bot runs without PostgreSQL configured; the Redis bot requires `ConnectionStrings:redis` and fails to start without it.
+- [x] No project under `src` references a database driver, a migration tool or a schema.
 
 ### Risks / watchouts
 
@@ -1125,7 +1126,8 @@ contributor can understand every design decision.
 - [ ] `Trivium.Sample.Webhook` — ASP.NET Core minimal API, secret, ingress verdict, health.
 - [ ] `Trivium.Sample.MultiBot` — two bots, per-bot routes and commands.
 - [ ] `Trivium.Sample.Business` — business messages, reactions, stars/gifts/stories routing.
-- [ ] `Trivium.Sample.Persistence` — application-owned schema, Dapper store, state guard, Redis-compatible dedup backend.
+- [ ] `Trivium.Sample.Postgres` — application-owned schema, Dapper repository and state guard.
+- [ ] `Trivium.Sample.Redis` — Redis-compatible dedup backend.
 - [ ] Each sample has a README, `.env.example`/user-secrets instructions, and a fake-client test.
 - [ ] Samples are built and tested in CI; no hardcoded tokens or connection strings.
 
@@ -1210,7 +1212,7 @@ set.
 - [ ] Security review: webhook, secrets, callback data, application SQL, PII, dependency scan.
 - [ ] Docs site published; quickstart re-tested from a clean machine.
 - [ ] No open P0/P1 issues; P2 issues triaged with owners.
-- [ ] Support matrix: .NET 10, Telegram.Bot 22.10.x, Linux x64/arm64; the persistence sample targets PostgreSQL 18 and
+- [ ] Support matrix: .NET 10, Telegram.Bot 22.10.x, Linux x64/arm64; the PostgreSQL and Redis samples target PostgreSQL 18 and
       Redis-compatible servers.
 - [ ] `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates, release process.
 
@@ -1262,7 +1264,7 @@ honest.
 | Bot API scope explosion                    | High       | High     | Support-level taxonomy; routing/typed/helper, not full frameworks; matrix-driven milestones    |
 | Source generator complexity / IDE slowdown | Medium     | High     | Incremental generator, no retained symbols, snapshot + perf tests, contract-tested route table |
 | Multi-bot route scoping confusion          | Medium     | Medium   | Explicit `[Bot]`, startup route inventory, tests for every combination                         |
-| Sample rot                                 | Medium     | Medium   | The persistence sample is built, migrated and tested in CI on every change                     |
+| Sample rot                                 | Medium     | Medium   | The persistence samples are built, migrated and tested in CI on every change                   |
 | Webhook "exactly once" expectations        | High       | High     | Document at-least-once, dedup, idempotent handlers, outbox backlog                             |
 | AOT incompatibility in dependencies        | Medium     | Medium   | Trim analysis from day one, AOT-ready design, full validation after the plan                   |
 | Public API freeze too early                | Medium     | High     | API snapshot, design review, internal dogfooding before 1.0                                    |

@@ -223,6 +223,52 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_WhenARouteGuardDenies_StopsBeforeMiddleware()
+    {
+        // Arrange
+        var log = new List<string>();
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Guards =
+            [
+                new DelegateGuard(_ =>
+                {
+                    log.Add("route-guard");
+
+                    return GuardResult.Deny("state missing");
+                })
+            ]
+        };
+
+        var table = TriviumRouteTable.Create([route]);
+        var invoker = CreateInvoker(route, (_, _) =>
+        {
+            log.Add("handler");
+
+            return ValueTask.CompletedTask;
+        });
+
+        var guard = new DelegateGuard(_ =>
+        {
+            log.Add("global-guard");
+
+            return GuardResult.Allow;
+        });
+
+        var dispatcher = CreateDispatcher(table, invoker, guards: [guard]);
+
+        // Act
+        var result = await dispatcher.DispatchAsync(
+            new BotId(1),
+            UpdateBuilder.CreateMessage(),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["global-guard", "route-guard"], log);
+        Assert.Equal(DispatchResult.Dispatched, result);
+    }
+
+    [Fact]
     public async Task DispatchAsync_RunsMiddlewareAroundTheHandlerInOrder()
     {
         // Arrange

@@ -138,6 +138,7 @@ public sealed class WebhookDeduplicationTests
     }
 }
 
+// ReSharper disable once ClassNeverInstantiated.Global
 internal sealed class DeduplicationTestApplication : ITriviumApplication
 {
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/dedup");

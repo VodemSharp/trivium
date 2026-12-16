@@ -10,6 +10,7 @@ using Trivium.Updates;
 
 namespace Trivium.Tests.Hosting.TestApplications;
 
+// ReSharper disable once ClassNeverInstantiated.Global
 internal sealed class BotContextApplication : ITriviumApplication
 {
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/context");
