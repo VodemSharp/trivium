@@ -69,7 +69,6 @@ public static class TriviumServiceCollectionExtensions
         /// Thrown when no bot is configured, a bot has no transport, an enabled bot has no token, a token is malformed, two
         /// bots share an id, a route has no handler, or a route is scoped to a bot that is not configured.
         /// </exception>
-        // ReSharper disable once UnusedMethodReturnValue.Global
         public IServiceCollection AddTrivium<TApplication>(
             Action<TriviumBuilder, IServiceProvider> configure)
             where TApplication : ITriviumApplication

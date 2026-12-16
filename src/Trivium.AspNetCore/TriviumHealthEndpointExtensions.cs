@@ -8,7 +8,6 @@ namespace Trivium.AspNetCore;
 /// <summary>Maps the Trivium health endpoint into an ASP.NET Core application.</summary>
 public static class TriviumHealthEndpointExtensions
 {
-    // ReSharper disable once UnusedMethodReturnValue.Global
     /// <summary>
     /// Maps a health endpoint that writes the report as JSON. The payload includes the report status, the total
     /// duration, and each check's status, description, duration and data. Exceptions are never included.

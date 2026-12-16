@@ -105,6 +105,14 @@ dotnet test Trivium.slnx -- -method "*DuplicateUpdate*"
 | BannedApi `RS0030` | Time, blocking, `HttpClient`, Newtonsoft                           |
 | In-house rules     | Shipped `TRIVIUM*` diagnostics; repository-only `TRIVSTYLE*` rules |
 
+### ReSharper inspections
+
+Selected solution-wide inspections are promoted to warnings in `.editorconfig` (`MemberCanBePrivate` and
+`UnusedMemberInSuper` today). Sources under `src/` and `samples/` carry no `// ReSharper disable` comments;
+`ArchitectureTests.Sources_DoNotSuppressReSharperInspections` enforces it. When an inspection flags a public
+contract member, exercise that member through its declared type in a test — for example read `Actor.Kind` through
+`Actor`, not only through `UserActor` or `ChatActor`.
+
 ### Banned symbols
 
 `BannedSymbols.txt` must ban at least:

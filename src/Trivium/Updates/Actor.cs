@@ -13,7 +13,6 @@ public abstract class Actor
     {
     }
 
-    // ReSharper disable once UnusedMemberInSuper.Global
     /// <summary>Gets the kind of entity that caused the update.</summary>
     public abstract ActorKind Kind { get; }
 }

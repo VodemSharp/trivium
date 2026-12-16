@@ -40,6 +40,28 @@ public sealed class AddTriviumTests
     }
 
     [Fact]
+    public void AddTrivium_WithTheServiceProviderOverload_ReturnsTheCollectionAndResolvesEarlierServices()
+    {
+        // Arrange
+        const string marker = "configured";
+        var services = new ServiceCollection();
+        services.AddSingleton(marker);
+        string? observed = null;
+
+        // Act
+        var returned = services.AddTrivium<HealthyApplication>((builder, provider) =>
+        {
+            observed = provider.GetRequiredService<string>();
+
+            builder.AddBot("main", bot => bot.UseNone());
+        });
+
+        // Assert
+        Assert.Same(services, returned);
+        Assert.Equal(marker, observed);
+    }
+
+    [Fact]
     public void AddTrivium_WithoutBots_Throws()
     {
         // Arrange

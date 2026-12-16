@@ -243,6 +243,12 @@ resharper_redundant_using_directive_highlighting = warning
 # analysis, which CI skips for speed; use Rider MCP code analysis locally.
 resharper_member_can_be_private_global_highlighting = warning
 
+# A public or protected member that is only reached through a derived type is
+# surface that no caller uses through its declared contract. Promote it to a
+# warning so the contract is exercised by tests instead of hidden with a
+# suppression comment.
+resharper_unused_member_in_super_global_highlighting = warning
+
 # --- Roslynator (RCS*) -------------------------------------------------------
 # Deny-by-default: the category switches below turn every Roslynator rule off, so a
 # rule is active only when explicitly promoted to `warning`. A declined rule carries
