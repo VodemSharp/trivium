@@ -231,8 +231,12 @@ public sealed class CommandCatalogEmissionTests
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
 
         var assembly = Assembly.Load(stream.ToArray());
-        var catalog = assembly.GetType("Trivium.Generated.TriviumCommandCatalog", throwOnError: true)!;
-        var method = catalog.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var catalog = assembly.GetType("Trivium.Generated.TriviumCommandCatalog", throwOnError: true);
+        Assert.NotNull(catalog);
+
+        var method = catalog.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
         var create = method.CreateDelegate<Func<string, IReadOnlyList<BotCommand>>>();
 
         return create(botName);

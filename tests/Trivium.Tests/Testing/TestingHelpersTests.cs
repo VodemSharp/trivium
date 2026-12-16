@@ -87,4 +87,31 @@ public sealed class TestingHelpersTests
 
         Assert.Equal("ping", request.Text);
     }
+
+    [Fact]
+    public async Task SendMessage_WhenNoResponseIsQueued_Throws()
+    {
+        // Arrange
+        var client = new FakeTelegramBotClient();
+
+        // Act
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => client.SendMessage(1L, "ping", cancellationToken: CancellationToken.None));
+
+        // Assert
+        Assert.Contains("No response of type Message is queued", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Enqueue_WhenResponseIsNull_Throws()
+    {
+        // Arrange
+        var client = new FakeTelegramBotClient();
+
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(() => client.Enqueue<User?>(null));
+
+        // Assert
+        Assert.Equal("response", exception.ParamName);
+    }
 }

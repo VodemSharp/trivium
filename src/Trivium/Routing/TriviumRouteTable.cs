@@ -88,7 +88,7 @@ public sealed class TriviumRouteTable
         var templateRoutes = routes.OfType<TemplateRoute>().ToArray();
 
         _templateRoutesByKind = templateRoutes
-            .GroupBy(static route => route.RouteKind!.Value)
+            .GroupBy(static route => GetTemplateKind(route))
             .ToDictionary(
                 static group => group.Key,
                 static group => RankByPrecedence(group));
@@ -110,7 +110,7 @@ public sealed class TriviumRouteTable
                 continue;
             }
 
-            var kind = route.RouteKind!.Value;
+            var kind = GetTemplateKind(route);
             var target = route.Pattern.IgnoreCase ? exactIgnoreCaseRoutes : exactOrdinalRoutes;
 
             if (!target.TryGetValue(kind, out var routesByText))
@@ -297,6 +297,12 @@ public sealed class TriviumRouteTable
     private static string Describe(Route route)
     {
         return route.Name is { Length: > 0 } name ? $"Route '{name}'" : $"Route {route.Id.Value}";
+    }
+
+    private static UpdateKind GetTemplateKind(TemplateRoute route)
+    {
+        return route.RouteKind
+            ?? throw new TriviumRoutingException($"Template route {Describe(route)} has no update kind.");
     }
 
     private static TemplateRoute[] RankByPrecedence(IEnumerable<TemplateRoute> routes)

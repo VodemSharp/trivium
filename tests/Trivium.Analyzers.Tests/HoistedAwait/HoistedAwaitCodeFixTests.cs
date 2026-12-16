@@ -116,7 +116,9 @@ public sealed partial class HoistedAwaitCodeFixTests
 
         var document = project.AddDocument("Sample.cs", SourceText.From(source));
         var compilation = await document.Project.GetCompilationAsync();
-        var diagnostics = await compilation!
+        Assert.NotNull(compilation);
+
+        var diagnostics = await compilation
             .WithAnalyzers([new HoistedAwaitAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
         var diagnostic = diagnostics.Single(d => d.Id == HoistedAwaitAnalyzer.DiagnosticId);
@@ -136,7 +138,8 @@ public sealed partial class HoistedAwaitCodeFixTests
             .OfType<ApplyChangesOperation>()
             .Single()
             .ChangedSolution
-            .GetDocument(document.Id)!;
+            .GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
 
         var text = await changedDocument.GetTextAsync();
         return text.ToString();
@@ -152,7 +155,9 @@ public sealed partial class HoistedAwaitCodeFixTests
 
         var document = project.AddDocument("Sample.cs", SourceText.From(source));
         var compilation = await document.Project.GetCompilationAsync();
-        var diagnostics = await compilation!
+        Assert.NotNull(compilation);
+
+        var diagnostics = await compilation
             .WithAnalyzers([new HoistedAwaitAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
 
@@ -167,9 +172,12 @@ public sealed partial class HoistedAwaitCodeFixTests
             cancellationToken: CancellationToken.None);
 
         var action = await provider.GetFixAllProvider().GetFixAsync(context);
-        var operations = await action!.GetOperationsAsync(CancellationToken.None);
+        Assert.NotNull(action);
+
+        var operations = await action.GetOperationsAsync(CancellationToken.None);
         var changedSolution = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution;
-        var changedDocument = changedSolution.GetDocument(document.Id)!;
+        var changedDocument = changedSolution.GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
 
         var text = await changedDocument.GetTextAsync();
         return text.ToString();

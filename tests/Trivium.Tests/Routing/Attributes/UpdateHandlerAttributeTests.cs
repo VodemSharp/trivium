@@ -111,7 +111,10 @@ public sealed class UpdateHandlerAttributeTests
         ];
 
         // Act
-        var actual = attributes.Select(static attribute => attribute.Kind!.Value).ToArray();
+        var actual = attributes
+            .Select(static attribute => attribute.Kind
+                ?? throw new InvalidOperationException("A convenience attribute must declare a kind."))
+            .ToArray();
 
         // Assert
         Assert.Equal(expected, actual);

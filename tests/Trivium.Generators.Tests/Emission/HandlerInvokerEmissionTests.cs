@@ -116,8 +116,9 @@ public sealed class HandlerInvokerEmissionTests
             "internal sealed class TriviumHandlerInvoker : global::Trivium.Dispatch.IHandlerInvoker",
             generated);
 
+        Assert.Contains("var updatePayload = ctx.Envelope.Update.Message", generated);
         Assert.Contains(
-            "var task = global::Handlers.Start(ctx, ctx.Envelope.Update.Message!, ctx.Arguments, ct);",
+            "var task = global::Handlers.Start(ctx, updatePayload, ctx.Arguments, ct);",
             generated);
 
         Assert.Contains(
@@ -126,14 +127,18 @@ public sealed class HandlerInvokerEmissionTests
 
         Assert.Contains(".GetRequiredService<global::InstanceHandlers>(ctx.Services);", generated);
 
-        Assert.Contains("var task = handler.Search(ctx.Envelope.Update.InlineQuery!);", generated);
+        Assert.Contains("var updatePayload = ctx.Envelope.Update.InlineQuery", generated);
+        Assert.Contains("var task = handler.Search(updatePayload);", generated);
         Assert.Contains(
             "var callbackData = global::Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(",
             generated);
 
         Assert.Contains("ctx.Envelope.Update.CallbackQuery?.Data);", generated);
+        Assert.Contains("var callbackPayload = callbackData.Payload", generated);
+        Assert.Contains("var task = global::Handlers.Menu(ctx, updatePayload, callbackPayload);", generated);
 
         Assert.Contains("new global::Trivium.Exceptions.CallbackDataDecodeException(", generated);
+        Assert.Contains("?? throw new global::Trivium.Exceptions.TriviumInvocationException(", generated);
     }
 
     [Fact]
@@ -244,6 +249,32 @@ public sealed class HandlerInvokerEmissionTests
     }
 
     [Fact]
+    public async Task GeneratedInvoker_WhenTheUpdatePayloadIsMissing_Throws()
+    {
+        // Arrange
+        var run = GeneratorTestHost.Run(Source);
+        var assembly = BuildAssembly(run);
+        var table = CreateTable(assembly);
+        var invoker = CreateInvoker(assembly);
+        var route = table.Routes.Single(item => item.Name == "Handlers.Start");
+        var createServices = CreateProbe<Func<IServiceProvider>>(assembly, "Probe", "CreateServices");
+        var context = CreateContext(
+            new Update
+            {
+                Id = 1,
+                Poll = new Poll()
+            },
+            createServices());
+
+        // Act
+        var exception = await Assert.ThrowsAsync<TriviumInvocationException>(
+            async () => await invoker.InvokeAsync(route.Id, context, CancellationToken.None));
+
+        // Assert
+        Assert.Contains("does not carry the Message payload", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task GeneratedInvoker_WhenTheRouteHasNoHandler_Throws()
     {
         // Arrange
@@ -281,8 +312,12 @@ public sealed class HandlerInvokerEmissionTests
 
     private static TriviumRouteTable CreateTable(Assembly assembly)
     {
-        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true)!;
-        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true);
+        Assert.NotNull(provider);
+
+        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
         var create = method.CreateDelegate<Func<TriviumRouteTable>>();
 
         return create();
@@ -290,16 +325,22 @@ public sealed class HandlerInvokerEmissionTests
 
     private static IHandlerInvoker CreateInvoker(Assembly assembly)
     {
-        var type = assembly.GetType("Trivium.Generated.TriviumHandlerInvoker", throwOnError: true)!;
+        var type = assembly.GetType("Trivium.Generated.TriviumHandlerInvoker", throwOnError: true);
+        Assert.NotNull(type);
 
-        return (IHandlerInvoker)Activator.CreateInstance(type)!;
+        var instance = Activator.CreateInstance(type);
+
+        return Assert.IsType<IHandlerInvoker>(instance, exactMatch: false);
     }
 
     private static T CreateProbe<T>(Assembly assembly, string typeName, string methodName)
         where T : Delegate
     {
-        var type = assembly.GetType(typeName, throwOnError: true)!;
-        var method = type.GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic)!;
+        var type = assembly.GetType(typeName, throwOnError: true);
+        Assert.NotNull(type);
+
+        var method = type.GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
 
         return method.CreateDelegate<T>();
     }

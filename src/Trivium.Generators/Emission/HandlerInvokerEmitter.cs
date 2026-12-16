@@ -122,7 +122,7 @@ internal static class HandlerInvokerEmitter
         file.AppendLine(":");
         file.AppendLine("            {");
 
-        if (!isValid)
+        if (!isValid || !CanBindArguments(route, decodeNames))
         {
             AppendInvocationThrow(
                 file,
@@ -133,6 +133,7 @@ internal static class HandlerInvokerEmitter
         }
 
         AppendCallbackDataDecode(file, route, decodeNames);
+        AppendUpdatePayload(file, route);
 
         if (!route.Handler.IsStatic)
         {
@@ -158,7 +159,7 @@ internal static class HandlerInvokerEmitter
 
         file.Append(route.Handler.MethodName);
         file.Append("(");
-        AppendArguments(file, route, decodeNames);
+        AppendArguments(file, route);
         file.AppendLine(");");
         file.AppendLine();
         file.AppendLine("                await task;");
@@ -203,13 +204,46 @@ internal static class HandlerInvokerEmitter
             file.AppendLine("                        callbackData.Failure);");
             file.AppendLine("                }");
             file.AppendLine();
+            file.AppendLine("                var callbackPayload = callbackData.Payload");
+            file.AppendLine("                    ?? throw new global::Trivium.Exceptions.TriviumInvocationException(");
+            file.AppendLine("                        \"The decoded callback data has no payload.\");");
+            file.AppendLine();
         }
     }
 
-    private static void AppendArguments(
-        GeneratedFile file,
-        RouteEntry route,
-        Dictionary<string, string> decodeNames)
+    private static bool CanBindArguments(RouteEntry route, Dictionary<string, string> decodeNames)
+    {
+        return route.Handler.Parameters.Items.All(parameter => parameter.Slot switch
+        {
+            ParameterSlot.Unsupported => false,
+            ParameterSlot.CallbackData => decodeNames.ContainsKey(parameter.TypeName),
+            ParameterSlot.Payload => route.Route.Kind?.GetUpdatePropertyName() is not null,
+            _ => true
+        });
+    }
+
+    private static void AppendUpdatePayload(GeneratedFile file, RouteEntry route)
+    {
+        if (!route.Handler.Parameters.Items.Any(static parameter => parameter.Slot == ParameterSlot.Payload))
+        {
+            return;
+        }
+
+        var property = route.Route.Kind?.GetUpdatePropertyName()
+            ?? throw new InvalidOperationException(
+                $"Handler {route.Handler.Name} declares a payload parameter without an update payload property.");
+
+        file.Append("                var updatePayload = ctx.Envelope.Update.");
+        file.Append(property);
+        file.AppendLine();
+        file.AppendLine("                    ?? throw new global::Trivium.Exceptions.TriviumInvocationException(");
+        file.Append("                        \"The update does not carry the ");
+        file.Append(property);
+        file.AppendLine(" payload.\");");
+        file.AppendLine();
+    }
+
+    private static void AppendArguments(GeneratedFile file, RouteEntry route)
     {
         var parameters = route.Handler.Parameters.Items;
 
@@ -220,33 +254,23 @@ internal static class HandlerInvokerEmitter
                 file.Append(", ");
             }
 
-            file.Append(GetArgument(route, parameters[index], decodeNames));
+            file.Append(GetArgument(route, parameters[index]));
         }
     }
 
-    private static string GetArgument(
-        RouteEntry route,
-        ParameterDeclaration parameter,
-        Dictionary<string, string> decodeNames)
+    private static string GetArgument(RouteEntry route, ParameterDeclaration parameter)
     {
         return parameter.Slot switch
         {
             ParameterSlot.Context => "ctx",
             ParameterSlot.CancellationToken => "ct",
             ParameterSlot.Arguments => "ctx.Arguments",
-            ParameterSlot.CallbackData =>
-                decodeNames.ContainsKey(parameter.TypeName) ? "callbackData.Payload!" : "default!",
-            ParameterSlot.Payload => GetPayloadArgument(route),
-            _ => "default!"
+            ParameterSlot.CallbackData => "callbackPayload",
+            ParameterSlot.Payload => "updatePayload",
+            ParameterSlot.Unsupported => throw new InvalidOperationException(
+                $"Handler {route.Handler.Name} has an unsupported parameter slot '{parameter.Slot}'."),
+            _ => throw new InvalidOperationException(
+                $"Handler {route.Handler.Name} has an unknown parameter slot '{parameter.Slot}'.")
         };
-    }
-
-    private static string GetPayloadArgument(RouteEntry route)
-    {
-        var property = route.Route.Kind?.GetUpdatePropertyName();
-
-        return property is null
-            ? "default!"
-            : "ctx.Envelope.Update." + property + "!";
     }
 }

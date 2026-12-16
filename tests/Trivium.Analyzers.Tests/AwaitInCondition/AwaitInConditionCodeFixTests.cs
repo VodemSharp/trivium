@@ -98,7 +98,8 @@ public class AwaitInConditionCodeFixTests
             .OfType<ApplyChangesOperation>()
             .Single()
             .ChangedSolution
-            .GetDocument(document.Id)!;
+            .GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
 
         var text = await changedDocument.GetTextAsync();
         return text.ToString();
@@ -115,7 +116,9 @@ public class AwaitInConditionCodeFixTests
     private static async Task<List<CodeAction>> GetActionsAsync(Document document)
     {
         var compilation = await document.Project.GetCompilationAsync();
-        var diagnostics = await compilation!
+        Assert.NotNull(compilation);
+
+        var diagnostics = await compilation
             .WithAnalyzers([new AwaitInConditionAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
         var diagnostic = diagnostics.Single(item => item.Id == AwaitInConditionAnalyzer.DiagnosticId);

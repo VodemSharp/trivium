@@ -88,7 +88,9 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     {
         if (request is not GetUpdatesRequest getUpdates)
         {
-            return default!;
+            var unsupported = CreateNullResponse<T>();
+
+            return await unsupported;
         }
 
         LastGetUpdates = getUpdates;
@@ -102,7 +104,9 @@ internal sealed class PollingFakeClient : ITelegramBotClient
 
         if (Interlocked.Exchange(ref _fatal, 0) == 1)
         {
-            return default!;
+            var fatal = CreateNullResponse<T>();
+
+            return await fatal;
         }
 
         var updates = await _batches.Reader.ReadAsync(ct);
@@ -110,6 +114,13 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         await RaiseResponseAsync(getUpdates, ct);
 
         return (T)(object)updates;
+    }
+
+    private static Task<T> CreateNullResponse<T>()
+    {
+        object response = Task.FromResult<T?>(default);
+
+        return (Task<T>)response;
     }
 
     private async ValueTask RaiseResponseAsync(GetUpdatesRequest request, CancellationToken ct)

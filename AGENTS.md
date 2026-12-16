@@ -145,6 +145,11 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
 - Generated types are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,
   `TriviumCommandCatalog`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
 - Value objects for identifiers (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId`).
+- Avoid the null-forgiving operator (`!`) on possibly-null values: check for null with pattern matching or a guard, or
+  use the appropriate nullable-flow attribute (`[NotNullWhen(true)]`, `[MaybeNullWhen(false)]`). Emit explicit null
+  checks from generators instead of `!`. Deliberate `null!` inputs in tests that assert argument guards, and
+  `Contains(null!)` for runtime-null collection elements, are allowed; never use `!` to hide a value that can actually
+  be null at runtime.
 - Public API is `sealed` unless inheritance is a designed extension point; XML docs are mandatory on public API.
 - No `DateTime.Now/UtcNow`, `Task.Result`, `Thread.Sleep`, `new HttpClient()`, `async void`, Newtonsoft.Json, or
   reflection in a dispatch path. `BannedSymbols.txt` and the analyzers enforce most of this.

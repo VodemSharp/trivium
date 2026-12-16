@@ -80,7 +80,10 @@ internal static class RouteConflictValidator
                         Diagnostic.Create(TriviumDiagnostics.MissingDescription, route.Location, handler.Name));
                 }
 
-                templates.Add(new TemplateEntry(handler, route, template!));
+                var parsedTemplate = template
+                    ?? throw new InvalidOperationException("A validated route template cannot be null.");
+
+                templates.Add(new TemplateEntry(handler, route, parsedTemplate));
             }
         }
 
@@ -99,7 +102,7 @@ internal static class RouteConflictValidator
                     continue;
                 }
 
-                var kind = right.Route.Kind!.Value.ToString();
+                var kind = GetRouteTarget(right.Route);
 
                 if (left.Template.IsSameKey(right.Template))
                 {

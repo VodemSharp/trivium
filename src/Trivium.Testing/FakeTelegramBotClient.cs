@@ -56,23 +56,30 @@ public sealed class FakeTelegramBotClient : ITelegramBotClient
     /// <summary>Queues the response returned for the next request of <typeparamref name="TResponse"/>.</summary>
     /// <typeparam name="TResponse">The response type.</typeparam>
     /// <param name="response">The response to return.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="response"/> is <see langword="null"/>.</exception>
     public void Enqueue<TResponse>(TResponse response)
     {
-        _responses[typeof(TResponse)] = response!;
+        ArgumentNullException.ThrowIfNull(response);
+
+        _responses[typeof(TResponse)] = response;
     }
 
     /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when no response of type <typeparamref name="T"/> is queued for the request.
+    /// </exception>
     public Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         _requests.Add(request);
 
-        var response = _responses.TryGetValue(typeof(T), out var queued) && queued is T typed
-            ? typed
-            : default!;
+        if (_responses.TryGetValue(typeof(T), out var queued) && queued is T typed)
+        {
+            return Task.FromResult(typed);
+        }
 
-        return Task.FromResult(response);
+        throw new InvalidOperationException($"No response of type {typeof(T).Name} is queued for the request.");
     }
 
     /// <inheritdoc />

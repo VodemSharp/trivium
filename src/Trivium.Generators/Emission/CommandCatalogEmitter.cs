@@ -110,7 +110,9 @@ internal static class CommandCatalogEmitter
 
             foreach (var route in handler.Routes.Items)
             {
-                if (!TryGetCommand(route, out var command, out var description))
+                if (!TryGetCommand(route, out var command, out var description)
+                    || route.Metadata.Text is not { } text
+                    || route.Kind is not { } kind)
                 {
                     continue;
                 }
@@ -121,8 +123,8 @@ internal static class CommandCatalogEmitter
                         description,
                         route.Metadata.Order,
                         handler.Name,
-                        route.Metadata.Text!,
-                        route.Kind!.Value));
+                        text,
+                        kind));
             }
         }
 
@@ -151,9 +153,7 @@ internal static class CommandCatalogEmitter
             return false;
         }
 
-        var text = route.Metadata.Text;
-
-        if (text is null || !text.StartsWith("/", StringComparison.Ordinal))
+        if (route.Metadata.Text is not { } text || !text.StartsWith("/", StringComparison.Ordinal))
         {
             return false;
         }
@@ -165,9 +165,7 @@ internal static class CommandCatalogEmitter
             return false;
         }
 
-        var value = route.Metadata.Description;
-
-        if (value is null || string.IsNullOrWhiteSpace(value))
+        if (route.Metadata.Description is not { } value || string.IsNullOrWhiteSpace(value))
         {
             return false;
         }

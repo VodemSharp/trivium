@@ -231,8 +231,8 @@ public sealed class CallbackDataSerializerTests
                     var encoded = Encode(id, page, hidden, kind);
                     var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
 
-                    return result.Succeeded
-                        ? result.Payload!.Id + ":" + result.Payload.Page + ":" + result.Payload.Hidden + ":" + (int)result.Payload.Kind
+                    return result.Payload is { } payload
+                        ? payload.Id + ":" + payload.Page + ":" + payload.Hidden + ":" + (int)payload.Kind
                         : "fail:" + result.Failure;
                 }
 
@@ -288,8 +288,8 @@ public sealed class CallbackDataSerializerTests
 
                     var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
 
-                    return result.Succeeded
-                        ? result.Payload!.Id + ":" + result.Payload.Page
+                    return result.Payload is { } payload
+                        ? payload.Id + ":" + payload.Page
                         : "fail:" + result.Failure;
                 }
             }
@@ -321,7 +321,7 @@ public sealed class CallbackDataSerializerTests
                     var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(id));
                     var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
 
-                    return result.Succeeded ? result.Payload!.Id : "fail:" + result.Failure;
+                    return result.Payload is { } payload ? payload.Id : "fail:" + result.Failure;
                 }
             }
             """;
@@ -349,14 +349,14 @@ public sealed class CallbackDataSerializerTests
                     var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(null));
                     var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
 
-                    return result.Succeeded ? (result.Payload!.Id ?? "null") : "fail:" + result.Failure;
+                    return result.Payload is { } payload ? (payload.Id ?? "null") : "fail:" + result.Failure;
                 }
 
                 internal static string DecodeMissing()
                 {
                     var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback("{\"v\":1}");
 
-                    return result.Succeeded ? (result.Payload!.Id ?? "null") : "fail:" + result.Failure;
+                    return result.Payload is { } payload ? (payload.Id ?? "null") : "fail:" + result.Failure;
                 }
             }
             """;
@@ -386,7 +386,7 @@ public sealed class CallbackDataSerializerTests
                     var encoded = Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(id));
                     var result = Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(encoded);
 
-                    return result.Succeeded ? result.Payload!.Id : "fail:" + result.Failure;
+                    return result.Payload is { } payload ? payload.Id : "fail:" + result.Failure;
                 }
             }
             """;
@@ -420,10 +420,14 @@ public sealed class CallbackDataSerializerTests
     private static T CreateProbe<T>(Assembly assembly, string methodName)
         where T : Delegate
     {
-        var probe = assembly.GetType("Probe", throwOnError: true)!;
+        var probe = assembly.GetType("Probe", throwOnError: true);
+        Assert.NotNull(probe);
+
         var method = probe.GetMethod(
             methodName,
-            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!;
+            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+
+        Assert.NotNull(method);
 
         return method.CreateDelegate<T>();
     }

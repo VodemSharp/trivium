@@ -97,7 +97,9 @@ public class ObjectInitializerPlacementCodeFixTests
 
         var document = project.AddDocument("Sample.cs", SourceText.From(source));
         var compilation = await document.Project.GetCompilationAsync();
-        var diagnostics = await compilation!
+        Assert.NotNull(compilation);
+
+        var diagnostics = await compilation
             .WithAnalyzers([new ObjectInitializerPlacementAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
         var diagnostic = diagnostics.Single(d => d.Id == ObjectInitializerPlacementAnalyzer.DiagnosticId);
@@ -117,7 +119,8 @@ public class ObjectInitializerPlacementCodeFixTests
             .OfType<ApplyChangesOperation>()
             .Single()
             .ChangedSolution
-            .GetDocument(document.Id)!;
+            .GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
 
         var text = await changedDocument.GetTextAsync();
         return text.ToString();

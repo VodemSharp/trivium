@@ -163,6 +163,10 @@ The C# conventions are:
   record or struct.
 - **No magic strings**; constants or value objects.
 - **Value objects for identifiers** (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId`).
+- **Avoid the null-forgiving operator (`!`)** on possibly-null values. Prefer explicit null checks, pattern matching or
+  nullable-flow attributes (`[NotNullWhen(true)]`, `[MaybeNullWhen(false)]`), and have generators emit null checks
+  instead of `!`. Deliberate `null!` arguments in tests that assert argument guards, and `Contains(null!)` for
+  runtime-null collection elements, are allowed; never use `!` to hide a value that can actually be null at runtime.
 - **Enum values are explicit only for a real sentinel**: zero is written out when `default(T)` is a state the code tests
   (`UpdateKind.Unknown = 0`); every other member stays implicit. Never invent a value to skip zero.
 - **No XML doc comments on internal code**; XML docs are required on public API (library deviation).
