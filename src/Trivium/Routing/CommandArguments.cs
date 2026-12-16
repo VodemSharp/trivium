@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -109,7 +110,7 @@ public sealed class CommandArguments
     /// <param name="index">The zero-based position of the token.</param>
     /// <param name="value">The parsed value when the method returns <see langword="true"/>.</param>
     /// <returns><see langword="true"/> when the position exists and the token parses.</returns>
-    public bool TryGet<T>(int index, out T value)
+    public bool TryGet<T>(int index, [MaybeNullWhen(false)] out T value)
         where T : IParsable<T>
     {
         if (index >= 0
@@ -121,7 +122,7 @@ public sealed class CommandArguments
             return true;
         }
 
-        value = default!;
+        value = default;
 
         return false;
     }

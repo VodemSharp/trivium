@@ -109,8 +109,8 @@ internal static class AllowedUpdateSetEmitter
             .. applicable
                 .SelectMany(static handler => handler.Routes.Items)
                 .Select(static route => route.Kind)
-                .Where(static kind => kind is not null and not UpdateKind.Unknown)
-                .Select(static kind => kind!.Value)
+                .OfType<UpdateKind>()
+                .Where(static kind => kind != UpdateKind.Unknown)
                 .Distinct()
                 .OrderBy(static kind => (int)kind)
         ];

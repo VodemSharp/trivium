@@ -2,6 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Telegram.Bot;
+using Telegram.Bot.Args;
+using Telegram.Bot.Exceptions;
+using Telegram.Bot.Requests.Abstractions;
 using Telegram.Bot.Types;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
@@ -117,7 +120,7 @@ public sealed class BotIdentityServiceTests
     public async Task StartAsync_WhenGetMeReturnsNull_Throws()
     {
         // Arrange
-        var client = new FakeTelegramBotClient(100);
+        var client = new NullIdentityBotClient();
 
         await using var provider = CreateProvider(
             builder => builder.AddBot("main", bot => bot.UsePolling().WithToken("100:secret")),
@@ -146,5 +149,55 @@ public sealed class BotIdentityServiceTests
         services.Replace(ServiceDescriptor.KeyedSingleton(botName, client));
 
         return services.BuildServiceProvider();
+    }
+
+    private sealed class NullIdentityBotClient : ITelegramBotClient
+    {
+        public long BotId => 100;
+
+        public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
+        public IExceptionParser ExceptionsParser { get; set; } = new DefaultExceptionParser();
+
+        public bool LocalBotServer => false;
+
+        event AsyncEventHandler<ApiRequestEventArgs>? ITelegramBotClient.OnMakingApiRequest
+        {
+            add { }
+            remove { }
+        }
+
+        event AsyncEventHandler<ApiResponseEventArgs>? ITelegramBotClient.OnApiResponseReceived
+        {
+            add { }
+            remove { }
+        }
+
+        public Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
+        {
+            if (typeof(T) != typeof(User))
+            {
+                throw new InvalidOperationException("Only GetMe is expected.");
+            }
+
+            var response = Task.FromResult<User?>(null);
+
+            return (Task<T>)(object)response;
+        }
+
+        public Task DownloadFile(string filePath, Stream destination, CancellationToken ct)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task DownloadFile(TGFile file, Stream destination, CancellationToken ct)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> TestApi(CancellationToken ct)
+        {
+            return Task.FromResult(true);
+        }
     }
 }

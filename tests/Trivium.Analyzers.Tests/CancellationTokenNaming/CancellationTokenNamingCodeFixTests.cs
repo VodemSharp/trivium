@@ -91,7 +91,9 @@ public class CancellationTokenNamingCodeFixTests
 
         var document = project.AddDocument("Sample.cs", SourceText.From(source));
         var compilation = await document.Project.GetCompilationAsync();
-        var diagnostics = await compilation!
+        Assert.NotNull(compilation);
+
+        var diagnostics = await compilation
             .WithAnalyzers([new CancellationTokenNamingAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
 
@@ -106,9 +108,12 @@ public class CancellationTokenNamingCodeFixTests
             cancellationToken: CancellationToken.None);
 
         var action = await provider.GetFixAllProvider().GetFixAsync(context);
-        var operations = await action!.GetOperationsAsync(CancellationToken.None);
+        Assert.NotNull(action);
+
+        var operations = await action.GetOperationsAsync(CancellationToken.None);
         var changedSolution = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution;
-        var changedDocument = changedSolution.GetDocument(document.Id)!;
+        var changedDocument = changedSolution.GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
 
         var changedText = await changedDocument.GetTextAsync();
         return changedText.ToString();
@@ -124,7 +129,9 @@ public class CancellationTokenNamingCodeFixTests
 
         var document = project.AddDocument("Sample.cs", SourceText.From(source));
         var compilation = await document.Project.GetCompilationAsync();
-        var diagnostics = await compilation!
+        Assert.NotNull(compilation);
+
+        var diagnostics = await compilation
             .WithAnalyzers([new CancellationTokenNamingAnalyzer()])
             .GetAnalyzerDiagnosticsAsync();
         var diagnostic = diagnostics.Single(d => d.Id == CancellationTokenNamingAnalyzer.DiagnosticId);
@@ -141,7 +148,8 @@ public class CancellationTokenNamingCodeFixTests
 
         var operations = await actions[0].GetOperationsAsync(CancellationToken.None);
         var applyChanges = operations.OfType<ApplyChangesOperation>().Single();
-        var changedDocument = applyChanges.ChangedSolution.GetDocument(document.Id)!;
+        var changedDocument = applyChanges.ChangedSolution.GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
 
         var changedText = await changedDocument.GetTextAsync();
         return changedText.ToString();

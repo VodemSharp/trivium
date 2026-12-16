@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
 using Telegram.Bot.Requests;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using Trivium.Dispatch;
 using Trivium.Testing;
 
@@ -19,6 +21,17 @@ public sealed class WebhookSampleTests
     {
         // Arrange
         var bot = new FakeTelegramBotClient(BotId);
+        bot.Enqueue(new Message
+        {
+            Id = 1,
+            Date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            Chat = new Chat
+            {
+                Id = 1,
+                Type = ChatType.Private,
+                FirstName = "Tester"
+            }
+        });
 
         await using var factory = CreateFactory(bot: bot);
         using var client = factory.CreateClient();

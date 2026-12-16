@@ -61,7 +61,9 @@ public sealed class HostPathScanTests
     public void Scan_WhenTheProbeCreatesAFireAndForgetTask_ReportsAnOffender()
     {
         // Arrange
-        var probe = typeof(HostPathProbes).GetMethod(nameof(HostPathProbes.RunsTask))!;
+        var probe = typeof(HostPathProbes).GetMethod(nameof(HostPathProbes.RunsTask));
+        Assert.NotNull(probe);
+
         var offenders = new List<string>();
 
         // Act
@@ -75,7 +77,9 @@ public sealed class HostPathScanTests
     public void Scan_WhenTheProbeBlocksOnAsyncWork_ReportsAnOffender()
     {
         // Arrange
-        var probe = typeof(HostPathProbes).GetMethod(nameof(HostPathProbes.WaitsForTask))!;
+        var probe = typeof(HostPathProbes).GetMethod(nameof(HostPathProbes.WaitsForTask));
+        Assert.NotNull(probe);
+
         var offenders = new List<string>();
 
         // Act

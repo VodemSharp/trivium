@@ -228,6 +228,7 @@ public sealed class TriviumContextTests
 
         var context = CreateContext(update);
         var bot = (FakeTelegramBotClient)context.Bot;
+        bot.Enqueue(true);
 
         // Act
         var actual = await context.EditAsync("new", CancellationToken.None);
@@ -260,6 +261,7 @@ public sealed class TriviumContextTests
         // Arrange
         var context = CreateContext(UpdateBuilder.CreateCallbackQuery());
         var bot = (FakeTelegramBotClient)context.Bot;
+        bot.Enqueue(true);
 
         // Act
         await context.AnswerAsync("done", CancellationToken.None);

@@ -25,21 +25,26 @@ public sealed class TriviumGenerator : IIncrementalGenerator
                     or LocalFunctionStatementSyntax { AttributeLists.Count: > 0 },
                 static (syntaxContext, ct) => HandlerModelFactory.Create(syntaxContext, ct))
             .Where(static handler => handler is not null)
-            .Select(static (handler, _) => handler!);
+            .Select(static (handler, _) =>
+                handler ?? throw new InvalidOperationException("A null handler model reached the generator pipeline."));
 
         var controllers = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is TypeDeclarationSyntax { AttributeLists.Count: > 0 },
                 static (syntaxContext, ct) => ControllerModelFactory.Create(syntaxContext, ct))
             .Where(static controller => controller is not null)
-            .Select(static (controller, _) => controller!);
+            .Select(static (controller, _) =>
+                controller ?? throw new InvalidOperationException(
+                    "A null controller model reached the generator pipeline."));
 
         var callbackData = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is TypeDeclarationSyntax { AttributeLists.Count: > 0 },
                 static (syntaxContext, ct) => CallbackDataModelFactory.Create(syntaxContext, ct))
             .Where(static type => type is not null)
-            .Select(static (type, _) => type!);
+            .Select(static (type, _) =>
+                type ?? throw new InvalidOperationException(
+                    "A null callback-data model reached the generator pipeline."));
 
         var handlerValidation = handlers.Select(
             static (handler, _) => HandlerShapeValidator.Validate(handler));

@@ -63,6 +63,7 @@ public sealed class CancellationTokenNamingCodeFixProvider : CodeFixProvider
             CancellationTokenNamingAnalyzer.PreferredName,
             ct);
 
-        return solution.GetDocument(document.Id)!;
+        return solution.GetDocument(document.Id)
+            ?? throw new InvalidOperationException("The renamed document could not be found.");
     }
 }

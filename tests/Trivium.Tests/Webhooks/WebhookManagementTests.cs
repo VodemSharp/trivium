@@ -29,6 +29,7 @@ public sealed class WebhookManagementTests
         // Arrange
         var client = new FakeTelegramBotClient(100);
         client.Enqueue(CreateInfo(string.Empty));
+        client.Enqueue(true);
 
         await using var provider = CreateProvider(client);
         var service = GetService(provider);
@@ -102,6 +103,7 @@ public sealed class WebhookManagementTests
     {
         // Arrange
         var client = new FakeTelegramBotClient(100);
+        client.Enqueue(true);
 
         await using var provider = CreateProvider(client, options => options.Replace = true);
         var service = GetService(provider);
@@ -133,7 +135,10 @@ public sealed class WebhookManagementTests
 
         // Assert
         Assert.Equal(HttpMethod.Post, handler.Method);
-        Assert.EndsWith("/setWebhook", handler.RequestUri!.AbsolutePath, StringComparison.Ordinal);
+
+        var requestUri = handler.RequestUri;
+        Assert.NotNull(requestUri);
+        Assert.EndsWith("/setWebhook", requestUri.AbsolutePath, StringComparison.Ordinal);
 
         var body = Assert.IsType<string>(handler.Body);
 
@@ -174,6 +179,7 @@ public sealed class WebhookManagementTests
 
         var client = new FakeTelegramBotClient(100);
         client.Enqueue(CreateInfo(string.Empty));
+        client.Enqueue(true);
 
         await using var provider = CreateProvider(
             client,
@@ -197,6 +203,7 @@ public sealed class WebhookManagementTests
         // Arrange
         var client = new FakeTelegramBotClient(100);
         client.Enqueue(CreateInfo(string.Empty));
+        client.Enqueue(true);
 
         await using var provider = CreateProvider(client, options =>
         {
@@ -242,6 +249,7 @@ public sealed class WebhookManagementTests
         {
             var client = new FakeTelegramBotClient(100);
             client.Enqueue(CreateInfo(string.Empty));
+            client.Enqueue(true);
 
             await using var provider = CreateProvider(client, options => options.CertificatePath = path);
             var service = GetService(provider);
@@ -267,6 +275,7 @@ public sealed class WebhookManagementTests
         // Arrange
         var client = new FakeTelegramBotClient(100);
         client.Enqueue(CreateInfo(string.Empty));
+        client.Enqueue(true);
 
         await using var provider = CreateProvider(client, options => options.DeleteOnShutdown = true);
         var service = GetService(provider);
@@ -311,6 +320,7 @@ public sealed class WebhookManagementTests
         // Arrange
         var client = new FakeTelegramBotClient(100);
         client.Enqueue(CreateInfo(string.Empty));
+        client.Enqueue(true);
 
         await using var provider = CreateProvider(client, options =>
         {

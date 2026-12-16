@@ -220,8 +220,12 @@ public sealed class AllowedUpdateSetEmissionTests
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
 
         var assembly = Assembly.Load(stream.ToArray());
-        var set = assembly.GetType("Trivium.Generated.TriviumAllowedUpdateSet", throwOnError: true)!;
-        var method = set.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var set = assembly.GetType("Trivium.Generated.TriviumAllowedUpdateSet", throwOnError: true);
+        Assert.NotNull(set);
+
+        var method = set.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
         var create = method.CreateDelegate<Func<string, IReadOnlyList<UpdateType>>>();
 
         return create(botName);

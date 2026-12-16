@@ -22,8 +22,10 @@ internal static class CodeFixTestHost
             SourceText.From(GeneratorTestHost.Prelude + "\n\n" + source));
 
         var compilation = await document.Project.GetCompilationAsync();
+        Assert.NotNull(compilation);
+
         var driver = CSharpGeneratorDriver.Create(new TriviumGenerator());
-        var updated = driver.RunGeneratorsAndUpdateCompilation(compilation!, out _, out _);
+        var updated = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out _);
         var run = updated.GetRunResult();
         var diagnostic = run.Diagnostics.Single(d => d.Id == diagnosticId);
 
@@ -39,7 +41,9 @@ internal static class CodeFixTestHost
 
         var operations = await actions[0].GetOperationsAsync(CancellationToken.None);
         var applyChanges = operations.OfType<ApplyChangesOperation>().Single();
-        var changedDocument = applyChanges.ChangedSolution.GetDocument(document.Id)!;
+        var changedDocument = applyChanges.ChangedSolution.GetDocument(document.Id);
+        Assert.NotNull(changedDocument);
+
         var text = await changedDocument.GetTextAsync();
 
         return text.ToString();

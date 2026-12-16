@@ -283,11 +283,14 @@ internal static class CallbackDataSerializerEmitter
         AppendReturn(file, Malformed, 16);
         file.AppendLine("            }");
         file.AppendLine();
-        file.Append("            var ");
-        file.Append(value);
-        file.Append(" = ");
+        file.Append("            if (");
         file.Append(item);
-        file.AppendLine(".GetString()!;");
+        file.Append(".GetString() is not { } ");
+        file.Append(value);
+        file.AppendLine(")");
+        file.AppendLine("            {");
+        AppendReturn(file, Malformed, 16);
+        file.AppendLine("            }");
     }
 
     private static void AppendBooleanRead(GeneratedFile file, string key, string item, string value)

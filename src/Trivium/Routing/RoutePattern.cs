@@ -65,20 +65,27 @@ internal sealed class RoutePattern
                     $"The route template '{text}' needs at least one literal segment."));
         }
 
-        var parameters = segments
-            .Where(static segment => segment.IsParameter)
-            .Select(static segment => segment.Parameter!)
-            .ToArray();
+        var parameters = new List<string>();
+        var literalSegments = 0;
+        var literalCharacters = 0;
 
-        var literalSegments = segments.Count(static segment => segment.IsLiteral);
-        var literalCharacters = segments
-            .Where(static segment => segment.IsLiteral)
-            .Sum(static segment => segment.Literal!.Length);
+        foreach (var segment in segments)
+        {
+            if (segment.Parameter is { } parameter)
+            {
+                parameters.Add(parameter);
+            }
+            else if (segment.Literal is { } literal)
+            {
+                literalSegments++;
+                literalCharacters += literal.Length;
+            }
+        }
 
         return new RoutePattern(
             text,
             segments,
-            parameters,
+            [.. parameters],
             literalSegments,
             literalCharacters,
             ignoreCase,

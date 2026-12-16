@@ -49,22 +49,15 @@ public sealed class ApplicationEmissionTests
         // Arrange
         var run = GeneratorTestHost.Run(Source);
         var assembly = BuildAssembly(run);
-        var application = assembly.GetType("Trivium.Generated.TriviumApplication", throwOnError: true)!;
-        var createTable = application
-            .GetMethod("CreateRouteTable", BindingFlags.Static | BindingFlags.Public)!
-            .CreateDelegate<Func<TriviumRouteTable>>();
+        var application = assembly.GetType("Trivium.Generated.TriviumApplication", throwOnError: true);
+        Assert.NotNull(application);
 
-        var createInvoker = application
-            .GetMethod("CreateHandlerInvoker", BindingFlags.Static | BindingFlags.Public)!
-            .CreateDelegate<Func<IHandlerInvoker>>();
-
-        var getCommands = application
-            .GetMethod("GetCommands", BindingFlags.Static | BindingFlags.Public)!
-            .CreateDelegate<Func<string, IReadOnlyList<BotCommand>>>();
-
-        var getAllowedUpdates = application
-            .GetMethod("GetAllowedUpdates", BindingFlags.Static | BindingFlags.Public)!
-            .CreateDelegate<Func<string, IReadOnlyList<UpdateType>>>();
+        var createTable = CreateDelegate<Func<TriviumRouteTable>>(application, "CreateRouteTable");
+        var createInvoker = CreateDelegate<Func<IHandlerInvoker>>(application, "CreateHandlerInvoker");
+        var getCommands = CreateDelegate<Func<string, IReadOnlyList<BotCommand>>>(application, "GetCommands");
+        var getAllowedUpdates = CreateDelegate<Func<string, IReadOnlyList<UpdateType>>>(
+            application,
+            "GetAllowedUpdates");
 
         // Act
         var table = createTable();
@@ -88,5 +81,14 @@ public sealed class ApplicationEmissionTests
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
 
         return Assembly.Load(stream.ToArray());
+    }
+
+    private static T CreateDelegate<T>(Type type, string methodName)
+        where T : Delegate
+    {
+        var method = type.GetMethod(methodName, BindingFlags.Static | BindingFlags.Public);
+        Assert.NotNull(method);
+
+        return method.CreateDelegate<T>();
     }
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -216,9 +217,9 @@ internal static partial class TriviumWebhookEndpoint
         context.Response.Headers.RetryAfter = webhook.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
     }
 
-    private static bool TryResolveBot(HttpContext context, out BotOptions bot)
+    private static bool TryResolveBot(HttpContext context, [NotNullWhen(true)] out BotOptions? bot)
     {
-        bot = null!;
+        bot = null;
 
         var routeValue = context.Request.RouteValues["botId"]?.ToString();
 

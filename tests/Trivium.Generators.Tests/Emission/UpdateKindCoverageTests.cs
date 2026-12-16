@@ -432,8 +432,12 @@ public sealed class UpdateKindCoverageTests
 
     private static TriviumRouteTable CreateTable(Assembly assembly)
     {
-        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true)!;
-        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true);
+        Assert.NotNull(provider);
+
+        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
         var create = method.CreateDelegate<Func<TriviumRouteTable>>();
 
         return create();
@@ -441,15 +445,21 @@ public sealed class UpdateKindCoverageTests
 
     private static IHandlerInvoker CreateInvoker(Assembly assembly)
     {
-        var type = assembly.GetType("Trivium.Generated.TriviumHandlerInvoker", throwOnError: true)!;
+        var type = assembly.GetType("Trivium.Generated.TriviumHandlerInvoker", throwOnError: true);
+        Assert.NotNull(type);
 
-        return (IHandlerInvoker)Activator.CreateInstance(type)!;
+        var instance = Activator.CreateInstance(type);
+
+        return Assert.IsType<IHandlerInvoker>(instance, exactMatch: false);
     }
 
     private static Func<string, IReadOnlyList<UpdateType>> CreateAllowedUpdates(Assembly assembly)
     {
-        var set = assembly.GetType("Trivium.Generated.TriviumAllowedUpdateSet", throwOnError: true)!;
-        var method = set.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var set = assembly.GetType("Trivium.Generated.TriviumAllowedUpdateSet", throwOnError: true);
+        Assert.NotNull(set);
+
+        var method = set.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
 
         return method.CreateDelegate<Func<string, IReadOnlyList<UpdateType>>>();
     }
@@ -457,8 +467,11 @@ public sealed class UpdateKindCoverageTests
     private static T CreateProbe<T>(Assembly assembly, string typeName, string methodName)
         where T : Delegate
     {
-        var type = assembly.GetType(typeName, throwOnError: true)!;
-        var method = type.GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic)!;
+        var type = assembly.GetType(typeName, throwOnError: true);
+        Assert.NotNull(type);
+
+        var method = type.GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
 
         return method.CreateDelegate<T>();
     }

@@ -278,8 +278,12 @@ public sealed class RouteTableEmissionTests
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
 
         var assembly = Assembly.Load(stream.ToArray());
-        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true)!;
-        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var provider = assembly.GetType("Trivium.Generated.TriviumRouteTableProvider", throwOnError: true);
+        Assert.NotNull(provider);
+
+        var method = provider.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
         var create = method.CreateDelegate<Func<TriviumRouteTable>>();
 
         return create();

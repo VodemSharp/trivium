@@ -61,17 +61,22 @@ internal static class ControllerValidator
                 ? "declares [ControllerLifetime] but is not marked [BotController]"
                 : "declares handlers but is not marked [BotController]";
 
-            var location = handlers is null ? controller!.LifetimeLocation! : handlers[0].Location;
+            var location = handlers is not null ? handlers[0].Location : controller?.LifetimeLocation;
 
-            Report(context, location, typeName, reason);
+            if (location is not null)
+            {
+                Report(context, location, typeName, reason);
+            }
 
             return;
         }
 
+        var markerLocation = controller.MarkerLocation
+            ?? throw new InvalidOperationException("A marked controller must have a marker location.");
+
         if (handlers is null)
         {
-            Report(context, controller.MarkerLocation!, typeName, "is marked [BotController] but declares no handlers");
-
+            Report(context, markerLocation, typeName, "is marked [BotController] but declares no handlers");
             return;
         }
 
@@ -93,8 +98,7 @@ internal static class ControllerValidator
 
         if (defect is not null)
         {
-            Report(context, controller.MarkerLocation!, typeName, defect);
-
+            Report(context, markerLocation, typeName, defect);
             return;
         }
 

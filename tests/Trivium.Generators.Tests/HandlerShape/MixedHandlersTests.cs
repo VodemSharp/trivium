@@ -234,6 +234,9 @@ public sealed class MixedHandlersTests
 
     private static string GetSpanText(Diagnostic diagnostic)
     {
-        return diagnostic.Location.SourceTree!.GetText().ToString(diagnostic.Location.SourceSpan);
+        var tree = diagnostic.Location.SourceTree
+            ?? throw new InvalidOperationException("The diagnostic has no source tree.");
+
+        return tree.GetText().ToString(diagnostic.Location.SourceSpan);
     }
 }

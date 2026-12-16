@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Requests;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using Trivium.Bots;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
@@ -24,6 +25,18 @@ public sealed class TriviumTestHostTests
         await using var host = new TriviumTestHostBuilder(table)
             .AddHandler(route, (ctx, ct) => new ValueTask(ctx.SendAsync("hello", ct)))
             .Build();
+
+        host.Client.Enqueue(new Message
+        {
+            Id = 1,
+            Date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            Chat = new Chat
+            {
+                Id = 1,
+                Type = ChatType.Private,
+                FirstName = "Tester"
+            }
+        });
 
         // Act
         var result = await host.DispatchAsync(UpdateBuilder.CreateMessage(), CancellationToken.None);

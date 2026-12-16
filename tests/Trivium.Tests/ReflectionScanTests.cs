@@ -32,7 +32,9 @@ public sealed class ReflectionScanTests
     public void Scan_WhenTheProbeUsesReflection_ReportsAnOffender(string probeName)
     {
         // Arrange
-        var probe = typeof(ReflectionProbes).GetMethod(probeName)!;
+        var probe = typeof(ReflectionProbes).GetMethod(probeName);
+        Assert.NotNull(probe);
+
         var offenders = new List<string>();
 
         // Act
@@ -46,7 +48,9 @@ public sealed class ReflectionScanTests
     public void Scan_WhenTheProbeOnlyUsesTypeof_ReportsNothing()
     {
         // Arrange
-        var probe = typeof(ReflectionProbes).GetMethod(nameof(ReflectionProbes.UsesTypeOf))!;
+        var probe = typeof(ReflectionProbes).GetMethod(nameof(ReflectionProbes.UsesTypeOf));
+        Assert.NotNull(probe);
+
         var offenders = new List<string>();
 
         // Act

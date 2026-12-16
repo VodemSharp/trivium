@@ -46,8 +46,9 @@ public sealed class MetadataTests
             var name = kind.GetUpdatePropertyName();
 
             Assert.Equal(kind.ToString(), name);
+            Assert.NotNull(name);
 
-            var property = typeof(Update).GetProperty(name!);
+            var property = typeof(Update).GetProperty(name);
 
             Assert.NotNull(property);
             Assert.Equal(kind.GetPayloadTypeName(), property.PropertyType.FullName);

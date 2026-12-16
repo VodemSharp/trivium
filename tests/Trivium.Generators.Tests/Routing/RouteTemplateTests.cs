@@ -48,8 +48,11 @@ public sealed class RouteTemplateTests
         Assert.True(
             RouteTemplate.TryCreate(right, ignoreCase: false, isColonSeparated: false, out var rightTemplate, out _));
 
+        Assert.NotNull(leftTemplate);
+        Assert.NotNull(rightTemplate);
+
         // Act
-        var overlaps = leftTemplate!.Overlaps(rightTemplate!);
+        var overlaps = leftTemplate.Overlaps(rightTemplate);
 
         // Assert
         Assert.Equal(expected, overlaps);
