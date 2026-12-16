@@ -9,11 +9,6 @@ namespace Trivium.Generators.Handlers;
 internal readonly struct EquatableArray<T> : IEquatable<EquatableArray<T>>
     where T : IEquatable<T>
 {
-    internal EquatableArray(ImmutableArray<T> items)
-    {
-        Items = items;
-    }
-
     internal ImmutableArray<T> Items
     {
         get
@@ -28,6 +23,11 @@ internal readonly struct EquatableArray<T> : IEquatable<EquatableArray<T>>
         {
             return Items.Length;
         }
+    }
+
+    internal EquatableArray(ImmutableArray<T> items)
+    {
+        Items = items;
     }
 
     public bool Equals(EquatableArray<T> other)

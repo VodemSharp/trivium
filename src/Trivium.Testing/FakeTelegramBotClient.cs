@@ -14,17 +14,6 @@ public sealed class FakeTelegramBotClient : ITelegramBotClient
     private readonly List<IRequest> _requests = [];
     private readonly Dictionary<Type, object> _responses = [];
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="FakeTelegramBotClient"/> class.
-    /// </summary>
-    /// <param name="botId">The numeric bot identifier reported by the fake.</param>
-    /// <param name="localBotServer">Whether the fake reports a local Bot API server.</param>
-    public FakeTelegramBotClient(long botId = 1, bool localBotServer = false)
-    {
-        BotId = botId;
-        LocalBotServer = localBotServer;
-    }
-
     /// <inheritdoc />
     public long BotId { get; }
 
@@ -52,6 +41,17 @@ public sealed class FakeTelegramBotClient : ITelegramBotClient
 
     /// <summary>Gets the requests sent through <see cref="SendRequest{T}"/>, in order.</summary>
     public IReadOnlyList<IRequest> Requests => _requests;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FakeTelegramBotClient"/> class.
+    /// </summary>
+    /// <param name="botId">The numeric bot identifier reported by the fake.</param>
+    /// <param name="localBotServer">Whether the fake reports a local Bot API server.</param>
+    public FakeTelegramBotClient(long botId = 1, bool localBotServer = false)
+    {
+        BotId = botId;
+        LocalBotServer = localBotServer;
+    }
 
     /// <summary>Queues the response returned for the next request of <typeparamref name="TResponse"/>.</summary>
     /// <typeparam name="TResponse">The response type.</typeparam>

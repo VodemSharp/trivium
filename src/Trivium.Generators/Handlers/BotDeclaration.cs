@@ -5,17 +5,17 @@ namespace Trivium.Generators.Handlers;
 /// <summary>One bot name applied to a handler, with the attribute location the generator validates.</summary>
 internal sealed class BotDeclaration : IEquatable<BotDeclaration>
 {
-    internal BotDeclaration(string name, Location location)
-    {
-        Name = name;
-        Location = location;
-    }
-
     /// <summary>Gets the bot name.</summary>
     internal string Name { get; }
 
     /// <summary>Gets the attribute location, used for diagnostics.</summary>
     internal Location Location { get; }
+
+    internal BotDeclaration(string name, Location location)
+    {
+        Name = name;
+        Location = location;
+    }
 
     public bool Equals(BotDeclaration? other)
     {

@@ -13,9 +13,7 @@ namespace Trivium.Routing;
 /// </summary>
 public abstract class Route
 {
-    private protected Route()
-    {
-    }
+    internal abstract UpdateKind? RouteKind { get; }
 
     /// <summary>Gets the identifier assigned when the route joined its table.</summary>
     public RouteId Id { get; internal set; }
@@ -36,6 +34,10 @@ public abstract class Route
     /// Gets the guards attached to this route by handler or controller attributes, evaluated after the global guards.
     /// </summary>
     public IReadOnlyList<IUpdateGuard> Guards { get; init; } = [];
+
+    private protected Route()
+    {
+    }
 
     /// <summary>Gets a value indicating whether this route applies to the given bot.</summary>
     /// <param name="botName">The bot name, or <see langword="null"/> when the caller has none.</param>
@@ -73,8 +75,6 @@ public abstract class Route
         return Bots.Any(
             left => other.Bots.Any(right => string.Equals(left, right, StringComparison.Ordinal)));
     }
-
-    internal abstract UpdateKind? RouteKind { get; }
 
     internal static void EnsureKindIsKnown(UpdateKind kind)
     {

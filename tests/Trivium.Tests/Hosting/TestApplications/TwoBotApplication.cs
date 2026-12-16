@@ -29,6 +29,7 @@ internal sealed class TwoBotApplication : ITriviumApplication
     private static readonly ManualResetEventSlim _globalCompleted = new(false);
     private static readonly ManualResetEventSlim _supportOnlyCompleted = new(false);
     private static readonly ManualResetEventSlim _shopOnlyCompleted = new(false);
+
     private static int _globalCount;
     private static int _supportOnlyCount;
     private static int _shopOnlyCount;
@@ -36,9 +37,7 @@ internal sealed class TwoBotApplication : ITriviumApplication
     private static TaskCompletionSource<bool> _shopArrived = CreateSignal();
 
     internal static int GlobalCount => Volatile.Read(ref _globalCount);
-
     internal static int SupportOnlyCount => Volatile.Read(ref _supportOnlyCount);
-
     internal static int ShopOnlyCount => Volatile.Read(ref _shopOnlyCount);
 
     internal static void Reset()

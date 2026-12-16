@@ -7,9 +7,9 @@ namespace Trivium.Generators.Handlers;
 /// </summary>
 internal static class UpdateKindExtensions
 {
-    internal const string UpdateHandlerAttribute = "Trivium.Routing.Attributes.UpdateHandlerAttribute";
-
     private const string Message = "Telegram.Bot.Types.Message";
+
+    internal const string UpdateHandlerAttribute = "Trivium.Routing.Attributes.UpdateHandlerAttribute";
 
     extension(UpdateKind kind)
     {

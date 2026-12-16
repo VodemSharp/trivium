@@ -12,12 +12,6 @@ public sealed class CommandArguments
 {
     private readonly string[] _values;
 
-    private CommandArguments(string raw, string[] values)
-    {
-        Raw = raw;
-        _values = values;
-    }
-
     /// <summary>Gets the arguments that carry no text.</summary>
     public static CommandArguments Empty { get; } = new(string.Empty, []);
 
@@ -37,6 +31,12 @@ public sealed class CommandArguments
     /// <param name="index">The zero-based position.</param>
     /// <returns>The token.</returns>
     public string this[int index] => _values[index];
+
+    private CommandArguments(string raw, string[] values)
+    {
+        Raw = raw;
+        _values = values;
+    }
 
     /// <summary>Parses a raw tail into tokens.</summary>
     /// <param name="raw">The tail text, or <see langword="null"/> when there is none.</param>

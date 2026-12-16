@@ -6,12 +6,7 @@ namespace Trivium.Routing;
 /// </summary>
 public abstract class TemplateRoute : Route
 {
-    private protected TemplateRoute(string text, bool ignoreCase, bool isColonSeparated)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-
-        Pattern = RoutePattern.Create(text, ignoreCase, isColonSeparated);
-    }
+    internal RoutePattern Pattern { get; }
 
     /// <summary>Gets the authored template.</summary>
     public string Text => Pattern.Text;
@@ -22,5 +17,10 @@ public abstract class TemplateRoute : Route
     /// <summary>Gets the capture names in template order.</summary>
     public IReadOnlyList<string> Parameters => Pattern.Parameters;
 
-    internal RoutePattern Pattern { get; }
+    private protected TemplateRoute(string text, bool ignoreCase, bool isColonSeparated)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        Pattern = RoutePattern.Create(text, ignoreCase, isColonSeparated);
+    }
 }

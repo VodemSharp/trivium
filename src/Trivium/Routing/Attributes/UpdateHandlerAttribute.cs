@@ -19,6 +19,11 @@ namespace Trivium.Routing.Attributes;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public class UpdateHandlerAttribute : Attribute
 {
+    /// <summary>
+    /// Gets the update kind the route matches, or <see langword="null"/> when the route is the catch-all.
+    /// </summary>
+    public UpdateKind? Kind { get; }
+
     /// <summary>Initializes the catch-all route, which answers any update no other route matched.</summary>
     public UpdateHandlerAttribute()
     {
@@ -30,9 +35,4 @@ public class UpdateHandlerAttribute : Attribute
     {
         Kind = kind;
     }
-
-    /// <summary>
-    /// Gets the update kind the route matches, or <see langword="null"/> when the route is the catch-all.
-    /// </summary>
-    public UpdateKind? Kind { get; }
 }

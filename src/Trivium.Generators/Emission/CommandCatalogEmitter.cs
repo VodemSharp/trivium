@@ -202,6 +202,13 @@ internal static class CommandCatalogEmitter
 
     private sealed class CommandCatalogEntry
     {
+        internal string Command { get; }
+        internal string Description { get; }
+        internal int Order { get; }
+        internal string HandlerName { get; }
+        internal string Text { get; }
+        internal UpdateKind Kind { get; }
+
         internal CommandCatalogEntry(
             string command,
             string description,
@@ -217,17 +224,5 @@ internal static class CommandCatalogEmitter
             Text = text;
             Kind = kind;
         }
-
-        internal string Command { get; }
-
-        internal string Description { get; }
-
-        internal int Order { get; }
-
-        internal string HandlerName { get; }
-
-        internal string Text { get; }
-
-        internal UpdateKind Kind { get; }
     }
 }

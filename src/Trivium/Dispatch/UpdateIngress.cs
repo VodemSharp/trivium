@@ -9,6 +9,9 @@ public sealed class UpdateIngress : IUpdateIngress
 {
     private readonly IUpdateIngressFilter[] _filters;
 
+    /// <summary>Gets the pipeline that runs no filters and continues every update.</summary>
+    public static UpdateIngress Empty { get; } = new([]);
+
     /// <summary>Initializes the pipeline with the filters in run order.</summary>
     /// <param name="filters">The filters, run in the given order.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="filters"/> is <see langword="null"/>.</exception>
@@ -24,9 +27,6 @@ public sealed class UpdateIngress : IUpdateIngress
 
         _filters = [.. filters];
     }
-
-    /// <summary>Gets the pipeline that runs no filters and continues every update.</summary>
-    public static UpdateIngress Empty { get; } = new([]);
 
     /// <inheritdoc />
     public async ValueTask<IngressOutcome> RunAsync(BotId botId, Update update, CancellationToken ct)

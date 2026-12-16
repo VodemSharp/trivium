@@ -701,7 +701,6 @@ public sealed class TriviumWebhookEndpointTests
     private sealed class MaxRequestBodySizeFeature : IHttpMaxRequestBodySizeFeature
     {
         public bool IsReadOnly => false;
-
         public long? MaxRequestBodySize { get; set; }
     }
 

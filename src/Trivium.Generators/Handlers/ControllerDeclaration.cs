@@ -21,22 +21,6 @@ internal enum ControllerDefect
 /// <summary>A class carrying <c>[BotController]</c>, <c>[ControllerLifetime]</c> or both, reduced to plain facts.</summary>
 internal sealed class ControllerDeclaration : IEquatable<ControllerDeclaration>
 {
-    internal ControllerDeclaration(
-        string typeName,
-        bool hasMarker,
-        ServiceLifetime? lifetime,
-        ControllerDefect defect,
-        Location? markerLocation,
-        Location? lifetimeLocation)
-    {
-        TypeName = typeName;
-        HasMarker = hasMarker;
-        Lifetime = lifetime;
-        Defect = defect;
-        MarkerLocation = markerLocation;
-        LifetimeLocation = lifetimeLocation;
-    }
-
     /// <summary>Gets the controller type, as written in diagnostics and generated code.</summary>
     internal string TypeName { get; }
 
@@ -54,6 +38,22 @@ internal sealed class ControllerDeclaration : IEquatable<ControllerDeclaration>
 
     /// <summary>Gets the lifetime attribute location, or <see langword="null"/> when the attribute is absent.</summary>
     internal Location? LifetimeLocation { get; }
+
+    internal ControllerDeclaration(
+        string typeName,
+        bool hasMarker,
+        ServiceLifetime? lifetime,
+        ControllerDefect defect,
+        Location? markerLocation,
+        Location? lifetimeLocation)
+    {
+        TypeName = typeName;
+        HasMarker = hasMarker;
+        Lifetime = lifetime;
+        Defect = defect;
+        MarkerLocation = markerLocation;
+        LifetimeLocation = lifetimeLocation;
+    }
 
     public bool Equals(ControllerDeclaration? other)
     {

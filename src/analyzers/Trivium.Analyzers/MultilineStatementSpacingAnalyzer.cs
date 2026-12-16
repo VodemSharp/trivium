@@ -9,8 +9,6 @@ namespace Trivium.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MultilineStatementSpacingAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "TRIVSTYLE0004";
-
     private static readonly DiagnosticDescriptor _rule = new(
         DiagnosticId,
         "Add a blank line after a multi-line statement",
@@ -19,6 +17,8 @@ public sealed class MultilineStatementSpacingAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "A statement that spans multiple lines must be separated from the next statement by a blank line.");
+
+    public const string DiagnosticId = "TRIVSTYLE0004";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
 

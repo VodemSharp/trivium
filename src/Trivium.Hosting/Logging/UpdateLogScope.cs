@@ -1,5 +1,6 @@
 using System.Globalization;
 using Trivium.Routing;
+using Trivium.Updates;
 
 namespace Trivium.Hosting.Logging;
 
@@ -25,13 +26,35 @@ internal static class UpdateLogScope
 
         var route = context.Match?.Route;
 
+        return Create(
+            context.Envelope.BotId.Value,
+            context.BotInfo?.Name,
+            context.Envelope.UpdateId.Value,
+            context.Envelope.Kind,
+            DescribeRoute(route));
+    }
+
+    /// <summary>Creates the scope values for one update when no context has been created yet.</summary>
+    /// <param name="botId">The identifier of the bot that received the update.</param>
+    /// <param name="botName">The name of the bot, or <see langword="null"/> when it is unknown.</param>
+    /// <param name="updateId">The Telegram update identifier.</param>
+    /// <param name="kind">The update kind.</param>
+    /// <param name="route">The matched route name or identifier, or <see langword="null"/> when no route matched.</param>
+    /// <returns>The ordered scope values.</returns>
+    internal static IReadOnlyList<KeyValuePair<string, object?>> Create(
+        long botId,
+        string? botName,
+        int updateId,
+        UpdateKind kind,
+        string? route)
+    {
         return
         [
-            new KeyValuePair<string, object?>(BotIdKey, context.Envelope.BotId.Value),
-            new KeyValuePair<string, object?>(BotNameKey, context.BotInfo?.Name),
-            new KeyValuePair<string, object?>(UpdateIdKey, context.Envelope.UpdateId.Value),
-            new KeyValuePair<string, object?>(UpdateKindKey, context.Envelope.Kind.ToString()),
-            new KeyValuePair<string, object?>(RouteKey, DescribeRoute(route))
+            new KeyValuePair<string, object?>(BotIdKey, botId),
+            new KeyValuePair<string, object?>(BotNameKey, botName),
+            new KeyValuePair<string, object?>(UpdateIdKey, updateId),
+            new KeyValuePair<string, object?>(UpdateKindKey, kind.ToString()),
+            new KeyValuePair<string, object?>(RouteKey, route)
         ];
     }
 

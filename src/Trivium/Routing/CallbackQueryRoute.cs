@@ -8,6 +8,8 @@ namespace Trivium.Routing;
 /// </summary>
 public sealed class CallbackQueryRoute : TemplateRoute
 {
+    internal override UpdateKind? RouteKind => UpdateKind.CallbackQuery;
+
     /// <summary>Initializes a callback-query route.</summary>
     /// <param name="text">
     /// The template: <c>:</c>-separated segments, each literal text or one <c>{name}</c> capture, with at least one
@@ -22,6 +24,4 @@ public sealed class CallbackQueryRoute : TemplateRoute
         : base(text, ignoreCase, isColonSeparated: true)
     {
     }
-
-    internal override UpdateKind? RouteKind => UpdateKind.CallbackQuery;
 }

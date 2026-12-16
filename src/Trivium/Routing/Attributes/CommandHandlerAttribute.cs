@@ -9,14 +9,6 @@ namespace Trivium.Routing.Attributes;
 /// </summary>
 public abstract class CommandHandlerAttribute : TemplateHandlerAttribute
 {
-    /// <summary>Initializes a command attribute for one update kind.</summary>
-    /// <param name="kind">The message kind the command arrives as.</param>
-    /// <param name="text">The command template, or <see langword="null"/> for the kind's default route.</param>
-    protected CommandHandlerAttribute(UpdateKind kind, string? text)
-        : base(kind, text)
-    {
-    }
-
     /// <summary>Gets the optional description generated command catalogs show.</summary>
     public string? Description { get; init; }
 
@@ -27,4 +19,12 @@ public abstract class CommandHandlerAttribute : TemplateHandlerAttribute
 
     /// <summary>Gets a value indicating whether generated command catalogs leave the route out.</summary>
     public bool Hidden { get; init; }
+
+    /// <summary>Initializes a command attribute for one update kind.</summary>
+    /// <param name="kind">The message kind the command arrives as.</param>
+    /// <param name="text">The command template, or <see langword="null"/> for the kind's default route.</param>
+    protected CommandHandlerAttribute(UpdateKind kind, string? text)
+        : base(kind, text)
+    {
+    }
 }

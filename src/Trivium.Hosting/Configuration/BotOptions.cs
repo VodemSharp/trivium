@@ -5,27 +5,8 @@ namespace Trivium.Hosting.Configuration;
 /// <summary>The validated configuration of one bot.</summary>
 public sealed class BotOptions
 {
-    internal BotOptions(
-        string name,
-        BotTransport transport,
-        BotId? botId,
-        string? token,
-        string? username,
-        IReadOnlyList<string> usernameAliases,
-        CommandSyncOptions commandSync,
-        WebhookOptions? webhook,
-        WebhookManagementOptions? webhookManagement)
-    {
-        Name = name;
-        Transport = transport;
-        BotId = botId;
-        Username = username;
-        UsernameAliases = [.. usernameAliases];
-        CommandSync = commandSync;
-        Webhook = webhook;
-        WebhookManagement = webhookManagement;
-        Token = token;
-    }
+    /// <summary>Gets the token the Telegram client is created from, when one was configured.</summary>
+    internal string? Token { get; }
 
     /// <summary>Gets the bot name routes are scoped with.</summary>
     public string Name { get; }
@@ -58,6 +39,25 @@ public sealed class BotOptions
     /// </summary>
     public WebhookManagementOptions? WebhookManagement { get; }
 
-    /// <summary>Gets the token the Telegram client is created from, when one was configured.</summary>
-    internal string? Token { get; }
+    internal BotOptions(
+        string name,
+        BotTransport transport,
+        BotId? botId,
+        string? token,
+        string? username,
+        IReadOnlyList<string> usernameAliases,
+        CommandSyncOptions commandSync,
+        WebhookOptions? webhook,
+        WebhookManagementOptions? webhookManagement)
+    {
+        Name = name;
+        Transport = transport;
+        BotId = botId;
+        Username = username;
+        UsernameAliases = [.. usernameAliases];
+        CommandSync = commandSync;
+        Webhook = webhook;
+        WebhookManagement = webhookManagement;
+        Token = token;
+    }
 }

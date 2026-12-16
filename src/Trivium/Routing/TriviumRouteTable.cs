@@ -20,6 +20,9 @@ public sealed class TriviumRouteTable
     private readonly Dictionary<UpdateKind, Dictionary<string, List<TemplateRoute>>> _exactOrdinalRoutes;
     private readonly Dictionary<UpdateKind, Dictionary<string, List<TemplateRoute>>> _exactIgnoreCaseRoutes;
 
+    /// <summary>Gets the routes in declaration order, with their assigned identifiers.</summary>
+    public IReadOnlyList<Route> Routes { get; }
+
     private TriviumRouteTable(Route[] routes)
     {
         Routes = new ReadOnlyCollection<Route>(routes);
@@ -135,9 +138,6 @@ public sealed class TriviumRouteTable
         _exactOrdinalRoutes = exactOrdinalRoutes;
         _exactIgnoreCaseRoutes = exactIgnoreCaseRoutes;
     }
-
-    /// <summary>Gets the routes in declaration order, with their assigned identifiers.</summary>
-    public IReadOnlyList<Route> Routes { get; }
 
     /// <summary>Builds the table, assigns identifiers in declaration order and rejects an ambiguous table.</summary>
     /// <param name="routes">The routes to include; identifiers are assigned in this order, starting at zero.</param>

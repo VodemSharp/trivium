@@ -3,11 +3,6 @@ namespace Trivium.Generators.Routing;
 /// <summary>One position in a route template: a literal to compare, or a capture.</summary>
 internal readonly struct RouteTemplateSegment
 {
-    internal RouteTemplateSegment(string? literal)
-    {
-        Literal = literal;
-    }
-
     /// <summary>Gets the literal text, or <see langword="null"/> when the segment captures.</summary>
     internal string? Literal { get; }
 
@@ -27,5 +22,10 @@ internal readonly struct RouteTemplateSegment
         {
             return Literal is not null;
         }
+    }
+
+    internal RouteTemplateSegment(string? literal)
+    {
+        Literal = literal;
     }
 }

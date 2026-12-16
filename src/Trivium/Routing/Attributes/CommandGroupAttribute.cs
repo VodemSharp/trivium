@@ -11,6 +11,9 @@ namespace Trivium.Routing.Attributes;
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class CommandGroupAttribute : Attribute
 {
+    /// <summary>Gets the group name.</summary>
+    public string Name { get; }
+
     /// <summary>Initializes the attribute.</summary>
     /// <param name="name">The group name, the same name <c>AddGroup</c> uses.</param>
     /// <exception cref="ArgumentNullException">
@@ -22,7 +25,4 @@ public sealed class CommandGroupAttribute : Attribute
 
         Name = name;
     }
-
-    /// <summary>Gets the group name.</summary>
-    public string Name { get; }
 }

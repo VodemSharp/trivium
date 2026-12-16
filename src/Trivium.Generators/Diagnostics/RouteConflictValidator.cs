@@ -175,17 +175,15 @@ internal static class RouteConflictValidator
 
     private readonly struct TemplateEntry
     {
+        internal HandlerDeclaration Handler { get; }
+        internal RouteDeclaration Route { get; }
+        internal RouteTemplate Template { get; }
+
         internal TemplateEntry(HandlerDeclaration handler, RouteDeclaration route, RouteTemplate template)
         {
             Handler = handler;
             Route = route;
             Template = template;
         }
-
-        internal HandlerDeclaration Handler { get; }
-
-        internal RouteDeclaration Route { get; }
-
-        internal RouteTemplate Template { get; }
     }
 }

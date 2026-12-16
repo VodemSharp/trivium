@@ -15,13 +15,13 @@ namespace Trivium.Routing.Attributes;
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class ControllerLifetimeAttribute : Attribute
 {
+    /// <summary>Gets the lifetime the generator registers the controller with.</summary>
+    public ServiceLifetime Lifetime { get; }
+
     /// <summary>Initializes the attribute.</summary>
     /// <param name="lifetime">The lifetime the generator registers the controller with.</param>
     public ControllerLifetimeAttribute(ServiceLifetime lifetime)
     {
         Lifetime = lifetime;
     }
-
-    /// <summary>Gets the lifetime the generator registers the controller with.</summary>
-    public ServiceLifetime Lifetime { get; }
 }

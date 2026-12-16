@@ -9,9 +9,6 @@ namespace Trivium.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CancellationTokenNamingAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "TRIVSTYLE0001";
-    public const string PreferredName = "ct";
-
     private const string CancellationTokenMetadataName = "System.Threading.CancellationToken";
     private const int ExemptionThreshold = 2;
 
@@ -23,6 +20,9 @@ public sealed class CancellationTokenNamingAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "CancellationToken parameters and locals are named 'ct' unless the scope declares two or more.");
+
+    public const string DiagnosticId = "TRIVSTYLE0001";
+    public const string PreferredName = "ct";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
 

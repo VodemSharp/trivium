@@ -6,12 +6,6 @@ public sealed class RouteParameters
     private readonly string[] _names;
     private readonly string[] _values;
 
-    private RouteParameters(string[] names, string[] values)
-    {
-        _names = names;
-        _values = values;
-    }
-
     /// <summary>Gets the parameters of a match that captured nothing.</summary>
     public static RouteParameters Empty { get; } = new([], []);
 
@@ -20,6 +14,12 @@ public sealed class RouteParameters
 
     /// <summary>Gets the capture names in template order.</summary>
     public IReadOnlyList<string> Names => _names;
+
+    private RouteParameters(string[] names, string[] values)
+    {
+        _names = names;
+        _values = values;
+    }
 
     internal static RouteParameters Create(string[] names, string[] values)
     {

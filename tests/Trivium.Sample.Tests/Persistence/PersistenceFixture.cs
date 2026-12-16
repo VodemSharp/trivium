@@ -20,9 +20,9 @@ public sealed class PersistenceFixture : IAsyncLifetime
     private ConnectionMultiplexer? _redis;
     private int _redisDatabase;
 
-    public DistributedApplication App => _app ?? throw new InvalidOperationException("The AppHost is not running.");
-
     private ConnectionMultiplexer Redis => _redis ?? throw new InvalidOperationException("Redis is not connected.");
+
+    public DistributedApplication App => _app ?? throw new InvalidOperationException("The AppHost is not running.");
 
     public async ValueTask InitializeAsync()
     {

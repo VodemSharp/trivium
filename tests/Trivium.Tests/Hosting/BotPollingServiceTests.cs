@@ -64,6 +64,42 @@ public sealed class BotPollingServiceTests
     }
 
     [Fact]
+    public async Task StartAsync_WhenAnUnknownUpdateArrives_AdvancesTheOffsetAndContinues()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        var client = new PollingFakeClient(100);
+        client.Enqueue(
+            UpdateBuilder.CreateUnknown(updateId: 5),
+            UpdateBuilder.CreateMessage(updateId: 6));
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client);
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+
+        Assert.True(PollingRecordingApplication.WaitForDispatch(TimeSpan.FromSeconds(5)));
+        await WaitForGetUpdatesAsync(client, 2, ct);
+
+        // Assert
+        Assert.Equal(1, PollingRecordingApplication.InvokedCount);
+        Assert.Equal(7, client.LastGetUpdates?.Offset);
+
+        await polling.StopAsync(ct);
+    }
+
+    [Fact]
     public async Task StartAsync_WhenAnUpdateIsDispatched_RecordsTransportHealth()
     {
         // Arrange

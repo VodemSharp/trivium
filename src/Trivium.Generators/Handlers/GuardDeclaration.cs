@@ -3,12 +3,12 @@ namespace Trivium.Generators.Handlers;
 /// <summary>One guard attribute attached to a handler or its controller, as a C# construction expression.</summary>
 internal sealed class GuardDeclaration : IEquatable<GuardDeclaration>
 {
+    internal string Expression { get; }
+
     internal GuardDeclaration(string expression)
     {
         Expression = expression;
     }
-
-    internal string Expression { get; }
 
     public bool Equals(GuardDeclaration? other)
     {

@@ -11,6 +11,9 @@ namespace Trivium.Routing.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class BotAttribute : Attribute
 {
+    /// <summary>Gets the bot name.</summary>
+    public string Name { get; }
+
     /// <summary>Initializes the attribute.</summary>
     /// <param name="name">The bot name, as registered with <c>AddBot</c>.</param>
     /// <exception cref="ArgumentNullException">
@@ -22,7 +25,4 @@ public sealed class BotAttribute : Attribute
 
         Name = name;
     }
-
-    /// <summary>Gets the bot name.</summary>
-    public string Name { get; }
 }

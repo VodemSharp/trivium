@@ -8,6 +8,9 @@ namespace Trivium.Identifiers;
 /// </summary>
 public readonly record struct ChatId
 {
+    /// <summary>Gets the numeric identifier of the chat.</summary>
+    public long Value { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ChatId"/> structure.
     /// </summary>
@@ -24,9 +27,6 @@ public readonly record struct ChatId
 
         Value = value;
     }
-
-    /// <summary>Gets the numeric identifier of the chat.</summary>
-    public long Value { get; }
 
     /// <summary>Converts a numeric value to a <see cref="ChatId"/>.</summary>
     /// <param name="value">The non-zero numeric identifier.</param>

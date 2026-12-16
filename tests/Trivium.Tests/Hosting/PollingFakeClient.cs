@@ -19,15 +19,11 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     private readonly FakeTelegramBotClient _inner;
     private readonly Channel<Update[]> _batches = Channel.CreateUnbounded<Update[]>();
     private readonly List<int?> _offsets = [];
+
     private AsyncEventHandler<ApiResponseEventArgs>? _responseReceived;
     private Exception? _nextFailure;
     private int _fatal;
     private int _getUpdatesCount;
-
-    internal PollingFakeClient(long botId)
-    {
-        _inner = new FakeTelegramBotClient(botId);
-    }
 
     internal GetUpdatesRequest? LastGetUpdates { get; private set; }
 
@@ -37,27 +33,7 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     /// <summary>Gets the offset sent on each <c>GetUpdates</c> request, in order.</summary>
     internal IReadOnlyList<int?> GetUpdatesOffsets => _offsets;
 
-    internal void Enqueue(params Update[] updates)
-    {
-        if (!_batches.Writer.TryWrite(updates))
-        {
-            throw new InvalidOperationException("The polling fake client is closed.");
-        }
-    }
-
-    internal void FailNext(Exception exception)
-    {
-        Interlocked.Exchange(ref _nextFailure, exception);
-    }
-
-    /// <summary>Makes the next poll return no batch, which the receiver treats as a fatal error.</summary>
-    internal void FailFatal()
-    {
-        Interlocked.Exchange(ref _fatal, 1);
-    }
-
     public long BotId => _inner.BotId;
-
     public bool LocalBotServer => _inner.LocalBotServer;
 
     public TimeSpan Timeout
@@ -82,6 +58,30 @@ internal sealed class PollingFakeClient : ITelegramBotClient
     {
         add => _responseReceived += value;
         remove => _responseReceived -= value;
+    }
+
+    internal PollingFakeClient(long botId)
+    {
+        _inner = new FakeTelegramBotClient(botId);
+    }
+
+    internal void Enqueue(params Update[] updates)
+    {
+        if (!_batches.Writer.TryWrite(updates))
+        {
+            throw new InvalidOperationException("The polling fake client is closed.");
+        }
+    }
+
+    internal void FailNext(Exception exception)
+    {
+        Interlocked.Exchange(ref _nextFailure, exception);
+    }
+
+    /// <summary>Makes the next poll return no batch, which the receiver treats as a fatal error.</summary>
+    internal void FailFatal()
+    {
+        Interlocked.Exchange(ref _fatal, 1);
     }
 
     public async Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
@@ -116,6 +116,21 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         return (T)(object)updates;
     }
 
+    public Task DownloadFile(string filePath, Stream destination, CancellationToken ct)
+    {
+        return _inner.DownloadFile(filePath, destination, ct);
+    }
+
+    public Task DownloadFile(TGFile file, Stream destination, CancellationToken ct)
+    {
+        return _inner.DownloadFile(file, destination, ct);
+    }
+
+    public Task<bool> TestApi(CancellationToken ct)
+    {
+        return _inner.TestApi(ct);
+    }
+
     private static Task<T> CreateNullResponse<T>()
     {
         object response = Task.FromResult<T?>(default);
@@ -138,20 +153,5 @@ internal sealed class PollingFakeClient : ITelegramBotClient
         var args = new ApiResponseEventArgs(response, requestArgs);
 
         await handler(this, args, ct);
-    }
-
-    public Task DownloadFile(string filePath, Stream destination, CancellationToken ct)
-    {
-        return _inner.DownloadFile(filePath, destination, ct);
-    }
-
-    public Task DownloadFile(TGFile file, Stream destination, CancellationToken ct)
-    {
-        return _inner.DownloadFile(file, destination, ct);
-    }
-
-    public Task<bool> TestApi(CancellationToken ct)
-    {
-        return _inner.TestApi(ct);
     }
 }

@@ -22,7 +22,6 @@ internal static class TriviumDiagnostics
     private const string InvalidTemplateId = "TRIVIUM0015";
     private const string InvalidBotControllerId = "TRIVIUM0016";
     private const string CatalogMetadataWithoutTemplateId = "TRIVIUM0017";
-
     private const string Category = "Trivium.Routing";
 
     public static readonly DiagnosticDescriptor DuplicateRoute = new(

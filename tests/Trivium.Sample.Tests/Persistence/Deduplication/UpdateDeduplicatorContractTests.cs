@@ -13,7 +13,6 @@ public abstract class UpdateDeduplicatorContractTests
     private static readonly BotId _bot = new(1);
 
     protected abstract TimeSpan Lease { get; }
-
     protected abstract TimeSpan Window { get; }
 
     protected abstract IUpdateDeduplicator CreateDeduplicator();

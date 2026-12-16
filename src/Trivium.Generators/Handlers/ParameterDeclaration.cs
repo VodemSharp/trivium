@@ -27,22 +27,6 @@ internal enum ParameterSlot
 /// <summary>One handler parameter, reduced to the facts the validator needs.</summary>
 internal sealed class ParameterDeclaration : IEquatable<ParameterDeclaration>
 {
-    internal ParameterDeclaration(
-        string name,
-        string typeName,
-        ParameterSlot slot,
-        bool isByValue,
-        bool matchesEveryRoutePayload,
-        Location location)
-    {
-        Name = name;
-        TypeName = typeName;
-        Slot = slot;
-        IsByValue = isByValue;
-        MatchesEveryRoutePayload = matchesEveryRoutePayload;
-        Location = location;
-    }
-
     /// <summary>Gets the parameter name.</summary>
     internal string Name { get; }
 
@@ -60,6 +44,22 @@ internal sealed class ParameterDeclaration : IEquatable<ParameterDeclaration>
 
     /// <summary>Gets the parameter location, used for diagnostics.</summary>
     internal Location Location { get; }
+
+    internal ParameterDeclaration(
+        string name,
+        string typeName,
+        ParameterSlot slot,
+        bool isByValue,
+        bool matchesEveryRoutePayload,
+        Location location)
+    {
+        Name = name;
+        TypeName = typeName;
+        Slot = slot;
+        IsByValue = isByValue;
+        MatchesEveryRoutePayload = matchesEveryRoutePayload;
+        Location = location;
+    }
 
     public bool Equals(ParameterDeclaration? other)
     {

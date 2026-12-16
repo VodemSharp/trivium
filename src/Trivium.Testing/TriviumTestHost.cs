@@ -15,6 +15,12 @@ public sealed class TriviumTestHost : IAsyncDisposable
     private readonly TriviumDispatcher _dispatcher;
     private readonly BotId _botId;
 
+    /// <summary>Gets the fake client that records the requests the handlers send.</summary>
+    public FakeTelegramBotClient Client { get; }
+
+    /// <summary>Gets the root provider the host creates a scope from for each dispatched update.</summary>
+    public IServiceProvider Services => _provider;
+
     internal TriviumTestHost(
         ServiceProvider provider,
         TriviumDispatcher dispatcher,
@@ -26,12 +32,6 @@ public sealed class TriviumTestHost : IAsyncDisposable
         _botId = botId;
         Client = client;
     }
-
-    /// <summary>Gets the fake client that records the requests the handlers send.</summary>
-    public FakeTelegramBotClient Client { get; }
-
-    /// <summary>Gets the root provider the host creates a scope from for each dispatched update.</summary>
-    public IServiceProvider Services => _provider;
 
     /// <summary>Dispatches one update through ingress, matching, guards, middleware and the handler.</summary>
     /// <param name="update">The update to dispatch.</param>

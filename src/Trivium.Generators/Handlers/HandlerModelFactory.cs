@@ -53,6 +53,20 @@ internal static class HandlerModelFactory
             method.Locations[0]);
     }
 
+    /// <summary>Gets a value indicating whether generated code in the same assembly can name the type.</summary>
+    internal static bool IsAccessible(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            if (!IsAccessible(current.DeclaredAccessibility) || current.IsFileLocal)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static EquatableArray<BotDeclaration> CreateBots(IMethodSymbol method, CancellationToken ct)
     {
         var methodBots = ReadBots(method.GetAttributes(), method.Locations[0], ct);
@@ -444,20 +458,6 @@ internal static class HandlerModelFactory
         }
 
         return IsAccessible(method.DeclaredAccessibility) && IsAccessible(method.ContainingType);
-    }
-
-    /// <summary>Gets a value indicating whether generated code in the same assembly can name the type.</summary>
-    internal static bool IsAccessible(INamedTypeSymbol type)
-    {
-        for (var current = type; current is not null; current = current.ContainingType)
-        {
-            if (!IsAccessible(current.DeclaredAccessibility) || current.IsFileLocal)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static bool IsAccessible(Accessibility accessibility)

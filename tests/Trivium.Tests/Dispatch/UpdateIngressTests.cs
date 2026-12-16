@@ -213,7 +213,6 @@ public sealed class UpdateIngressTests
     private sealed class RecordingIngressFilter : IUpdateIngressFilter
     {
         public int CompleteCalls { get; private set; }
-
         public int AbandonCalls { get; private set; }
 
         public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)

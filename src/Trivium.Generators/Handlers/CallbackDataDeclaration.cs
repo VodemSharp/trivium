@@ -36,22 +36,6 @@ internal enum CallbackDataDefect
 /// <summary>A class or record marked <c>[CallbackData]</c>, reduced to the facts the shape validator needs.</summary>
 internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclaration>
 {
-    internal CallbackDataDeclaration(
-        string typeName,
-        CallbackDataDefect defect,
-        string? detail,
-        int version,
-        CallbackDataShape shape,
-        Location location)
-    {
-        TypeName = typeName;
-        Defect = defect;
-        Detail = detail;
-        Version = version;
-        Shape = shape;
-        Location = location;
-    }
-
     /// <summary>Gets the payload type, as written in diagnostics.</summary>
     internal string TypeName { get; }
 
@@ -69,6 +53,22 @@ internal sealed class CallbackDataDeclaration : IEquatable<CallbackDataDeclarati
 
     /// <summary>Gets the attribute location, used for diagnostics.</summary>
     internal Location Location { get; }
+
+    internal CallbackDataDeclaration(
+        string typeName,
+        CallbackDataDefect defect,
+        string? detail,
+        int version,
+        CallbackDataShape shape,
+        Location location)
+    {
+        TypeName = typeName;
+        Defect = defect;
+        Detail = detail;
+        Version = version;
+        Shape = shape;
+        Location = location;
+    }
 
     public bool Equals(CallbackDataDeclaration? other)
     {

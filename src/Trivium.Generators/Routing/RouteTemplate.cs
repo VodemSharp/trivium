@@ -14,6 +14,15 @@ internal sealed class RouteTemplate
     private readonly bool _ignoreCase;
     private readonly string _canonicalText;
 
+    /// <summary>Gets a value indicating whether the template captures at least one segment.</summary>
+    internal bool HasCaptures
+    {
+        get
+        {
+            return _segments.Any(static segment => !segment.IsLiteral);
+        }
+    }
+
     private RouteTemplate(ImmutableArray<RouteTemplateSegment> segments, bool ignoreCase, bool isColonSeparated)
     {
         _segments = segments;
@@ -99,15 +108,6 @@ internal sealed class RouteTemplate
         template = new RouteTemplate(segments.ToImmutable(), ignoreCase, isColonSeparated);
 
         return true;
-    }
-
-    /// <summary>Gets a value indicating whether the template captures at least one segment.</summary>
-    internal bool HasCaptures
-    {
-        get
-        {
-            return _segments.Any(static segment => !segment.IsLiteral);
-        }
     }
 
     /// <summary>Whether the two templates can match the same text with equal specificity.</summary>

@@ -10,6 +10,9 @@ public sealed class CallbackDataTooLargeException : TriviumException
     /// <summary>The maximum encoded callback payload, in UTF-8 bytes.</summary>
     public const int MaxEncodedBytes = 64;
 
+    /// <summary>Gets the encoded payload length, in UTF-8 bytes.</summary>
+    public int EncodedLength { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="CallbackDataTooLargeException"/> class.
     /// </summary>
@@ -50,9 +53,6 @@ public sealed class CallbackDataTooLargeException : TriviumException
     {
         EncodedLength = encodedLength;
     }
-
-    /// <summary>Gets the encoded payload length, in UTF-8 bytes.</summary>
-    public int EncodedLength { get; }
 
     private static string CreateMessage(int encodedLength)
     {

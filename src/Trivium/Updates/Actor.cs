@@ -9,10 +9,10 @@ namespace Trivium.Updates;
 /// </remarks>
 public abstract class Actor
 {
+    /// <summary>Gets the kind of entity that caused the update.</summary>
+    public abstract ActorKind Kind { get; }
+
     private protected Actor()
     {
     }
-
-    /// <summary>Gets the kind of entity that caused the update.</summary>
-    public abstract ActorKind Kind { get; }
 }

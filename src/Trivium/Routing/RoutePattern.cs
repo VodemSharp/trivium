@@ -11,6 +11,14 @@ namespace Trivium.Routing;
 /// </remarks>
 internal sealed class RoutePattern
 {
+    internal string Text { get; }
+    internal RouteSegment[] Segments { get; }
+    internal string[] Parameters { get; }
+    internal int LiteralSegments { get; }
+    internal int LiteralCharacters { get; }
+    internal bool IgnoreCase { get; }
+    internal bool IsColonSeparated { get; }
+
     private RoutePattern(
         string text,
         RouteSegment[] segments,
@@ -28,20 +36,6 @@ internal sealed class RoutePattern
         IgnoreCase = ignoreCase;
         IsColonSeparated = isColonSeparated;
     }
-
-    internal string Text { get; }
-
-    internal RouteSegment[] Segments { get; }
-
-    internal string[] Parameters { get; }
-
-    internal int LiteralSegments { get; }
-
-    internal int LiteralCharacters { get; }
-
-    internal bool IgnoreCase { get; }
-
-    internal bool IsColonSeparated { get; }
 
     internal static RoutePattern Create(string text, bool ignoreCase, bool isColonSeparated)
     {

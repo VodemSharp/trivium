@@ -16,7 +16,6 @@ public sealed class ActorResolutionTests
     private const int UpdateIdValue = 1;
 
     private static readonly ActorCase[] _cases = BuildCases();
-
     private static readonly MalformedCase[] _malformedCases = BuildMalformedCases();
 
     [Theory]

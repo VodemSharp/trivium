@@ -223,11 +223,8 @@ public sealed class CallbackDataTests
             internal sealed partial class MenuCallback
             {
                 public string? Id { get; init; }
-
                 public int Page { get; init; }
-
                 public bool Hidden { get; init; }
-
                 public MenuKind Kind { get; init; }
             }
 

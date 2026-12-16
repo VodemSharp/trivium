@@ -3,6 +3,15 @@ namespace Trivium.Generators.Handlers;
 /// <summary>The metadata an attribute carries for one route: its template and catalog facts.</summary>
 internal sealed class RouteMetadata : IEquatable<RouteMetadata>
 {
+    internal string? Text { get; }
+    internal string? Description { get; }
+    internal int Order { get; }
+    internal bool IgnoreCase { get; }
+    internal bool Hidden { get; }
+
+    /// <summary>Gets a value indicating whether the route sets any command-catalog metadata.</summary>
+    internal bool HasCatalogMetadata => Description is not null || Order != 0 || Hidden;
+
     internal RouteMetadata(string? text, string? description, int order, bool ignoreCase, bool hidden)
     {
         Text = text;
@@ -11,19 +20,6 @@ internal sealed class RouteMetadata : IEquatable<RouteMetadata>
         IgnoreCase = ignoreCase;
         Hidden = hidden;
     }
-
-    internal string? Text { get; }
-
-    internal string? Description { get; }
-
-    internal int Order { get; }
-
-    internal bool IgnoreCase { get; }
-
-    internal bool Hidden { get; }
-
-    /// <summary>Gets a value indicating whether the route sets any command-catalog metadata.</summary>
-    internal bool HasCatalogMetadata => Description is not null || Order != 0 || Hidden;
 
     public bool Equals(RouteMetadata? other)
     {

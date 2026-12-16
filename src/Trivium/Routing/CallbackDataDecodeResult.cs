@@ -9,6 +9,23 @@ namespace Trivium.Routing;
 public readonly struct CallbackDataDecodeResult<T>
     where T : class
 {
+    /// <summary>Gets a value indicating whether the payload was decoded.</summary>
+    public bool Succeeded
+    {
+        get
+        {
+            return Failure == CallbackDataDecodeFailure.None;
+        }
+    }
+
+    /// <summary>Gets the decoded payload, or <see langword="null"/> when decoding failed.</summary>
+    public T? Payload { get; }
+
+    /// <summary>
+    /// Gets the reason decoding failed, or <see cref="CallbackDataDecodeFailure.None"/> when it succeeded.
+    /// </summary>
+    public CallbackDataDecodeFailure Failure { get; }
+
     /// <summary>Initializes a new instance of the <see cref="CallbackDataDecodeResult{T}"/> structure.</summary>
     /// <param name="payload">The decoded payload, or <see langword="null"/> when decoding failed.</param>
     /// <param name="failure">The failure reason, or <see cref="CallbackDataDecodeFailure.None"/> on success.</param>
@@ -34,21 +51,4 @@ public readonly struct CallbackDataDecodeResult<T>
         Payload = payload;
         Failure = failure;
     }
-
-    /// <summary>Gets a value indicating whether the payload was decoded.</summary>
-    public bool Succeeded
-    {
-        get
-        {
-            return Failure == CallbackDataDecodeFailure.None;
-        }
-    }
-
-    /// <summary>Gets the decoded payload, or <see langword="null"/> when decoding failed.</summary>
-    public T? Payload { get; }
-
-    /// <summary>
-    /// Gets the reason decoding failed, or <see cref="CallbackDataDecodeFailure.None"/> when it succeeded.
-    /// </summary>
-    public CallbackDataDecodeFailure Failure { get; }
 }

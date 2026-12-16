@@ -7,6 +7,9 @@ namespace Trivium.Identifiers;
 /// </summary>
 public readonly record struct UserId
 {
+    /// <summary>Gets the numeric identifier of the user.</summary>
+    public long Value { get; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="UserId"/> structure.
     /// </summary>
@@ -23,9 +26,6 @@ public readonly record struct UserId
 
         Value = value;
     }
-
-    /// <summary>Gets the numeric identifier of the user.</summary>
-    public long Value { get; }
 
     /// <summary>Converts a numeric value to a <see cref="UserId"/>.</summary>
     /// <param name="value">The positive numeric identifier.</param>

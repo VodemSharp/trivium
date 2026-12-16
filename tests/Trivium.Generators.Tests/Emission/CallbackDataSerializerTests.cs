@@ -72,7 +72,6 @@ public sealed class CallbackDataSerializerTests
             internal sealed partial class MenuCallback
             {
                 public string? Id { get; init; }
-
                 public int Page { get; init; }
             }
 
@@ -271,7 +270,6 @@ public sealed class CallbackDataSerializerTests
             internal sealed partial class MenuCallback
             {
                 public string? Id { get; init; }
-
                 public int Page { get; init; }
             }
 

@@ -7,14 +7,14 @@ namespace Trivium.Tests.Fixtures;
 /// <summary>Scans compiled IL for calls that match a predicate, shared by the reflection and host-path tests.</summary>
 internal static class IlScanner
 {
+    private static readonly Dictionary<short, OpCode> _opCodesByValue = CreateOpCodeMap();
+
     internal const BindingFlags AllMembers =
         BindingFlags.Public
         | BindingFlags.NonPublic
         | BindingFlags.Static
         | BindingFlags.Instance
         | BindingFlags.DeclaredOnly;
-
-    private static readonly Dictionary<short, OpCode> _opCodesByValue = CreateOpCodeMap();
 
     /// <summary>Scans every method and constructor in an assembly.</summary>
     /// <param name="assembly">The assembly to scan.</param>

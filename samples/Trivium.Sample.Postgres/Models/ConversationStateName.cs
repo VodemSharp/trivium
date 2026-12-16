@@ -8,20 +8,11 @@ namespace Trivium.Sample.Postgres.Models;
 /// </summary>
 public readonly record struct ConversationStateName
 {
-    /// <summary>The compile-time onboarding flow name.</summary>
-    public const string OnboardingName = "onboarding";
-
     private const string CheckoutName = "checkout";
     private const string ProfileName = "profile";
 
-    /// <summary>Initializes a conversation state name.</summary>
-    /// <param name="value">The non-empty flow name.</param>
-    public ConversationStateName(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-
-        Value = value;
-    }
+    /// <summary>The compile-time onboarding flow name.</summary>
+    public const string OnboardingName = "onboarding";
 
     /// <summary>Gets the onboarding flow.</summary>
     public static ConversationStateName Onboarding => new(OnboardingName);
@@ -34,4 +25,13 @@ public readonly record struct ConversationStateName
 
     /// <summary>Gets the non-empty flow name.</summary>
     public string Value { get; }
+
+    /// <summary>Initializes a conversation state name.</summary>
+    /// <param name="value">The non-empty flow name.</param>
+    public ConversationStateName(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+
+        Value = value;
+    }
 }

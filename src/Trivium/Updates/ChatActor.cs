@@ -10,6 +10,15 @@ namespace Trivium.Updates;
 /// </summary>
 public sealed class ChatActor : Actor
 {
+    /// <inheritdoc />
+    public override ActorKind Kind => ActorKind.Chat;
+
+    /// <summary>Gets the acting chat's identifier.</summary>
+    public ChatId ChatId { get; }
+
+    /// <summary>Gets the acting chat.</summary>
+    public Chat Chat { get; }
+
     internal ChatActor(ChatId chatId, Chat chat)
     {
         ArgumentNullException.ThrowIfNull(chat);
@@ -25,13 +34,4 @@ public sealed class ChatActor : Actor
         ChatId = chatId;
         Chat = chat;
     }
-
-    /// <inheritdoc />
-    public override ActorKind Kind => ActorKind.Chat;
-
-    /// <summary>Gets the acting chat's identifier.</summary>
-    public ChatId ChatId { get; }
-
-    /// <summary>Gets the acting chat.</summary>
-    public Chat Chat { get; }
 }

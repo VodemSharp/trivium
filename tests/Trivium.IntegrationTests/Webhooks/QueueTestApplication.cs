@@ -14,15 +14,14 @@ internal sealed class QueueTestApplication : ITriviumApplication
 {
     private static readonly MessageRoute _route = new(UpdateKind.Message, "/ping");
     private static readonly TriviumRouteTable _table = TriviumRouteTable.Create([_route]);
+
     private static TaskCompletionSource _entered = NewSignal();
     private static TaskCompletionSource _release = NewSignal();
     private static TaskCompletionSource _completed = NewSignal();
     private static int _invoked;
 
     internal static Task Entered => _entered.Task;
-
     internal static Task Completed => _completed.Task;
-
     internal static int Invoked => Volatile.Read(ref _invoked);
 
     internal static void Reset()

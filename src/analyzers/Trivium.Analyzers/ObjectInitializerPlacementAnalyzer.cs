@@ -9,8 +9,6 @@ namespace Trivium.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ObjectInitializerPlacementAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "TRIVSTYLE0003";
-
     private static readonly DiagnosticDescriptor _rule = new(
         DiagnosticId,
         "Put object initializer on its own line",
@@ -21,6 +19,8 @@ public sealed class ObjectInitializerPlacementAnalyzer : DiagnosticAnalyzer
         description:
             "An object initializer's opening brace belongs on a new line, not on the line of the object creation " +
             "expression (anonymous objects included).");
+
+    public const string DiagnosticId = "TRIVSTYLE0003";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
 
