@@ -189,6 +189,62 @@ public sealed class RouteTableEmissionTests
     }
 
     [Fact]
+    public void GeneratedTable_IncludesGuardAttributes()
+    {
+        // Arrange
+        const string source = """
+            using System;
+            using Trivium.Dispatch;
+
+            [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
+            internal sealed class RequireStateAttribute(string stateKey) : Attribute, IUpdateGuard
+            {
+                public string StateKey { get; } = stateKey;
+
+                public ValueTask<GuardResult> EvaluateAsync(TriviumContext ctx, CancellationToken ct)
+                {
+                    return ValueTask.FromResult(GuardResult.Allow);
+                }
+            }
+
+            [BotController]
+            [RequireState("controller")]
+            internal static class Handlers
+            {
+                [MessageCommand("/start")]
+                [RequireState("method")]
+                public static Task Start()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+
+        var generated = GetGeneratedSource(run);
+
+        Assert.Contains("Guards =", generated);
+        Assert.Contains("new global::RequireStateAttribute(\"controller\"),", generated);
+        Assert.Contains("new global::RequireStateAttribute(\"method\"),", generated);
+
+        var table = CreateTable(run);
+        var route = Assert.Single(table.Routes);
+
+        Assert.Equal(2, route.Guards.Count);
+
+        foreach (var routeGuard in route.Guards)
+        {
+            var type = routeGuard.GetType();
+            Assert.Equal("RequireStateAttribute", type.Name);
+        }
+    }
+
+    [Fact]
     public void GeneratedTable_WithoutHandlers_IsEmpty()
     {
         // Arrange

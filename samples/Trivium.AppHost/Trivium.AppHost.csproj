@@ -10,7 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Trivium.Sample.Persistence/Trivium.Sample.Persistence.csproj" />
+    <ProjectReference Include="../Trivium.Sample.Postgres/Trivium.Sample.Postgres.csproj" />
+    <ProjectReference Include="../Trivium.Sample.Redis/Trivium.Sample.Redis.csproj" />
     <ProjectReference Include="../Trivium.Sample.Polling/Trivium.Sample.Polling.csproj" />
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />

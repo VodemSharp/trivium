@@ -52,6 +52,19 @@ public sealed class UpdateEnvelopeTests
     }
 
     [Fact]
+    public void Create_RecordsThePollingSource()
+    {
+        // Arrange
+        var update = UpdateBuilder.CreateMessage();
+
+        // Act
+        var envelope = UpdateEnvelope.Create(new BotId(1), update, UpdateSource.Polling, default);
+
+        // Assert
+        Assert.Equal(UpdateSource.Polling, envelope.Source);
+    }
+
+    [Fact]
     public void Create_RejectsNullUpdate()
     {
         // Assert

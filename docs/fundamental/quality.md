@@ -185,13 +185,14 @@ The C# conventions are:
 
 ### Test projects
 
-| Project                    | Scope                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `Trivium.Tests`            | Unit: routing, dispatch, guards, middleware, context, arguments, helpers, dedup     |
-| `Trivium.Analyzers.Tests`  | In-house analyzer diagnostics and code fixes                                        |
-| `Trivium.Generators.Tests` | Generator snapshots, incremental behavior, compile-time diagnostics, cost baseline  |
-| `Trivium.Generators.Smoke` | Design-time compile and `dotnet publish` fixture for the generator                  |
-| `Trivium.IntegrationTests` | Webhook + Aspire + host lifecycle; the persistence sample's store and dedup backend |
+| Project                    | Scope                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Trivium.Tests`            | Unit: routing, dispatch, guards, middleware, context, arguments, helpers, dedup                   |
+| `Trivium.Analyzers.Tests`  | In-house analyzer diagnostics and code fixes                                                      |
+| `Trivium.Generators.Tests` | Generator snapshots, incremental behavior, compile-time diagnostics, cost baseline                |
+| `Trivium.Generators.Smoke` | Design-time compile and `dotnet publish` fixture for the generator                                |
+| `Trivium.IntegrationTests` | Framework webhook, dedup and host lifecycle                                                       |
+| `Trivium.Sample.Tests`     | Sample apps: PostgreSQL schema/repository, Redis dedup backend, sample webhooks and AppHost smoke |
 
 ### Test architecture
 
@@ -219,7 +220,7 @@ The C# conventions are:
 | Hosting           | Start/stop, polling dispatch and retry policy, sequential backpressure, two bots, independent restart, read-only registry, bot context accessor, route scoping, command sync, health, fatal shutdown, graceful drain, log scopes, async-clean host path, config validation, polling verdict mapping                                                                                                                                                                                                                                                    |
 | Webhook           | Secret (correct/wrong/missing/empty/rotated), IP allowlist, content type, unknown bot, oversized, malformed, 200/409 verdict, SetWebhook payload, Replace fallback, same-URL idempotency, shutdown delete, GetWebhookInfo health, AfterEnqueue 200/503, ingress-once, graceful drain, handler failure 500, timeout 500, concurrency 503, Retry-After, queue-loss warning, sample E2E (WebApplicationFactory/TestServer), controllers host, route group, auth policy, rate limiting, OpenAPI document, health JSON per bot, dedup, duplicates, shutdown |
 | Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon, capacity; dispatcher completion/abandon; webhook 200/409 mapping, enqueue-rejection abandon                                                                                                                                                                                                                                                                                                                                                                                |
-| Persistence       | Sample store: CAS race, purge by `updated_at`, cancellation; Redis dedup: duplicates, lease takeover                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Persistence       | Sample migration: empty → migrate, repeat no-op, schema/index assertions, CLI path; store: typed/raw payloads, CAS race, parallel flows, chat scoping, purge by `updated_at`, cancellation; guard denies until state exists; Redis dedup: shared contract tests; AppHost health                                                                                                                                                                                                                                                                        |
 | Telegram coverage | One test per update kind, golden JSON, drift check                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | AOT/trimming      | Trim analysis clean; reflection IL scan; generated code compiles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Architecture      | Dependency direction; no forbidden references; public API snapshot                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -247,7 +248,8 @@ Every pull request runs:
 1. `dotnet restore Trivium.slnx`
 2. `dotnet format Trivium.slnx --verify-no-changes`
 3. `dotnet build -c Release` (warnings as errors; includes the public API snapshot analyzer)
-4. ReSharper inspections (`jb inspectcode`, no issues above `HINT`)
+4. ReSharper inspections (`jb inspectcode`, no issues above `HINT`; CI runs without `--swea` for speed. Contributors
+   use Rider MCP code analysis on edited files locally as documented in `AGENTS.md`)
 5. `dotnet test` unit + generators + analyzers (includes the 1,000-route allocation baseline)
 6. `bash scripts/smoke/generator.sh` (design-time compile, publish and run of the generator smoke app)
 7. `dotnet pack` into `artifacts/` (README, icon, XML docs, symbols)

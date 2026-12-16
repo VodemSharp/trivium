@@ -1,3 +1,4 @@
+using Trivium.Dispatch;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
 using Trivium.Updates;
@@ -30,6 +31,11 @@ public abstract class Route
 
     /// <summary>Gets the optional tags generated catalogs and diagnostics can group routes by.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>
+    /// Gets the guards attached to this route by handler or controller attributes, evaluated after the global guards.
+    /// </summary>
+    public IReadOnlyList<IUpdateGuard> Guards { get; init; } = [];
 
     /// <summary>Gets a value indicating whether this route applies to the given bot.</summary>
     /// <param name="botName">The bot name, or <see langword="null"/> when the caller has none.</param>
@@ -69,8 +75,6 @@ public abstract class Route
     }
 
     internal abstract UpdateKind? RouteKind { get; }
-
-    internal abstract RoutePattern? Pattern { get; }
 
     internal static void EnsureKindIsKnown(UpdateKind kind)
     {

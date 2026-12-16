@@ -95,4 +95,5 @@ so consumers write one `using Trivium.Testing;`.
 
 The compiler extensions — `src/Trivium.Generators`, `src/Trivium.Generators.CodeFixes` and `src/analyzers` — keep
 their own layout (Roslyn conventions).
-Samples are applications and are organized by entry point, not by framework concepts.
+Samples are applications and are organized by entry point and declaration role (`Controllers/`, `Attributes/`,
+`Models/`, `Persistence/`, `Services/`), with namespaces mirroring their folders, not by framework concepts.

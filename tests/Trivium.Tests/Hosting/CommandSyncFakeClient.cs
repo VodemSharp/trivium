@@ -68,7 +68,7 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
         _failingScopes.Add(Key(scope));
     }
 
-    internal IReadOnlyList<BotCommand> Commands(BotCommandScope? scope)
+    private BotCommand[] Commands(BotCommandScope? scope)
     {
         return _commands.TryGetValue(Key(scope), out var commands) ? commands : [];
     }
@@ -84,7 +84,7 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
                 GetRequests.Add(get);
                 EnsureScopeSucceeds(get.Scope);
 
-                return (T)(object)Commands(get.Scope).ToArray();
+                return (T)(object)Commands(get.Scope);
             }
             case SetMyCommandsRequest set:
             {

@@ -84,9 +84,9 @@ src/
   Trivium.Testing/          test harness
   Trivium.Templates/        dotnet new templates
   analyzers/                 in-house Roslyn analyzers + code fixes
-samples/                     five runnable samples + Aspire AppHost (M9); Persistence owns its schema and stores (M6)
+samples/                     runnable samples + Aspire AppHost (M9); Postgres owns its schema and stores, Redis owns shared dedup (M6)
   Trivium.AppHost/           container orchestration for the samples
-tests/                       unit, integration, generators, analyzers, generator smoke
+tests/                       unit, integration, sample, generators, analyzers, generator smoke
 scripts/
   docs/                      link, anchor and freshness tooling
   smoke/                     generator design-time and publish smoke
@@ -114,6 +114,11 @@ bun run format:md:check
 ```
 
 - `TreatWarningsAsErrors=true`: a warning is a failed build.
+- While working locally, check edited files with Rider MCP code analysis (`rider.get_file_problems` or
+  `rider.lint_files`) instead of running `jb inspectcode --swea`; it applies the IDE's inspection settings and catches
+  solution-wide ReSharper warnings such as `MemberCanBePrivate`. CI keeps `jb inspectcode` without `--swea` (with
+  `-e=HINT`) so pull-request checks stay fast.
+
 - `AnalysisMode=Recommended` plus the in-house analyzers. Every rule is `none` or `warning`; there is no advisory tier.
 - Tests run on `xunit.v3` + Microsoft.Testing.Platform only. No VSTest, no `Microsoft.NET.Test.Sdk`, no Coverlet.
 - Integration tests need Docker (Aspire AppHost); they are a pre-merge gate, not an edit-loop gate.
@@ -162,7 +167,7 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
   `ITelegramBotClient`.
 - **No swallowed exceptions.** Classify them; `OperationCanceledException` is not an error.
 - **No data layer in the framework.** Schema, migrations, stores and conversation state are application code; the
-  persistence sample is the reference.
+  PostgreSQL sample is the reference.
 - **Generated code is not public API.** Only attributes and runtime types are contracts.
 - **The generator never references the kernel.** It reaches the same verdicts by mirroring the rule, and a parity test
   that runs both copies side by side is the contract; a mirrored rule without one is a bug.

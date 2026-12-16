@@ -9,6 +9,7 @@ using Trivium.Updates;
 
 namespace Trivium.Tests.Hosting.TestApplications;
 
+// ReSharper disable once ClassNeverInstantiated.Global
 internal sealed class DrainApplication : ITriviumApplication
 {
     private static readonly ManualResetEventSlim _started = new(false);

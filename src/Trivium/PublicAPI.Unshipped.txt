@@ -257,6 +257,8 @@ Trivium.Routing.MessageRoute.Order.init -> void
 Trivium.Routing.Route
 Trivium.Routing.Route.Bots.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Routing.Route.Bots.init -> void
+Trivium.Routing.Route.Guards.get -> System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateGuard!>!
+Trivium.Routing.Route.Guards.init -> void
 Trivium.Routing.Route.Id.get -> Trivium.Identifiers.RouteId
 Trivium.Routing.Route.Name.get -> string?
 Trivium.Routing.Route.Name.init -> void

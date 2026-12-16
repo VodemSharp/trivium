@@ -695,8 +695,8 @@ Application           schema, migrations, stores, conversation state, shared ded
   distribution.
 - Dedup is coordination, not storage: it holds a bounded set of in-flight and recently handled update ids, and a shared
   backend implements the same contract in application code.
-- Conversation state is application code: a store, a schema and a guard. `samples/Trivium.Sample.Persistence` is the
-  reference.
+- Conversation state is application code: a store, a schema and a guard. `samples/Trivium.Sample.Postgres` is the
+  reference; a shared dedup backend is a separate sample, `samples/Trivium.Sample.Redis`.
 - Guards keep the seam honest: a state gate is an `IUpdateGuard`, so the framework never needs to know what a flow is.
 - Filter semantics and the dedup key layout: [Deduplication](../reference/deduplication.md).
 

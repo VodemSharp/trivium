@@ -36,4 +36,39 @@ public sealed class CallbackDataTooLargeExceptionTests
         Assert.Equal("custom", exception.Message);
         Assert.Equal(0, exception.EncodedLength);
     }
+
+    [Fact]
+    public void CallbackDataTooLargeException_DefaultConstructor_CreatesAnEmptyException()
+    {
+        // Act
+        var exception = new CallbackDataTooLargeException();
+
+        // Assert
+        Assert.IsAssignableFrom<Exception>(exception);
+        Assert.NotEmpty(exception.Message);
+    }
+
+    [Fact]
+    public void CallbackDataTooLargeException_MessageConstructor_KeepsTheMessage()
+    {
+        // Act
+        var exception = new CallbackDataTooLargeException("custom");
+
+        // Assert
+        Assert.Equal("custom", exception.Message);
+    }
+
+    [Fact]
+    public void CallbackDataTooLargeException_InnerExceptionConstructor_KeepsTheInnerException()
+    {
+        // Arrange
+        var inner = new InvalidOperationException("inner");
+
+        // Act
+        var exception = new CallbackDataTooLargeException("custom", inner);
+
+        // Assert
+        Assert.Equal("custom", exception.Message);
+        Assert.Same(inner, exception.InnerException);
+    }
 }

@@ -70,6 +70,21 @@ internal static class RouteTableEmitter
             file.AppendLine("],");
         }
 
+        if (entry.Handler.Guards.Count > 0)
+        {
+            file.AppendLine("                Guards =");
+            file.AppendLine("                [");
+
+            foreach (var guard in entry.Handler.Guards.Items)
+            {
+                file.Append("                    ");
+                file.Append(guard.Expression);
+                file.AppendLine(",");
+            }
+
+            file.AppendLine("                ],");
+        }
+
         if (canCarryCatalogMetadata && metadata.Description is not null)
         {
             file.Append("                Description = ");

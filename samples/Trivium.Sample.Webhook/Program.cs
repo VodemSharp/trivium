@@ -1,49 +1,46 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Trivium.AspNetCore;
+using Trivium.Generated;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
-using Trivium.Sample.Webhook;
+using Trivium.Sample.Webhook.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var token = builder.Configuration["Telegram:Token"] ?? SampleDefaults.Token;
-var secret = builder.Configuration["Telegram:WebhookSecret"] ?? SampleDefaults.Secret;
-var username = builder.Configuration["Telegram:Username"] ?? SampleDefaults.Username;
-var webhookUrl = builder.Configuration["Telegram:WebhookUrl"];
+builder.Services.AddOptions<SampleOptions>()
+    .Bind(builder.Configuration.GetSection(SampleOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
-if (!builder.Environment.IsDevelopment() &&
-    (token == SampleDefaults.Token || secret == SampleDefaults.Secret))
+builder.Services.AddTrivium<TriviumApplication>((trivium, provider) =>
 {
-    throw new InvalidOperationException(
-        "Set Telegram:Token and Telegram:WebhookSecret before running the sample outside Development.");
-}
+    var result = provider.GetRequiredService<IOptions<SampleOptions>>();
+    var options = result.Value;
 
-builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
-{
     trivium.AddBot("main", bot =>
     {
-        bot.UseWebhook(options =>
+        bot.UseWebhook(webhook =>
         {
-            options.Secret = secret;
-            options.AckMode = AckMode.AfterProcess;
-            options.ConcurrencyLimit = 4;
-            options.HandlerTimeout = TimeSpan.FromSeconds(10);
+            webhook.Secret = options.WebhookSecret;
+            webhook.AckMode = AckMode.AfterProcess;
+            webhook.ConcurrencyLimit = 4;
+            webhook.HandlerTimeout = TimeSpan.FromSeconds(10);
         });
 
-        if (!string.IsNullOrWhiteSpace(webhookUrl))
+        if (!string.IsNullOrWhiteSpace(options.WebhookUrl))
         {
-            bot.UseWebhookManagement(options =>
+            var webhookUrl = options.WebhookUrl;
+
+            bot.UseWebhookManagement(management =>
             {
-                options.Url = webhookUrl;
-                options.DeleteOnShutdown = true;
+                management.Url = webhookUrl;
+                management.DeleteOnShutdown = true;
             });
         }
 
-        bot.WithToken(token);
-        bot.WithUsername(username);
+        bot.WithToken(options.Token);
+        bot.WithUsername(options.Username);
     });
 });
 

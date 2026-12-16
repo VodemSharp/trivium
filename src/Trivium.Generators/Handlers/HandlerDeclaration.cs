@@ -15,6 +15,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         bool isAccessible,
         bool isGeneric,
         EquatableArray<BotDeclaration> bots,
+        EquatableArray<GuardDeclaration> guards,
         EquatableArray<RouteDeclaration> routes,
         EquatableArray<ParameterDeclaration> parameters,
         Location location)
@@ -28,6 +29,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         IsAccessible = isAccessible;
         IsGeneric = isGeneric;
         Bots = bots;
+        Guards = guards;
         Routes = routes;
         Parameters = parameters;
         Location = location;
@@ -59,6 +61,9 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
 
     /// <summary>Gets the bots this handler serves; empty when it serves every bot.</summary>
     internal EquatableArray<BotDeclaration> Bots { get; }
+
+    /// <summary>Gets the guard attributes attached to the handler or its controller, in evaluation order.</summary>
+    internal EquatableArray<GuardDeclaration> Guards { get; }
 
     /// <summary>Gets the route attributes on the method.</summary>
     internal EquatableArray<RouteDeclaration> Routes { get; }
@@ -94,6 +99,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
             && IsAccessible == other.IsAccessible
             && IsGeneric == other.IsGeneric
             && Bots.Equals(other.Bots)
+            && Guards.Equals(other.Guards)
             && Routes.Equals(other.Routes)
             && Parameters.Equals(other.Parameters)
             && Location.Equals(other.Location);
@@ -116,6 +122,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         hash = (hash * 397) ^ (IsAccessible ? 1 : 0);
         hash = (hash * 397) ^ (IsGeneric ? 1 : 0);
         hash = (hash * 397) ^ Bots.GetHashCode();
+        hash = (hash * 397) ^ Guards.GetHashCode();
         hash = (hash * 397) ^ Routes.GetHashCode();
         hash = (hash * 397) ^ Parameters.GetHashCode();
         hash = (hash * 397) ^ Location.GetHashCode();

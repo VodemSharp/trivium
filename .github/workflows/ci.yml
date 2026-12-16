@@ -30,10 +30,13 @@ jobs:
       - name: Restore
         run: dotnet restore Trivium.slnx
 
+      - name: Build (Debug)
+        run: dotnet build Trivium.slnx --no-restore
+
       - name: Verify formatting
         run: dotnet format Trivium.slnx --no-restore --verify-no-changes
 
-      - name: Build
+      - name: Build (Release)
         run: dotnet build Trivium.slnx --no-restore --configuration Release
 
       - name: Restore tools

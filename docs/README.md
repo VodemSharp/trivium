@@ -1,6 +1,6 @@
 ---
 title: Design & Roadmap
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-14
 ---
 
 # Trivium — Design & Roadmap
@@ -11,8 +11,8 @@ last_reviewed: 2026-11-21
 [Deduplication](reference/deduplication.md) · [Quality gates](fundamental/quality.md) ·
 [Telegram coverage](reference/telegram-coverage.md) · [Diagnostics](reference/diagnostics.md)
 
-> **Status:** M0 (foundation) complete; M1 (kernel) in progress. There is no public package; the first and only release
-> is 1.0, published after every milestone in the [roadmap](plan/roadmap.md) is complete.
+> **Status:** M0–M6 complete; M7 is next. There is no public package; the first and only release is 1.0, published
+> after every milestone in the [roadmap](plan/roadmap.md) is complete.
 
 > **Internal document.** This page, `fundamental/` and `plan/` are contributor and agent documentation. The VitePress
 > site publishes only the public landing page and, as features ship, `guide/` and `reference/` pages.
@@ -98,14 +98,17 @@ application code implementing the same contract.
 
 Applications in the repository (not packaged):
 
-| Project                          | Purpose                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| `samples/Trivium.AppHost`        | Aspire AppHost: the persistence sample with PostgreSQL and Redis                |
-| `samples/Trivium.Sample.Webhook` | Minimal API webhook host: generated routes, health checks and test instructions |
+| Project                           | Purpose                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `samples/Trivium.AppHost`         | Aspire AppHost: the PostgreSQL and Redis samples with PostgreSQL and Redis containers |
+| `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: generated routes, health checks and test instructions       |
+| `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, migrations, Dapper repository and state guard    |
+| `samples/Trivium.Sample.Redis`    | Shared `IUpdateDeduplicator` backend over Redis                                       |
 
-The samples set includes `Trivium.Sample.Persistence`, the reference for application-owned schema, stores, migrations
-and a shared dedup backend, which lands with M6. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
-host; `Trivium.IntegrationTests` exercises it and the queued path with `WebApplicationFactory` and `TestServer`.
+`Trivium.Sample.Postgres` is the reference for application-owned schema, stores and migrations; `Trivium.Sample.Redis`
+is the reference for a shared dedup backend. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
+host. `Trivium.IntegrationTests` covers the framework's webhook and queued paths; `Trivium.Sample.Tests` covers the
+samples with `WebApplicationFactory`, `TestServer` and the Aspire AppHost.
 
 ## Repository layout
 
@@ -125,10 +128,12 @@ samples/
   Trivium.Sample.Webhook/
   Trivium.Sample.MultiBot/
   Trivium.Sample.Business/
-  Trivium.Sample.Persistence/      M6: schema, stores, migrations, dedup backend
+  Trivium.Sample.Postgres/        M6: application-owned schema, Dapper repository, state guard
+  Trivium.Sample.Redis/           M6: Redis-compatible shared deduplication backend
 tests/
   Trivium.Tests/                   unit + architecture
-  Trivium.IntegrationTests/        webhook + Aspire + host lifecycle
+  Trivium.IntegrationTests/        framework webhook + host lifecycle
+  Trivium.Sample.Tests/            sample apps + Aspire AppHost
   Trivium.Generators.Tests/        generator snapshots + analyzer tests
 docs/
   fundamental/                      how we build
@@ -165,7 +170,7 @@ all of them pass.
 | **M3** Hosting        | DI, multi-bot registry, polling workers, command sync, health, graceful shutdown      |
 | **M4** Webhook        | Secure ASP.NET Core webhook endpoint with the ingress verdict, limits and management  |
 | **M5** Deduplication  | `Trivium.Deduplication`: contract, filter, in-memory default, contract tests          |
-| **M6** Persistence    | The sample's own schema, store, guard and shared dedup backend                        |
+| **M6** Persistence    | The PostgreSQL sample's schema, store, guard and the Redis dedup sample               |
 | **M7** Coverage       | Every Telegram.Bot 22.10 update type routed and typed; Bot API 8–10 features          |
 | **M8** Observability  | OTel traces/metrics/logs, resilience, load and security tests                         |
 | **M9** Samples & docs | Samples, `dotnet new` templates, XML docs, published docs site                        |
@@ -186,7 +191,7 @@ The project is complete when all of the following are true simultaneously:
 - Every `UpdateType` exposed by Telegram.Bot 22.10.3.3 has a routing path and a test.
 - No reflection, `dynamic`, Newtonsoft.Json or `async void` exists in a dispatch path (IL scan enforced).
 - All public APIs have XML documentation and a public-API snapshot.
-- The persistence sample applies its migration from an empty database, is idempotent, and is covered by Aspire
+- The PostgreSQL sample applies its migration from an empty database, is idempotent, and is covered by Aspire
   integration tests.
 - Webhook endpoints reject missing/invalid secrets, and retried updates are deduplicated through the shared ingress
   filter.

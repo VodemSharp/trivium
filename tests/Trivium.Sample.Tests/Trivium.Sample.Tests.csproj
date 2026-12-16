@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../samples/Trivium.AppHost/Trivium.AppHost.csproj" Aliases="AppHost" />
+    <ProjectReference Include="../../samples/Trivium.Sample.Postgres/Trivium.Sample.Postgres.csproj" />
+    <ProjectReference Include="../../samples/Trivium.Sample.Redis/Trivium.Sample.Redis.csproj" />
+    <ProjectReference Include="../../samples/Trivium.Sample.Webhook/Trivium.Sample.Webhook.csproj" Aliases="WebhookSample" />
+    <ProjectReference Include="../../src/Trivium/Trivium.csproj" />
+    <ProjectReference Include="../../src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Trivium.Deduplication/Trivium.Deduplication.csproj" />
+    <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
+    <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="StackExchange.Redis" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

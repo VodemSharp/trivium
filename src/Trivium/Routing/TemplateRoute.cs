@@ -6,23 +6,21 @@ namespace Trivium.Routing;
 /// </summary>
 public abstract class TemplateRoute : Route
 {
-    private readonly RoutePattern _pattern;
-
     private protected TemplateRoute(string text, bool ignoreCase, bool isColonSeparated)
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        _pattern = RoutePattern.Create(text, ignoreCase, isColonSeparated);
+        Pattern = RoutePattern.Create(text, ignoreCase, isColonSeparated);
     }
 
     /// <summary>Gets the authored template.</summary>
-    public string Text => _pattern.Text;
+    public string Text => Pattern.Text;
 
     /// <summary>Gets a value indicating whether text matching ignores case.</summary>
-    public bool IgnoreCase => _pattern.IgnoreCase;
+    public bool IgnoreCase => Pattern.IgnoreCase;
 
     /// <summary>Gets the capture names in template order.</summary>
-    public IReadOnlyList<string> Parameters => _pattern.Parameters;
+    public IReadOnlyList<string> Parameters => Pattern.Parameters;
 
-    internal override RoutePattern Pattern => _pattern;
+    internal RoutePattern Pattern { get; }
 }

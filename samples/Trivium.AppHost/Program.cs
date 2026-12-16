@@ -3,19 +3,22 @@ using Projects;
 var builder = DistributedApplication.CreateBuilder(args);
 
 var db = builder.AddPostgres("postgres")
-    .AddDatabase("app");
+    .AddDatabase("trivium");
 
 var redis = builder.AddRedis("redis");
 
-// M6: the sample owns its schema; the same project applies its migration and exits.
-var migration = builder.AddProject<Trivium_Sample_Persistence>("persistence-migrate")
+// Each sample owns its schema and infrastructure reference; the same Postgres project applies its migration and exits.
+var migration = builder.AddProject<Trivium_Sample_Postgres>("postgres-sample-migrate")
     .WithArgs("--migrate")
     .WithReference(db)
     .WaitFor(db);
 
-builder.AddProject<Trivium_Sample_Persistence>("persistence")
+builder.AddProject<Trivium_Sample_Postgres>("postgres-sample")
     .WithReference(db)
-    .WithReference(redis)
     .WaitForCompletion(migration);
+
+builder.AddProject<Trivium_Sample_Redis>("redis-sample")
+    .WithReference(redis)
+    .WaitFor(redis);
 
 builder.Build().Run();

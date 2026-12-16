@@ -8,6 +8,7 @@ namespace Trivium.Tests.Deduplication;
 public sealed class InMemoryUpdateDeduplicatorTests : UpdateDeduplicatorContractTests
 {
     private static readonly DateTimeOffset _now = new(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+    private static readonly BotId _bot = new(1);
 
     private readonly FakeTimeProvider _clock = new(_now);
 
@@ -33,13 +34,13 @@ public sealed class InMemoryUpdateDeduplicatorTests : UpdateDeduplicatorContract
         // Arrange
         var deduplicator = CreateDeduplicator(capacity: 2);
 
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(2), CancellationToken.None);
-        await deduplicator.TryBeginAsync(Bot, new UpdateId(3), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(2), CancellationToken.None);
+        await deduplicator.TryBeginAsync(_bot, new UpdateId(3), CancellationToken.None);
 
         // Act
-        var evicted = await deduplicator.TryBeginAsync(Bot, new UpdateId(1), CancellationToken.None);
-        var retained = await deduplicator.TryBeginAsync(Bot, new UpdateId(3), CancellationToken.None);
+        var evicted = await deduplicator.TryBeginAsync(_bot, new UpdateId(1), CancellationToken.None);
+        var retained = await deduplicator.TryBeginAsync(_bot, new UpdateId(3), CancellationToken.None);
 
         // Assert
         Assert.Equal(DeduplicationResult.Accepted, evicted);
@@ -57,7 +58,7 @@ public sealed class InMemoryUpdateDeduplicatorTests : UpdateDeduplicatorContract
 
         // Act & Assert
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => deduplicator
-            .TryBeginAsync(Bot, new UpdateId(1), cts.Token)
+            .TryBeginAsync(_bot, new UpdateId(1), cts.Token)
             .AsTask());
     }
 

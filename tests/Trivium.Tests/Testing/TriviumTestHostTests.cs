@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Requests;
+using Telegram.Bot.Types;
 using Trivium.Bots;
 using Trivium.Dispatch;
 using Trivium.Exceptions;
@@ -171,6 +172,114 @@ public sealed class TriviumTestHostTests
 
         // Assert
         Assert.Contains("'stranger'", exception.Message);
+    }
+
+    [Fact]
+    public async Task Build_ExposesTheRootServiceProvider()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/start");
+        var table = TriviumRouteTable.Create([route]);
+
+        // Act
+        await using var host = new TriviumTestHostBuilder(table)
+            .AddHandler(route, (_, _) => ValueTask.CompletedTask)
+            .Build();
+
+        // Assert
+        Assert.NotNull(host.Services);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_WithBuilderConfiguration_AppliesGuardsMiddlewareIngressAndErrorHandler()
+    {
+        // Arrange
+        var route = new MessageRoute(UpdateKind.Message, "/go");
+        var table = TriviumRouteTable.Create([route]);
+        var guardCalled = false;
+        var middlewareCalled = false;
+        var ingressCalled = false;
+        var handlerCalled = false;
+
+        var guard = new DelegateGuard((_, _) =>
+        {
+            guardCalled = true;
+
+            return new ValueTask<GuardResult>(GuardResult.Allow);
+        });
+
+        var middleware = new DelegateMiddleware((ctx, next) =>
+        {
+            middlewareCalled = true;
+
+            return next(ctx);
+        });
+
+        var ingress = new UpdateIngress([
+            new DelegateIngressFilter((_, _, _) =>
+            {
+                ingressCalled = true;
+
+                return IngressOutcome.Continue;
+            })
+        ]);
+
+        var errorHandler = new DelegateErrorHandler((_, _, _) => ValueTask.CompletedTask);
+
+        await using var host = new TriviumTestHostBuilder(table)
+            .AddHandler(route, (_, _) => { handlerCalled = true; return ValueTask.CompletedTask; })
+            .UseGuards(guard)
+            .UseMiddleware(middleware)
+            .UseIngress(ingress)
+            .UseErrorHandler(errorHandler)
+            .WithBotUsername("my_bot")
+            .WithBotUsernameAlias("old_bot")
+            .Build();
+
+        // Act
+        await host.DispatchAsync(UpdateBuilder.CreateMessage("/go"), CancellationToken.None);
+
+        // Assert
+        Assert.True(guardCalled);
+        Assert.True(middlewareCalled);
+        Assert.True(ingressCalled);
+        Assert.True(handlerCalled);
+    }
+
+    private sealed class DelegateGuard(Func<TriviumContext, CancellationToken, ValueTask<GuardResult>> evaluate)
+        : IUpdateGuard
+    {
+        public ValueTask<GuardResult> EvaluateAsync(TriviumContext ctx, CancellationToken ct)
+        {
+            return evaluate(ctx, ct);
+        }
+    }
+
+    private sealed class DelegateMiddleware(
+        Func<TriviumContext, UpdatePipeline, ValueTask> invoke) : IUpdateMiddleware
+    {
+        public ValueTask InvokeAsync(TriviumContext ctx, UpdatePipeline pipeline)
+        {
+            return invoke(ctx, pipeline);
+        }
+    }
+
+    private sealed class DelegateErrorHandler(
+        Func<TriviumContext, Exception, CancellationToken, ValueTask> handle) : IUpdateErrorHandler
+    {
+        public ValueTask HandleAsync(TriviumContext ctx, Exception exception, CancellationToken ct)
+        {
+            return handle(ctx, exception, ct);
+        }
+    }
+
+    private sealed class DelegateIngressFilter(
+        Func<BotId, Update, CancellationToken, IngressOutcome> filter) : IUpdateIngressFilter
+    {
+        public ValueTask<IngressOutcome> FilterAsync(BotId botId, Update update, CancellationToken ct)
+        {
+            return new ValueTask<IngressOutcome>(filter(botId, update, ct));
+        }
     }
 
     private sealed class ProbeService : IDisposable

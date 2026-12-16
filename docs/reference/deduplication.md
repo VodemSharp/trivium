@@ -5,7 +5,7 @@ code_globs:
   - src/Trivium/**
   - src/Trivium.Deduplication/**
   - src/Trivium.Hosting/**
-  - samples/Trivium.Sample.Persistence/**
+  - samples/Trivium.Sample.Redis/**
 ---
 
 # Deduplication
@@ -138,20 +138,22 @@ without a shared backend will both process the same update, so a horizontally sc
 ## Shared backend
 
 A shared backend is a small piece of application code implementing `IUpdateDeduplicator`. The sample implements one
-over a Redis-compatible server in three commands:
+over a Redis-compatible server with `SET NX PX`, `GET`, `SET XX PX` and `DEL`:
 
 ```text
-trivium:dedup:{bot_id}:{update_id}
+trivium:deduplication:{bot_id}:{update_id}
 
 begin     SET key "processing" NX PX <lease>    -> accepted
           on failure: GET key                    -> in-progress or duplicate
 complete  SET key "completed" XX PX <window>
-abandon   DEL key
+abandon   GET key; DEL only when "processing"
 ```
 
 - The lease exceeds the handler timeout, so a slow handler is not reclaimed while it runs.
 - The window is at least Telegram's retry window; a week is a common choice.
 - Single-key commands only, so the design works on a cluster.
+- A key that disappears between the failed `SET NX` and `GET` is retried a bounded number of times, then surfaced as a
+  backend failure so the ingress filter degrades to fail-open.
 - TLS and credentials come from the connection string and are never logged.
 - A backend that cannot express an atomic `SET NX` is not suitable: `Get`-then-`Set` races.
 
@@ -166,4 +168,4 @@ Every implementation passes the same tests:
 
 The in-memory implementation additionally tests that capacity eviction keeps memory bounded under sustained traffic.
 
-Conversation state is application code, not deduplication; `samples/Trivium.Sample.Persistence` owns that pattern.
+Conversation state is application code, not deduplication; `samples/Trivium.Sample.Postgres` owns that pattern.
