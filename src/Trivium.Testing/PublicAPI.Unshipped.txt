@@ -33,9 +33,31 @@ Trivium.Testing.TriviumTestHostBuilder.WithBotUsername(string! botUsername) -> T
 Trivium.Testing.TriviumTestHostBuilder.WithBotUsernameAlias(string! botUsernameAlias) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.TriviumTestHostBuilder.WithTimeProvider(System.TimeProvider! timeProvider) -> Trivium.Testing.TriviumTestHostBuilder!
 Trivium.Testing.UpdateBuilder
+static Trivium.Testing.UpdateBuilder.CreateBusinessConnection(long userId = 1, bool isEnabled = true, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateBusinessMessage(string! text = "/start", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreateCallbackQuery(string! data = "menu", long chatId = 1, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreateChannelPost(string! text = "post", long channelId = -1001, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateChatBoost(long chatId = -1001, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateChatJoinRequest(long chatId = -1001, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateChatMember(long chatId = -1001, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateChosenInlineResult(string! resultId = "result", string! query = "query", long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateDeletedBusinessMessages(long chatId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateEditedBusinessMessage(string! text = "/start", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateEditedChannelPost(string! text = "edited post", long channelId = -1001, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreateEditedMessage(string! text = "/start", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateGuestMessage(string! text = "/start", long chatId = -1001, long userId = 1, long guestUserId = 2, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreateInlineQuery(string! query = "query", long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateManagedBot(long userId = 1, long botUserId = 2, int updateId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreateMessage(string! text = "/start", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateMessageReaction(long chatId = -1001, int messageId = 1, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateMessageReactionCount(long chatId = -1001, int messageId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateMyChatMember(long chatId = -1001, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreatePoll(string! question = "Question?", bool isClosed = false, bool allowsMultipleAnswers = false, int updateId = 1) -> Telegram.Bot.Types.Update!
 static Trivium.Testing.UpdateBuilder.CreatePollAnswer(long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreatePreCheckoutQuery(string! invoicePayload = "payload", string! currency = "USD", int totalAmount = 100, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreatePurchasedPaidMedia(long userId = 1, string! payload = "payload", int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateRemovedChatBoost(long chatId = -1001, long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateShippingQuery(string! invoicePayload = "payload", long userId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateStoppedMessageGeneration(long chatId = -1001, long draftId = 1, int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateSubscription(long userId = 1, string! state = "active", string! invoicePayload = "payload", int updateId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.UpdateBuilder.CreateUnknown(int updateId = 1) -> Telegram.Bot.Types.Update!

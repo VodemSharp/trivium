@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # Trivium — Roadmap & Milestones
@@ -940,19 +940,19 @@ Bot API 8–10 features are supported at the routing/typed-context/helper level.
 
 #### 7.1 Update types
 
-- [ ] Implement and test all 28 `UpdateKind` values:
+- [x] Implement and test all 28 `UpdateKind` values:
       `BusinessConnection`, `BusinessMessage`, `CallbackQuery`, `ChannelPost`, `ChatBoost`, `ChatJoinRequest`,
       `ChatMember`, `ChosenInlineResult`, `DeletedBusinessMessages`, `EditedBusinessMessage`,
       `EditedChannelPost`, `EditedMessage`, `GuestMessage`, `InlineQuery`, `ManagedBot`, `Message`,
       `MessageReaction`, `MessageReactionCount`, `MyChatMember`, `Poll`, `PollAnswer`, `PreCheckoutQuery`,
       `PurchasedPaidMedia`, `RemovedChatBoost`, `ShippingQuery`, `StoppedMessageGeneration`, `Subscription`,
       `Unknown`.
-- [ ] Convenience attributes for each (see [Telegram coverage](../reference/telegram-coverage.md)).
-- [ ] Typed context accessors for each; no `!` null-forgiving in user-facing code.
-- [ ] Actor/chat resolution for each (M1 matrix).
-- [ ] `AllowedUpdates` generation includes exactly the routed update kinds, per bot.
+- [x] Convenience attributes for each (see [Telegram coverage](../reference/telegram-coverage.md)).
+- [x] Typed handler payload parameters for each; no `!` null-forgiving in user-facing code.
+- [x] Actor/chat resolution for each (M1 matrix).
+- [x] `AllowedUpdates` generation includes exactly the routed update kinds, per bot.
 - [ ] `Unknown` updates are logged and routed to an optional catch-all; they never throw or crash the loop.
-- [ ] One test per update kind that builds a realistic payload and asserts the handler ran with the right context.
+- [x] One test per update kind that builds a realistic payload and asserts the handler ran with the right context.
 
 #### 7.2 Bot API 8–10 features
 
@@ -1006,7 +1006,7 @@ Support at routing/typed/helper level (details and status in the
 
 #### 7.5 Coverage tests
 
-- [ ] `UpdateBuilder` fixtures for every update kind, with realistic optional fields.
+- [x] `UpdateBuilder` fixtures for every update kind, with realistic optional fields.
 - [ ] Golden tests: serialized Telegram JSON → deserialized `Update` → dispatched handler → captured response.
 - [ ] Matrix test asserts every `UpdateType` is either routed or explicitly documented as `Unknown`/deferred.
 - [ ] Bot API feature matrix is generated or checked against a hand-maintained table; CI fails on drift.
