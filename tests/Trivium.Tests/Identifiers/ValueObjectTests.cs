@@ -102,6 +102,15 @@ public sealed class ValueObjectTests
     }
 
     [Fact]
+    public void Identifiers_ExplicitConversionsRejectInvalidValues()
+    {
+        // Assert
+        Assert.Throws<ArgumentOutOfRangeException>(() => (UserId)0L);
+        Assert.Throws<ArgumentOutOfRangeException>(() => (UserId)(-1L));
+        Assert.Throws<ArgumentOutOfRangeException>(() => (ChatId)0L);
+    }
+
+    [Fact]
     public void Identifiers_FormatAsInvariantNumbers()
     {
         // Assert
