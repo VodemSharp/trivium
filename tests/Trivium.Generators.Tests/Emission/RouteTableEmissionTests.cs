@@ -12,9 +12,11 @@ public sealed class RouteTableEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start the bot", Order = 2)]
+                [MessageCommand("/start")]
+                [CommandDescription("Start the bot")]
+                [CommandOrder(2)]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
@@ -36,8 +38,6 @@ public sealed class RouteTableEmissionTests
             "new global::Trivium.Routing.MessageRoute(global::Trivium.Updates.UpdateKind.Message, \"/start\")",
             generated);
 
-        Assert.Contains("Description = \"Start the bot\",", generated);
-        Assert.Contains("Order = 2,", generated);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class RouteTableEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [MessageCommand("/start")]
                 public static Task Start()
@@ -76,9 +76,11 @@ public sealed class RouteTableEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start the bot", Order = 2)]
+                [MessageCommand("/start")]
+                [CommandDescription("Start the bot")]
+                [CommandOrder(2)]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
@@ -106,7 +108,7 @@ public sealed class RouteTableEmissionTests
         Assert.Equal(3, table.Routes.Count);
 
         var fallback = Assert.IsType<FallbackRoute>(table.Routes[0]);
-        Assert.Equal("Handlers.Fallback", fallback.Name);
+        Assert.Equal("SampleController.Fallback", fallback.Name);
 
         var defaultRoute = Assert.IsType<DefaultRoute>(table.Routes[1]);
         Assert.Equal(UpdateKind.Poll, defaultRoute.Kind);
@@ -114,8 +116,6 @@ public sealed class RouteTableEmissionTests
         var message = Assert.IsType<MessageRoute>(table.Routes[2]);
         Assert.Equal(UpdateKind.Message, message.Kind);
         Assert.Equal("/start", message.Text);
-        Assert.Equal("Start the bot", message.Description);
-        Assert.Equal(2, message.Order);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public sealed class RouteTableEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [CallbackQuery("menu:{id}", IgnoreCase = true)]
                 public static Task Menu()
@@ -160,16 +160,18 @@ public sealed class RouteTableEmissionTests
         const string source = """
             [BotController]
             [Bot("main")]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
                 }
 
                 [Bot("admin")]
-                [MessageCommand("/help", Description = "Help")]
+                [MessageCommand("/help")]
+                [CommandDescription("Help")]
                 public static Task Help()
                 {
                     return Task.CompletedTask;
@@ -209,7 +211,7 @@ public sealed class RouteTableEmissionTests
 
             [BotController]
             [RequireState("controller")]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [MessageCommand("/start")]
                 [RequireState("method")]
@@ -249,7 +251,7 @@ public sealed class RouteTableEmissionTests
     {
         // Arrange
         const string source = """
-            internal static class Handlers
+            internal static class SampleController
             {
                 public static Task Nothing()
                 {

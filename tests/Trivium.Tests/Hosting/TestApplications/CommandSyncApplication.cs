@@ -33,6 +33,16 @@ internal sealed class CommandSyncApplication : ITriviumApplication
     {
     }
 
+    public static IReadOnlyList<CommandManifestEntry> GetCommandManifest(string botName)
+    {
+        return botName switch
+        {
+            "support" => [new CommandManifestEntry("support", "Support command")],
+            "shop" => [new CommandManifestEntry("shop", "Shop command")],
+            _ => [new CommandManifestEntry("start", "Start the bot")]
+        };
+    }
+
     public static IReadOnlyList<BotCommand> GetCommands(string botName)
     {
         return botName switch

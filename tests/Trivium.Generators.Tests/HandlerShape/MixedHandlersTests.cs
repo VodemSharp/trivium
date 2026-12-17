@@ -11,15 +11,17 @@ public sealed class MixedHandlersTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -38,7 +40,7 @@ public sealed class MixedHandlersTests
         Assert.Equal("TRIVIUM0009", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
-            "Handler class 'Handlers' mixes static and instance handlers; make every handler static or every handler an instance method",
+            "Handler class 'SampleController' mixes static and instance handlers; make every handler static or every handler an instance method",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
         Assert.Equal("Start", GetSpanText(diagnostic));
@@ -50,15 +52,17 @@ public sealed class MixedHandlersTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -84,15 +88,17 @@ public sealed class MixedHandlersTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public static Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -114,15 +120,17 @@ public sealed class MixedHandlersTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -144,15 +152,17 @@ public sealed class MixedHandlersTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class MixedHandlers
+            internal sealed class MixedController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -160,9 +170,10 @@ public sealed class MixedHandlersTests
             }
 
             [BotController]
-            internal static class StaticHandlers
+            internal static class StaticController
             {
-                [MessageCommand("/ping", Description = "Ping")]
+                [MessageCommand("/ping")]
+                [CommandDescription("Ping")]
                 public static Task Ping(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -182,8 +193,8 @@ public sealed class MixedHandlersTests
 
         var message = diagnostic.GetMessage(CultureInfo.InvariantCulture);
 
-        Assert.Contains("'MixedHandlers'", message, StringComparison.Ordinal);
-        Assert.DoesNotContain("'StaticHandlers'", message, StringComparison.Ordinal);
+        Assert.Contains("'MixedController'", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("'StaticController'", message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -194,13 +205,15 @@ public sealed class MixedHandlersTests
             [BotController]
             internal sealed class First
             {
-                [MessageCommand("/one", Description = "One")]
+                [MessageCommand("/one")]
+                [CommandDescription("One")]
                 public static Task One(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/two", Description = "Two")]
+                [MessageCommand("/two")]
+                [CommandDescription("Two")]
                 public Task Two(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -210,13 +223,15 @@ public sealed class MixedHandlersTests
             [BotController]
             internal sealed class Second
             {
-                [MessageCommand("/three", Description = "Three")]
+                [MessageCommand("/three")]
+                [CommandDescription("Three")]
                 public Task Three(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/four", Description = "Four")]
+                [MessageCommand("/four")]
+                [CommandDescription("Four")]
                 public static Task Four(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

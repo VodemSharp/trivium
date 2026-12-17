@@ -107,7 +107,7 @@ dotnet test Trivium.slnx -- -method "*DuplicateUpdate*"
 
 ### ReSharper inspections
 
-Selected solution-wide inspections are promoted to warnings in `.editorconfig` (`MemberCanBePrivate` and
+Selected solution-wide inspections are promoted to errors in `.editorconfig` (`MemberCanBePrivate` and
 `UnusedMemberInSuper` today). Sources under `src/` and `samples/` carry no `// ReSharper disable` comments;
 `ArchitectureTests.Sources_DoNotSuppressReSharperInspections` enforces it. When an inspection flags a public
 contract member, exercise that member through its declared type in a test — for example read `Actor.Kind` through
@@ -265,8 +265,8 @@ Every pull request runs:
 1. `dotnet restore Trivium.slnx`
 2. `dotnet format Trivium.slnx --verify-no-changes`
 3. `dotnet build -c Release` (warnings as errors; includes the public API snapshot analyzer)
-4. ReSharper inspections (`jb inspectcode`, no issues above `HINT`; CI runs without `--swea` for speed. Contributors
-   use Rider MCP code analysis on edited files locally as documented in `AGENTS.md`)
+4. ReSharper inspections (`jb inspectcode --swea -e=INFO`, no issues at any severity; CI runs the same command and
+   every finding must be fixed or suppressed with a reasoned comment)
 5. `dotnet test` unit + generators + analyzers (includes the 1,000-route allocation baseline)
 6. `bash scripts/smoke/generator.sh` (design-time compile, publish and run of the generator smoke app)
 7. `dotnet pack` into `artifacts/` (README, icon, XML docs, symbols)

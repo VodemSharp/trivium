@@ -8,6 +8,7 @@ using Telegram.Bot.Types.Enums;
 using Trivium.Hosting.Commands;
 using Trivium.Hosting.Configuration;
 using Trivium.Identifiers;
+using Trivium.Routing;
 using ChatId = Telegram.Bot.Types.ChatId;
 
 namespace Trivium.Tests.Hosting;
@@ -34,7 +35,7 @@ public sealed class CommandSyncTests
     }
 
     [Fact]
-    public async Task StartAsync_WhenMissingOnlyAndTheScopeIsEmpty_AddsTheCatalog()
+    public async Task StartAsync_WhenMissingOnlyAndTheScopeIsEmpty_AddsTheManifest()
     {
         // Arrange
         var client = new CommandSyncFakeClient(100);
@@ -141,7 +142,7 @@ public sealed class CommandSyncTests
     }
 
     [Fact]
-    public async Task StartAsync_WhenReplaceAndTheCatalogIsEmpty_DeletesCommands()
+    public async Task StartAsync_WhenReplaceAndTheManifestIsEmpty_DeletesCommands()
     {
         // Arrange
         var client = new CommandSyncFakeClient(100);
@@ -161,7 +162,7 @@ public sealed class CommandSyncTests
     }
 
     [Fact]
-    public async Task StartAsync_WhenMissingOnlyAndTheCatalogIsEmpty_DoesNotCallTelegram()
+    public async Task StartAsync_WhenMissingOnlyAndTheManifestIsEmpty_DoesNotCallTelegram()
     {
         // Arrange
         var client = new CommandSyncFakeClient(100);
@@ -274,7 +275,7 @@ public sealed class CommandSyncTests
     }
 
     [Fact]
-    public async Task StartAsync_WithTwoBots_UsesEachBotsCatalogAndClient()
+    public async Task StartAsync_WithTwoBots_UsesEachBotsManifestAndClient()
     {
         // Arrange
         var support = new CommandSyncFakeClient(100);
@@ -290,8 +291,8 @@ public sealed class CommandSyncTests
             provider,
             botName => botName switch
             {
-                "support" => [new BotCommand("support", "Support command")],
-                "shop" => [new BotCommand("shop", "Shop command")],
+                "support" => [new CommandManifestEntry("support", "Support command")],
+                "shop" => [new CommandManifestEntry("shop", "Shop command")],
                 _ => []
             },
             bots: [supportBot, shopBot]);
@@ -361,15 +362,284 @@ public sealed class CommandSyncTests
         Assert.Empty(client.GetRequests);
     }
 
+
+    [Fact]
+    public async Task StartAsync_WhenManifestHasTranslations_SynchronizesEachLanguage()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        await using var provider = CreateProvider(new BotClient("support", client));
+        var bot = CreateBot("support", 100, CommandSyncMode.Replace);
+        var service = CreateService(
+            provider,
+            _ =>
+            [
+                new CommandManifestEntry("start", "Start the bot"),
+                new CommandManifestEntry("start", "Starte den Bot", language: "de")
+            ],
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        Assert.Equal(2, client.SetRequests.Count);
+
+        var defaultRequest = Assert.Single(client.SetRequests, static request => request.LanguageCode is null);
+        var germanRequest = Assert.Single(client.SetRequests, static request => request.LanguageCode == "de");
+        var defaultCommand = Assert.Single(defaultRequest.Commands);
+        var germanCommand = Assert.Single(germanRequest.Commands);
+
+        Assert.Equal("Start the bot", defaultCommand.Description);
+        Assert.Equal("Starte den Bot", germanCommand.Description);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenManifestHasScopedEntries_SynchronizesOnlyMatchingScopes()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        await using var provider = CreateProvider(new BotClient("support", client));
+
+        var scopes = new BotCommandScope[]
+        {
+            BotCommandScope.Default(),
+            BotCommandScope.AllGroupChats()
+        };
+
+        var bot = CreateBot("support", 100, CommandSyncMode.Replace, scopes);
+        var service = CreateService(
+            provider,
+            _ =>
+            [
+                new CommandManifestEntry("start", "Start the bot"),
+                new CommandManifestEntry("admin", "Admin only", BotCommandScopeType.AllGroupChats),
+                new CommandManifestEntry("private", "Private only", BotCommandScopeType.AllPrivateChats)
+            ],
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        Assert.Equal(2, client.SetRequests.Count);
+
+        var defaultRequest = Assert.Single(
+            client.SetRequests,
+            static request => request.Scope is { Type: BotCommandScopeType.Default });
+
+        var groupRequest = Assert.Single(
+            client.SetRequests,
+            static request => request.Scope is { Type: BotCommandScopeType.AllGroupChats });
+
+        Assert.Equal(["start"], defaultRequest.Commands.Select(static command => command.Command));
+        Assert.Equal(["start", "admin"], groupRequest.Commands.Select(static command => command.Command));
+    }
+
+    [Fact]
+    public async Task StartAsync_WithTwoLanguagesAndTwoScopes_SynchronizesEachPair()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        await using var provider = CreateProvider(new BotClient("support", client));
+
+        var scopes = new BotCommandScope[]
+        {
+            BotCommandScope.Default(),
+            BotCommandScope.AllGroupChats()
+        };
+
+        var bot = CreateBot("support", 100, CommandSyncMode.Replace, scopes);
+        var service = CreateService(
+            provider,
+            _ =>
+            [
+                new CommandManifestEntry("start", "Start the bot"),
+                new CommandManifestEntry("start", "Starte den Bot", language: "de"),
+                new CommandManifestEntry("admin", "Admin only", BotCommandScopeType.AllGroupChats),
+                new CommandManifestEntry(
+                    "admin",
+                    "Nur Administratoren",
+                    BotCommandScopeType.AllGroupChats,
+                    language: "de")
+            ],
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        Assert.Equal(4, client.SetRequests.Count);
+
+        var defaultEnglish = GetRequest(client, BotCommandScopeType.Default, languageCode: null);
+        var defaultGerman = GetRequest(client, BotCommandScopeType.Default, languageCode: "de");
+        var groupEnglish = GetRequest(client, BotCommandScopeType.AllGroupChats, languageCode: null);
+        var groupGerman = GetRequest(client, BotCommandScopeType.AllGroupChats, languageCode: "de");
+
+        var defaultEnglishCommand = Assert.Single(defaultEnglish.Commands);
+        var defaultGermanCommand = Assert.Single(defaultGerman.Commands);
+        var groupEnglishAdmin = groupEnglish.Commands.ElementAt(1);
+        var groupGermanAdmin = groupGerman.Commands.ElementAt(1);
+
+        Assert.Equal(["start"], defaultEnglish.Commands.Select(static command => command.Command));
+        Assert.Equal("Start the bot", defaultEnglishCommand.Description);
+        Assert.Equal("Starte den Bot", defaultGermanCommand.Description);
+        Assert.Equal(["start", "admin"], groupEnglish.Commands.Select(static command => command.Command));
+        Assert.Equal("Admin only", groupEnglishAdmin.Description);
+        Assert.Equal("Nur Administratoren", groupGermanAdmin.Description);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenLocalizerIsRegistered_UsesLocalizedDescriptionsAndFallsBack()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        var localizer = new StubDescriptionLocalizer(
+            (command, languageCode) => (command, languageCode) switch
+            {
+                ("start", "de") => "Starte lokalisiert",
+                _ => null
+            });
+
+        await using var provider = CreateProviderWithLocalizer(localizer, new BotClient("support", client));
+        var options = new CommandSyncOptions(CommandSyncMode.Replace).WithLanguages(["de"]);
+        var bot = CreateBot("support", 100, options);
+        var service = CreateService(
+            provider,
+            _ =>
+            [
+                new CommandManifestEntry("start", "Start fallback"),
+                new CommandManifestEntry("start", "Starte den Bot", language: "de"),
+                new CommandManifestEntry("help", "Help fallback"),
+                new CommandManifestEntry("plain", "Plain command")
+            ],
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        Assert.Equal(2, client.SetRequests.Count);
+
+        var defaultRequest = Assert.Single(client.SetRequests, static request => request.LanguageCode is null);
+        var germanRequest = Assert.Single(client.SetRequests, static request => request.LanguageCode == "de");
+        var defaultCommands = defaultRequest.Commands.ToDictionary(static command => command.Command);
+        var germanCommands = germanRequest.Commands.ToDictionary(static command => command.Command);
+
+        Assert.Equal("Start fallback", defaultCommands["start"].Description);
+        Assert.Equal("Starte lokalisiert", germanCommands["start"].Description);
+        Assert.Equal("Help fallback", defaultCommands["help"].Description);
+        Assert.Equal("Help fallback", germanCommands["help"].Description);
+        Assert.Equal("Plain command", germanCommands["plain"].Description);
+        Assert.Contains(localizer.Requests, static request => request is { Command: "start", LanguageCode: null });
+        Assert.Contains(localizer.Requests, static request => request is { Command: "start", LanguageCode: "de" });
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenTheLocalizerFailsForOneLanguage_ContinuesWithTheOtherLanguage()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        var localizer = new StubDescriptionLocalizer(
+            (_, languageCode) => languageCode == "de"
+                ? throw new InvalidOperationException("Localization failed.")
+                : null);
+
+        await using var provider = CreateProviderWithLocalizer(localizer, new BotClient("support", client));
+        var logger = new CapturingLogger<BotCommandSyncService>();
+        var bot = CreateBot("support", 100, CommandSyncMode.Replace);
+        var service = CreateService(
+            provider,
+            _ =>
+            [
+                new CommandManifestEntry("start", "Start the bot"),
+                new CommandManifestEntry("start", "Starte den Bot", language: "de")
+            ],
+            logger: logger,
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        var request = Assert.Single(client.SetRequests);
+
+        Assert.Null(request.LanguageCode);
+        Assert.Contains(logger.Entries, static entry => entry.Level is LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenAnEntryIsEphemeral_PreservesTheFlag()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        await using var provider = CreateProvider(new BotClient("support", client));
+        var bot = CreateBot("support", 100, CommandSyncMode.Replace);
+        var service = CreateService(
+            provider,
+            _ => [new CommandManifestEntry("start", "Start the bot", ephemeral: true)],
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        var request = Assert.Single(client.SetRequests);
+        var command = Assert.Single(request.Commands);
+
+        Assert.True(command.IsEphemeral);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenOneLanguageFails_ContinuesWithTheRemainingLanguage()
+    {
+        // Arrange
+        var client = new CommandSyncFakeClient(100);
+        client.Fail(null, "de");
+
+        await using var provider = CreateProvider(new BotClient("support", client));
+        var bot = CreateBot("support", 100, CommandSyncMode.Replace);
+        var service = CreateService(
+            provider,
+            _ =>
+            [
+                new CommandManifestEntry("start", "Start the bot"),
+                new CommandManifestEntry("start", "Starte den Bot", language: "de")
+            ],
+            bots: [bot]);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await service.StartAsync(ct);
+
+        // Assert
+        var request = Assert.Single(client.SetRequests);
+
+        Assert.Null(request.LanguageCode);
+    }
+
     private static BotCommandSyncService CreateService(
         ServiceProvider provider,
-        Func<string, IReadOnlyList<BotCommand>>? catalog = null,
+        Func<string, IReadOnlyList<CommandManifestEntry>>? manifest = null,
         ILogger<BotCommandSyncService>? logger = null,
         params BotOptions[] bots)
     {
         return new BotCommandSyncService(
             new TriviumOptions(bots),
-            catalog ?? DefaultCatalog,
+            manifest ?? DefaultManifest,
             provider,
             logger ?? NullLogger<BotCommandSyncService>.Instance);
     }
@@ -388,11 +658,33 @@ public sealed class CommandSyncTests
         return services.BuildServiceProvider();
     }
 
+    private static ServiceProvider CreateProviderWithLocalizer(
+        ICommandDescriptionLocalizer localizer,
+        params BotClient[] bots)
+    {
+        var services = new ServiceCollection();
+
+        services.AddLogging();
+        services.AddSingleton(localizer);
+
+        foreach (var bot in bots)
+        {
+            services.AddKeyedSingleton<ITelegramBotClient>(bot.Name, bot.Client);
+        }
+
+        return services.BuildServiceProvider();
+    }
+
     private static BotOptions CreateBot(
         string name,
         long botId,
         CommandSyncMode mode,
         params BotCommandScope[] scopes)
+    {
+        return CreateBot(name, botId, new CommandSyncOptions(mode, scopes));
+    }
+
+    private static BotOptions CreateBot(string name, long botId, CommandSyncOptions options)
     {
         return new BotOptions(
             name,
@@ -401,12 +693,27 @@ public sealed class CommandSyncTests
             $"{botId}:secret",
             $"{name}_bot",
             [],
-            new CommandSyncOptions(mode, scopes), null, null);
+            options, null, null);
     }
 
-    private static IReadOnlyList<BotCommand> DefaultCatalog(string botName)
+    private static IReadOnlyList<CommandManifestEntry> DefaultManifest(string botName)
     {
-        return [new BotCommand("start", "Start the bot")];
+        return [new CommandManifestEntry("start", "Start the bot")];
+    }
+
+    private static SetMyCommandsRequest GetRequest(
+        CommandSyncFakeClient client,
+        BotCommandScopeType scopeType,
+        string? languageCode)
+    {
+        return Assert.Single(
+            client.SetRequests,
+            request => request.Scope is { Type: var type }
+                && type == scopeType
+                && string.Equals(
+                    request.LanguageCode ?? string.Empty,
+                    languageCode ?? string.Empty,
+                    StringComparison.Ordinal));
     }
 
     private static BotCommandScopeType GetScopeType(SetMyCommandsRequest request)
@@ -421,6 +728,22 @@ public sealed class CommandSyncTests
     private sealed record BotClient(string Name, CommandSyncFakeClient Client);
 
     private sealed record LogEntry(LogLevel Level, Exception? Exception, string Message);
+
+    private sealed class StubDescriptionLocalizer(
+        Func<string, string?, string?> resolve) : ICommandDescriptionLocalizer
+    {
+        internal List<DescriptionRequest> Requests { get; } = [];
+
+        public ValueTask<string?> ResolveDescriptionAsync(string command, string? languageCode, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            Requests.Add(new DescriptionRequest(command, languageCode));
+
+            return ValueTask.FromResult(resolve(command, languageCode));
+        }
+    }
+
+    private sealed record DescriptionRequest(string Command, string? LanguageCode);
 
     private sealed class CapturingLogger<T> : ILogger<T>
     {

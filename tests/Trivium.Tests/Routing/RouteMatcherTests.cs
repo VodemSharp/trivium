@@ -298,6 +298,22 @@ public sealed class RouteMatcherTests
     }
 
     [Fact]
+    public void Match_WhenMentionAndExtraWhitespaceAreCombined_TrimsTheArguments()
+    {
+        // Arrange
+        var matcher = CreateMatcher(new MessageRoute(UpdateKind.Message, "/start"));
+
+        // Act
+        var match = matcher.Match(UpdateKind.Message, "/start@TestBot    now   next");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Equal(RouteMatchQuality.Prefix, match.Quality);
+        Assert.Equal("now   next", match.Arguments.Raw);
+        Assert.Equal(["now", "next"], match.Arguments.Values);
+    }
+
+    [Fact]
     public void Match_WhenMentionIsThisBotAndNothingFollows_IsExact()
     {
         // Arrange

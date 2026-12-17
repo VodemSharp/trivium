@@ -1,23 +1,26 @@
 using Trivium.Routing.Attributes;
 
-namespace Trivium.Sample.Webhook;
+namespace Trivium.Sample.Webhook.Controllers;
 
 [BotController]
-internal static class SampleHandlers
+internal static class SampleController
 {
-    [MessageCommand("/start", Description = "Start the sample bot.")]
+    [MessageCommand("/start")]
+    [CommandDescription("Start the sample bot.")]
     public static Task StartAsync(TriviumContext ctx, CancellationToken ct)
     {
         return ctx.ReplyAsync("Trivium webhook sample is running.", ct);
     }
 
-    [MessageCommand("/ping", Description = "Check that the bot is alive.")]
+    [MessageCommand("/ping")]
+    [CommandDescription("Check that the bot is alive.")]
     public static Task PingAsync(TriviumContext ctx, CancellationToken ct)
     {
         return ctx.ReplyAsync("pong", ct);
     }
 
-    [MessageCommand("/noop", Description = "Accept an update without replying.")]
+    [MessageCommand("/noop")]
+    [CommandDescription("Accept an update without replying.")]
     public static Task NoopAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();

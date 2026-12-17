@@ -18,7 +18,7 @@ public abstract class Route
     /// <summary>Gets the identifier assigned when the route joined its table.</summary>
     public RouteId Id { get; internal set; }
 
-    /// <summary>Gets the optional name diagnostics and generated catalogs use for the route.</summary>
+    /// <summary>Gets the optional name diagnostics and generated manifests use for the route.</summary>
     public string? Name { get; init; }
 
     /// <summary>
@@ -27,7 +27,7 @@ public abstract class Route
     /// </summary>
     public IReadOnlyList<string> Bots { get; init; } = [];
 
-    /// <summary>Gets the optional tags generated catalogs and diagnostics can group routes by.</summary>
+    /// <summary>Gets the optional tags generated manifests and diagnostics can group routes by.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 
     /// <summary>

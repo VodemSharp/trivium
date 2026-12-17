@@ -147,7 +147,7 @@ public static class TriviumServiceCollectionExtensions
 
         services.AddSingleton<IHostedService>(provider => new BotCommandSyncService(
             options,
-            TApplication.GetCommands,
+            TApplication.GetCommandManifest,
             provider,
             provider.GetRequiredService<ILogger<BotCommandSyncService>>()));
     }

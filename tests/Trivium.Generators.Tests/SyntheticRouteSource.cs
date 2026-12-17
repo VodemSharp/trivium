@@ -11,15 +11,17 @@ internal static class SyntheticRouteSource
         var builder = new StringBuilder();
 
         builder.AppendLine("[BotController]");
-        builder.AppendLine("internal static class Handlers");
+        builder.AppendLine("internal static class SampleController");
         builder.AppendLine("{");
 
         for (var index = 0; index < count; index++)
         {
             var number = index.ToString(CultureInfo.InvariantCulture);
-            var attribute = $"    [MessageCommand(\"/command{number}\", Description = \"Command {number}\")]";
+            var attribute = $"    [MessageCommand(\"/command{number}\")]";
+            var description = $"    [CommandDescription(\"Command {number}\")]";
 
             builder.AppendLine(attribute);
+            builder.AppendLine(description);
             builder.AppendLine(CultureInfo.InvariantCulture, $"    public static Task Command{number}()");
             builder.AppendLine("    {");
             builder.AppendLine("        return Task.CompletedTask;");

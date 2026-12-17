@@ -21,7 +21,8 @@ internal static class TriviumDiagnostics
     private const string GenericHandlerId = "TRIVIUM0014";
     private const string InvalidTemplateId = "TRIVIUM0015";
     private const string InvalidBotControllerId = "TRIVIUM0016";
-    private const string CatalogMetadataWithoutTemplateId = "TRIVIUM0017";
+    private const string CommandMetadataWithoutTemplateId = "TRIVIUM0017";
+    private const string InvalidCommandLocalizationId = "TRIVIUM0018";
     private const string Category = "Trivium.Routing";
 
     public static readonly DiagnosticDescriptor DuplicateRoute = new(
@@ -112,11 +113,12 @@ internal static class TriviumDiagnostics
     public static readonly DiagnosticDescriptor MissingDescription = new(
         MissingDescriptionId,
         "Route has no description",
-        "Route '{0}' has no description; add Description or mark it Hidden",
+        "Route '{0}' has no description; add [CommandDescription] or mark it [CommandHidden]",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        description: "Generated command catalogs need a description unless the route is intentionally hidden.");
+        description:
+            "Generated command manifests need a default description unless the command is intentionally hidden.");
 
     public static readonly DiagnosticDescriptor InvalidBotName = new(
         InvalidBotNameId,
@@ -174,13 +176,23 @@ internal static class TriviumDiagnostics
         description:
             "Every class that declares route handlers is marked [BotController]. A marked class declares at least one handler; a controller with instance handlers must be constructible and accessible, and [ControllerLifetime] applies only to it.");
 
-    public static readonly DiagnosticDescriptor CatalogMetadataWithoutTemplate = new(
-        CatalogMetadataWithoutTemplateId,
+    public static readonly DiagnosticDescriptor CommandMetadataWithoutTemplate = new(
+        CommandMetadataWithoutTemplateId,
         "Command metadata without a template",
-        "Route '{0}' sets command-catalog metadata but has no template; the metadata is ignored",
+        "Handler '{0}' sets command metadata but has no command template; the metadata is ignored",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description:
-            "Description, Order and Hidden describe an advertised command. A command attribute without text declares the kind's default route, which the catalog never advertises.");
+            "CommandDescription, CommandOrder, CommandHidden, CommandScope and CommandEphemeral describe an advertised command. A command attribute without text declares the kind's default route, which the manifest never advertises.");
+
+    public static readonly DiagnosticDescriptor InvalidCommandLocalization = new(
+        InvalidCommandLocalizationId,
+        "Invalid command localization",
+        "Handler '{0}' has invalid command metadata: {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description:
+            "A command description needs non-empty text, a non-default language must be a two-letter ISO 639-1 code, each language can be declared only once, and a scope must be a defined BotCommandScopeType.");
 }

@@ -299,8 +299,7 @@ with attributes in M2.
 
 - [x] Public `TriviumRouteTable` and route descriptor types: exact-match dictionary, sorted prefix array, callback
       dictionary, defaults and per-bot scopes; the multi-bot registry wires the scopes to transports in M3.
-- [x] Descriptors carry route metadata: name, tags, and the bot scopes; message routes add the command-catalog
-      description, order and hidden flag.
+- [x] Descriptors carry route metadata: name, tags, and the bot scopes.
 - [x] Construction is deterministic (stable ordering) and validates on build; no mutation after build.
 - [x] Validation errors are descriptive and point at the route name.
 - [x] `Trivium.Testing` populates the same types, so tests dispatch a small table without a generator.
@@ -343,7 +342,7 @@ with attributes in M2.
 ## M2 — Source generator, attributes and diagnostics
 
 **Goal:** attribute-first handlers compile into a zero-reflection route table, invokers, DI registrations, command
-catalog and callback-data codecs, with build-time diagnostics for every routing mistake.
+manifest and callback-data codecs, with build-time diagnostics for every routing mistake.
 
 **Depends on:** M1. **Scope size:** XL.
 
@@ -363,8 +362,8 @@ catalog and callback-data codecs, with build-time diagnostics for every routing 
       `[PurchasedPaidMedia]`, `[GuestMessage]`, `[ManagedBot]`, `[Subscription]`,
       `[StoppedMessageGeneration]`, and `[UpdateHandler]` (catch-all when no kind is specified; with a kind it targets
       that update).
-- [x] Route metadata: `Text`, `IgnoreCase`, `Description`, `Order`, `Bot`, `Hidden`; catalog metadata lives on a
-      command-specific base, so default, callback and inline-query routes cannot carry it.
+- [x] Route metadata: `Text`, `IgnoreCase`, `Bot`; command metadata lives on separate method-level command attributes,
+      so default, callback and inline-query routes cannot carry it.
 - [x] `[CommandGroup("admin")]` for class-level composition (prefix/metadata; not a runtime group object).
 - [x] `[Bot("main")]` for per-bot route scoping; absence means all bots.
 - [x] `[BotController]` for every class that declares handlers; `[ControllerLifetime]` sets the container lifetime of
@@ -411,9 +410,10 @@ public sealed class AdminCommands
 - [x] `TriviumHandlerInvoker.g.cs`: direct method-group calls in route-table order; instance handlers resolved via
       `GetRequiredService<THandler>()`; a failed `[CallbackData]` decode throws `CallbackDataDecodeException`.
 - [x] `TriviumServiceMap.g.cs`: DI registrations for instance controllers with their declared lifetime; the host wires them in M3.
-- [x] `TriviumCommandCatalog.g.cs`: `BotCommand` catalog from user-message routes with a valid command text, a
-      description and not hidden; ordered by `Order`, one entry per command, grouped per bot at generation. Scope and
-      language metadata land with the M3 sync host.
+- [x] `TriviumCommandManifest.g.cs`: `CommandManifestEntry` items from user-message routes with a valid command text;
+      carries command, description, scope, language, hidden and ephemeral flags, ordered by `[CommandOrder]` and grouped
+      per bot at generation from granular command metadata attributes. The M3 sync host filters hidden entries, resolves
+      optional localization and groups by scope and language.
 - [x] `TriviumCallbackDataSerializer.g.cs`: `Encode`/`TryDecode` per `[CallbackData]` type, written with
       `Utf8JsonWriter`/`JsonDocument` and no `JsonSerializerContext` (the generator test host cannot run that source
       generator).
@@ -439,7 +439,7 @@ public sealed class AdminCommands
 | `TRIVIUM0007` | Warning  | Callback payload can exceed 64 bytes (constant data)                                      |
 | `TRIVIUM0008` | Error    | Route targets `UpdateKind.Unknown`                                                        |
 | `TRIVIUM0009` | Error    | Handler class mixes static and instance handlers                                          |
-| `TRIVIUM0010` | Warning  | Route has no description and is not hidden (command catalog quality)                      |
+| `TRIVIUM0010` | Warning  | Route has no description and is not hidden (command manifest quality)                     |
 | `TRIVIUM0011` | Error    | `[Bot]` name is empty or invalid (unknown bot names are startup errors, not compile-time) |
 | `TRIVIUM0012` | Error    | More than one `CancellationToken` parameter                                               |
 | `TRIVIUM0013` | Error    | Handler type is not accessible to generated code (private/nested/inaccessible)            |
@@ -554,8 +554,8 @@ and clean shutdown.
 - [x] `TriviumOptions` carries the configured bots; the shutdown drain uses the host's `HostOptions.ShutdownTimeout`.
       A Trivium-specific shutdown timeout, allowed-update policy and telemetry switches are still open.
 - [x] `BotOptions` carries the name, transport (`Polling`, `Webhook`, `None`), the `BotId` derived from the token prefix,
-      the canonical username and its aliases, the command-sync mode and scopes, and the webhook options (`null` unless
-      the bot uses the webhook transport); command-sync localization, rate limits and route scope are still open.
+      the canonical username and its aliases, the command-sync mode, scopes and languages, and the webhook options
+      (`null` unless the bot uses the webhook transport); command-sync rate limits and route scope are still open.
 - [x] Keyed services: `ITelegramBotClient` keyed by bot name; `BotId` derived from the token prefix and validated.
 - [x] `AddTrivium` registers a keyed `IUpdateDispatcher` per enabled bot, resolves guards, middleware and the ingress
       from DI, and registers `LoggingUpdateErrorHandler` through `TryAddSingleton`.
@@ -605,10 +605,10 @@ and clean shutdown.
 
 #### 3.4 Command synchronization
 
-- [x] Generated command catalog → `SetMyCommands` per bot and scope; the default language is synchronized until localized
-      catalogs land in M7.
+- [x] Generated command manifest → `SetMyCommands` per bot, scope and language; the default language, configured
+      languages and manifest translation languages are synchronized.
 - [x] Scopes: default, all private, all group, chat, chat administrators, chat member (per Telegram API).
-- [ ] Localized descriptions from resources or explicit metadata; fallback to default language.
+- [x] Localized descriptions from an application-provided localizer or explicit metadata; fallback to default language.
 - [x] Opt-in `CommandSyncMode`: `None`, `MissingOnly`, `Replace` (default `None` for safety).
 - [x] Do not delete manually managed commands unless `Replace` is explicitly chosen.
 - [x] Startup sync is best-effort and logged; a failed scope does not stop the bot or the other scopes.
@@ -998,13 +998,13 @@ Support at routing/typed/helper level (details and status in the
 - [x] Helpers never swallow Telegram API exceptions; they surface `ApiRequestException` with context.
 - [x] No helper duplicates a Telegram.Bot extension with a different name.
 
-#### 7.4 Command catalog and localization
+#### 7.4 Command manifest and localization
 
-- [ ] Generated catalog includes command, description, scope, language, hidden flag.
-- [ ] `SetMyCommands` sync supports per-language and per-scope commands.
-- [ ] Command descriptions can come from resources; missing translations fall back.
-- [ ] Localized command list documented as a first-class feature.
-- [ ] Command text normalization (mentions, whitespace) is consistent with routing.
+- [x] Generated manifest includes command, description, scope, language, hidden flag.
+- [x] `SetMyCommands` sync supports per-language and per-scope commands.
+- [x] Command descriptions can come from an application-provided localizer or explicit metadata; missing translations fall back.
+- [x] Localized command list documented as a first-class feature.
+- [x] Command text normalization (mentions, whitespace) is consistent with routing.
 
 #### 7.5 Coverage tests
 
@@ -1019,7 +1019,7 @@ Support at routing/typed/helper level (details and status in the
 - Complete update-kind coverage and fixtures.
 - Feature matrix reference kept current with Telegram.Bot releases.
 - Business sample.
-- Localized command catalog.
+- Localized command manifest.
 
 ### Exit criteria
 
@@ -1027,7 +1027,7 @@ Support at routing/typed/helper level (details and status in the
 - [ ] No update kind throws `NullReferenceException`, `KeyNotFoundException` or `Single()` from the dispatcher.
 - [ ] `AllowedUpdates` for a sample bot contains only the kinds it routes.
 - [ ] Bot API 8–10 matrix has no `Not started` rows for routing/typed context; helpers are listed where applicable.
-- [ ] Localized command sync is tested for at least two languages and two scopes.
+- [x] Localized command sync is tested for at least two languages and two scopes.
 - [ ] The business sample runs end-to-end against a fake client and is documented.
 
 ### Risks / watchouts

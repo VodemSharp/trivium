@@ -10,9 +10,10 @@ public sealed class ApplicationEmissionTests
 {
     private const string Source = """
         [BotController]
-        internal static class Handlers
+        internal static class SampleController
         {
-            [MessageCommand("/start", Description = "Start")]
+            [MessageCommand("/start")]
+            [CommandDescription("Start")]
             public static Task Start()
             {
                 return Task.CompletedTask;
@@ -39,7 +40,8 @@ public sealed class ApplicationEmissionTests
         Assert.Contains("TriviumRouteTableProvider.Create()", generated);
         Assert.Contains("new global::Trivium.Generated.TriviumHandlerInvoker()", generated);
         Assert.Contains("TriviumServiceMap.Register(services)", generated);
-        Assert.Contains("TriviumCommandCatalog.Create(botName)", generated);
+        Assert.Contains("TriviumCommandManifest.Create(botName)", generated);
+        Assert.Contains("TriviumCommandManifest.CreateCommands(botName)", generated);
         Assert.Contains("TriviumAllowedUpdateSet.Create(botName)", generated);
     }
 
@@ -54,6 +56,10 @@ public sealed class ApplicationEmissionTests
 
         var createTable = CreateDelegate<Func<TriviumRouteTable>>(application, "CreateRouteTable");
         var createInvoker = CreateDelegate<Func<IHandlerInvoker>>(application, "CreateHandlerInvoker");
+        var getCommandManifest = CreateDelegate<Func<string, IReadOnlyList<CommandManifestEntry>>>(
+            application,
+            "GetCommandManifest");
+
         var getCommands = CreateDelegate<Func<string, IReadOnlyList<BotCommand>>>(application, "GetCommands");
         var getAllowedUpdates = CreateDelegate<Func<string, IReadOnlyList<UpdateType>>>(
             application,
@@ -62,6 +68,7 @@ public sealed class ApplicationEmissionTests
         // Act
         var table = createTable();
         var invoker = createInvoker();
+        var manifest = getCommandManifest("main");
         var commands = getCommands("main");
         var allowedUpdates = getAllowedUpdates("main");
 
@@ -69,6 +76,7 @@ public sealed class ApplicationEmissionTests
         var route = Assert.Single(table.Routes);
 
         Assert.True(invoker.CanInvoke(route.Id));
+        Assert.Equal(["start"], manifest.Select(static entry => entry.Command));
         Assert.Equal(["start"], commands.Select(static command => command.Command));
         Assert.Equal([UpdateType.Message], allowedUpdates);
     }

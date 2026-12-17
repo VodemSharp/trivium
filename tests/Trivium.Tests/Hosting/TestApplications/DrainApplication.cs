@@ -36,6 +36,11 @@ internal sealed class DrainApplication : ITriviumApplication
     {
     }
 
+    public static IReadOnlyList<CommandManifestEntry> GetCommandManifest(string botName)
+    {
+        return [];
+    }
+
     public static IReadOnlyList<BotCommand> GetCommands(string botName)
     {
         return [];

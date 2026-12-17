@@ -28,31 +28,28 @@ public sealed partial class RouteTableSnapshotTests
                 [
                     new global::Trivium.Routing.FallbackRoute()
                     {
-                        Name = "Handlers.Fallback",
+                        Name = "SampleController.Fallback",
                     },
                     new global::Trivium.Routing.InlineQueryRoute("gif {query}")
                     {
-                        Name = "Handlers.Gifs",
+                        Name = "SampleController.Gifs",
                     },
                     new global::Trivium.Routing.CallbackQueryRoute("menu:{id}")
                     {
-                        Name = "Handlers.Menu",
+                        Name = "SampleController.Menu",
                     },
                     new global::Trivium.Routing.DefaultRoute(global::Trivium.Updates.UpdateKind.Poll)
                     {
-                        Name = "Handlers.OnPoll",
+                        Name = "SampleController.OnPoll",
                     },
                     new global::Trivium.Routing.MessageRoute(global::Trivium.Updates.UpdateKind.Message, "/say {text}", ignoreCase: true)
                     {
-                        Name = "Handlers.Say",
-                        Description = "Echo text",
+                        Name = "SampleController.Say",
                     },
                     new global::Trivium.Routing.MessageRoute(global::Trivium.Updates.UpdateKind.Message, "/start")
                     {
-                        Name = "Handlers.Start",
+                        Name = "SampleController.Start",
                         Bots = ["main"],
-                        Description = "Start the bot",
-                        Order = 2,
                     },
                 ]);
             }
@@ -88,16 +85,19 @@ public sealed partial class RouteTableSnapshotTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
-                [MessageCommand("/start", Description = "Start the bot", Order = 2)]
+                [MessageCommand("/start")]
+                [CommandDescription("Start the bot")]
+                [CommandOrder(2)]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/say {text}", Description = "Echo text", IgnoreCase = true)]
+                [MessageCommand("/say {text}", IgnoreCase = true)]
+                [CommandDescription("Echo text")]
                 public static Task Say()
                 {
                     return Task.CompletedTask;
@@ -143,7 +143,7 @@ public sealed partial class RouteTableSnapshotTests
     {
         // Arrange
         const string source = """
-            internal static class Handlers
+            internal static class SampleController
             {
                 public static Task NotAHandler()
                 {

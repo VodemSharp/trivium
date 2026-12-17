@@ -7,15 +7,17 @@ public sealed class AllowedUpdateSetEmissionTests
 {
     private const string Source = """
         [BotController]
-        internal static class Handlers
+        internal static class SampleController
         {
-            [MessageCommand("/start", Description = "Start")]
+            [MessageCommand("/start")]
+            [CommandDescription("Start")]
             public static Task Start()
             {
                 return Task.CompletedTask;
             }
 
-            [MessageCommand("/again", Description = "Again")]
+            [MessageCommand("/again")]
+            [CommandDescription("Again")]
             public static Task Again()
             {
                 return Task.CompletedTask;
@@ -73,7 +75,7 @@ public sealed class AllowedUpdateSetEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler]
                 public static Task Fallback()
@@ -101,10 +103,11 @@ public sealed class AllowedUpdateSetEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
@@ -144,7 +147,7 @@ public sealed class AllowedUpdateSetEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
                 [UpdateHandler]

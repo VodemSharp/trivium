@@ -16,14 +16,14 @@ public sealed class HandlerInvokerEmissionTests
         using System.Collections.Generic;
 
         [BotController]
-        internal static class Handlers
+        internal static class SampleController
         {
             internal static readonly List<string> Calls = [];
 
             [MessageCommand("/start")]
             public static Task Start(TriviumContext ctx, Message message, CommandArguments arguments, CancellationToken ct)
             {
-                Calls.Add("Handlers.Start:" + message.Text + ":" + arguments.Raw + ":" + (ct == default));
+                Calls.Add("SampleController.Start:" + message.Text + ":" + arguments.Raw + ":" + (ct == default));
 
                 return Task.CompletedTask;
             }
@@ -31,7 +31,7 @@ public sealed class HandlerInvokerEmissionTests
             [Poll]
             public static ValueTask Poll(TriviumContext ctx)
             {
-                Calls.Add("Handlers.Poll");
+                Calls.Add("SampleController.Poll");
 
                 return ValueTask.CompletedTask;
             }
@@ -39,19 +39,19 @@ public sealed class HandlerInvokerEmissionTests
             [CallbackQuery("menu:{id}")]
             public static Task Menu(TriviumContext ctx, CallbackQuery callback, MenuCallback data)
             {
-                Calls.Add("Handlers.Menu:" + callback.Data + ":" + data.Id);
+                Calls.Add("SampleController.Menu:" + callback.Data + ":" + data.Id);
 
                 return Task.CompletedTask;
             }
         }
 
         [BotController]
-        internal sealed class InstanceHandlers
+        internal sealed class InstanceController
         {
             [InlineQuery("gif {query}")]
             public Task Search(InlineQuery query)
             {
-                Handlers.Calls.Add("InstanceHandlers.Search:" + query.Query);
+                SampleController.Calls.Add("InstanceController.Search:" + query.Query);
 
                 return Task.CompletedTask;
             }
@@ -74,8 +74,8 @@ public sealed class HandlerInvokerEmissionTests
 
             internal static string TakeCalls()
             {
-                var result = string.Join("|", Handlers.Calls);
-                Handlers.Calls.Clear();
+                var result = string.Join("|", SampleController.Calls);
+                SampleController.Calls.Clear();
 
                 return result;
             }
@@ -83,21 +83,21 @@ public sealed class HandlerInvokerEmissionTests
 
         internal sealed class InstanceServiceProvider : IServiceProvider
         {
-            private readonly InstanceHandlers _handlers = new();
+            private readonly InstanceController _handlers = new();
 
             public object? GetService(Type serviceType)
             {
-                return serviceType == typeof(InstanceHandlers) ? _handlers : null;
+                return serviceType == typeof(InstanceController) ? _handlers : null;
             }
         }
         """;
 
     private static readonly string[] _handlerNames =
     [
-        "Handlers.Menu",
-        "Handlers.Poll",
-        "Handlers.Start",
-        "InstanceHandlers.Search"
+        "InstanceController.Search",
+        "SampleController.Menu",
+        "SampleController.Poll",
+        "SampleController.Start"
     ];
 
     [Fact]
@@ -118,14 +118,14 @@ public sealed class HandlerInvokerEmissionTests
 
         Assert.Contains("var updatePayload = ctx.Envelope.Update.Message", generated);
         Assert.Contains(
-            "var task = global::Handlers.Start(ctx, updatePayload, ctx.Arguments, ct);",
+            "var task = global::SampleController.Start(ctx, updatePayload, ctx.Arguments, ct);",
             generated);
 
         Assert.Contains(
             "var handler = global::Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions",
             generated);
 
-        Assert.Contains(".GetRequiredService<global::InstanceHandlers>(ctx.Services);", generated);
+        Assert.Contains(".GetRequiredService<global::InstanceController>(ctx.Services);", generated);
 
         Assert.Contains("var updatePayload = ctx.Envelope.Update.InlineQuery", generated);
         Assert.Contains("var task = handler.Search(updatePayload);", generated);
@@ -135,7 +135,7 @@ public sealed class HandlerInvokerEmissionTests
 
         Assert.Contains("ctx.Envelope.Update.CallbackQuery?.Data);", generated);
         Assert.Contains("var callbackPayload = callbackData.Payload", generated);
-        Assert.Contains("var task = global::Handlers.Menu(ctx, updatePayload, callbackPayload);", generated);
+        Assert.Contains("var task = global::SampleController.Menu(ctx, updatePayload, callbackPayload);", generated);
 
         Assert.Contains("new global::Trivium.Exceptions.CallbackDataDecodeException(", generated);
         Assert.Contains("?? throw new global::Trivium.Exceptions.TriviumInvocationException(", generated);
@@ -147,7 +147,7 @@ public sealed class HandlerInvokerEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [MessageCommand("/start")]
                 public static void Start()
@@ -206,10 +206,10 @@ public sealed class HandlerInvokerEmissionTests
 
         Assert.Equal(
             [
-                "Handlers.Menu:" + encoded + ":42",
-                "Handlers.Poll",
-                "Handlers.Start:/start alpha beta:alpha beta:True",
-                "InstanceHandlers.Search:gif cat"
+                "InstanceController.Search:gif cat",
+                "SampleController.Menu:" + encoded + ":42",
+                "SampleController.Poll",
+                "SampleController.Start:/start alpha beta:alpha beta:True"
             ],
             calls);
     }
@@ -220,7 +220,9 @@ public sealed class HandlerInvokerEmissionTests
         // Arrange
         var run = GeneratorTestHost.Run(Source);
         var assembly = BuildAssembly(run);
+        var table = CreateTable(assembly);
         var invoker = CreateInvoker(assembly);
+        var route = table.Routes.Single(item => item.Name == "SampleController.Menu");
         var createServices = CreateProbe<Func<IServiceProvider>>(assembly, "Probe", "CreateServices");
         var context = CreateContext(
             new Update
@@ -241,7 +243,7 @@ public sealed class HandlerInvokerEmissionTests
 
         // Act
         var exception = await Assert.ThrowsAsync<CallbackDataDecodeException>(
-            async () => await invoker.InvokeAsync(new RouteId(0), context, CancellationToken.None));
+            async () => await invoker.InvokeAsync(route.Id, context, CancellationToken.None));
 
         // Assert
         Assert.Equal(CallbackDataDecodeFailure.Malformed, exception.Failure);
@@ -256,7 +258,7 @@ public sealed class HandlerInvokerEmissionTests
         var assembly = BuildAssembly(run);
         var table = CreateTable(assembly);
         var invoker = CreateInvoker(assembly);
-        var route = table.Routes.Single(item => item.Name == "Handlers.Start");
+        var route = table.Routes.Single(item => item.Name == "SampleController.Start");
         var createServices = CreateProbe<Func<IServiceProvider>>(assembly, "Probe", "CreateServices");
         var context = CreateContext(
             new Update

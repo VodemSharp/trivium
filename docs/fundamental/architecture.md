@@ -226,7 +226,8 @@ its own calls.
 ### Attributes
 
 ```csharp
-[MessageCommand("/start", Description = "Start the bot")]
+[MessageCommand("/start")]
+[CommandDescription("Start the bot")]
 public static ValueTask Start(TriviumContext ctx, CancellationToken ct)
 {
     return ctx.ReplyAsync("Hello!", ct);
@@ -254,15 +255,17 @@ public sealed class AdminCommands
 and reads whatever principal your application already owns.
 
 `[UpdateHandler]` without a kind is the catch-all; `[UpdateHandler(UpdateKind.X)]` targets one update kind. The
-attribute hierarchy mirrors the route shapes: `UpdateHandlerAttribute` carries the kind, `TemplateHandlerAttribute` adds
-`Text` and `IgnoreCase`, and `CommandHandlerAttribute` adds the catalog metadata (`Description`, `Order`, `Hidden`) that
-only a command-like message attribute exposes. A default route therefore cannot claim a template or case-insensitivity,
-and a callback or inline-query route cannot claim command-catalog metadata. Bot scoping comes from `[Bot("main")]`: a
-method-level `[Bot]` replaces the class-level scope, a method without one inherits it, and neither means every bot.
-`[CommandGroup("admin")]` labels the group without rewriting route text.
+attribute hierarchy mirrors the route shapes: `UpdateHandlerAttribute` carries the kind and `TemplateHandlerAttribute`
+adds `Text` and `IgnoreCase`; route attributes describe matching only. Command metadata is declared separately with
+method-level attributes: `[CommandDescription("...")]` (repeatable; an optional `Language` marks a localized
+description), `[CommandOrder(n)]`, `[CommandHidden]`, `[CommandScope(BotCommandScopeType.AllGroupChats)]` and
+`[CommandEphemeral]`. They apply to the command routes on the method; attributes on a method without a command template
+are ignored with `TRIVIUM0017`. Bot scoping comes from `[Bot("main")]`: a method-level `[Bot]` replaces the class-level
+scope, a method without one inherits it, and neither means every bot. `[CommandGroup("admin")]` labels the group without
+rewriting route text.
 
 Class-level attributes compose onto every handler in the class: your guard attributes become guards, `[Bot]` scopes the
-routes, and `[CommandGroup]` contributes command-catalog metadata. Every class that declares handlers is marked
+routes, and `[CommandGroup]` labels the group. Every class that declares handlers is marked
 `[BotController]`; a controller with instance handlers is registered in the container with the lifetime
 `[ControllerLifetime]` declares (scoped by default), while a controller with only static handlers is called directly.
 Group middleware is registered explicitly (`AddGroup("admin").UseMiddleware<T>()`); there is no mutable runtime group
@@ -277,7 +280,7 @@ fluent — `AddBot`, `UsePolling` and `AddGroup(...).UseMiddleware<T>()` are bui
 The generator emits the artifacts into the consuming assembly and, when `Trivium.Hosting` is referenced, one
 composition root, `Trivium.Generated.TriviumApplication`. It implements the public
 `Trivium.Hosting.ITriviumApplication` with static abstract members for the table, invoker, controller services, command
-catalog and allowed-update set. The application registers it once:
+manifest and allowed-update set. The application registers it once:
 
 ```csharp
 builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(trivium =>
@@ -297,15 +300,13 @@ The table and its route descriptors are public because generated code lives in t
 one of three shapes: a `TemplateRoute` that matches text — `MessageRoute`, `CallbackQueryRoute` and `InlineQueryRoute`
 fix the kind, the separator and the options each kind supports — a `DefaultRoute` that answers a kind when no template
 matches, or the single `FallbackRoute`. Invalid combinations are therefore not expressible: a fallback cannot carry
-text, a route without text cannot claim `IgnoreCase`, and only a `MessageRoute` carries the command-catalog metadata.
+text and a route without text cannot claim `IgnoreCase`.
 
 They are data: an exact-match dictionary, a sorted prefix array, the callback dictionary, the defaults and the per-bot
-scopes. Every descriptor carries an optional name, tags and the bot names it serves (empty means every bot); a message
-route also carries the catalog metadata — a description, a catalog order and a hidden flag — used by diagnostics and
-generated command catalogs. The matcher only considers routes whose scope contains the current bot, and validation
-treats routes as conflicting only when their scopes overlap. Metadata never affects matching. They are the compilation
-target, not a second way to write handlers, and `Trivium.Testing` populates the same types so tests can dispatch a small
-table without a generator. A missing or mismatched table fails at startup.
+scopes. Every descriptor carries an optional name, tags and the bot names it serves (empty means every bot). The matcher
+only considers routes whose scope contains the current bot, and validation treats routes as conflicting only when their
+scopes overlap. They are the compilation target, not a second way to write handlers, and `Trivium.Testing` populates the
+same types so tests can dispatch a small table without a generator. A missing or mismatched table fails at startup.
 
 Dispatch is direct call sites: no `Delegate`, no `DynamicInvoke` and no runtime type inspection anywhere in routing or
 dispatch.
@@ -357,14 +358,14 @@ There is no partial-class hook for hand-written registrations: the attribute set
 | `TriviumRouteTable.g.cs`             | Provider that builds the route table from the declared routes and defaults |
 | `TriviumHandlerInvoker.g.cs`         | Direct calls to static methods / resolved instance handlers                |
 | `TriviumServiceMap.g.cs`             | DI registrations with chosen lifetimes                                     |
-| `TriviumCommandCatalog.g.cs`         | Per-bot catalog for `SetMyCommands` (command, description, order)          |
+| `TriviumCommandManifest.g.cs`        | Per-bot manifest for `SetMyCommands` (metadata and translations)           |
 | `TriviumCallbackDataSerializer.g.cs` | Compact encode/decode with `System.Text.Json`, no reflection               |
 | `TriviumAllowedUpdateSet.g.cs`       | Per-bot minimal `AllowedUpdates` set from routed kinds                     |
 | `TriviumStartupValidator.g.cs`       | Startup checks that cannot be expressed as diagnostics                     |
 
 File names and boundaries in this table are indicative; the exact generated surface is settled by tests in M2.
 Generated type names are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,
-`TriviumCommandCatalog`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
+`TriviumCommandManifest`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
 
 ### Mirrored rules
 
@@ -388,7 +389,7 @@ described in [in-house analyzers](quality.md#In-house%20analyzers).
 - Direct calls: no `MethodInfo.Invoke`, no `TargetInvocationException`, no sync-over-async.
 - Build-time validation: duplicate/ambiguous routes cannot ship.
 - AOT/trimming: no runtime discovery.
-- Command catalog and `AllowedUpdates` are derived from the same source of truth as routing.
+- Command manifest and `AllowedUpdates` are derived from the same source of truth as routing.
 - IDE navigation: attributes are normal code; generated code is navigable and deterministic.
 
 ## Routing rules
@@ -655,19 +656,33 @@ builder.Services.AddTrivium<Trivium.Generated.TriviumApplication>(
     a => a.AddBot("main", b => b
         .UsePolling()
         .WithToken("100:secret")
-        .WithCommandSync(CommandSyncMode.Replace)));
+        .WithCommandSync(CommandSyncMode.Replace)
+        .WithCommandLanguages("de", "fr")));
 ```
 
 - Opt-in per bot with `WithCommandSync`; `CommandSyncMode.None` is the default so startup never overwrites manual
-  configuration.
-- `MissingOnly` appends catalog commands that the scope does not have and leaves existing commands untouched. `Replace`
-  sets exactly the generated catalog and deletes manual commands; an empty catalog deletes the scope's commands.
+  configuration. `WithCommandLanguages` adds languages without explicit description entries, such as those resolved by
+  `ICommandDescriptionLocalizer`; languages declared by `[CommandDescription(..., Language = "de")]` are synchronized
+  automatically.
+- `MissingOnly` appends commands from the manifest that the scope does not have and leaves existing commands untouched.
+  `Replace` sets exactly the generated manifest and deletes manual commands; an empty manifest deletes the scope's
+  commands.
 - Scopes use Telegram's `BotCommandScope`: default, all private chats, all group chats, all chat administrators, a
-  specific chat, its administrators, or a chat member.
+  specific chat, its administrators, or a chat member. A manifest entry without `[CommandScope]` joins every configured
+  scope; `[CommandScope(BotCommandScopeType.X)]` narrows it to configured scopes whose `.Type` is `X`. Specific chat or
+  member identifiers come from those configured scopes at runtime.
+- The generator emits `CommandManifestEntry` items with command, description, scope, language, hidden and ephemeral
+  flags. `[CommandDescription]` declares the default and localized descriptions; `[CommandHidden]` keeps an entry out
+  of `SetMyCommands`, and `[CommandEphemeral]` sets `BotCommand.IsEphemeral`. Hidden entries are never sent.
+- An optional `ICommandDescriptionLocalizer` registered in DI resolves a description for `(command, language)` during
+  sync. Returning `null` or whitespace falls back to the declared description for that language, then the default
+  description. The framework has no resx or `ResourceManager` dependency; applications choose their own storage.
+- Command names are normalized the same way as routing: whitespace is collapsed for template matching and
+  `/command@bot` mentions are stripped before matching, while the generated manifest advertises the bare command name.
 - The identity service runs first; command sync runs next, before polling starts, and applies to polling and webhook bots
-  alike. One failing scope logs a warning and does not stop the bot or the other scopes.
-- The sync is idempotent: `GetMyCommands` is compared with the desired list and `SetMyCommands` is skipped when nothing
-  changed. The default language is synchronized; localized catalogs land with M7.
+  alike. One failing scope or language logs a warning and does not stop the bot or the other scopes and languages.
+- The sync is idempotent per scope and language: `GetMyCommands` is compared with the desired list (including the
+  ephemeral flag) and `SetMyCommands` is skipped when nothing changed.
 
 ### Health checks (`Trivium.Hosting`)
 

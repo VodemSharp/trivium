@@ -42,7 +42,7 @@ public sealed class CallbackPayloadTests
         var size = encodedSize.ToString(CultureInfo.InvariantCulture);
 
         Assert.Equal(
-            "Route 'Handlers.Menu' has a callback payload of " + size + " bytes; " +
+            "Route 'SampleController.Menu' has a callback payload of " + size + " bytes; " +
             "callback data must fit in 64 bytes",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
@@ -66,7 +66,7 @@ public sealed class CallbackPayloadTests
 
         Assert.Equal("TRIVIUM0007", diagnostic.Id);
         Assert.Equal(
-            "Route 'Handlers.Menu' has a callback payload of 80 bytes; callback data must fit in 64 bytes",
+            "Route 'SampleController.Menu' has a callback payload of 80 bytes; callback data must fit in 64 bytes",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -92,9 +92,10 @@ public sealed class CallbackPayloadTests
         var text = "/" + new string('a', 100);
         var source = $$"""
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("{{text}}", Description = "Long")]
+                [MessageCommand("{{text}}")]
+                [CommandDescription("Long")]
                 public static Task Long(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -114,7 +115,7 @@ public sealed class CallbackPayloadTests
     {
         return $$"""
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [CallbackQuery("{{text}}")]
                 public static Task Menu(TriviumContext ctx, CancellationToken ct)

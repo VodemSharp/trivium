@@ -11,9 +11,10 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -35,9 +36,10 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -58,9 +60,10 @@ public sealed class BotControllerTests
     {
         // Arrange
         const string source = """
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -79,7 +82,7 @@ public sealed class BotControllerTests
         Assert.Equal("TRIVIUM0016", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
-            "Handler class 'Handlers' declares handlers but is not marked [BotController]",
+            "Handler class 'SampleController' declares handlers but is not marked [BotController]",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
         Assert.Equal("Start", GetSpanText(diagnostic));
@@ -91,7 +94,7 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
             }
             """;
@@ -102,7 +105,7 @@ public sealed class BotControllerTests
         // Assert
         Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
-            "Handler class 'Handlers' is marked [BotController] but declares no handlers",
+            "Handler class 'SampleController' is marked [BotController] but declares no handlers",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -112,9 +115,10 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [BotController]
-            internal abstract class Handlers
+            internal abstract class SampleController
             {
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -128,7 +132,7 @@ public sealed class BotControllerTests
         // Assert
         Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
-            "Handler class 'Handlers' is marked [BotController] but is abstract",
+            "Handler class 'SampleController' is marked [BotController] but is abstract",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -138,9 +142,10 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [BotController]
-            internal sealed class Handlers<T>
+            internal sealed class SampleController<T>
             {
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -154,7 +159,7 @@ public sealed class BotControllerTests
         // Assert
         Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
-            "Handler class 'Handlers<T>' is marked [BotController] but is generic",
+            "Handler class 'SampleController<T>' is marked [BotController] but is generic",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -166,9 +171,10 @@ public sealed class BotControllerTests
             internal static class Host
             {
                 [BotController]
-                private sealed class Handlers
+                private sealed class SampleController
                 {
-                    [MessageCommand("/stop", Description = "Stop")]
+                    [MessageCommand("/stop")]
+                    [CommandDescription("Stop")]
                     public Task Stop(TriviumContext ctx, CancellationToken ct)
                     {
                         return Task.CompletedTask;
@@ -183,7 +189,7 @@ public sealed class BotControllerTests
         // Assert
         Assert.Equal(["TRIVIUM0013", "TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
-            "Handler class 'Host.Handlers' is marked [BotController] but is not accessible to generated code",
+            "Handler class 'Host.SampleController' is marked [BotController] but is not accessible to generated code",
             run.Diagnostics.Single(static diagnostic => diagnostic.Id == "TRIVIUM0016")
                 .GetMessage(CultureInfo.InvariantCulture));
     }
@@ -194,7 +200,7 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [ControllerLifetime(ServiceLifetime.Singleton)]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
             }
             """;
@@ -205,7 +211,7 @@ public sealed class BotControllerTests
         // Assert
         Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
-            "Handler class 'Handlers' declares [ControllerLifetime] but is not marked [BotController]",
+            "Handler class 'SampleController' declares [ControllerLifetime] but is not marked [BotController]",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -215,9 +221,10 @@ public sealed class BotControllerTests
         // Arrange
         const string source = """
             [ControllerLifetime(ServiceLifetime.Transient)]
-            internal sealed class Handlers
+            internal sealed class SampleController
             {
-                [MessageCommand("/stop", Description = "Stop")]
+                [MessageCommand("/stop")]
+                [CommandDescription("Stop")]
                 public Task Stop(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -233,7 +240,7 @@ public sealed class BotControllerTests
 
         Assert.Equal("TRIVIUM0016", diagnostic.Id);
         Assert.Equal(
-            "Handler class 'Handlers' declares handlers but is not marked [BotController]",
+            "Handler class 'SampleController' declares handlers but is not marked [BotController]",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
         Assert.Equal("Stop", GetSpanText(diagnostic));
@@ -246,9 +253,10 @@ public sealed class BotControllerTests
         const string source = """
             [BotController]
             [ControllerLifetime(ServiceLifetime.Singleton)]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -262,7 +270,7 @@ public sealed class BotControllerTests
         // Assert
         Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
-            "Handler class 'Handlers' declares [ControllerLifetime] but has no instance handlers",
+            "Handler class 'SampleController' declares [ControllerLifetime] but has no instance handlers",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -274,7 +282,8 @@ public sealed class BotControllerTests
             [BotController]
             internal sealed class Admin
             {
-                [MessageCommand("/ban", Description = "Ban")]
+                [MessageCommand("/ban")]
+                [CommandDescription("Ban")]
                 public Task Ban(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -283,7 +292,8 @@ public sealed class BotControllerTests
 
             internal sealed class Shop
             {
-                [MessageCommand("/buy", Description = "Buy")]
+                [MessageCommand("/buy")]
+                [CommandDescription("Buy")]
                 public Task Buy(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

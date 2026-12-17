@@ -3,9 +3,10 @@ using Trivium.Routing.Attributes;
 namespace Trivium.Generators.Smoke;
 
 [BotController]
-internal static class Handlers
+internal static class SampleController
 {
-    [MessageCommand("/start", Description = "Start the smoke bot.")]
+    [MessageCommand("/start")]
+    [CommandDescription("Start the smoke bot.")]
     public static Task StartAsync()
     {
         return Task.CompletedTask;

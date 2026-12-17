@@ -11,9 +11,10 @@ public sealed class IncrementalCacheTests
 {
     private const string StartHandler = """
         [BotController]
-        internal static class Handlers
+        internal static class SampleController
         {
-            [MessageCommand("/start", Description = "Start")]
+            [MessageCommand("/start")]
+            [CommandDescription("Start")]
             public static Task Start()
             {
                 return Task.CompletedTask;
@@ -23,9 +24,10 @@ public sealed class IncrementalCacheTests
 
     private const string HelpHandler = """
         [BotController]
-        internal static class MoreHandlers
+        internal static class MoreController
         {
-            [MessageCommand("/help", Description = "Help")]
+            [MessageCommand("/help")]
+            [CommandDescription("Help")]
             public static Task Help()
             {
                 return Task.CompletedTask;

@@ -177,8 +177,6 @@ public sealed class TriviumRouteTableTests
         var route = new MessageRoute(UpdateKind.Message, "/start")
         {
             Name = "start",
-            Description = "Start the bot",
-            Order = 5,
             Tags = ["basic", "public"]
         };
 
@@ -189,8 +187,6 @@ public sealed class TriviumRouteTableTests
         var descriptor = Assert.IsType<MessageRoute>(table.Routes[0]);
 
         Assert.Equal("start", descriptor.Name);
-        Assert.Equal("Start the bot", descriptor.Description);
-        Assert.Equal(5, descriptor.Order);
         Assert.Equal(["basic", "public"], descriptor.Tags);
     }
 

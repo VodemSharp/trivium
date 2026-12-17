@@ -33,9 +33,15 @@ internal static class ApplicationEmitter
         file.AppendLine("    }");
         file.AppendLine();
         file.AppendLine(
+            "    public static global::System.Collections.Generic.IReadOnlyList<global::Trivium.Routing.CommandManifestEntry> GetCommandManifest(string botName)");
+        file.AppendLine("    {");
+        file.AppendLine("        return global::Trivium.Generated.TriviumCommandManifest.Create(botName);");
+        file.AppendLine("    }");
+        file.AppendLine();
+        file.AppendLine(
             "    public static global::System.Collections.Generic.IReadOnlyList<global::Telegram.Bot.Types.BotCommand> GetCommands(string botName)");
         file.AppendLine("    {");
-        file.AppendLine("        return global::Trivium.Generated.TriviumCommandCatalog.Create(botName);");
+        file.AppendLine("        return global::Trivium.Generated.TriviumCommandManifest.CreateCommands(botName);");
         file.AppendLine("    }");
         file.AppendLine();
         file.AppendLine(

@@ -84,12 +84,18 @@ public sealed class MetadataTests
     }
 
     [Fact]
-    public void AttributeMemberNames_MatchTheKernel()
+    public void CommandMetadataAttributeNames_MatchTheKernel()
     {
         // Assert
-        Assert.Equal(nameof(CommandHandlerAttribute.Description), HandlerModelFactory.DescriptionName);
-        Assert.Equal(nameof(CommandHandlerAttribute.Order), HandlerModelFactory.OrderName);
-        Assert.Equal(nameof(CommandHandlerAttribute.Hidden), HandlerModelFactory.HiddenName);
+        Assert.Equal(
+            HandlerModelFactory.CommandDescriptionAttribute,
+            typeof(CommandDescriptionAttribute).FullName);
+
+        Assert.Equal(HandlerModelFactory.CommandOrderAttribute, typeof(CommandOrderAttribute).FullName);
+        Assert.Equal(HandlerModelFactory.CommandHiddenAttribute, typeof(CommandHiddenAttribute).FullName);
+        Assert.Equal(HandlerModelFactory.CommandScopeAttribute, typeof(CommandScopeAttribute).FullName);
+        Assert.Equal(HandlerModelFactory.CommandEphemeralAttribute, typeof(CommandEphemeralAttribute).FullName);
+        Assert.Equal(nameof(CommandDescriptionAttribute.Language), HandlerModelFactory.LanguageName);
         Assert.Equal(nameof(TemplateHandlerAttribute.IgnoreCase), HandlerModelFactory.IgnoreCaseName);
     }
 

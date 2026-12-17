@@ -44,7 +44,7 @@ jobs:
 
       - name: Verify ReSharper inspections
         run: |
-          dotnet jb inspectcode Trivium.slnx -o=inspect.xml -f=xml --no-build --no-swea -e=HINT --properties:Configuration=Release --properties:RunAnalyzers=false
+          dotnet jb inspectcode Trivium.slnx -o=inspect.xml -f=xml --no-build --swea -e=INFO --properties:Configuration=Release --properties:RunAnalyzers=false
           if grep -q '<Issue ' inspect.xml; then
             echo "ReSharper inspections failed:"
             grep -o '<Issue [^>]*>' inspect.xml

@@ -9,13 +9,15 @@ namespace Trivium.Sample.Postgres.Controllers;
 [BotController]
 internal static class PersistenceController
 {
-    [MessageCommand("/start", Description = "Start the PostgreSQL sample bot.")]
+    [MessageCommand("/start")]
+    [CommandDescription("Start the PostgreSQL sample bot.")]
     public static Task StartAsync(TriviumContext ctx, CancellationToken ct)
     {
         return ctx.ReplyAsync("Trivium PostgreSQL sample is running.", ct);
     }
 
-    [MessageCommand("/noop", Description = "Accept an update without replying.")]
+    [MessageCommand("/noop")]
+    [CommandDescription("Accept an update without replying.")]
     public static Task NoopAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -23,7 +25,8 @@ internal static class PersistenceController
         return Task.CompletedTask;
     }
 
-    [MessageCommand("/begin", Description = "Create the onboarding flow state.")]
+    [MessageCommand("/begin")]
+    [CommandDescription("Create the onboarding flow state.")]
     public static async Task BeginAsync(TriviumContext ctx, CancellationToken ct)
     {
         var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();
@@ -36,7 +39,8 @@ internal static class PersistenceController
             ct);
     }
 
-    [MessageCommand("/continue", Description = "Advance the guarded onboarding flow.")]
+    [MessageCommand("/continue")]
+    [CommandDescription("Advance the guarded onboarding flow.")]
     [RequireState(ConversationStateName.OnboardingName)]
     public static async Task ContinueAsync(TriviumContext ctx, CancellationToken ct)
     {
@@ -61,7 +65,8 @@ internal static class PersistenceController
             ct);
     }
 
-    [MessageCommand("/cancel", Description = "Delete the onboarding flow state.")]
+    [MessageCommand("/cancel")]
+    [CommandDescription("Delete the onboarding flow state.")]
     public static async Task CancelAsync(TriviumContext ctx, CancellationToken ct)
     {
         var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();
@@ -74,7 +79,8 @@ internal static class PersistenceController
             ct);
     }
 
-    [MessageCommand("/profile", Description = "Save a user-global flow with chat_id zero.")]
+    [MessageCommand("/profile")]
+    [CommandDescription("Save a user-global flow with chat_id zero.")]
     public static async Task ProfileAsync(TriviumContext ctx, CancellationToken ct)
     {
         var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();

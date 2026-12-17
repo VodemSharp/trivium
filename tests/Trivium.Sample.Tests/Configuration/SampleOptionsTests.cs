@@ -1,0 +1,62 @@
+extern alias WebhookSample;
+using PostgresSampleOptions = Trivium.Sample.Postgres.Options.SampleOptions;
+using RedisSampleOptions = Trivium.Sample.Redis.Options.SampleOptions;
+using WebhookSampleOptions = WebhookSample::Trivium.Sample.Webhook.Options.SampleOptions;
+
+namespace Trivium.Sample.Tests.Configuration;
+
+public sealed class SampleOptionsTests
+{
+    [Fact]
+    public void PostgresSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new PostgresSampleOptions
+        {
+            Token = "100:token",
+            WebhookSecret = "secret",
+            Username = "postgres_bot"
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.Token);
+        Assert.Equal("secret", options.WebhookSecret);
+        Assert.Equal("postgres_bot", options.Username);
+    }
+
+    [Fact]
+    public void RedisSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new RedisSampleOptions
+        {
+            Token = "100:token",
+            WebhookSecret = "secret",
+            Username = "redis_bot"
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.Token);
+        Assert.Equal("secret", options.WebhookSecret);
+        Assert.Equal("redis_bot", options.Username);
+    }
+
+    [Fact]
+    public void WebhookSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new WebhookSampleOptions
+        {
+            Token = "100:token",
+            WebhookSecret = "secret",
+            Username = "webhook_bot",
+            WebhookUrl = "https://example.test/trivium/bots/100/updates"
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.Token);
+        Assert.Equal("secret", options.WebhookSecret);
+        Assert.Equal("webhook_bot", options.Username);
+        Assert.Equal("https://example.test/trivium/bots/100/updates", options.WebhookUrl);
+    }
+}

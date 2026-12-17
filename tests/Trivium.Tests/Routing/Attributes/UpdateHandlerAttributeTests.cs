@@ -27,24 +27,6 @@ public sealed class UpdateHandlerAttributeTests
     }
 
     [Fact]
-    public void MessageCommandAttribute_MetadataRoundTrips()
-    {
-        // Act
-        var attribute = new MessageCommandAttribute("/vote")
-        {
-            Description = "Record the vote",
-            Order = 2,
-            Hidden = true
-        };
-
-        // Assert
-        Assert.Equal("/vote", attribute.Text);
-        Assert.Equal("Record the vote", attribute.Description);
-        Assert.Equal(2, attribute.Order);
-        Assert.True(attribute.Hidden);
-    }
-
-    [Fact]
     public void ConvenienceAttributes_ForwardTheirUpdateKind()
     {
         // Arrange

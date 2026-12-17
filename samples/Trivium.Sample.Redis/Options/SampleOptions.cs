@@ -10,12 +10,12 @@ public sealed class SampleOptions
 
     /// <summary>The bot token.</summary>
     [Required(AllowEmptyStrings = false)]
-    public string Token { get; set; } = string.Empty;
+    public string Token { get; init; } = string.Empty;
 
     /// <summary>The webhook secret Telegram sends in the secret header.</summary>
     [Required(AllowEmptyStrings = false)]
-    public string WebhookSecret { get; set; } = string.Empty;
+    public string WebhookSecret { get; init; } = string.Empty;
 
     /// <summary>The bot username, without the leading <c>@</c>.</summary>
-    public string Username { get; set; } = "redis_sample_bot";
+    public string Username { get; init; } = "redis_sample_bot";
 }

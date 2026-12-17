@@ -8,9 +8,10 @@ public sealed class GenericHandlerTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start<T>(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

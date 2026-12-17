@@ -164,14 +164,6 @@ Trivium.Routing.Attributes.ChosenInlineResultAttribute.ChosenInlineResultAttribu
 Trivium.Routing.Attributes.CommandGroupAttribute
 Trivium.Routing.Attributes.CommandGroupAttribute.CommandGroupAttribute(string! name) -> void
 Trivium.Routing.Attributes.CommandGroupAttribute.Name.get -> string!
-Trivium.Routing.Attributes.CommandHandlerAttribute
-Trivium.Routing.Attributes.CommandHandlerAttribute.CommandHandlerAttribute(Trivium.Updates.UpdateKind kind, string? text) -> void
-Trivium.Routing.Attributes.CommandHandlerAttribute.Description.get -> string?
-Trivium.Routing.Attributes.CommandHandlerAttribute.Description.init -> void
-Trivium.Routing.Attributes.CommandHandlerAttribute.Hidden.get -> bool
-Trivium.Routing.Attributes.CommandHandlerAttribute.Hidden.init -> void
-Trivium.Routing.Attributes.CommandHandlerAttribute.Order.get -> int
-Trivium.Routing.Attributes.CommandHandlerAttribute.Order.init -> void
 Trivium.Routing.Attributes.DeletedBusinessMessagesAttribute
 Trivium.Routing.Attributes.DeletedBusinessMessagesAttribute.DeletedBusinessMessagesAttribute() -> void
 Trivium.Routing.Attributes.EditedBusinessMessageAttribute
@@ -246,14 +238,8 @@ Trivium.Routing.FallbackRoute.FallbackRoute() -> void
 Trivium.Routing.InlineQueryRoute
 Trivium.Routing.InlineQueryRoute.InlineQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.MessageRoute
-Trivium.Routing.MessageRoute.Description.get -> string?
-Trivium.Routing.MessageRoute.Description.init -> void
-Trivium.Routing.MessageRoute.Hidden.get -> bool
-Trivium.Routing.MessageRoute.Hidden.init -> void
 Trivium.Routing.MessageRoute.Kind.get -> Trivium.Updates.UpdateKind
 Trivium.Routing.MessageRoute.MessageRoute(Trivium.Updates.UpdateKind kind, string! text, bool ignoreCase = false) -> void
-Trivium.Routing.MessageRoute.Order.get -> int
-Trivium.Routing.MessageRoute.Order.init -> void
 Trivium.Routing.Route
 Trivium.Routing.Route.Bots.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Routing.Route.Bots.init -> void
@@ -433,3 +419,26 @@ static Trivium.Updates.UpdateTypeExtensions.ToUpdateKind(this Telegram.Bot.Types
 ~override Trivium.Identifiers.RouteId.Equals(object obj) -> bool
 ~override Trivium.Identifiers.UpdateId.Equals(object obj) -> bool
 ~override Trivium.Identifiers.UserId.Equals(object obj) -> bool
+Trivium.Routing.CommandManifestEntry
+Trivium.Routing.CommandManifestEntry.Command.get -> string!
+Trivium.Routing.CommandManifestEntry.Description.get -> string?
+Trivium.Routing.CommandManifestEntry.Ephemeral.get -> bool
+Trivium.Routing.CommandManifestEntry.Hidden.get -> bool
+Trivium.Routing.CommandManifestEntry.Language.get -> string?
+Trivium.Routing.Attributes.CommandDescriptionAttribute
+Trivium.Routing.Attributes.CommandDescriptionAttribute.CommandDescriptionAttribute(string! description) -> void
+Trivium.Routing.Attributes.CommandDescriptionAttribute.Description.get -> string!
+Trivium.Routing.Attributes.CommandDescriptionAttribute.Language.get -> string?
+Trivium.Routing.Attributes.CommandDescriptionAttribute.Language.init -> void
+Trivium.Routing.Attributes.CommandEphemeralAttribute
+Trivium.Routing.Attributes.CommandEphemeralAttribute.CommandEphemeralAttribute() -> void
+Trivium.Routing.Attributes.CommandHiddenAttribute
+Trivium.Routing.Attributes.CommandHiddenAttribute.CommandHiddenAttribute() -> void
+Trivium.Routing.Attributes.CommandOrderAttribute
+Trivium.Routing.Attributes.CommandOrderAttribute.CommandOrderAttribute(int order) -> void
+Trivium.Routing.Attributes.CommandOrderAttribute.Order.get -> int
+Trivium.Routing.Attributes.CommandScopeAttribute
+Trivium.Routing.Attributes.CommandScopeAttribute.CommandScopeAttribute(Telegram.Bot.Types.Enums.BotCommandScopeType scope) -> void
+Trivium.Routing.Attributes.CommandScopeAttribute.Scope.get -> Telegram.Bot.Types.Enums.BotCommandScopeType
+Trivium.Routing.CommandManifestEntry.CommandManifestEntry(string! command, string? description, Telegram.Bot.Types.Enums.BotCommandScopeType? scope = null, string? language = null, bool hidden = false, bool ephemeral = false) -> void
+Trivium.Routing.CommandManifestEntry.Scope.get -> Telegram.Bot.Types.Enums.BotCommandScopeType?

@@ -10,13 +10,15 @@ public sealed class ServiceMapEmissionTests
             [BotController]
             internal sealed class Admin
             {
-                [MessageCommand("/ban", Description = "Ban")]
+                [MessageCommand("/ban")]
+                [CommandDescription("Ban")]
                 public Task Ban(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/kick", Description = "Kick")]
+                [MessageCommand("/kick")]
+                [CommandDescription("Kick")]
                 public Task Kick(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -26,7 +28,8 @@ public sealed class ServiceMapEmissionTests
             [BotController]
             internal sealed class Shop
             {
-                [MessageCommand("/buy", Description = "Buy")]
+                [MessageCommand("/buy")]
+                [CommandDescription("Buy")]
                 public Task Buy(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -34,9 +37,10 @@ public sealed class ServiceMapEmissionTests
             }
 
             [BotController]
-            internal static class StaticHandlers
+            internal static class StaticController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -53,7 +57,7 @@ public sealed class ServiceMapEmissionTests
 
         Assert.Equal(1, CountOccurrences(generated, "AddScoped<global::Admin>"));
         Assert.Equal(1, CountOccurrences(generated, "AddScoped<global::Shop>"));
-        Assert.DoesNotContain("AddScoped<global::StaticHandlers>", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain("AddScoped<global::StaticController>", generated, StringComparison.Ordinal);
         Assert.Equal(2, CountOccurrences(generated, "AddScoped<"));
 
         var admin = generated.IndexOf("AddScoped<global::Admin>", StringComparison.Ordinal);
@@ -68,9 +72,10 @@ public sealed class ServiceMapEmissionTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -99,7 +104,8 @@ public sealed class ServiceMapEmissionTests
             [ControllerLifetime(ServiceLifetime.Singleton)]
             internal sealed class Status
             {
-                [MessageCommand("/status", Description = "Status")]
+                [MessageCommand("/status")]
+                [CommandDescription("Status")]
                 public Task Show(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -110,7 +116,8 @@ public sealed class ServiceMapEmissionTests
             [ControllerLifetime(ServiceLifetime.Transient)]
             internal sealed class Shop
             {
-                [MessageCommand("/buy", Description = "Buy")]
+                [MessageCommand("/buy")]
+                [CommandDescription("Buy")]
                 public Task Buy(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -120,7 +127,8 @@ public sealed class ServiceMapEmissionTests
             [BotController]
             internal sealed class Admin
             {
-                [MessageCommand("/ban", Description = "Ban")]
+                [MessageCommand("/ban")]
+                [CommandDescription("Ban")]
                 public Task Ban(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

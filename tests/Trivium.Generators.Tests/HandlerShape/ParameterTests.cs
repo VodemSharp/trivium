@@ -8,9 +8,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, string value, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -32,9 +33,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext first, TriviumContext second, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -56,9 +58,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(CommandArguments first, CommandArguments second)
                 {
                     return Task.CompletedTask;
@@ -80,7 +83,7 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Poll]
                 public static Task OnPoll(Message message)
@@ -104,7 +107,7 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler]
                 public static Task Fallback(Message message)
@@ -128,9 +131,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(MenuCallback data)
                 {
                     return Task.CompletedTask;
@@ -155,9 +159,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(Message first, Message second)
                 {
                     return Task.CompletedTask;
@@ -179,9 +184,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(ref CommandArguments args)
                 {
                     return Task.CompletedTask;
@@ -203,9 +209,10 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(params string[] values)
                 {
                     return Task.CompletedTask;
@@ -227,7 +234,7 @@ public sealed class ParameterTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [CallbackQuery("menu:{id}")]
                 public static Task Open(TriviumContext ctx, MenuCallback data, CommandArguments args, CancellationToken ct)
