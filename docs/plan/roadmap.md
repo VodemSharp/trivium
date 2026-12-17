@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 ---
 
 # Trivium — Roadmap & Milestones
@@ -217,8 +217,9 @@ layer, no authorization.
 - [x] `UpdateEnvelope`: `BotId`, `Update`, `Kind`, `Actor`, `Chat`, `ReceivedAt`, `RawJson?`, `Source` (polling/webhook).
 - [x] `TriviumContext`: the resolved `UpdateEnvelope` (bot id, update, kind, actor, chat), the bot client, the update
       scope, cancellation token, matched route with its parameters and arguments, an `Items` bag, and
-      `SendAsync`/`ReplyAsync`/`EditAsync`/`AnswerAsync`. The context does not rename envelope fields or re-expose
-      payloads — handlers receive the typed payload as a parameter — and advanced Bot API options stay on `Bot`.
+      `SendAsync`/`ReplyAsync`/`EditAsync`/`AnswerCallbackAsync`. The context does not rename envelope fields or
+      re-expose payloads — handlers receive the typed payload as a parameter — and advanced Bot API options stay on
+      `Bot`.
 - [x] `CommandArguments`: raw text, parsed values (quote-aware), `TryGet<T>` for primitives, `Empty`.
 - [x] `TriviumException` hierarchy: routing, guard, invocation, configuration.
 
@@ -987,14 +988,15 @@ Support at routing/typed/helper level (details and status in the
 
 #### 7.3 Helpers (not wrappers)
 
-- [ ] `ctx.ReplyAsync`, `ctx.SendAsync`, `ctx.EditAsync`, `ctx.DeleteAsync`, `ctx.AnswerCallbackAsync`,
-      `ctx.AnswerInlineAsync`.
-- [ ] `SendHtml`/`EditHtml` convenience helpers built on Telegram.Bot 22.7+; no custom HTML parser.
-- [ ] `DownloadFileAsync` helper with size limits and cancellation.
-- [ ] `MessageLink`, `IsServiceMessage`, `ChatMember.IsInChat/IsAdmin` exposed where useful.
-- [ ] `ChatId`/`UserId` conversions are explicit and test-covered.
-- [ ] Helpers never swallow Telegram API exceptions; they surface `ApiRequestException` with context.
-- [ ] No helper duplicates a Telegram.Bot extension with a different name.
+- [x] `ctx.ReplyAsync`, `ctx.SendAsync`, `ctx.EditAsync`, `ctx.DeleteAsync`, `ctx.AnswerCallbackAsync`,
+      `ctx.AnswerInlineAsync`; the query-answer family also covers shipping, pre-checkout and guest queries.
+- [x] `SendHtml`/`EditHtml` convenience helpers built on Telegram.Bot 22.7+; no custom HTML parser.
+- [x] `DownloadFileAsync` helper with size limits and cancellation.
+- [x] `MessageLink`, `IsServiceMessage`, `ChatMember.IsInChat/IsAdmin` exposed where useful: they are Telegram.Bot
+      members on the typed payloads, so Trivium documents them and adds no duplicate wrappers.
+- [x] `ChatId`/`UserId` conversions are explicit and test-covered.
+- [x] Helpers never swallow Telegram API exceptions; they surface `ApiRequestException` with context.
+- [x] No helper duplicates a Telegram.Bot extension with a different name.
 
 #### 7.4 Command catalog and localization
 

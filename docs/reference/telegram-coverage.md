@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -95,8 +95,8 @@ into a closed `Actor` hierarchy — `UserActor` for a user, `ChatActor` for chan
 cases — and exposes the conversation chat. Where the Bot API declares the actor as a complementary pair
 (`PollAnswer.User`/`VoterChat`, `MessageReactionUpdated.User`/`ActorChat`), exactly one member must be present;
 anything else, like a message with no sender at all, is a `MalformedUpdateException` rather than a `null` actor.
-Every kind has a convenience routing attribute, a typed handler payload and an `UpdateBuilder` fixture. Helpers remain
-planned.
+Every kind has a convenience routing attribute, a typed handler payload and an `UpdateBuilder` fixture. The
+[helper surface](#Helper%20surface) below lists the context helpers and the Telegram.Bot members used directly.
 
 ## Bot API 8–10 feature matrix
 
@@ -163,30 +163,38 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 
 Helpers exist to remove repetitive boilerplate, not to fork the Bot API. The 1.0 set:
 
-| Helper                            | Purpose                                                           |
-| --------------------------------- | ----------------------------------------------------------------- |
-| `ctx.ReplyAsync`                  | Reply to the current message with `ReplyParameters` correctly set |
-| `ctx.SendAsync`                   | Send to the current chat without repeating `ChatId`               |
-| `ctx.EditAsync`                   | Edit the current message (text/caption/media)                     |
-| `ctx.DeleteAsync`                 | Delete the current message                                        |
-| `ctx.AnswerCallbackAsync`         | Answer a callback query, with optional text/alert                 |
-| `ctx.AnswerInlineAsync`           | Answer an inline query                                            |
-| `ctx.AnswerShippingAsync`         | Answer a shipping query, success or error                         |
-| `ctx.AnswerPreCheckoutAsync`      | Answer a pre-checkout query, success or error                     |
-| `ctx.AnswerGuestAsync`            | Answer a guest query                                              |
-| `ctx.DownloadFileAsync`           | Download a file with size limits and cancellation                 |
-| `SendHtmlAsync` / `EditHtmlAsync` | Thin wrappers over Telegram.Bot's `SendHtml`/`EditHtml`           |
-| `MessageLink()`                   | Expose Telegram.Bot's helper                                      |
-| `IsServiceMessage`                | Expose Telegram.Bot's helper                                      |
-| `ChatMember.IsInChat` / `IsAdmin` | Expose Telegram.Bot's helpers                                     |
-| `validateWebAppInitData`          | Mini App `initData` validation (M7/M8)                            |
+| Helper                                | Purpose                                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `ctx.ReplyAsync`                      | Reply to the current message with `ReplyParameters` correctly set                                      |
+| `ctx.SendAsync`                       | Send to the current chat without repeating `ChatId`                                                    |
+| `ctx.EditAsync`                       | Edit the current message or callback inline message text                                               |
+| `ctx.DeleteAsync`                     | Delete the current message                                                                             |
+| `ctx.AnswerCallbackAsync`             | Answer a callback query, with optional text and alert flag                                             |
+| `ctx.AnswerInlineAsync`               | Answer an inline query with results                                                                    |
+| `ctx.AnswerShippingAsync`             | Answer a shipping query with options or an error                                                       |
+| `ctx.AnswerPreCheckoutAsync`          | Answer a pre-checkout query successfully or with an error                                              |
+| `ctx.AnswerGuestAsync`                | Answer the guest message query                                                                         |
+| `ctx.DownloadFileAsync`               | Download a file with pre-download and streaming size limits and cancellation                           |
+| `ctx.SendHtmlAsync` / `EditHtmlAsync` | Thin wrappers over Telegram.Bot's `SendHtml`/`EditHtml`/`EditHtmlInline`; Telegram.Bot parses the HTML |
+| `Message.MessageLink()`               | Telegram.Bot member used directly on the typed payload; Trivium adds no wrapper                        |
+| `Message.IsServiceMessage`            | Telegram.Bot member used directly on the typed payload; Trivium adds no wrapper                        |
+| `ChatMember.IsInChat` / `IsAdmin`     | Telegram.Bot members used directly on `ChatMemberUpdated`; Trivium adds no wrapper                     |
+| `validateWebAppInitData`              | Mini App `initData` validation (planned for M8)                                                        |
 
 Rules:
 
-- Helpers never swallow `ApiRequestException`; they surface it with bot/chat context.
-- Helpers never add a second name for an existing Telegram.Bot method.
-- Helpers are extension methods or `TriviumContext` members; they do not allocate a second client.
+- Helpers never swallow Telegram API failures; `ApiRequestException` propagates unchanged with its error code,
+  description and parameters.
+- Helpers never add a second name for an existing Telegram.Bot method. Existing members such as `Message.MessageLink()`,
+  `Message.IsServiceMessage`, `ChatMember.IsInChat` and `ChatMember.IsAdmin` are used directly on the typed payload.
+- Helpers are `TriviumContext` members; they do not allocate a second client.
 - Advanced options always remain reachable via the `ITelegramBotClient` overloads.
+- Helpers resolve the update's chat, message or query identifiers and throw `InvalidOperationException` before calling
+  Telegram when the update cannot support the operation.
+- Telegram.Bot's HTML helpers do not yet accept a cancellation token; `SendHtmlAsync` and `EditHtmlAsync` check `ct`
+  before calling them, then delegate parsing and delivery to Telegram.Bot.
+- `DownloadFileAsync` enforces `maxBytes` against the payload's declared size, the size reported by `GetFile`, and the
+  bytes actually written to the destination stream. The destination stream remains owned by the caller.
 
 ## Commands and localization
 

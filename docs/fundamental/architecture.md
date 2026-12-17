@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -193,9 +193,14 @@ public sealed class TriviumContext
     public IDictionary<object, object?> Items { get; }
 
     public Task<Message> SendAsync(string text, CancellationToken ct);
+    public Task<Message[]> SendHtmlAsync(string html, CancellationToken ct);
     public Task<Message> ReplyAsync(string text, CancellationToken ct);
     public Task<Message?> EditAsync(string text, CancellationToken ct);
-    public Task AnswerAsync(string? text, CancellationToken ct);
+    public Task<Message?> EditHtmlAsync(string html, CancellationToken ct);
+    public Task DeleteAsync(CancellationToken ct);
+    public Task AnswerCallbackAsync(string? text, bool showAlert, CancellationToken ct);
+    public Task AnswerInlineAsync(IEnumerable<InlineQueryResult> results, CancellationToken ct);
+    public Task<TGFile> DownloadFileAsync(FileBase file, Stream destination, long maxBytes, CancellationToken ct);
 }
 ```
 
@@ -205,8 +210,11 @@ route, arguments and the current bot identity (`BotInfo`). It never renames enve
 a handler receives the typed payload as a parameter, and middleware that needs a specific payload reads it from
 `Envelope.Update`.
 It is a sealed class, not a struct: it holds service references, a dictionary and is passed through async boundaries.
-The four helpers are deliberately minimal — they carry the text and the update's own identifiers, and every advanced Bot API option stays
-on `Bot`. A helper whose update cannot support it throws `InvalidOperationException` before calling Telegram. Value
+The helpers are deliberately minimal — they resolve the update's chat, message or query identifiers, validate that the
+update supports the operation, and carry only the essential payload; every advanced Bot API option stays on `Bot`. A
+helper whose update cannot support it throws `InvalidOperationException` before calling Telegram. Telegram API failures
+are never swallowed: `ApiRequestException` propagates unchanged. The HTML helpers delegate parsing to Telegram.Bot's
+`SendHtml`/`EditHtml` helpers, and `DownloadFileAsync` enforces its byte limit before and during the download. Value
 objects are used for identifiers so Telegram's many `long` values cannot be mixed accidentally.
 
 The context's `CancellationToken` is the token the dispatcher passes to guards, the error handler and the handler;

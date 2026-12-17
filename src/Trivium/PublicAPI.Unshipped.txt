@@ -289,11 +289,22 @@ Trivium.Routing.TemplateRoute.Text.get -> string!
 Trivium.Routing.TriviumRouteTable
 Trivium.Routing.TriviumRouteTable.Routes.get -> System.Collections.Generic.IReadOnlyList<Trivium.Routing.Route!>!
 Trivium.TriviumContext
-Trivium.TriviumContext.AnswerAsync(string? text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerCallbackAsync(string? text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerCallbackAsync(string? text, bool showAlert, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerGuestAsync(Telegram.Bot.Types.InlineQueryResults.InlineQueryResult! result, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.SentGuestMessage!>!
+Trivium.TriviumContext.AnswerInlineAsync(System.Collections.Generic.IEnumerable<Telegram.Bot.Types.InlineQueryResults.InlineQueryResult!>! results, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerPreCheckoutAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerPreCheckoutAsync(string! errorMessage, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerShippingAsync(System.Collections.Generic.IEnumerable<Telegram.Bot.Types.Payments.ShippingOption!>! shippingOptions, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.AnswerShippingAsync(string! errorMessage, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Trivium.TriviumContext.Arguments.get -> Trivium.Routing.CommandArguments!
 Trivium.TriviumContext.Bot.get -> Telegram.Bot.ITelegramBotClient!
 Trivium.TriviumContext.CancellationToken.get -> System.Threading.CancellationToken
+Trivium.TriviumContext.DeleteAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.DownloadFileAsync(Telegram.Bot.Types.FileBase! file, System.IO.Stream! destination, long maxBytes, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.TGFile!>!
+Trivium.TriviumContext.DownloadFileAsync(string! fileId, System.IO.Stream! destination, long maxBytes, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.TGFile!>!
 Trivium.TriviumContext.EditAsync(string! text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message?>!
+Trivium.TriviumContext.EditHtmlAsync(string! html, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message?>!
 Trivium.TriviumContext.Envelope.get -> Trivium.Updates.UpdateEnvelope!
 Trivium.TriviumContext.BotInfo.get -> Trivium.Bots.BotInfo?
 Trivium.TriviumContext.Items.get -> System.Collections.Generic.IDictionary<object!, object?>!
@@ -301,6 +312,7 @@ Trivium.TriviumContext.Match.get -> Trivium.Routing.RouteMatch?
 Trivium.TriviumContext.Parameters.get -> Trivium.Routing.RouteParameters!
 Trivium.TriviumContext.ReplyAsync(string! text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
 Trivium.TriviumContext.SendAsync(string! text, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
+Trivium.TriviumContext.SendHtmlAsync(string! html, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message![]!>!
 Trivium.TriviumContext.Services.get -> System.IServiceProvider!
 Trivium.TriviumContext.TriviumContext(Trivium.Updates.UpdateEnvelope! envelope, Telegram.Bot.ITelegramBotClient! bot, System.IServiceProvider! services, System.Threading.CancellationToken ct, Trivium.Routing.RouteMatch? match = null, Trivium.Bots.BotInfo? botInfo = null) -> void
 Trivium.Updates.Actor
