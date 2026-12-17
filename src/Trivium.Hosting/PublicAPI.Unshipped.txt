@@ -109,3 +109,8 @@ Trivium.Hosting.TriviumServiceCollectionExtensions.extension(Microsoft.Extension
 Trivium.Hosting.TriviumServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddTrivium<TApplication>(System.Action<Trivium.Hosting.Configuration.TriviumBuilder!, System.IServiceProvider!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Trivium.Hosting.TriviumServiceCollectionExtensions.AddTrivium<TApplication>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Trivium.Hosting.Configuration.TriviumBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Trivium.Hosting.TriviumServiceCollectionExtensions.AddTrivium<TApplication>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Trivium.Hosting.Configuration.TriviumBuilder!, System.IServiceProvider!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Trivium.Hosting.Configuration.BotBuilder.WithCommandLanguages(params string![]! languages) -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.CommandSyncOptions.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trivium.Hosting.ITriviumApplication.GetCommandManifest(string! botName) -> System.Collections.Generic.IReadOnlyList<Trivium.Routing.CommandManifestEntry!>!
+Trivium.Hosting.Commands.ICommandDescriptionLocalizer
+Trivium.Hosting.Commands.ICommandDescriptionLocalizer.ResolveDescriptionAsync(string! command, string? languageCode, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<string?>

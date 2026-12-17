@@ -23,7 +23,8 @@ public sealed class AotSafetyTests
             [BotController]
             internal static class Commands
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

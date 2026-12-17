@@ -12,9 +12,10 @@ public sealed class ReturnTypeTests
         // Arrange
         var source = $$"""
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static {{returnType}} Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return default;
@@ -36,9 +37,10 @@ public sealed class ReturnTypeTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static void Start(TriviumContext ctx, CancellationToken ct)
                 {
                 }
@@ -59,9 +61,10 @@ public sealed class ReturnTypeTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static int Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return 0;

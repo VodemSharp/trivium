@@ -9,13 +9,13 @@ namespace Trivium.Routing.Attributes;
 /// <remarks>
 /// Without a kind the method becomes the catch-all route, which answers any update no other route matched. With a kind
 /// it becomes the default route for that kind. A route that matches text derives from
-/// <see cref="TemplateHandlerAttribute"/> instead, which adds the template and case sensitivity. Command-like message
-/// attributes derive <see cref="CommandHandlerAttribute"/>, which adds the catalog metadata. The convenience attributes
-/// in this namespace fix a kind and are the preferred spelling. The type is unsealed so that hierarchy can exist; it is
-/// not an extension point for applications.
+/// <see cref="TemplateHandlerAttribute"/> instead, which adds the template and case sensitivity. Command metadata uses
+/// separate attributes such as <see cref="CommandDescriptionAttribute"/>. The convenience attributes in this
+/// namespace fix a kind and are the preferred spelling. The type is unsealed so that hierarchy can exist; it is not an
+/// extension point for applications.
 /// </remarks>
-// The generator recognizes this hierarchy by metadata name and mirrors the member names (Description, Order, Hidden,
-// IgnoreCase) in Trivium.Generators/Handlers; MetadataTests keeps them in step.
+// The generator recognizes this hierarchy by metadata name and mirrors member names such as IgnoreCase and Language in
+// Trivium.Generators/Handlers; MetadataTests keeps them in step.
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public class UpdateHandlerAttribute : Attribute
 {

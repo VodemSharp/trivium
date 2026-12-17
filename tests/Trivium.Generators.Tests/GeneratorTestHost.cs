@@ -12,6 +12,7 @@ internal static class GeneratorTestHost
         using Microsoft.Extensions.DependencyInjection;
         using System.Threading.Tasks;
         using Telegram.Bot.Types;
+        using Telegram.Bot.Types.Enums;
         using Trivium;
         using Trivium.Routing;
         using Trivium.Routing.Attributes;

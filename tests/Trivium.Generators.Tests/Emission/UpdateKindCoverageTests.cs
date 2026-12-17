@@ -18,7 +18,7 @@ public sealed class UpdateKindCoverageTests
         using Telegram.Bot.Types.Payments;
 
         [BotController]
-        internal static class Handlers
+        internal static class SampleController
         {
             internal static readonly List<string> Calls = [];
 
@@ -32,7 +32,8 @@ public sealed class UpdateKindCoverageTests
                 return Task.CompletedTask;
             }
 
-            [BusinessMessage("/business", Description = "Business message")]
+            [BusinessMessage("/business")]
+            [CommandDescription("Business message")]
             public static Task OnBusinessMessage(TriviumContext ctx, Message payload)
             {
                 Capture(ctx, payload);
@@ -96,7 +97,8 @@ public sealed class UpdateKindCoverageTests
                 return Task.CompletedTask;
             }
 
-            [EditedBusinessMessage("/business-edit", Description = "Edited business message")]
+            [EditedBusinessMessage("/business-edit")]
+            [CommandDescription("Edited business message")]
             public static Task OnEditedBusinessMessage(TriviumContext ctx, Message payload)
             {
                 Capture(ctx, payload);
@@ -112,7 +114,8 @@ public sealed class UpdateKindCoverageTests
                 return Task.CompletedTask;
             }
 
-            [EditedMessageCommand("/edited", Description = "Edited message")]
+            [EditedMessageCommand("/edited")]
+            [CommandDescription("Edited message")]
             public static Task OnEditedMessage(TriviumContext ctx, Message payload)
             {
                 Capture(ctx, payload);
@@ -144,7 +147,8 @@ public sealed class UpdateKindCoverageTests
                 return Task.CompletedTask;
             }
 
-            [MessageCommand("/message", Description = "Message")]
+            [MessageCommand("/message")]
+            [CommandDescription("Message")]
             public static Task OnMessage(TriviumContext ctx, Message payload)
             {
                 Capture(ctx, payload);
@@ -259,18 +263,18 @@ public sealed class UpdateKindCoverageTests
         {
             internal static string[] TakeCalls()
             {
-                var calls = Handlers.Calls.ToArray();
+                var calls = SampleController.Calls.ToArray();
 
-                Handlers.Calls.Clear();
+                SampleController.Calls.Clear();
 
                 return calls;
             }
 
             internal static object? TakePayload()
             {
-                var payload = Handlers.LastPayload;
+                var payload = SampleController.LastPayload;
 
-                Handlers.LastPayload = null;
+                SampleController.LastPayload = null;
 
                 return payload;
             }

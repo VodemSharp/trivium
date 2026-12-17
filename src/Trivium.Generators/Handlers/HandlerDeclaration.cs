@@ -38,6 +38,9 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
     /// <summary>Gets the route attributes on the method.</summary>
     internal EquatableArray<RouteDeclaration> Routes { get; }
 
+    /// <summary>Gets the command metadata declared on the method.</summary>
+    internal CommandMetadataDeclaration CommandMetadata { get; }
+
     /// <summary>Gets the method parameters.</summary>
     internal EquatableArray<ParameterDeclaration> Parameters { get; }
 
@@ -56,6 +59,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         EquatableArray<BotDeclaration> bots,
         EquatableArray<GuardDeclaration> guards,
         EquatableArray<RouteDeclaration> routes,
+        CommandMetadataDeclaration commandMetadata,
         EquatableArray<ParameterDeclaration> parameters,
         Location location)
     {
@@ -70,6 +74,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         Bots = bots;
         Guards = guards;
         Routes = routes;
+        CommandMetadata = commandMetadata;
         Parameters = parameters;
         Location = location;
     }
@@ -101,6 +106,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
             && Bots.Equals(other.Bots)
             && Guards.Equals(other.Guards)
             && Routes.Equals(other.Routes)
+            && CommandMetadata.Equals(other.CommandMetadata)
             && Parameters.Equals(other.Parameters)
             && Location.Equals(other.Location);
     }
@@ -124,6 +130,7 @@ internal sealed class HandlerDeclaration : IEquatable<HandlerDeclaration>
         hash = (hash * 397) ^ Bots.GetHashCode();
         hash = (hash * 397) ^ Guards.GetHashCode();
         hash = (hash * 397) ^ Routes.GetHashCode();
+        hash = (hash * 397) ^ CommandMetadata.GetHashCode();
         hash = (hash * 397) ^ Parameters.GetHashCode();
         hash = (hash * 397) ^ Location.GetHashCode();
 

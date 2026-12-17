@@ -68,4 +68,57 @@ public sealed class CommandSyncOptionsTests
         // Assert
         Assert.Equal("scopes", exception.ParamName);
     }
+
+    [Fact]
+    public void Constructor_LanguagesAreEmptyByDefault()
+    {
+        // Act
+        var options = new CommandSyncOptions(CommandSyncMode.Replace);
+
+        // Assert
+        Assert.Empty(options.Languages);
+    }
+
+    [Fact]
+    public void BotBuilder_WithCommandLanguages_NormalizesAndDeduplicates()
+    {
+        // Arrange
+        var builder = new BotBuilder();
+
+        // Act
+        builder
+            .WithCommandSync(CommandSyncMode.Replace)
+            .WithCommandLanguages("DE", "de", "fr");
+
+        // Assert
+        Assert.Equal(["de", "fr"], builder.CommandSync.Languages);
+    }
+
+    [Theory]
+    [InlineData("e")]
+    [InlineData("eng")]
+    [InlineData("e1")]
+    [InlineData("pt-BR")]
+    [InlineData(" ")]
+    public void BotBuilder_WithCommandLanguages_WhenLanguageIsInvalid_Throws(string language)
+    {
+        // Arrange
+        var builder = new BotBuilder();
+
+        // Act & Assert
+        Assert.ThrowsAny<ArgumentException>(() => builder.WithCommandLanguages(language));
+    }
+
+    [Fact]
+    public void BotBuilder_WithCommandLanguages_WhenLanguagesAreNull_Throws()
+    {
+        // Arrange
+        var builder = new BotBuilder();
+
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(() => builder.WithCommandLanguages(null!));
+
+        // Assert
+        Assert.Equal("languages", exception.ParamName);
+    }
 }

@@ -8,9 +8,10 @@ public sealed class CancellationTokenTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(CancellationToken first, CancellationToken second)
                 {
                     return Task.CompletedTask;
@@ -32,9 +33,10 @@ public sealed class CancellationTokenTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

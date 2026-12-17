@@ -12,8 +12,8 @@ namespace Trivium.Generators.CodeFixes;
 
 /// <summary>
 /// The code fixes the generator can offer for its own diagnostics. Only the unambiguous cases are covered: adding
-/// <c>partial</c> to a callback data type and adding a derived <c>Description</c> to a command route. Removing a used
-/// parameter or choosing between static and instance changes intent, so those stay editor suggestions.
+/// <c>partial</c> to a callback data type and adding a derived <c>[CommandDescription]</c> to a command handler.
+/// Removing a used parameter or choosing between static and instance changes intent, so those stay editor suggestions.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(TriviumGeneratorCodeFixProvider))]
 [Shared]
@@ -126,20 +126,59 @@ public sealed class TriviumGeneratorCodeFixProvider : CodeFixProvider
             return document;
         }
 
-        var argument = SyntaxFactory.AttributeArgument(
-            nameEquals: SyntaxFactory.NameEquals("Description"),
-            nameColon: null,
-            expression: SyntaxFactory.LiteralExpression(
-                SyntaxKind.StringLiteralExpression,
-                SyntaxFactory.Literal(description)));
+        var descriptionAttribute = SyntaxFactory.Attribute(
+            SyntaxFactory.IdentifierName("CommandDescription"),
+            SyntaxFactory.AttributeArgumentList(
+                SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.AttributeArgument(
+                        SyntaxFactory.LiteralExpression(
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal(description)
+                        )
+                    )
+                )
+            )
+        );
 
-        var arguments = attribute.ArgumentList is { } existing
-            ? existing.WithArguments(existing.Arguments.Add(argument))
-            : SyntaxFactory.AttributeArgumentList(SyntaxFactory.SingletonSeparatedList(argument));
+        var method = attribute.FirstAncestorOrSelf<MethodDeclarationSyntax>();
+        var localFunction = attribute.FirstAncestorOrSelf<LocalFunctionStatementSyntax>();
+        SyntaxNode target;
+        SyntaxNode updated;
 
-        var updated = attribute.WithArgumentList(arguments);
-        var changed = document.WithSyntaxRoot(root.ReplaceNode(attribute, updated));
+        if (method is not null)
+        {
+            target = method;
+            updated = method.WithAttributeLists(
+                method.AttributeLists.Add(CreateAttributeList(method.AttributeLists, descriptionAttribute)));
+        }
+        else if (localFunction is not null)
+        {
+            target = localFunction;
+            updated = localFunction.WithAttributeLists(
+                localFunction.AttributeLists.Add(
+                    CreateAttributeList(localFunction.AttributeLists, descriptionAttribute)
+                )
+            );
+        }
+        else
+        {
+            return document;
+        }
+
+        var changed = document.WithSyntaxRoot(root.ReplaceNode(target, updated));
 
         return await Formatter.FormatAsync(changed, cancellationToken: ct);
+    }
+
+    private static AttributeListSyntax CreateAttributeList(
+        SyntaxList<AttributeListSyntax> existing,
+        AttributeSyntax attribute)
+    {
+        var leadingTrivia = existing.Count > 0
+            ? existing[existing.Count - 1].GetLeadingTrivia()
+            : SyntaxFactory.TriviaList();
+
+        return SyntaxFactory.AttributeList(SyntaxFactory.SingletonSeparatedList(attribute))
+            .WithLeadingTrivia(leadingTrivia);
     }
 }

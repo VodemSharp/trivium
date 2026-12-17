@@ -16,7 +16,7 @@ internal static class RouteSorter
             .. handlers
                 .SelectMany(static handler => handler.Routes.Items.Select(route => new RouteEntry(handler, route)))
                 .OrderBy(static entry => entry.Handler.Name, StringComparer.Ordinal)
-                .ThenBy(static entry => entry.Route.Metadata.Text ?? string.Empty, StringComparer.Ordinal)
+                .ThenBy(static entry => entry.Route.Template?.Text ?? string.Empty, StringComparer.Ordinal)
                 .ThenBy(static entry => entry.Route.Kind.HasValue ? (int)entry.Route.Kind.Value : -1)
                 .ThenBy(static entry => entry.Route.Location.SourceSpan.Start)
         ];

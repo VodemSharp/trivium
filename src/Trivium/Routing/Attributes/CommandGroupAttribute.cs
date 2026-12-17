@@ -2,7 +2,7 @@ namespace Trivium.Routing.Attributes;
 
 /// <summary>
 /// Groups the handlers of a class under one name, so group guards and middleware registered with
-/// <c>AddGroup("admin")</c> apply to them and the generated command catalog can report the group.
+/// <c>AddGroup("admin")</c> apply to them.
 /// </summary>
 /// <remarks>
 /// The group is compile-time composition, not a runtime object, and it never rewrites route text: a

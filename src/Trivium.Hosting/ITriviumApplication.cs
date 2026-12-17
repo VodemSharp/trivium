@@ -25,10 +25,17 @@ public interface ITriviumApplication
     /// <param name="services">The service collection to register into.</param>
     static abstract void RegisterServices(IServiceCollection services);
 
-    /// <summary>Gets the command catalog advertised for one bot.</summary>
+    /// <summary>Gets the commands advertised for one bot.</summary>
     /// <param name="botName">The bot name.</param>
-    /// <returns>The commands for that bot, in catalog order.</returns>
+    /// <returns>The commands for that bot, in manifest order.</returns>
     static abstract IReadOnlyList<BotCommand> GetCommands(string botName);
+
+    /// <summary>
+    /// Gets the full command manifest for one bot, including scope, language, hidden and ephemeral metadata.
+    /// </summary>
+    /// <param name="botName">The bot name.</param>
+    /// <returns>The manifest entries for that bot, in manifest order.</returns>
+    static abstract IReadOnlyList<CommandManifestEntry> GetCommandManifest(string botName);
 
     /// <summary>Gets the minimal allowed-update set for one bot.</summary>
     /// <param name="botName">The bot name.</param>

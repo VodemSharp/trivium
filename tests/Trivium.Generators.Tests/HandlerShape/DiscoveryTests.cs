@@ -7,7 +7,7 @@ public sealed class DiscoveryTests
     {
         // Arrange
         const string source = """
-            internal static class Handlers
+            internal static class SampleController
             {
                 [System.Obsolete]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
@@ -31,7 +31,7 @@ public sealed class DiscoveryTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler(UpdateKind.Poll)]
                 public static Task OnPoll(Poll poll, TriviumContext ctx, CancellationToken ct)
@@ -55,10 +55,11 @@ public sealed class DiscoveryTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
-                [EditedMessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [EditedMessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start(Message message, TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;

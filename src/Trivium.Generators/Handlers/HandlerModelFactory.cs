@@ -8,12 +8,15 @@ namespace Trivium.Generators.Handlers;
 /// <summary>Builds the model the shape validator looks at, without retaining any Roslyn symbol.</summary>
 internal static class HandlerModelFactory
 {
-    internal const string DescriptionName = "Description";
-    internal const string OrderName = "Order";
     internal const string IgnoreCaseName = "IgnoreCase";
-    internal const string HiddenName = "Hidden";
+    internal const string LanguageName = "Language";
     internal const string CallbackDataAttribute = "Trivium.Routing.Attributes.CallbackDataAttribute";
     internal const string BotAttribute = "Trivium.Routing.Attributes.BotAttribute";
+    internal const string CommandDescriptionAttribute = "Trivium.Routing.Attributes.CommandDescriptionAttribute";
+    internal const string CommandOrderAttribute = "Trivium.Routing.Attributes.CommandOrderAttribute";
+    internal const string CommandHiddenAttribute = "Trivium.Routing.Attributes.CommandHiddenAttribute";
+    internal const string CommandScopeAttribute = "Trivium.Routing.Attributes.CommandScopeAttribute";
+    internal const string CommandEphemeralAttribute = "Trivium.Routing.Attributes.CommandEphemeralAttribute";
     internal const string ContextType = "Trivium.TriviumContext";
     internal const string CommandArgumentsType = "Trivium.Routing.CommandArguments";
     internal const string GuardInterface = "Trivium.Dispatch.IUpdateGuard";
@@ -36,6 +39,7 @@ internal static class HandlerModelFactory
         var typeName = containingType.ToDisplayString();
         var bots = CreateBots(method, ct);
         var guards = CreateGuards(method);
+        var commandMetadata = CreateCommandMetadata(method, ct);
 
         return new HandlerDeclaration(
             $"{typeName}.{method.Name}",
@@ -49,6 +53,7 @@ internal static class HandlerModelFactory
             bots,
             guards,
             routes,
+            commandMetadata,
             parameters,
             method.Locations[0]);
     }
@@ -115,6 +120,111 @@ internal static class HandlerModelFactory
         return new EquatableArray<GuardDeclaration>(builder.ToImmutable());
     }
 
+    private static CommandMetadataDeclaration CreateCommandMetadata(IMethodSymbol method, CancellationToken ct)
+    {
+        var descriptions = ImmutableArray.CreateBuilder<CommandDescriptionDeclaration>();
+        int? order = null;
+        var hidden = false;
+        CommandScopeDeclaration? scope = null;
+        var ephemeral = false;
+        Location? firstLocation = null;
+
+        foreach (var attribute in method.GetAttributes())
+        {
+            if (attribute.AttributeClass is not { } attributeClass)
+            {
+                continue;
+            }
+
+            var attributeName = attributeClass.ToDisplayString();
+            var location = GetAttributeLocation(attribute, method, ct);
+
+            switch (attributeName)
+            {
+                case CommandDescriptionAttribute:
+                {
+                    var description = attribute.ConstructorArguments.Length > 0
+                        ? attribute.ConstructorArguments[0].Value as string ?? string.Empty
+                        : string.Empty;
+
+                    var languageArgument = attribute.NamedArguments.FirstOrDefault(static argument =>
+                        string.Equals(argument.Key, LanguageName, StringComparison.Ordinal));
+
+                    var language = languageArgument.Value.Value as string;
+
+                    descriptions.Add(new CommandDescriptionDeclaration(description, language, location));
+                    firstLocation ??= location;
+                    break;
+                }
+
+                case CommandOrderAttribute:
+                {
+                    order = attribute.ConstructorArguments.Length > 0
+                            && attribute.ConstructorArguments[0].Value is int value
+                        ? value
+                        : 0;
+
+                    firstLocation ??= location;
+                    break;
+                }
+
+                case CommandHiddenAttribute:
+                {
+                    hidden = true;
+                    firstLocation ??= location;
+                    break;
+                }
+
+                case CommandScopeAttribute:
+                {
+                    var name = attribute.ConstructorArguments.Length > 0
+                        ? GetEnumMemberName(attribute.ConstructorArguments[0])
+                        : null;
+
+                    scope = new CommandScopeDeclaration(name, location);
+                    firstLocation ??= location;
+                    break;
+                }
+
+                case CommandEphemeralAttribute:
+                {
+                    ephemeral = true;
+                    firstLocation ??= location;
+                    break;
+                }
+            }
+        }
+
+        return new CommandMetadataDeclaration(
+            new EquatableArray<CommandDescriptionDeclaration>(descriptions.ToImmutable()),
+            order,
+            hidden,
+            scope,
+            ephemeral,
+            firstLocation);
+    }
+
+    private static Location GetAttributeLocation(AttributeData attribute, IMethodSymbol method, CancellationToken ct)
+    {
+        return attribute.ApplicationSyntaxReference is { } reference
+            ? reference.GetSyntax(ct).GetLocation()
+            : method.Locations[0];
+    }
+
+    private static string? GetEnumMemberName(TypedConstant constant)
+    {
+        if (constant.Type is not INamedTypeSymbol enumType)
+        {
+            return null;
+        }
+
+        var field = enumType.GetMembers()
+            .OfType<IFieldSymbol>()
+            .FirstOrDefault(candidate => candidate.HasConstantValue && Equals(candidate.ConstantValue, constant.Value));
+
+        return field?.Name;
+    }
+
     private static void AddGuards(
         ImmutableArray<GuardDeclaration>.Builder builder,
         ImmutableArray<AttributeData> attributes)
@@ -130,8 +240,8 @@ internal static class HandlerModelFactory
 
     private static bool IsGuardAttribute(INamedTypeSymbol attributeClass)
     {
-        return attributeClass.AllInterfaces.Any(
-            implemented => string.Equals(implemented.ToDisplayString(), GuardInterface, StringComparison.Ordinal));
+        return attributeClass.AllInterfaces.Any(implemented =>
+            string.Equals(implemented.ToDisplayString(), GuardInterface, StringComparison.Ordinal));
     }
 
     private static string CreateGuardExpression(AttributeData attribute, INamedTypeSymbol attributeClass)
@@ -145,8 +255,8 @@ internal static class HandlerModelFactory
             return expression;
         }
 
-        var namedArguments = attribute.NamedArguments.Select(
-            argument => $"{argument.Key} = {RenderConstant(argument.Value)}");
+        var namedArguments = attribute.NamedArguments
+            .Select(argument => $"{argument.Key} = {RenderConstant(argument.Value)}");
 
         return $"{expression} {{ {string.Join(", ", namedArguments)} }}";
     }
@@ -244,15 +354,15 @@ internal static class HandlerModelFactory
                 ? reference.GetSyntax(ct).GetLocation()
                 : method.Locations[0];
 
-            var metadata = ReadMetadata(attribute);
+            var template = ReadTemplateMetadata(attribute);
 
-            builder.Add(new RouteDeclaration(kind, metadata, location));
+            builder.Add(new RouteDeclaration(kind, template, location));
         }
 
         return new EquatableArray<RouteDeclaration>(builder.ToImmutable());
     }
 
-    private static RouteMetadata ReadMetadata(AttributeData attribute)
+    private static TemplateMetadata? ReadTemplateMetadata(AttributeData attribute)
     {
         string? text = null;
 
@@ -268,50 +378,24 @@ internal static class HandlerModelFactory
             break;
         }
 
-        string? description = null;
-        var order = 0;
-        var ignoreCase = false;
-        var hidden = false;
-
-        foreach (var argument in attribute.NamedArguments)
+        if (text is null)
         {
-            switch (argument.Key)
-            {
-                case DescriptionName:
-                {
-                    description = argument.Value.Value as string;
-                    break;
-                }
-
-                case OrderName:
-                {
-                    order = argument.Value.Value is int orderValue ? orderValue : 0;
-                    break;
-                }
-
-                case IgnoreCaseName:
-                {
-                    ignoreCase = argument.Value.Value is true;
-                    break;
-                }
-
-                case HiddenName:
-                {
-                    hidden = argument.Value.Value is true;
-                    break;
-                }
-            }
+            return null;
         }
 
-        return new RouteMetadata(text, description, order, ignoreCase, hidden);
+        var ignoreCaseArgument = attribute.NamedArguments
+            .FirstOrDefault(static argument => string.Equals(argument.Key, IgnoreCaseName, StringComparison.Ordinal));
+        var ignoreCase = ignoreCaseArgument.Value.Value is true;
+
+        return new TemplateMetadata(text, ignoreCase);
     }
 
     private static bool TryGetKind(string attributeName, out UpdateKind kind)
     {
         kind = Enum.GetValues(typeof(UpdateKind))
             .Cast<UpdateKind>()
-            .FirstOrDefault(
-                candidate => string.Equals(candidate.GetAttributeName(), attributeName, StringComparison.Ordinal));
+            .FirstOrDefault(candidate =>
+                string.Equals(candidate.GetAttributeName(), attributeName, StringComparison.Ordinal));
 
         return kind != UpdateKind.Unknown;
     }
@@ -383,8 +467,8 @@ internal static class HandlerModelFactory
                 slot,
                 parameter.RefKind is RefKind.None && !parameter.IsParams,
                 slot is ParameterSlot.Payload
-                    && hasCommonPayload
-                    && string.Equals(commonPayload, typeName, StringComparison.Ordinal),
+                && hasCommonPayload
+                && string.Equals(commonPayload, typeName, StringComparison.Ordinal),
                 parameter.Locations[0]));
         }
 

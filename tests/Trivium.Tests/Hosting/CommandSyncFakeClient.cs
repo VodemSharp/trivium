@@ -10,8 +10,8 @@ using Trivium.Testing;
 namespace Trivium.Tests.Hosting;
 
 /// <summary>
-/// A command client that keeps the commands of every scope in memory, records the command requests, and can fail a
-/// chosen scope so tests exercise the best-effort path.
+/// A command client that keeps the commands of every scope and language in memory, records the command requests, and
+/// can fail a chosen scope so tests exercise the best-effort path.
 /// </summary>
 internal sealed class CommandSyncFakeClient : ITelegramBotClient
 {
@@ -57,12 +57,17 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
 
     internal void Seed(BotCommandScope? scope, params BotCommand[] commands)
     {
-        _commands[Key(scope)] = commands;
+        Seed(scope, languageCode: null, commands);
     }
 
-    internal void Fail(BotCommandScope? scope)
+    private void Seed(BotCommandScope? scope, string? languageCode, params BotCommand[] commands)
     {
-        _failingScopes.Add(Key(scope));
+        _commands[Key(scope, languageCode)] = commands;
+    }
+
+    internal void Fail(BotCommandScope? scope, string? languageCode = null)
+    {
+        _failingScopes.Add(Key(scope, languageCode));
     }
 
     public async Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
@@ -74,23 +79,23 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
             case GetMyCommandsRequest get:
             {
                 GetRequests.Add(get);
-                EnsureScopeSucceeds(get.Scope);
+                EnsureScopeSucceeds(get.Scope, get.LanguageCode);
 
-                return (T)(object)Commands(get.Scope);
+                return (T)(object)Commands(get.Scope, get.LanguageCode);
             }
             case SetMyCommandsRequest set:
             {
                 SetRequests.Add(set);
-                EnsureScopeSucceeds(set.Scope);
-                _commands[Key(set.Scope)] = [.. set.Commands];
+                EnsureScopeSucceeds(set.Scope, set.LanguageCode);
+                _commands[Key(set.Scope, set.LanguageCode)] = [.. set.Commands];
 
                 return (T)(object)true;
             }
             case DeleteMyCommandsRequest delete:
             {
                 DeleteRequests.Add(delete);
-                EnsureScopeSucceeds(delete.Scope);
-                _commands.Remove(Key(delete.Scope));
+                EnsureScopeSucceeds(delete.Scope, delete.LanguageCode);
+                _commands.Remove(Key(delete.Scope, delete.LanguageCode));
 
                 return (T)(object)true;
             }
@@ -116,30 +121,33 @@ internal sealed class CommandSyncFakeClient : ITelegramBotClient
         return _inner.TestApi(ct);
     }
 
-    private BotCommand[] Commands(BotCommandScope? scope)
+    private BotCommand[] Commands(BotCommandScope? scope, string? languageCode)
     {
-        return _commands.TryGetValue(Key(scope), out var commands) ? commands : [];
+        return _commands.TryGetValue(Key(scope, languageCode), out var commands) ? commands : [];
     }
 
-    private static string Key(BotCommandScope? scope)
+    private static string Key(BotCommandScope? scope, string? languageCode)
     {
+        var language = string.IsNullOrEmpty(languageCode) ? string.Empty : languageCode;
+
         if (scope is null)
         {
-            return nameof(BotCommandScopeType.Default);
+            return $"{nameof(BotCommandScopeType.Default)}:{language}";
         }
 
         return scope switch
         {
-            BotCommandScopeChat chat => $"chat:{chat.ChatId}",
-            BotCommandScopeChatAdministrators administrators => $"chat-administrators:{administrators.ChatId}",
-            BotCommandScopeChatMember member => $"chat-member:{member.ChatId}:{member.UserId}",
-            _ => scope.Type.ToString()
+            BotCommandScopeChat chat => $"chat:{chat.ChatId}:{language}",
+            BotCommandScopeChatAdministrators administrators =>
+                $"chat-administrators:{administrators.ChatId}:{language}",
+            BotCommandScopeChatMember member => $"chat-member:{member.ChatId}:{member.UserId}:{language}",
+            _ => $"{scope.Type}:{language}"
         };
     }
 
-    private void EnsureScopeSucceeds(BotCommandScope? scope)
+    private void EnsureScopeSucceeds(BotCommandScope? scope, string? languageCode)
     {
-        if (_failingScopes.Contains(Key(scope)))
+        if (_failingScopes.Contains(Key(scope, languageCode)))
         {
             throw new InvalidOperationException("The command API failed for this scope.");
         }

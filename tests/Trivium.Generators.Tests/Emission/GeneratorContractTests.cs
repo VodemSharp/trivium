@@ -4,9 +4,10 @@ public sealed class GeneratorContractTests
 {
     private const string Source = """
         [BotController]
-        internal sealed class Handlers
+        internal sealed class SampleController
         {
-            [MessageCommand("/start", Description = "Start")]
+            [MessageCommand("/start")]
+            [CommandDescription("Start")]
             public Task Start()
             {
                 return Task.CompletedTask;
@@ -35,7 +36,7 @@ public sealed class GeneratorContractTests
         "TriviumRouteTable.g.cs",
         "TriviumServiceMap.g.cs",
         "TriviumHandlerInvoker.g.cs",
-        "TriviumCommandCatalog.g.cs",
+        "TriviumCommandManifest.g.cs",
         "TriviumAllowedUpdateSet.g.cs",
         "TriviumCallbackDataSerializer.g.cs"
     ];
@@ -91,7 +92,7 @@ public sealed class GeneratorContractTests
             ["TriviumRouteTable.g.cs"] = "class TriviumRouteTableProvider",
             ["TriviumServiceMap.g.cs"] = "class TriviumServiceMap",
             ["TriviumHandlerInvoker.g.cs"] = "class TriviumHandlerInvoker",
-            ["TriviumCommandCatalog.g.cs"] = "class TriviumCommandCatalog",
+            ["TriviumCommandManifest.g.cs"] = "class TriviumCommandManifest",
             ["TriviumAllowedUpdateSet.g.cs"] = "class TriviumAllowedUpdateSet",
             ["TriviumCallbackDataSerializer.g.cs"] = "class TriviumCallbackDataSerializer"
         };

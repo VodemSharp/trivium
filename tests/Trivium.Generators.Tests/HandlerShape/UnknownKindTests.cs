@@ -8,7 +8,7 @@ public sealed class UnknownKindTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler(UpdateKind.Unknown)]
                 public static Task Start(TriviumContext ctx, CancellationToken ct)
@@ -32,7 +32,7 @@ public sealed class UnknownKindTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler]
                 public static Task Fallback(TriviumContext ctx, CancellationToken ct)

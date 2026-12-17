@@ -10,7 +10,7 @@ namespace Trivium.Generators;
 
 /// <summary>
 /// Entry point for the Trivium generator. It discovers the attribute-first handlers, validates their shape and
-/// controllers, and emits the route table, service map, callback-data codec, handler invoker, command catalog,
+/// controllers, and emits the route table, service map, callback-data codec, handler invoker, command manifest,
 /// allowed-update set and the application composition the host consumes.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
@@ -127,9 +127,9 @@ public sealed class TriviumGenerator : IIncrementalGenerator
                     return;
                 }
 
-                var catalog = CommandCatalogEmitter.Emit(input.Right);
+                var manifest = CommandManifestEmitter.Emit(input.Right);
 
-                productionContext.AddSource(CommandCatalogEmitter.HintName, SourceText.From(catalog, Encoding.UTF8));
+                productionContext.AddSource(CommandManifestEmitter.HintName, SourceText.From(manifest, Encoding.UTF8));
             });
 
         context.RegisterSourceOutput(

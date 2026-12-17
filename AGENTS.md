@@ -114,10 +114,11 @@ bun run format:md:check
 ```
 
 - `TreatWarningsAsErrors=true`: a warning is a failed build.
-- While working locally, check edited files with Rider MCP code analysis (`rider.get_file_problems` or
-  `rider.lint_files`) instead of running `jb inspectcode --swea`; it applies the IDE's inspection settings and catches
-  solution-wide ReSharper warnings such as `MemberCanBePrivate`. CI keeps `jb inspectcode` without `--swea` (with
-  `-e=HINT`) so pull-request checks stay fast.
+- Run solution-wide ReSharper inspections before handoff with
+  `dotnet jb inspectcode Trivium.slnx -o=inspect.xml -f=xml --no-build --swea -e=INFO --properties:Configuration=Release --properties:RunAnalyzers=false`.
+  Lowest severity is required: Rider MCP alone misses inspections such as `MemberCanBePrivate` and
+  `UnusedMemberInSuper`, and hints or suggestions are findings, not advisory. Fix each finding or suppress it with a
+  reasoned comment where the repository allows suppressions; CI runs the same command.
 
 - `AnalysisMode=Recommended` plus the in-house analyzers. Every rule is `none` or `warning`; there is no advisory tier.
 - Tests run on `xunit.v3` + Microsoft.Testing.Platform only. No VSTest, no `Microsoft.NET.Test.Sdk`, no Coverlet.
@@ -148,7 +149,7 @@ The full list is in [Quality gates](docs/fundamental/quality.md).
   not the kind of declaration it is, and folders mirror namespaces; `Trivium.Identifiers` and `Trivium.Exceptions` are
   the only shared families ([structure](docs/fundamental/structure.md)).
 - Generated types are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,
-  `TriviumCommandCatalog`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
+  `TriviumCommandManifest`), never plural container classes (`TriviumRoutes`, `TriviumServices`, `TriviumCommands`).
 - Value objects for identifiers (`BotId`, `UserId`, `ChatId`, `MessageId`, `UpdateId`, `RouteId`).
 - Avoid the null-forgiving operator (`!`) on possibly-null values: check for null with pattern matching or a guard, or
   use the appropriate nullable-flow attribute (`[NotNullWhen(true)]`, `[MaybeNullWhen(false)]`). Emit explicit null

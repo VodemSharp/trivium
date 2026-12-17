@@ -149,7 +149,7 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 | Chat join request queries       | `AnswerChatJoinRequestQuery`, `SendChatJoinRequestWebApp` (10.1)                                                                                | Routed (`ChatJoinRequest`), Helper, Passthrough | M7        |
 | Mini Apps                       | `AnswerWebAppQuery`, `SavePreparedInlineMessage`, `SavePreparedKeyboardButton`, `initData` validation                                           | Helper (validation), Passthrough                | M7/M8     |
 | Webhook management              | `SetWebhook`, `DeleteWebhook`, `GetWebhookInfo`, secret, allowed updates, max connections                                                       | Helper (hosting), Typed options                 | M3/M4     |
-| Command catalog                 | `SetMyCommands`, scopes, languages, ephemeral commands                                                                                          | Helper (sync; localization M7)                  | M3/M7     |
+| Command manifest                | `SetMyCommands`, scopes, languages, ephemeral commands                                                                                          | Helper (sync; localized per language/scope)     | M3/M7     |
 | Custom emoji in buttons         | `icon_custom_emoji_id` (9.4)                                                                                                                    | Passthrough                                     | M7        |
 | Disabled buttons                | `disabled` / `DisabledButton` (10.3)                                                                                                            | Passthrough                                     | M7        |
 | Force reply in inline keyboards | `force_reply` (10.3)                                                                                                                            | Passthrough                                     | M7        |
@@ -198,15 +198,30 @@ Rules:
 
 ## Commands and localization
 
-- The generator emits a command catalog from `[MessageCommand]` metadata:
-  `Command`, `Description`, `Scope`, `Language`, `Hidden`.
+- The generator emits `CommandManifestEntry` items from granular command metadata: `Command`, `Description`, `Scope`,
+  `Language`, `Hidden` and `Ephemeral`. The full manifest is exposed through
+  `ITriviumApplication.GetCommandManifest`; `GetCommands` remains the advertised default-language `BotCommand` list.
+- Route attributes stay routing-only. Command metadata uses method-level attributes:
+  - `[CommandDescription("...")]` — default description; repeat with `Language = "de"` for localized descriptions;
+  - `[CommandOrder(n)]`, `[CommandHidden]`, `[CommandEphemeral]`;
+  - `[CommandScope(BotCommandScopeType.X)]` — narrows the command to one Telegram scope type.
+- Without `[CommandScope]`, an entry joins every scope configured with `WithCommandSync`. Specific chat, chat
+  administrator and chat member identifiers come from those configured scopes at runtime.
+- An optional `ICommandDescriptionLocalizer` registered in DI resolves descriptions per `(command, language)` before
+  sync. Returning `null` or whitespace falls back to the declared description for that language, then the default
+  description. `WithCommandLanguages("de", "fr")` adds languages without explicit description attributes. No resx or
+  `ResourceManager` is required by Trivium.
 - `SetMyCommands` sync is opt-in and supports:
   - default, all private chats, all group chats, all chat administrators;
   - specific chat, chat administrators, chat member;
   - per-language descriptions with fallback.
-- Ephemeral commands: Telegram supports `is_ephemeral`; Trivium exposes it as metadata and documents the behavior.
-- Command descriptions should be short, imperative and localized. A non-hidden route without a description produces a
-  `TRIVIUM0010` warning.
+- Ephemeral commands: Telegram supports `is_ephemeral`; Trivium exposes `[CommandEphemeral]` and sets
+  `BotCommand.IsEphemeral`.
+- Command text normalization is consistent with routing: template whitespace is collapsed, and `/command@bot` mentions
+  are stripped before routing while the manifest advertises the bare command name. Invalid command metadata produces
+  `TRIVIUM0018`.
+- Command descriptions should be short, imperative and localized. A non-hidden command without a default description
+  produces a `TRIVIUM0010` warning.
 - Sync never deletes manually managed commands unless `CommandSyncMode.Replace` is explicit.
 
 ## Coverage tests

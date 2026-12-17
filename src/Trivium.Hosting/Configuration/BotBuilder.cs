@@ -137,14 +137,31 @@ public sealed class BotBuilder
         return this;
     }
 
-    /// <summary>Synchronizes the generated command catalog with Telegram at startup.</summary>
-    /// <param name="mode">How the generated catalog is synchronized.</param>
+    /// <summary>Synchronizes the generated command manifest with Telegram at startup.</summary>
+    /// <param name="mode">How the generated manifest is synchronized.</param>
     /// <param name="scopes">The scopes to synchronize; when empty, the default scope is used.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="scopes"/> is <see langword="null"/>.</exception>
     public BotBuilder WithCommandSync(CommandSyncMode mode, params BotCommandScope[] scopes)
     {
         CommandSync = new CommandSyncOptions(mode, scopes);
+
+        return this;
+    }
+
+    /// <summary>
+    /// Adds language codes synchronized at startup for the generated command manifest, in addition to the default
+    /// language and any languages declared by manifest entries. Call after <see cref="WithCommandSync"/>.
+    /// </summary>
+    /// <param name="languages">The two-letter ISO 639-1 language codes.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="languages"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Thrown when a language is not a two-letter ISO 639-1 code.</exception>
+    public BotBuilder WithCommandLanguages(params string[] languages)
+    {
+        ArgumentNullException.ThrowIfNull(languages);
+
+        CommandSync = CommandSync.WithLanguages(languages);
 
         return this;
     }

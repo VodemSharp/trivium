@@ -24,7 +24,7 @@ public sealed class GeneratorCodeFixTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [MessageCommand("/start")]
                 public static Task Start()
@@ -38,6 +38,6 @@ public sealed class GeneratorCodeFixTests
         var fixedSource = await CodeFixTestHost.ApplyFixAsync(source, "TRIVIUM0010");
 
         // Assert
-        Assert.Contains("Description = \"Start\"", fixedSource);
+        Assert.Contains("[CommandDescription(\"Start\")]", fixedSource);
     }
 }

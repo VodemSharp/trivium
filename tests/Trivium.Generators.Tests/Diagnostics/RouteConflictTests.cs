@@ -8,15 +8,17 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "One")]
+                [MessageCommand("/start")]
+                [CommandDescription("One")]
                 public static Task One()
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/start", Description = "Two")]
+                [MessageCommand("/start")]
+                [CommandDescription("Two")]
                 public static Task Two()
                 {
                     return Task.CompletedTask;
@@ -38,15 +40,17 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/user {id}", Description = "One")]
+                [MessageCommand("/user {id}")]
+                [CommandDescription("One")]
                 public static Task One()
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/user {name}", Description = "Two")]
+                [MessageCommand("/user {name}")]
+                [CommandDescription("Two")]
                 public static Task Two()
                 {
                     return Task.CompletedTask;
@@ -68,15 +72,17 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/a {x} c", Description = "One")]
+                [MessageCommand("/a {x} c")]
+                [CommandDescription("One")]
                 public static Task One()
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/a b {y}", Description = "Two")]
+                [MessageCommand("/a b {y}")]
+                [CommandDescription("Two")]
                 public static Task Two()
                 {
                     return Task.CompletedTask;
@@ -98,15 +104,17 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "One")]
+                [MessageCommand("/start")]
+                [CommandDescription("One")]
                 public static Task One()
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/start", Description = "Two", IgnoreCase = true)]
+                [MessageCommand("/start", IgnoreCase = true)]
+                [CommandDescription("Two")]
                 public static Task Two()
                 {
                     return Task.CompletedTask;
@@ -128,15 +136,17 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
                 }
 
-                [MessageCommand("/help", Description = "Help")]
+                [MessageCommand("/help")]
+                [CommandDescription("Help")]
                 public static Task Help()
                 {
                     return Task.CompletedTask;
@@ -158,15 +168,17 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
                 }
 
-                [EditedMessageCommand("/start", Description = "Edited start")]
+                [EditedMessageCommand("/start")]
+                [CommandDescription("Edited start")]
                 public static Task EditedStart()
                 {
                     return Task.CompletedTask;
@@ -188,7 +200,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Poll]
                 public static Task First()
@@ -218,7 +230,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler]
                 public static Task First()
@@ -248,7 +260,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [MessageCommand("/start")]
                 public static Task Start()
@@ -272,7 +284,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [CallbackQuery("menu:{id}")]
                 public static Task Menu()
@@ -296,7 +308,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [InlineQuery("gif {query}")]
                 public static Task Search()
@@ -320,9 +332,10 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Hidden = true)]
+                [MessageCommand("/start")]
+                [CommandHidden]
                 public static Task Start()
                 {
                     return Task.CompletedTask;
@@ -344,7 +357,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [CallbackQuery("menu::settings")]
                 public static Task Menu()
@@ -368,9 +381,10 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/user {id}-x", Description = "Lookup")]
+                [MessageCommand("/user {id}-x")]
+                [CommandDescription("Lookup")]
                 public static Task Lookup()
                 {
                     return Task.CompletedTask;
@@ -392,17 +406,19 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
-                [MessageCommand("/start", Description = "Main")]
+                [MessageCommand("/start")]
+                [CommandDescription("Main")]
                 public static Task MainStart()
                 {
                     return Task.CompletedTask;
                 }
 
                 [Bot("admin")]
-                [MessageCommand("/start", Description = "Admin")]
+                [MessageCommand("/start")]
+                [CommandDescription("Admin")]
                 public static Task AdminStart()
                 {
                     return Task.CompletedTask;
@@ -424,16 +440,18 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "All")]
+                [MessageCommand("/start")]
+                [CommandDescription("All")]
                 public static Task AllStart()
                 {
                     return Task.CompletedTask;
                 }
 
                 [Bot("main")]
-                [MessageCommand("/start", Description = "Main")]
+                [MessageCommand("/start")]
+                [CommandDescription("Main")]
                 public static Task MainStart()
                 {
                     return Task.CompletedTask;
@@ -455,18 +473,20 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
                 [Bot("admin")]
-                [MessageCommand("/start", Description = "Shared")]
+                [MessageCommand("/start")]
+                [CommandDescription("Shared")]
                 public static Task SharedStart()
                 {
                     return Task.CompletedTask;
                 }
 
                 [Bot("admin")]
-                [MessageCommand("/start", Description = "Admin")]
+                [MessageCommand("/start")]
+                [CommandDescription("Admin")]
                 public static Task AdminStart()
                 {
                     return Task.CompletedTask;
@@ -488,7 +508,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
                 [MessageCommand]
@@ -520,7 +540,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [Bot("main")]
                 [UpdateHandler]
@@ -552,7 +572,7 @@ public sealed class RouteConflictTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 [UpdateHandler]
                 public static Task AllFallback()

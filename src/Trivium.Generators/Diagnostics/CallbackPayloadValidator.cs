@@ -20,14 +20,16 @@ internal static class CallbackPayloadValidator
     {
         foreach (var route in handler.Routes.Items)
         {
-            if (route.Kind != UpdateKind.CallbackQuery || route.Metadata.Text is not { } text)
+            if (route.Kind != UpdateKind.CallbackQuery || route.Template is not { } templateMetadata)
             {
                 continue;
             }
 
+            var text = templateMetadata.Text;
+
             if (!RouteTemplate.TryCreate(
                     text,
-                    route.Metadata.IgnoreCase,
+                    templateMetadata.IgnoreCase,
                     isColonSeparated: true,
                     out var template,
                     out _)

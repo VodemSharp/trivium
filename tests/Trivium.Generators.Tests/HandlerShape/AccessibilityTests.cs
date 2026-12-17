@@ -8,9 +8,10 @@ public sealed class AccessibilityTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 private static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
@@ -31,12 +32,13 @@ public sealed class AccessibilityTests
     {
         // Arrange
         const string source = """
-            internal static class Handlers
+            internal static class SampleController
             {
                 [BotController]
                 private static class Admin
                 {
-                    [MessageCommand("/ban", Description = "Ban")]
+                    [MessageCommand("/ban")]
+                    [CommandDescription("Ban")]
                     public static Task Ban(TriviumContext ctx, CancellationToken ct)
                     {
                         return Task.CompletedTask;
@@ -59,11 +61,12 @@ public sealed class AccessibilityTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
                 public static void Setup()
                 {
-                    [MessageCommand("/start", Description = "Start")]
+                    [MessageCommand("/start")]
+                    [CommandDescription("Start")]
                     static Task Start(TriviumContext ctx, CancellationToken ct)
                     {
                         return Task.CompletedTask;
@@ -86,9 +89,10 @@ public sealed class AccessibilityTests
         // Arrange
         const string source = """
             [BotController]
-            internal static class Handlers
+            internal static class SampleController
             {
-                [MessageCommand("/start", Description = "Start")]
+                [MessageCommand("/start")]
+                [CommandDescription("Start")]
                 internal static Task Start(TriviumContext ctx, CancellationToken ct)
                 {
                     return Task.CompletedTask;
