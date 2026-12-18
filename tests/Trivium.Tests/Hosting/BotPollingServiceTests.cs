@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
@@ -434,6 +435,127 @@ public sealed class BotPollingServiceTests
         Assert.Equal(6, client.LastGetUpdates?.Offset);
 
         await polling.StopAsync(ct);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenPersistentFailuresReachTheThreshold_OpensTheCircuitAndStops()
+    {
+        // Arrange
+        var client = new PollingFakeClient(100);
+        var lifetime = new RecordingApplicationLifetime();
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        client.FailNext(new ApiRequestException("unauthorized", 401));
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client,
+            services =>
+            {
+                services.AddSingleton<IHostApplicationLifetime>(lifetime);
+                services.AddSingleton<TimeProvider>(clock);
+            });
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var tracker = provider.GetRequiredService<BotHealthTracker>();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+        await WaitForFailuresAsync(tracker, 1, ct);
+        client.FailNext(new ApiRequestException("unauthorized", 401));
+        await Task.Delay(50, ct);
+        clock.Advance(PollingRetryPolicy.MaxDelay + TimeSpan.FromSeconds(1));
+        await WaitForFailuresAsync(tracker, 2, ct);
+        client.FailNext(new ApiRequestException("unauthorized", 401));
+        await Task.Delay(50, ct);
+        clock.Advance(PollingRetryPolicy.MaxDelay + TimeSpan.FromSeconds(1));
+        await WaitForFailuresAsync(tracker, 3, ct);
+        await lifetime.StopRequested.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+        var state = tracker.Get("main");
+
+        await polling.StopAsync(ct);
+
+        // Assert
+        Assert.Equal(PollingRetryPolicy.CircuitBreakerThreshold, state.ConsecutiveFailures);
+        Assert.False(state.IsRunning);
+        Assert.Equal(1, lifetime.StopCount);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenTransientFailuresPrecedePersistentFailure_DoesNotOpenTheCircuit()
+    {
+        // Arrange
+        var client = new PollingFakeClient(100);
+        var lifetime = new RecordingApplicationLifetime();
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        client.FailNext(new ApiRequestException("boom", 500));
+
+        await using var provider = CreateProvider(
+            builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UsePolling()
+                    .WithToken("100:secret")
+                    .WithUsername("test_bot")),
+            client,
+            services =>
+            {
+                services.AddSingleton<IHostApplicationLifetime>(lifetime);
+                services.AddSingleton<TimeProvider>(clock);
+            });
+
+        var polling = provider.GetServices<IHostedService>().OfType<BotPollingService>().Single();
+        var tracker = provider.GetRequiredService<BotHealthTracker>();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        await polling.StartAsync(ct);
+        await WaitForFailuresAsync(tracker, 1, ct);
+        client.FailNext(new ApiRequestException("boom", 500));
+        await Task.Delay(50, ct);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await WaitForFailuresAsync(tracker, 2, ct);
+        client.FailNext(new ApiRequestException("unauthorized", 401));
+        await Task.Delay(50, ct);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await WaitForFailuresAsync(tracker, 3, ct);
+
+        var state = tracker.Get("main");
+
+        await polling.StopAsync(ct);
+
+        // Assert
+        Assert.Equal(3, state.ConsecutiveFailures);
+        Assert.True(state.IsRunning);
+        Assert.Equal(0, lifetime.StopCount);
+    }
+
+    private static async Task WaitForFailuresAsync(
+        BotHealthTracker tracker,
+        int failures,
+        CancellationToken ct)
+    {
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            var current = tracker.Get("main");
+
+            if (current.ConsecutiveFailures >= failures)
+            {
+                return;
+            }
+
+            await Task.Delay(10, ct);
+        }
+
+        var state = tracker.Get("main");
+
+        Assert.Fail($"Expected at least {failures} failures, observed {state.ConsecutiveFailures}.");
     }
 
     private static async Task WaitForGetUpdatesAsync(

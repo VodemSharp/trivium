@@ -5,6 +5,10 @@ namespace Trivium.Hosting.Configuration;
 /// <summary>Configures one bot inside <see cref="TriviumBuilder.AddBot"/>.</summary>
 public sealed class BotBuilder
 {
+    private const int DefaultTooManyRequestsRetryCount = 3;
+    private static readonly TimeSpan _defaultTooManyRequestsRetryThreshold = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan _maxTooManyRequestsRetryThreshold = TimeSpan.FromSeconds(int.MaxValue);
+
     private readonly List<string> _usernameAliases = [];
 
     /// <summary>Gets the chosen transport, or <see langword="null"/> when none was chosen yet.</summary>
@@ -18,6 +22,12 @@ public sealed class BotBuilder
 
     /// <summary>Gets the additional usernames accepted for command mentions.</summary>
     internal IReadOnlyList<string> UsernameAliases => _usernameAliases;
+
+    /// <summary>Gets how many automatic Telegram.Bot retries a 429 response may trigger.</summary>
+    internal int TooManyRequestsRetryCount { get; private set; } = DefaultTooManyRequestsRetryCount;
+
+    /// <summary>Gets the longest <c>retry_after</c> delay Telegram.Bot retries automatically.</summary>
+    internal TimeSpan TooManyRequestsRetryThreshold { get; private set; } = _defaultTooManyRequestsRetryThreshold;
 
     /// <summary>Gets the webhook options, or <see langword="null"/> until <see cref="UseWebhook"/> is called.</summary>
     internal WebhookOptions? Webhook { get; private set; }
@@ -85,6 +95,35 @@ public sealed class BotBuilder
     public BotBuilder UseNone()
     {
         Transport = BotTransport.None;
+
+        return this;
+    }
+
+    /// <summary>
+    /// Configures Telegram.Bot's built-in retry for <c>429 Too Many Requests</c> responses with a <c>retry_after</c>
+    /// at or below the threshold. The defaults are three retries and sixty seconds.
+    /// </summary>
+    /// <param name="retryCount">The maximum number of automatic retries; zero disables automatic retry.</param>
+    /// <param name="retryThreshold">The longest <c>retry_after</c> delay that is retried automatically.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="retryCount"/> is negative or <paramref name="retryThreshold"/> is negative or exceeds
+    /// the supported seconds range.
+    /// </exception>
+    public BotBuilder WithTooManyRequestsRetry(int retryCount, TimeSpan retryThreshold)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(retryCount);
+
+        if (retryThreshold < TimeSpan.Zero || retryThreshold > _maxTooManyRequestsRetryThreshold)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(retryThreshold),
+                retryThreshold,
+                "The retry threshold must be between zero and the maximum supported number of seconds.");
+        }
+
+        TooManyRequestsRetryCount = retryCount;
+        TooManyRequestsRetryThreshold = retryThreshold;
 
         return this;
     }

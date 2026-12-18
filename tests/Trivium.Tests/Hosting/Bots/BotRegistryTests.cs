@@ -72,6 +72,6 @@ public sealed class BotRegistryTests
             $"{botId}:secret",
             $"{name}_bot",
             aliases ?? [],
-            new CommandSyncOptions(CommandSyncMode.None), null, null));
+            new CommandSyncOptions(CommandSyncMode.None), null, null, 3, TimeSpan.FromSeconds(60)));
     }
 }

@@ -325,7 +325,7 @@ public sealed class CommandSyncTests
             "100:secret",
             "support_bot",
             [],
-            new CommandSyncOptions(CommandSyncMode.Replace), null, null);
+            new CommandSyncOptions(CommandSyncMode.Replace), null, null, 3, TimeSpan.FromSeconds(60));
 
         var service = CreateService(provider, bots: [bot]);
         var ct = TestContext.Current.CancellationToken;
@@ -350,7 +350,7 @@ public sealed class CommandSyncTests
             null,
             null,
             [],
-            new CommandSyncOptions(CommandSyncMode.Replace), null, null);
+            new CommandSyncOptions(CommandSyncMode.Replace), null, null, 3, TimeSpan.FromSeconds(60));
 
         var service = CreateService(provider, bots: [bot]);
         var ct = TestContext.Current.CancellationToken;
@@ -693,7 +693,7 @@ public sealed class CommandSyncTests
             $"{botId}:secret",
             $"{name}_bot",
             [],
-            options, null, null);
+            options, null, null, 3, TimeSpan.FromSeconds(60));
     }
 
     private static IReadOnlyList<CommandManifestEntry> DefaultManifest(string botName)

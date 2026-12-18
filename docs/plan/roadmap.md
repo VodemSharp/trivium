@@ -1068,12 +1068,12 @@ attack.
 
 #### 8.2 Resilience
 
-- [ ] Telegram.Bot built-in retry (`RetryCount`, `RetryThreshold`) configured per bot; document 429 behavior.
+- [x] Telegram.Bot built-in 429 retry configured per bot via `WithTooManyRequestsRetry`; document behavior.
 - [x] Optional outbound rate limiter contract (`IOutboundRateLimiter`) in `Trivium.Hosting` with a Telegram-aware
       in-memory default in `Trivium.RateLimiting` (aggregate broadcast, per-chat and per-group windows; async wait
       queue; no blocking threads) and a shared Redis sample backend.
 - [ ] Broadcast mode: explicit API for sending to many chats with pacing, cancellation and progress.
-- [ ] Polling backoff with jitter; circuit breaker for persistent failures (401/403/409).
+- [x] Polling backoff with jitter; circuit breaker for persistent failures (401/403/409).
 - [ ] Webhook backpressure and timeout policies (M4).
 - [ ] Data-access failure policy: retry only idempotent reads; writes rely on unique constraints/upserts.
 - [ ] Graceful degradation: an application can configure a data-access outage to fail updates or degrade a feature.

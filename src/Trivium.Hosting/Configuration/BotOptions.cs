@@ -39,6 +39,12 @@ public sealed class BotOptions
     /// </summary>
     public WebhookManagementOptions? WebhookManagement { get; }
 
+    /// <summary>Gets the maximum number of automatic Telegram.Bot retries for a 429 response.</summary>
+    public int TooManyRequestsRetryCount { get; }
+
+    /// <summary>Gets the longest <c>retry_after</c> delay that Telegram.Bot retries automatically.</summary>
+    public TimeSpan TooManyRequestsRetryThreshold { get; }
+
     internal BotOptions(
         string name,
         BotTransport transport,
@@ -48,7 +54,9 @@ public sealed class BotOptions
         IReadOnlyList<string> usernameAliases,
         CommandSyncOptions commandSync,
         WebhookOptions? webhook,
-        WebhookManagementOptions? webhookManagement)
+        WebhookManagementOptions? webhookManagement,
+        int retryCount,
+        TimeSpan retryThreshold)
     {
         Name = name;
         Transport = transport;
@@ -58,6 +66,8 @@ public sealed class BotOptions
         CommandSync = commandSync;
         Webhook = webhook;
         WebhookManagement = webhookManagement;
+        TooManyRequestsRetryCount = retryCount;
+        TooManyRequestsRetryThreshold = retryThreshold;
         Token = token;
     }
 }

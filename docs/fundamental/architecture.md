@@ -724,7 +724,8 @@ app.MapTriviumHealth(); // GET /health, JSON with per-check data
   JSON endpoint that renders the report status, duration and every check's data, including the per-bot webhook status.
   The host still owns the route and can replace the writer with its own `MapHealthChecks` options.
 - Outbound rate limiting uses the `IOutboundRateLimiter` seam in `Trivium.Hosting` with the Telegram-aware
-  implementation in `Trivium.RateLimiting`. See [Resilience](../reference/resilience.md).
+  implementation in `Trivium.RateLimiting`; Telegram.Bot retry configuration and the polling circuit breaker (after three
+  consecutive 401/403/409 failures) live in `Trivium.Hosting`. See [Resilience](../reference/resilience.md).
 
 ## Persistence boundary
 

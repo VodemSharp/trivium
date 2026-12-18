@@ -166,7 +166,7 @@ The layout follows the repository conventions (`.slnx`, central package manageme
 | [Telegram coverage](reference/telegram-coverage.md) | All 28 update types, Bot API 8–10 feature matrix, helper coverage                    |
 | [Diagnostics](reference/diagnostics.md)             | Compile-time routing diagnostics, house-style analyzers, startup checks              |
 | [Observability](reference/observability.md)         | Activities, metrics, structured logs, redaction and dashboard queries                |
-| [Resilience](reference/resilience.md)               | Telegram limits and outbound rate limiting                                           |
+| [Resilience](reference/resilience.md)               | Retry, rate limits and polling circuit breaker                                       |
 
 ## Milestone summary
 

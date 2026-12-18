@@ -114,6 +114,9 @@ Trivium.Hosting.Configuration.CommandSyncOptions.Languages.get -> System.Collect
 Trivium.Hosting.ITriviumApplication.GetCommandManifest(string! botName) -> System.Collections.Generic.IReadOnlyList<Trivium.Routing.CommandManifestEntry!>!
 Trivium.Hosting.Commands.ICommandDescriptionLocalizer
 Trivium.Hosting.Commands.ICommandDescriptionLocalizer.ResolveDescriptionAsync(string! command, string? languageCode, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<string?>
+Trivium.Hosting.Configuration.BotBuilder.WithTooManyRequestsRetry(int retryCount, System.TimeSpan retryThreshold) -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotOptions.TooManyRequestsRetryCount.get -> int
+Trivium.Hosting.Configuration.BotOptions.TooManyRequestsRetryThreshold.get -> System.TimeSpan
 Trivium.Hosting.RateLimiting.IOutboundRateLimiter
 Trivium.Hosting.RateLimiting.IOutboundRateLimiter.AcquireAsync(Trivium.Hosting.RateLimiting.OutboundRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Hosting.RateLimiting.OutboundRateLimitResult>
 Trivium.Hosting.RateLimiting.OutboundRateLimitResult
