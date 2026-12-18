@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -147,7 +147,7 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 | Direct message price changes    | `DirectMessagePriceChanged` (9.1)                                                                                                               | Typed, Passthrough                              | M7        |
 | Message drafts                  | `SendMessageDraft`, `SendRichMessageDraft`, `StoppedMessageGeneration`                                                                          | Routed, Typed, Passthrough                      | M7        |
 | Chat join request queries       | `AnswerChatJoinRequestQuery`, `SendChatJoinRequestWebApp` (10.1)                                                                                | Routed (`ChatJoinRequest`), Helper, Passthrough | M7        |
-| Mini Apps                       | `AnswerWebAppQuery`, `SavePreparedInlineMessage`, `SavePreparedKeyboardButton`, `initData` validation                                           | Helper (validation), Passthrough                | M7/M8     |
+| Mini Apps                       | `AnswerWebAppQuery`, `SavePreparedInlineMessage`, `SavePreparedKeyboardButton`, `initData` validation                                           | Helper (validation), Passthrough                | M7        |
 | Webhook management              | `SetWebhook`, `DeleteWebhook`, `GetWebhookInfo`, secret, allowed updates, max connections                                                       | Helper (hosting), Typed options                 | M3/M4     |
 | Command manifest                | `SetMyCommands`, scopes, languages, ephemeral commands                                                                                          | Helper (sync; localized per language/scope)     | M3/M7     |
 | Custom emoji in buttons         | `icon_custom_emoji_id` (9.4)                                                                                                                    | Passthrough                                     | M7        |
@@ -163,23 +163,29 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 
 Helpers exist to remove repetitive boilerplate, not to fork the Bot API. The 1.0 set:
 
-| Helper                                | Purpose                                                                                                |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `ctx.ReplyAsync`                      | Reply to the current message with `ReplyParameters` correctly set                                      |
-| `ctx.SendAsync`                       | Send to the current chat without repeating `ChatId`                                                    |
-| `ctx.EditAsync`                       | Edit the current message or callback inline message text                                               |
-| `ctx.DeleteAsync`                     | Delete the current message                                                                             |
-| `ctx.AnswerCallbackAsync`             | Answer a callback query, with optional text and alert flag                                             |
-| `ctx.AnswerInlineAsync`               | Answer an inline query with results                                                                    |
-| `ctx.AnswerShippingAsync`             | Answer a shipping query with options or an error                                                       |
-| `ctx.AnswerPreCheckoutAsync`          | Answer a pre-checkout query successfully or with an error                                              |
-| `ctx.AnswerGuestAsync`                | Answer the guest message query                                                                         |
-| `ctx.DownloadFileAsync`               | Download a file with pre-download and streaming size limits and cancellation                           |
-| `ctx.SendHtmlAsync` / `EditHtmlAsync` | Thin wrappers over Telegram.Bot's `SendHtml`/`EditHtml`/`EditHtmlInline`; Telegram.Bot parses the HTML |
-| `Message.MessageLink()`               | Telegram.Bot member used directly on the typed payload; Trivium adds no wrapper                        |
-| `Message.IsServiceMessage`            | Telegram.Bot member used directly on the typed payload; Trivium adds no wrapper                        |
-| `ChatMember.IsInChat` / `IsAdmin`     | Telegram.Bot members used directly on `ChatMemberUpdated`; Trivium adds no wrapper                     |
-| `validateWebAppInitData`              | Mini App `initData` validation (planned for M8)                                                        |
+| Helper                                                                     | Purpose                                                                                                 |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `ctx.ReplyAsync`                                                           | Reply to the current message with `ReplyParameters` correctly set; an overload sends ephemeral messages |
+| `ctx.SendAsync`                                                            | Send to the current chat without repeating `ChatId`                                                     |
+| `ctx.EditAsync`                                                            | Edit the current message or callback inline message text                                                |
+| `ctx.DeleteAsync`                                                          | Delete the current message                                                                              |
+| `ctx.AnswerCallbackAsync`                                                  | Answer a callback query, with optional text and alert flag                                              |
+| `ctx.AnswerInlineAsync`                                                    | Answer an inline query with results                                                                     |
+| `ctx.AnswerShippingAsync`                                                  | Answer a shipping query with options or an error                                                        |
+| `ctx.AnswerPreCheckoutAsync`                                               | Answer a pre-checkout query successfully or with an error                                               |
+| `ctx.AnswerGuestAsync`                                                     | Answer the guest message query                                                                          |
+| `ctx.AnswerChatJoinRequestAsync` / `SendChatJoinRequestWebAppAsync`        | Answer a chat join request query with a result or a Mini App                                            |
+| `ctx.SetReactionAsync` / `DeleteReactionAsync` / `DeleteAllReactionsAsync` | Set or remove reactions on the current message or in the current chat                                   |
+| `ctx.RefundStarPaymentAsync`                                               | Refund a Stars payment made by the update's user actor                                                  |
+| `ctx.VerifyAsync` / `RemoveVerificationAsync`                              | Verify or unverify the update's user or chat actor                                                      |
+| `ctx.ApproveSuggestedPostAsync` / `DeclineSuggestedPostAsync`              | Approve or decline the suggested post the update carries                                                |
+| `ctx.SendLivePhotoAsync`                                                   | Send a live photo to the current chat                                                                   |
+| `ctx.DownloadFileAsync`                                                    | Download a file with pre-download and streaming size limits and cancellation                            |
+| `ctx.SendHtmlAsync` / `EditHtmlAsync`                                      | Thin wrappers over Telegram.Bot's `SendHtml`/`EditHtml`/`EditHtmlInline`; Telegram.Bot parses the HTML  |
+| `WebAppInitDataValidator.Validate`                                         | Validate Mini App `initData` with constant-time HMAC and expiry                                         |
+| `Message.MessageLink()`                                                    | Telegram.Bot member used directly on the typed payload; Trivium adds no wrapper                         |
+| `Message.IsServiceMessage`                                                 | Telegram.Bot member used directly on the typed payload; Trivium adds no wrapper                         |
+| `ChatMember.IsInChat` / `IsAdmin`                                          | Telegram.Bot members used directly on `ChatMemberUpdated`; Trivium adds no wrapper                      |
 
 Rules:
 
@@ -187,14 +193,21 @@ Rules:
   description and parameters.
 - Helpers never add a second name for an existing Telegram.Bot method. Existing members such as `Message.MessageLink()`,
   `Message.IsServiceMessage`, `ChatMember.IsInChat` and `ChatMember.IsAdmin` are used directly on the typed payload.
-- Helpers are `TriviumContext` members; they do not allocate a second client.
+- Helpers are `TriviumContext` members or the stateless `WebAppInitDataValidator`; they do not allocate a second client.
 - Advanced options always remain reachable via the `ITelegramBotClient` overloads.
 - Helpers resolve the update's chat, message or query identifiers and throw `InvalidOperationException` before calling
   Telegram when the update cannot support the operation.
+- Reaction helpers resolve the current message for message-bearing updates and the reacted message for
+  `message_reaction` and `message_reaction_count` updates.
 - Telegram.Bot's HTML helpers do not yet accept a cancellation token; `SendHtmlAsync` and `EditHtmlAsync` check `ct`
   before calling them, then delegate parsing and delivery to Telegram.Bot.
 - `DownloadFileAsync` enforces `maxBytes` against the payload's declared size, the size reported by `GetFile`, and the
   bytes actually written to the destination stream. The destination stream remains owned by the caller.
+- `WebAppInitDataValidator.Validate` rejects malformed payloads, invalid signatures, duplicate fields, expired payloads
+  and payloads issued in the future; the signature comparison uses `CryptographicOperations.FixedTimeEquals`. The
+  returned `WebAppInitData` exposes typed `User`, `UserId`, `Receiver`, `Chat`, `ChatType`, `ChatInstance`, `QueryId`,
+  `StartParam`, `CanSendAfter`, `Signature` and `AuthDate` values while `Fields` keeps every decoded field for forward
+  compatibility.
 
 ## Commands and localization
 
@@ -230,14 +243,25 @@ The matrix is only credible if it is tested:
 
 - **One test per update kind:** build a realistic `Update`, dispatch it, assert the handler ran with the right typed
   payload and actor.
-- **Golden JSON fixtures:** serialize Telegram-shaped JSON, deserialize with source-gen, dispatch, assert. Fixtures are
-  versioned with the Bot API baseline.
+- **Golden JSON fixtures:** serialized Telegram-shaped JSON fixtures under `tests/Trivium.Tests/Coverage/Fixtures`
+  deserialize with Telegram.Bot's source-gen context, dispatch through the test host and capture the response request.
+  Fixtures are versioned with the Bot API baseline.
 - **Drift check:** a test enumerates `Enum.GetValues<UpdateType>()` and asserts every value has a route attribute and a
   fixture. Adding a new Telegram.Bot update kind fails the build until covered.
-- **Feature matrix check:** a test reads this document's update table (or a machine-readable companion) and fails on
-  missing rows. The matrix is part of the definition of done.
+- **Feature matrix check:** a test reads this document's update-type table and Bot API 8–10 feature matrix and compares
+  them with the hand-maintained coverage tables; adding, removing or reclassifying a row fails until both agree. The
+  matrix is part of the definition of done.
 - **Unknown update:** a synthetic unknown update is logged and routed to the catch-all without throwing.
 - **Malformed payload:** `Type` says `Message` but `Message` is null → handled, not `NullReferenceException`.
+
+## Business sample
+
+`samples/Trivium.Sample.Business` is a runnable webhook sample for Bot API 8–10 routing and helpers. It handles business
+connections, business messages, edited and deleted business messages, business profile, Stories, checklists, Stars
+balance and refunds, gifts, pre-checkout queries, purchased paid media, guest messages, chat join request queries and
+message reactions. Start it with `dotnet run --project samples/Trivium.Sample.Business`; the Development configuration
+provides local placeholders. `Trivium.Sample.Tests` drives it end-to-end through `WebApplicationFactory` and
+`FakeTelegramBotClient`, including the allowed-update set.
 
 ## Maintenance cadence
 

@@ -1,0 +1,19 @@
+{
+  "update_id": 1004,
+  "edited_business_message": {
+    "message_id": 11,
+    "from": {
+      "id": 42,
+      "is_bot": false,
+      "first_name": "Tester"
+    },
+    "chat": {
+      "id": 42,
+      "type": "private",
+      "first_name": "Tester"
+    },
+    "date": 1767225600,
+    "business_connection_id": "business",
+    "text": "/catalog"
+  }
+}

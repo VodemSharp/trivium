@@ -1,4 +1,8 @@
 #nullable enable
+Trivium.ChatJoinRequestQueryResult
+Trivium.ChatJoinRequestQueryResult.Approve = 0 -> Trivium.ChatJoinRequestQueryResult
+Trivium.ChatJoinRequestQueryResult.Decline = 1 -> Trivium.ChatJoinRequestQueryResult
+Trivium.ChatJoinRequestQueryResult.Queue = 2 -> Trivium.ChatJoinRequestQueryResult
 Trivium.Bots.BotContextAccessor
 Trivium.Bots.BotContextAccessor.BotContextAccessor() -> void
 Trivium.Bots.BotContextAccessor.BotInfo.get -> Trivium.Bots.BotInfo?
@@ -442,3 +446,32 @@ Trivium.Routing.Attributes.CommandScopeAttribute.CommandScopeAttribute(Telegram.
 Trivium.Routing.Attributes.CommandScopeAttribute.Scope.get -> Telegram.Bot.Types.Enums.BotCommandScopeType
 Trivium.Routing.CommandManifestEntry.CommandManifestEntry(string! command, string? description, Telegram.Bot.Types.Enums.BotCommandScopeType? scope = null, string? language = null, bool hidden = false, bool ephemeral = false) -> void
 Trivium.Routing.CommandManifestEntry.Scope.get -> Telegram.Bot.Types.Enums.BotCommandScopeType?
+Trivium.TriviumContext.ReplyAsync(string! text, Telegram.Bot.Types.EphemeralMessageParameters! ephemeral, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
+Trivium.TriviumContext.SetReactionAsync(System.Collections.Generic.IEnumerable<Telegram.Bot.Types.ReactionType!>! reactions, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.SetReactionAsync(System.Collections.Generic.IEnumerable<Telegram.Bot.Types.ReactionType!>! reactions, bool isBig, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.DeleteReactionAsync(Trivium.Identifiers.UserId? userId, Trivium.Identifiers.ChatId? actorChatId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.DeleteAllReactionsAsync(Trivium.Identifiers.UserId? userId, Trivium.Identifiers.ChatId? actorChatId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.RefundStarPaymentAsync(string! telegramPaymentChargeId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.VerifyAsync(string? customDescription, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.RemoveVerificationAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.ApproveSuggestedPostAsync(System.DateTimeOffset? sendDate, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.DeclineSuggestedPostAsync(string? comment, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.SendLivePhotoAsync(Telegram.Bot.Types.InputFile! livePhoto, Telegram.Bot.Types.InputFile! photo, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
+Trivium.TriviumContext.SendLivePhotoAsync(Telegram.Bot.Types.InputFile! livePhoto, Telegram.Bot.Types.InputFile! photo, string? caption, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Telegram.Bot.Types.Message!>!
+Trivium.TriviumContext.AnswerChatJoinRequestAsync(Trivium.ChatJoinRequestQueryResult result, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.SendChatJoinRequestWebAppAsync(string! webAppUrl, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.WebApps.WebAppInitData
+Trivium.WebApps.WebAppInitData.AuthDate.get -> System.DateTimeOffset
+Trivium.WebApps.WebAppInitData.CanSendAfter.get -> long?
+Trivium.WebApps.WebAppInitData.Chat.get -> Telegram.Bot.Types.Chat?
+Trivium.WebApps.WebAppInitData.ChatInstance.get -> string?
+Trivium.WebApps.WebAppInitData.ChatType.get -> Telegram.Bot.Types.Enums.ChatType?
+Trivium.WebApps.WebAppInitData.Fields.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Trivium.WebApps.WebAppInitData.QueryId.get -> string?
+Trivium.WebApps.WebAppInitData.Receiver.get -> Telegram.Bot.Types.User?
+Trivium.WebApps.WebAppInitData.Signature.get -> string?
+Trivium.WebApps.WebAppInitData.StartParam.get -> string?
+Trivium.WebApps.WebAppInitData.User.get -> Telegram.Bot.Types.User?
+Trivium.WebApps.WebAppInitData.UserId.get -> Trivium.Identifiers.UserId?
+Trivium.WebApps.WebAppInitDataValidator
+static Trivium.WebApps.WebAppInitDataValidator.Validate(string! initData, string! botToken, System.TimeSpan maxAge, System.TimeProvider! timeProvider) -> Trivium.WebApps.WebAppInitData!

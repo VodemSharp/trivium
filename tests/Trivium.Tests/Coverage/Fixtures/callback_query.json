@@ -1,0 +1,28 @@
+{
+  "update_id": 1002,
+  "callback_query": {
+    "id": "callback",
+    "from": {
+      "id": 42,
+      "is_bot": false,
+      "first_name": "Tester"
+    },
+    "message": {
+      "message_id": 1,
+      "from": {
+        "id": 42,
+        "is_bot": false,
+        "first_name": "Tester"
+      },
+      "chat": {
+        "id": 42,
+        "type": "private",
+        "first_name": "Tester"
+      },
+      "date": 1767225600,
+      "text": "menu"
+    },
+    "chat_instance": "chat-instance",
+    "data": "menu:settings"
+  }
+}

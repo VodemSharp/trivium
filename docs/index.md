@@ -1,7 +1,7 @@
 ---
 title: Overview
 layout: home
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-18
 
 hero:
   name: Trivium
@@ -39,7 +39,7 @@ multi-bot hosting stay explicit.
 
 ## Status
 
-::: info In development · M1
+::: info In development · M8
 The design is settled and the implementation is underway. There is no public release yet; the
 [roadmap](https://github.com/VodemSharp/trivium/blob/main/docs/plan/roadmap.md) tracks each milestone.
 :::

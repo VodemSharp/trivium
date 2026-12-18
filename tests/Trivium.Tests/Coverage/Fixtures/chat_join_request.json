@@ -1,0 +1,19 @@
+{
+  "update_id": 1011,
+  "chat_join_request": {
+    "chat": {
+      "id": -1001,
+      "type": "supergroup",
+      "title": "Test group"
+    },
+    "from": {
+      "id": 42,
+      "is_bot": false,
+      "first_name": "Tester"
+    },
+    "user_chat_id": 42,
+    "date": 1767225600,
+    "bio": "I would like to join.",
+    "query_id": "query"
+  }
+}

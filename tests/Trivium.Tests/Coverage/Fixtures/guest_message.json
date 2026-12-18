@@ -1,0 +1,24 @@
+{
+  "update_id": 1009,
+  "guest_message": {
+    "message_id": 12,
+    "from": {
+      "id": 42,
+      "is_bot": false,
+      "first_name": "Tester"
+    },
+    "chat": {
+      "id": -1001,
+      "type": "supergroup",
+      "title": "Test group"
+    },
+    "date": 1767225600,
+    "guest_query_id": "guest-query",
+    "guest_bot_caller_user": {
+      "id": 99,
+      "is_bot": true,
+      "first_name": "Tester"
+    },
+    "text": "/guest"
+  }
+}

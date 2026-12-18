@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Reflection;
 using System.Reflection.Emit;
 
-namespace Trivium.Tests.Fixtures;
+namespace Trivium.Tests.Infrastructure;
 
 /// <summary>Scans compiled IL for calls that match a predicate, shared by the reflection and host-path tests.</summary>
 internal static class IlScanner

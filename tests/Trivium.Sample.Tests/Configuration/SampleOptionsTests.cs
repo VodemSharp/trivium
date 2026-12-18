@@ -1,4 +1,6 @@
+extern alias BusinessSample;
 extern alias WebhookSample;
+using BusinessSampleOptions = BusinessSample::Trivium.Sample.Business.Options.SampleOptions;
 using PostgresSampleOptions = Trivium.Sample.Postgres.Options.SampleOptions;
 using RedisSampleOptions = Trivium.Sample.Redis.Options.SampleOptions;
 using WebhookSampleOptions = WebhookSample::Trivium.Sample.Webhook.Options.SampleOptions;
@@ -7,6 +9,23 @@ namespace Trivium.Sample.Tests.Configuration;
 
 public sealed class SampleOptionsTests
 {
+    [Fact]
+    public void BusinessSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new BusinessSampleOptions
+        {
+            Token = "100:token",
+            WebhookSecret = "secret",
+            Username = "business_bot"
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.Token);
+        Assert.Equal("secret", options.WebhookSecret);
+        Assert.Equal("business_bot", options.Username);
+    }
+
     [Fact]
     public void PostgresSampleOptions_ExposeTheConfiguredValues()
     {

@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Trivium.Hosting;
-using Trivium.Tests.Fixtures;
+using Trivium.Tests.Infrastructure;
 
 namespace Trivium.Tests.Hosting;
 

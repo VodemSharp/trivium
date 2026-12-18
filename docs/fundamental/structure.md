@@ -1,6 +1,6 @@
 ---
 title: Project structure
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-18
 code_globs:
   - src/**
   - tests/**
@@ -57,6 +57,7 @@ have no boundary, so they absorb anything that fits the shape and end up as a mi
 | `Dispatch/`           | Guards, middleware, invoker, ingress, error handling    | (M1.3) `IUpdateDispatcher`                                                                                                                                                                 |
 | `Identifiers/`        | Typed identifier value objects                          | `BotId`, `ChatId`, `RouteId`, `UpdateId`                                                                                                                                                   |
 | `Exceptions/`         | The exception hierarchy                                 | `TriviumException`, `MalformedUpdateException`                                                                                                                                             |
+| `WebApps/`            | Mini App `initData` validation                          | `WebAppInitData`, `WebAppInitDataValidator`                                                                                                                                                |
 
 `src/Trivium/` is the `Trivium` namespace and holds entry-point types only; it stays empty until the first one lands.
 
@@ -90,6 +91,9 @@ root.
 
 `Trivium.Testing` is a small kit with a single namespace: `UpdateBuilder` and `FakeTelegramBotClient` live at its root,
 so consumers write one `using Trivium.Testing;`.
+
+Shared non-fixture test helpers live under `Infrastructure/` with namespace `Trivium.Tests.Infrastructure`; `Fixtures/`
+holds xUnit fixtures such as collection definitions.
 
 ## Exceptions to the rules
 

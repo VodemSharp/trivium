@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 ---
 
 # Trivium — Roadmap & Milestones
@@ -960,31 +960,32 @@ Bot API 8–10 features are supported at the routing/typed-context/helper level.
 Support at routing/typed/helper level (details and status in the
 [Bot API 8–10 feature matrix](../reference/telegram-coverage.md#Bot%20API%208%E2%80%9310%20feature%20matrix)):
 
-- [ ] **Business accounts**: connection, business messages, edited/deleted business messages, read/delete, profile,
+- [x] **Business accounts**: connection, business messages, edited/deleted business messages, read/delete, profile,
       gifts, stars, stories.
-- [ ] **Reactions**: `message_reaction`, `message_reaction_count`, set/delete reactions.
-- [ ] **Boosts**: `chat_boost`, `removed_chat_boost`, `getUserChatBoosts`.
-- [ ] **Paid media**: `purchased_paid_media`, `sendPaidMedia`, live photos, media groups.
-- [ ] **Stars/payments**: balance, transactions, refunds, subscription edits, invoice/pre-checkout/shipping.
-- [ ] **Gifts**: send gift, premium subscription gift, available gifts, user/chat/business gifts, convert/upgrade/
+- [x] **Reactions**: `message_reaction`, `message_reaction_count`, set/delete reactions.
+- [x] **Boosts**: `chat_boost`, `removed_chat_boost`, `getUserChatBoosts`.
+- [x] **Paid media**: `purchased_paid_media`, `sendPaidMedia`, live photos, media groups.
+- [x] **Stars/payments**: balance, transactions, refunds, subscription edits, invoice/pre-checkout/shipping.
+- [x] **Gifts**: send gift, premium subscription gift, available gifts, user/chat/business gifts, convert/upgrade/
       transfer.
-- [ ] **Stories**: post/repost/edit/delete for managed business accounts.
-- [ ] **Checklists**: send/edit, tasks done/added service messages, reply to task.
-- [ ] **Rich messages**: send/edit/draft, `SendHtml`, rich blocks, rich media.
-- [ ] **Ephemeral messages**: send/edit/delete, receiver user, reply parameters, callback replacement.
-- [ ] **Guest mode**: `guest_message`, `AnswerGuestQuery`, guest caller metadata.
-- [ ] **Managed bots**: `managed_bot` update, get/replace token, access settings, keyboard request.
-- [ ] **Communities**: service messages and chat fields.
-- [ ] **Suggested posts**: approve/decline, direct-message topics, prices, service messages.
-- [ ] **Live photos**: send, paid media, albums.
-- [ ] **Polls 9.x/10.x**: media, multiple correct answers, options added/deleted, descriptions, country codes,
+- [x] **Stories**: post/repost/edit/delete for managed business accounts.
+- [x] **Checklists**: send/edit, tasks done/added service messages, reply to task.
+- [x] **Rich messages**: send/edit/draft, `SendHtml`, rich blocks, rich media.
+- [x] **Ephemeral messages**: send/edit/delete, receiver user, reply parameters, callback replacement.
+- [x] **Guest mode**: `guest_message`, `AnswerGuestQuery`, guest caller metadata.
+- [x] **Managed bots**: `managed_bot` update, get/replace token, access settings, keyboard request.
+- [x] **Communities**: service messages and chat fields.
+- [x] **Suggested posts**: approve/decline, direct-message topics, prices, service messages.
+- [x] **Live photos**: send, paid media, albums.
+- [x] **Polls 9.x/10.x**: media, multiple correct answers, options added/deleted, descriptions, country codes,
       members-only, persistent IDs, revoting/shuffle.
-- [ ] **Verification**: verify/remove user/chat.
-- [ ] **Profile**: set/remove bot photo, user profile audios, emoji status.
-- [ ] **Member tags**: set tag, tag fields, owner left/changed.
-- [ ] **Message drafts**: `sendMessageDraft`, `sendRichMessageDraft`, `stopped_message_generation`.
-- [ ] **Webhook management**: secret, allowed updates, max connections, certificate/IP, info.
-- [ ] **Mini App helpers**: `initData` validation, `answerWebAppQuery`, prepared messages/keyboard buttons.
+- [x] **Verification**: verify/remove user/chat.
+- [x] **Profile**: set/remove bot photo, user profile audios, emoji status.
+- [x] **Member tags**: set tag, tag fields, owner left/changed.
+- [x] **Message drafts**: `sendMessageDraft`, `sendRichMessageDraft`, `stopped_message_generation`.
+- [x] **Webhook management**: secret, allowed updates, max connections, certificate/IP, info.
+- [x] **Mini App helpers**: `initData` validation helper with constant-time HMAC and expiry; `answerWebAppQuery`,
+      prepared messages and keyboard buttons remain passthrough on `ITelegramBotClient`.
 
 #### 7.3 Helpers (not wrappers)
 
@@ -1009,10 +1010,10 @@ Support at routing/typed/helper level (details and status in the
 #### 7.5 Coverage tests
 
 - [x] `UpdateBuilder` fixtures for every update kind, with realistic optional fields.
-- [ ] Golden tests: serialized Telegram JSON → deserialized `Update` → dispatched handler → captured response.
-- [ ] Matrix test asserts every `UpdateType` is either routed or explicitly documented as `Unknown`/deferred.
-- [ ] Bot API feature matrix is generated or checked against a hand-maintained table; CI fails on drift.
-- [ ] Sample `Trivium.Sample.Business` demonstrates business messages + stars/gifts/stories at routing level.
+- [x] Golden tests: serialized Telegram JSON → deserialized `Update` → dispatched handler → captured response.
+- [x] Matrix test asserts every `UpdateType` is either routed or explicitly documented as `Unknown`/deferred.
+- [x] Bot API feature matrix is generated or checked against a hand-maintained table; CI fails on drift.
+- [x] Sample `Trivium.Sample.Business` demonstrates business messages + stars/gifts/stories at routing level.
 
 ### Deliverables
 
@@ -1023,12 +1024,12 @@ Support at routing/typed/helper level (details and status in the
 
 ### Exit criteria
 
-- [ ] Every `UpdateType` in Telegram.Bot 22.10.3.3 has a test and a documented route attribute.
-- [ ] No update kind throws `NullReferenceException`, `KeyNotFoundException` or `Single()` from the dispatcher.
-- [ ] `AllowedUpdates` for a sample bot contains only the kinds it routes.
-- [ ] Bot API 8–10 matrix has no `Not started` rows for routing/typed context; helpers are listed where applicable.
+- [x] Every `UpdateType` in Telegram.Bot 22.10.3.3 has a test and a documented route attribute.
+- [x] No update kind throws `NullReferenceException`, `KeyNotFoundException` or `Single()` from the dispatcher.
+- [x] `AllowedUpdates` for a sample bot contains only the kinds it routes.
+- [x] Bot API 8–10 matrix has no `Not started` rows for routing/typed context; helpers are listed where applicable.
 - [x] Localized command sync is tested for at least two languages and two scopes.
-- [ ] The business sample runs end-to-end against a fake client and is documented.
+- [x] The business sample runs end-to-end against a fake client and is documented.
 
 ### Risks / watchouts
 
