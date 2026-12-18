@@ -66,6 +66,18 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void RateLimiting_DependsOnHostingOnly()
+    {
+        // Arrange
+        const string project = "src/Trivium.RateLimiting/Trivium.RateLimiting.csproj";
+
+        // Assert
+        Assert.Equal(["Trivium.Hosting"], ProjectReferences(project));
+        Assert.DoesNotContain("StackExchange.Redis", PackageReferences(project));
+        Assert.DoesNotContain("Npgsql", PackageReferences(project));
+    }
+
+    [Fact]
     public void OpenTelemetry_DependsOnCoreOnly()
     {
         // Arrange

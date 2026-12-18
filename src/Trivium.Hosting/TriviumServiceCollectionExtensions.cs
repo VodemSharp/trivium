@@ -14,6 +14,7 @@ using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
+using Trivium.Hosting.RateLimiting;
 using Trivium.Hosting.Telemetry;
 using Trivium.Hosting.Webhooks;
 using Trivium.Identifiers;
@@ -251,18 +252,27 @@ public static class TriviumServiceCollectionExtensions
 
             services.AddKeyedSingleton<ITelegramBotClient>(
                 bot.Name,
-                (_, _) => CreateTelegramBotClient(bot, token));
+                (provider, _) => CreateTelegramBotClient(provider, bot, token));
         }
 
         return registry;
     }
 
-    private static InstrumentedTelegramBotClient CreateTelegramBotClient(BotOptions bot, string token)
+    private static ITelegramBotClient CreateTelegramBotClient(
+        IServiceProvider provider,
+        BotOptions bot,
+        string token)
     {
         var client = new TelegramBotClient(token);
         var botId = bot.BotId ?? throw new TriviumConfigurationException($"Bot '{bot.Name}' has no bot id.");
+        ITelegramBotClient decorated = new InstrumentedTelegramBotClient(client, botId.Value, bot.Name);
 
-        return new InstrumentedTelegramBotClient(client, botId.Value, bot.Name);
+        if (provider.GetService<IOutboundRateLimiter>() is { } rateLimiter)
+        {
+            decorated = new RateLimitedTelegramBotClient(decorated, rateLimiter, botId);
+        }
+
+        return decorated;
     }
 
     private static void RegisterDispatchers(

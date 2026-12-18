@@ -515,3 +515,7 @@ static Trivium.Telemetry.TriviumTelemetry.StartUpdateActivity(Trivium.Identifier
 static Trivium.Telemetry.TriviumTelemetry.StartWebhookActivity(long botId, string! botName, int updateId) -> System.Diagnostics.Activity?
 static Trivium.Telemetry.TriviumTelemetry.StartWebhookDispatchActivity(Trivium.Identifiers.BotId botId, string! botName, int updateId, System.Diagnostics.ActivityContext parentContext) -> System.Diagnostics.Activity?
 static Trivium.Telemetry.TriviumTelemetry.SetWebhookUpdateId(System.Diagnostics.Activity? activity, int updateId) -> void
+Trivium.Exceptions.TriviumRateLimitException
+Trivium.Exceptions.TriviumRateLimitException.TriviumRateLimitException() -> void
+Trivium.Exceptions.TriviumRateLimitException.TriviumRateLimitException(string! message) -> void
+Trivium.Exceptions.TriviumRateLimitException.TriviumRateLimitException(string! message, System.Exception! innerException) -> void

@@ -1,0 +1,28 @@
+#nullable enable
+Trivium.RateLimiting.InMemoryOutboundRateLimiter
+Trivium.RateLimiting.InMemoryOutboundRateLimiter.AcquireAsync(Trivium.Hosting.RateLimiting.OutboundRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Hosting.RateLimiting.OutboundRateLimitResult>
+Trivium.RateLimiting.InMemoryOutboundRateLimiter.InMemoryOutboundRateLimiter(Trivium.RateLimiting.OutboundRateLimitOptions! options, System.TimeProvider? timeProvider = null) -> void
+Trivium.RateLimiting.OutboundRateLimitOptions
+Trivium.RateLimiting.OutboundRateLimitOptions.AggregateLimit.get -> int
+Trivium.RateLimiting.OutboundRateLimitOptions.AggregateLimit.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.AggregatePeriod.get -> System.TimeSpan
+Trivium.RateLimiting.OutboundRateLimitOptions.AggregatePeriod.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.ChatCapacity.get -> int
+Trivium.RateLimiting.OutboundRateLimitOptions.ChatCapacity.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.GroupLimit.get -> int
+Trivium.RateLimiting.OutboundRateLimitOptions.GroupLimit.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.GroupPeriod.get -> System.TimeSpan
+Trivium.RateLimiting.OutboundRateLimitOptions.GroupPeriod.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.OutboundRateLimitOptions() -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.PrivateChatLimit.get -> int
+Trivium.RateLimiting.OutboundRateLimitOptions.PrivateChatLimit.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.PrivateChatPeriod.get -> System.TimeSpan
+Trivium.RateLimiting.OutboundRateLimitOptions.PrivateChatPeriod.set -> void
+Trivium.RateLimiting.OutboundRateLimitOptions.QueueLimit.get -> int
+Trivium.RateLimiting.OutboundRateLimitOptions.QueueLimit.set -> void
+Trivium.RateLimiting.OutboundRateLimitingServiceCollectionExtensions
+Trivium.RateLimiting.OutboundRateLimitingServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+Trivium.RateLimiting.OutboundRateLimitingServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddOutboundRateLimiting() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Trivium.RateLimiting.OutboundRateLimitingServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddOutboundRateLimiting<T>() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Trivium.RateLimiting.OutboundRateLimitingServiceCollectionExtensions.AddOutboundRateLimiting(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Trivium.RateLimiting.OutboundRateLimitingServiceCollectionExtensions.AddOutboundRateLimiting<T>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

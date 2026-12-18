@@ -11,6 +11,7 @@
     <ProjectReference Include="../../src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
     <ProjectReference Include="../../src/Trivium.Deduplication/Trivium.Deduplication.csproj" />
     <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
+    <ProjectReference Include="../../src/Trivium.RateLimiting/Trivium.RateLimiting.csproj" />
   </ItemGroup>
 
   <ItemGroup>
