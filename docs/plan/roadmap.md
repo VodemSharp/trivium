@@ -1135,7 +1135,7 @@ contributor can understand every design decision.
 
 #### 9.1 Samples
 
-- [ ] `Trivium.Sample.Polling` — console host, attributes, groups, guards, arguments.
+- [x] `Trivium.Sample.Polling` — console host, attributes, groups, guards, arguments.
 - [ ] `Trivium.Sample.Webhook` — ASP.NET Core minimal API, secret, ingress verdict, health.
 - [ ] `Trivium.Sample.MultiBot` — two bots, per-bot routes and commands.
 - [ ] `Trivium.Sample.Business` — business messages, reactions, stars/gifts/stories routing.
