@@ -1137,7 +1137,7 @@ contributor can understand every design decision.
 
 - [x] `Trivium.Sample.Polling` — console host, attributes, groups, guards, arguments.
 - [ ] `Trivium.Sample.Webhook` — ASP.NET Core minimal API, secret, ingress verdict, health.
-- [ ] `Trivium.Sample.MultiBot` — two bots, per-bot routes and commands.
+- [x] `Trivium.Sample.MultiBot` — two bots, per-bot routes and commands.
 - [ ] `Trivium.Sample.Business` — business messages, reactions, stars/gifts/stories routing.
 - [ ] `Trivium.Sample.Postgres` — application-owned schema, Dapper repository and state guard.
 - [ ] `Trivium.Sample.Redis` — Redis-compatible dedup backend.
