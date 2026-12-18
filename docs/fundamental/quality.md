@@ -202,14 +202,14 @@ The C# conventions are:
 
 ### Test projects
 
-| Project                    | Scope                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `Trivium.Tests`            | Unit: routing, dispatch, guards, middleware, context, arguments, helpers, dedup                   |
-| `Trivium.Analyzers.Tests`  | In-house analyzer diagnostics and code fixes                                                      |
-| `Trivium.Generators.Tests` | Generator snapshots, incremental behavior, compile-time diagnostics, cost baseline                |
-| `Trivium.Generators.Smoke` | Design-time compile and `dotnet publish` fixture for the generator                                |
-| `Trivium.IntegrationTests` | Framework webhook, dedup and host lifecycle                                                       |
-| `Trivium.Sample.Tests`     | Sample apps: PostgreSQL schema/repository, Redis dedup backend, sample webhooks and AppHost smoke |
+| Project                    | Scope                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Trivium.Tests`            | Unit: routing, dispatch, guards, middleware, context, arguments, helpers, dedup                                               |
+| `Trivium.Analyzers.Tests`  | In-house analyzer diagnostics and code fixes                                                                                  |
+| `Trivium.Generators.Tests` | Generator snapshots, incremental behavior, compile-time diagnostics, cost baseline                                            |
+| `Trivium.Generators.Smoke` | Design-time compile and `dotnet publish` fixture for the generator                                                            |
+| `Trivium.IntegrationTests` | Framework webhook, dedup and host lifecycle                                                                                   |
+| `Trivium.Sample.Tests`     | Sample apps: PostgreSQL schema/repository, Redis dedup and outbound rate limiting backends, sample webhooks and AppHost smoke |
 
 ### Test architecture
 
@@ -237,6 +237,7 @@ The C# conventions are:
 | Hosting           | Start/stop, polling dispatch and retry policy, sequential backpressure, two bots, independent restart, read-only registry, bot context accessor, route scoping, command sync, health, fatal shutdown, graceful drain, log scopes, async-clean host path, config validation, polling verdict mapping                                                                                                                                                                                                                                                    |
 | Webhook           | Secret (correct/wrong/missing/empty/rotated), IP allowlist, content type, unknown bot, oversized, malformed, 200/409 verdict, SetWebhook payload, Replace fallback, same-URL idempotency, shutdown delete, GetWebhookInfo health, AfterEnqueue 200/503, ingress-once, graceful drain, handler failure 500, timeout 500, concurrency 503, Retry-After, queue-loss warning, sample E2E (WebApplicationFactory/TestServer), controllers host, route group, auth policy, rate limiting, OpenAPI document, health JSON per bot, dedup, duplicates, shutdown |
 | Deduplication     | Contract tests shared by implementations; in-memory lease, expiry, abandon, capacity; dispatcher completion/abandon; webhook 200/409 mapping, enqueue-rejection abandon                                                                                                                                                                                                                                                                                                                                                                                |
+| Rate limiting     | Outbound limiter contract registration; in-memory aggregate/private-chat/group windows, queueing, cancellation, chat capacity; Redis shared backend windows                                                                                                                                                                                                                                                                                                                                                                                            |
 | Persistence       | Sample migration: empty → migrate, repeat no-op, schema/index assertions, CLI path; store: typed/raw payloads, CAS race, parallel flows, chat scoping, purge by `updated_at`, cancellation; guard denies until state exists; Redis dedup: shared contract tests; AppHost health                                                                                                                                                                                                                                                                        |
 | Telegram coverage | One test per update kind, golden JSON, drift check                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | AOT/trimming      | Trim analysis clean; reflection IL scan; generated code compiles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -248,8 +249,9 @@ The C# conventions are:
   ASP.NET Core or a database driver.
 - `Trivium.Hosting` references `Trivium` only among Trivium projects.
 - `Trivium.Deduplication` references `Trivium.Hosting` only among Trivium projects; no server client.
+- `Trivium.RateLimiting` references `Trivium.Hosting` only among Trivium projects; no server client.
 - `Trivium.AspNetCore` references `Trivium.Hosting` only among Trivium projects, plus ASP.NET Core; never
-  `Trivium.Deduplication`.
+  `Trivium.Deduplication` or `Trivium.RateLimiting`.
 - No project under `src` references Npgsql, Dapper, a database provider or a migration tool.
 - No `MethodInfo.Invoke`/`DynamicInvoke`/`Activator.CreateInstance` in dispatch IL.
 - No `async void`, fire-and-forget task creation or blocking waits in the `Trivium`/`Trivium.Hosting` path

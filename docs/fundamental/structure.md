@@ -58,14 +58,20 @@ have no boundary, so they absorb anything that fits the shape and end up as a mi
 | `Identifiers/`        | Typed identifier value objects                          | `BotId`, `ChatId`, `RouteId`, `UpdateId`                                                                                                                                                   |
 | `Exceptions/`         | The exception hierarchy                                 | `TriviumException`, `MalformedUpdateException`                                                                                                                                             |
 | `WebApps/`            | Mini App `initData` validation                          | `WebAppInitData`, `WebAppInitDataValidator`                                                                                                                                                |
+| `Telemetry/`          | Activity source, meter and instrumentation helpers      | `TriviumTelemetry`                                                                                                                                                                         |
 
 `src/Trivium/` is the `Trivium` namespace and holds entry-point types only; it stays empty until the first one lands.
 
 `Trivium.Hosting` follows the same rule. `AddTrivium` and `ITriviumApplication` stay at the root as entry points;
 `Configuration/` owns the builders, options and transport enum (`TriviumBuilder`, `BotBuilder`, `TriviumOptions`,
-`BotOptions`, `BotTransport`), `Bots/` owns the immutable registry (`IBotRegistry`, `BotDescriptor`), and `Logging/`
-owns the default error handler, the update log scope and the startup banner. Polling, command sync and health checks get
-their own concepts (`Polling/`, `Commands/`, `Health/`) when their first type lands.
+`BotOptions`, `BotTransport`), `Bots/` owns the immutable registry (`IBotRegistry`, `BotDescriptor`), `Logging/` owns the
+default error handler, the update log scope and the startup banner, `Telemetry/` owns the internal
+`InstrumentedTelegramBotClient`, and `RateLimiting/` owns the outbound limiter seam (`IOutboundRateLimiter`,
+`OutboundRequest`, `OutboundRateLimitResult`) plus the internal `RateLimitedTelegramBotClient`. Polling, command sync,
+webhooks and health checks have their own concepts (`Polling/`, `Commands/`, `Webhooks/`, `Health/`).
+
+`Trivium.RateLimiting` is the optional policy package: its root holds the Telegram-aware in-memory limiter, the options
+and the registration extension (same shape as `Trivium.Deduplication`). A shared backend lives in application code.
 
 ## Where does a new type go?
 

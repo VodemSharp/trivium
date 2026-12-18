@@ -20,16 +20,17 @@ every Bot API method stays available through `ITelegramBotClient`.
 
 ## Package map
 
-| Package                 | Responsibility                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| `Trivium`               | Contexts, update kinds, routes, dispatcher, ingress filters, guards, middleware, attributes |
-| `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `AddDeduplication()`         |
-| `Trivium.Hosting`       | DI, options, bot registry, polling, command sync, health, shutdown                          |
-| `Trivium.AspNetCore`    | Webhook endpoint, secret validation, request limits, JSON health endpoint                   |
-| `Trivium.Generators`    | Incremental source generator + compile-time diagnostics                                     |
-| `Trivium.OpenTelemetry` | Activities, meters, instrumentation helpers                                                 |
-| `Trivium.Testing`       | Fake client, update builders, test host, fakes                                              |
-| `Trivium.Templates`     | `dotnet new trivium-bot` templates                                                          |
+| Package                 | Responsibility                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `Trivium`               | Contexts, update kinds, routes, dispatcher, ingress filters, guards, middleware, attributes        |
+| `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `AddDeduplication()`                |
+| `Trivium.RateLimiting`  | `IOutboundRateLimiter` default: Telegram aggregate/chat/group windows, `AddOutboundRateLimiting()` |
+| `Trivium.Hosting`       | DI, options, bot registry, polling, command sync, health, shutdown                                 |
+| `Trivium.AspNetCore`    | Webhook endpoint, secret validation, request limits, JSON health endpoint                          |
+| `Trivium.Generators`    | Incremental source generator + compile-time diagnostics                                            |
+| `Trivium.OpenTelemetry` | Activities, meters, instrumentation helpers                                                        |
+| `Trivium.Testing`       | Fake client, update builders, test host, fakes                                                     |
+| `Trivium.Templates`     | `dotnet new trivium-bot` templates                                                                 |
 
 Dependency direction is enforced by architecture tests and must not be broken:
 
@@ -37,7 +38,9 @@ Dependency direction is enforced by architecture tests and must not be broken:
   contract only) — no hosting, container implementation, ASP.NET Core, telemetry, database packages or dedup policy.
 - `Trivium.Hosting` references `Trivium` + `Microsoft.Extensions.*`.
 - `Trivium.Deduplication` references `Trivium.Hosting`; no server client and no database driver.
-- `Trivium.AspNetCore` references `Trivium.Hosting` and ASP.NET Core; never `Trivium.Deduplication`.
+- `Trivium.RateLimiting` references `Trivium.Hosting`; no server client and no database driver.
+- `Trivium.AspNetCore` references `Trivium.Hosting` and ASP.NET Core; never `Trivium.Deduplication` or
+  `Trivium.RateLimiting`.
 - `Trivium.Generators` references Roslyn only; no `Microsoft.CodeAnalysis.Workspaces`. The generator's code fixes
   live in `Trivium.Generators.CodeFixes`, which references Roslyn Workspaces and ships inside the generator
   package; the generator itself never references Workspaces. The build-order project reference between them is not
@@ -62,6 +65,9 @@ Changing any of these requires explicit review and a docs update in the same cha
 - Authorization is application-defined: Trivium ships guards, not roles or permissions.
 - Ingress filters are core (`IUpdateIngressFilter`, `IngressOutcome`); dedup policy is not. It ships in
   `Trivium.Deduplication` with an in-memory default, and a shared backend is application code implementing the contract.
+- Outbound rate limiting is policy: `Trivium.Hosting` exposes `IOutboundRateLimiter` and the client decorator seam;
+  `Trivium.RateLimiting` ships the Telegram-aware in-memory limiter with `AddOutboundRateLimiting()`, and a shared backend
+  is application code implementing the contract.
 - No ORM, no data-access abstraction, no EF migrations in the framework.
 - Multi-bot is first-class.
 - Deterministic routing: update kind → exact → longest parameterized prefix → default.
@@ -76,6 +82,7 @@ Changing any of these requires explicit review and a docs update in the same cha
 src/
   Trivium/                  core kernel
   Trivium.Deduplication/    dedup filter, in-memory default
+  Trivium.RateLimiting/     outbound limiter, in-memory default
   Trivium.Hosting/          polling, DI, multi-bot
   Trivium.AspNetCore/       webhook host
   Trivium.Generators/       source generator
@@ -84,7 +91,7 @@ src/
   Trivium.Testing/          test harness
   Trivium.Templates/        dotnet new templates
   analyzers/                 in-house Roslyn analyzers + code fixes
-samples/                     runnable samples + Aspire AppHost (M9); Postgres owns its schema and stores, Redis owns shared dedup (M6)
+samples/                     runnable samples + Aspire AppHost (M9); Postgres owns its schema and stores, Redis owns shared dedup and outbound rate limiting
   Trivium.AppHost/           container orchestration for the samples
 tests/                       unit, integration, sample, generators, analyzers, generator smoke
 scripts/

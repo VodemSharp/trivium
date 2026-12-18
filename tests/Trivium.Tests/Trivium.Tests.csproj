@@ -18,6 +18,7 @@
     <ProjectReference Include="../../src/Trivium.Deduplication/Trivium.Deduplication.csproj" />
     <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
     <ProjectReference Include="../../src/Trivium.OpenTelemetry/Trivium.OpenTelemetry.csproj" />
+    <ProjectReference Include="../../src/Trivium.RateLimiting/Trivium.RateLimiting.csproj" />
     <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>

@@ -5,6 +5,7 @@ code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
   - src/Trivium.Hosting/**
+  - src/Trivium.RateLimiting/**
   - src/Trivium.AspNetCore/**
 ---
 
@@ -40,6 +41,7 @@ Trivium            core: contexts, routes, dispatch, guards, ingress filters,
                    IngressOutcome                (Telegram.Bot + DI abstractions)
 ├── Trivium.Hosting          DI, polling, multi-bot, health, filter registration
 │   ├── Trivium.Deduplication    dedup filter, in-memory default, AddDeduplication()
+│   ├── Trivium.RateLimiting     Telegram-aware outbound limiter, AddOutboundRateLimiting()
 │   └── Trivium.AspNetCore       webhook endpoint, secret, limits, health
 ├── Trivium.OpenTelemetry    ActivitySource, Meter, instrumentation helpers
 └── Trivium.Testing          fake client, update builders, test host
@@ -54,8 +56,12 @@ Dependency rules:
   contract, not a container — and not hosting, ASP.NET Core, telemetry, any database driver or dedup policy.
 - `Trivium.Deduplication` may reference `Trivium.Hosting` and `Microsoft.Extensions.*`; no server client, no database
   driver.
-- `Trivium.Hosting` may reference `Trivium` and `Microsoft.Extensions.*`.
-- `Trivium.AspNetCore` may reference `Trivium.Hosting` and ASP.NET Core; never `Trivium.Deduplication`.
+- `Trivium.RateLimiting` may reference `Trivium.Hosting` and `Microsoft.Extensions.*`; no server client, no database
+  driver.
+- `Trivium.Hosting` may reference `Trivium` and `Microsoft.Extensions.*`; it knows the outbound limiter seam
+  (`IOutboundRateLimiter`) but no Telegram-aware policy.
+- `Trivium.AspNetCore` may reference `Trivium.Hosting` and ASP.NET Core; never `Trivium.Deduplication` or
+  `Trivium.RateLimiting`.
 - `Trivium.Generators` references Roslyn only; it must not reference `Microsoft.CodeAnalysis.Workspaces`.
 - No project under `src` references Npgsql, Dapper, a database provider or a migration tool.
   Persistence is application code, and the samples show how to write it.
@@ -67,6 +73,12 @@ contract also has no-op `CompleteAsync` and `AbandonAsync` hooks: the dispatcher
 dispatch and abandons it on failure or cancellation, and the webhook endpoint abandons it when the enqueue is rejected.
 The hooks carry no dedup policy. A shared backend is application code implementing `IUpdateDeduplicator`. The key
 layout, lease and window rules are in [Deduplication](../reference/deduplication.md).
+
+Outbound rate limiting uses the same split. `Trivium.Hosting` exposes the client decorator seam (`IOutboundRateLimiter`,
+`OutboundRequest`, `OutboundRateLimitResult`) before every Bot API call; `Trivium.RateLimiting` ships the single-process
+Telegram-aware implementation and `AddOutboundRateLimiting()`. A shared backend implements `IOutboundRateLimiter` in
+application code (the Redis sample is the reference); it is never referenced by a package under `src`. See
+[Resilience](../reference/resilience.md).
 
 ## Runtime pipeline
 
@@ -711,14 +723,17 @@ app.MapTriviumHealth(); // GET /health, JSON with per-check data
 - The checks expose per-bot state in their `HealthCheckResult.Data`; `Trivium.AspNetCore.MapTriviumHealth` maps a
   JSON endpoint that renders the report status, duration and every check's data, including the per-bot webhook status.
   The host still owns the route and can replace the writer with its own `MapHealthChecks` options.
+- Outbound rate limiting uses the `IOutboundRateLimiter` seam in `Trivium.Hosting` with the Telegram-aware
+  implementation in `Trivium.RateLimiting`. See [Resilience](../reference/resilience.md).
 
 ## Persistence boundary
 
 ```text
 Trivium               IUpdateIngressFilter, IngressOutcome; no data access, no schema, no state
 Trivium.Deduplication dedup filter and in-memory deduplicator: ephemeral coordination state
-Trivium.Hosting       registers ingress filters
-Application           schema, migrations, stores, conversation state, shared dedup backend
+Trivium.RateLimiting  outbound limiter windows: ephemeral coordination state
+Trivium.Hosting       registers ingress filters and the outbound limiter seam
+Application           schema, migrations, stores, conversation state, shared dedup and rate limiting backends
 ```
 
 - The framework never opens a database connection. There is no schema, no store package and no migration tool in the
@@ -726,7 +741,7 @@ Application           schema, migrations, stores, conversation state, shared ded
 - Dedup is coordination, not storage: it holds a bounded set of in-flight and recently handled update ids, and a shared
   backend implements the same contract in application code.
 - Conversation state is application code: a store, a schema and a guard. `samples/Trivium.Sample.Postgres` is the
-  reference; a shared dedup backend is a separate sample, `samples/Trivium.Sample.Redis`.
+  reference; shared dedup and outbound rate limiting backends are a separate sample, `samples/Trivium.Sample.Redis`.
 - Guards keep the seam honest: a state gate is an `IUpdateGuard`, so the framework never needs to know what a flow is.
 - Filter semantics and the dedup key layout: [Deduplication](../reference/deduplication.md).
 

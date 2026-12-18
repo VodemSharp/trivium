@@ -1,12 +1,16 @@
 # Trivium Redis sample
 
-A reference webhook bot for shared update deduplication over a Redis-compatible server. Everything in this folder is
-application code: Trivium ships no Redis driver and `Trivium.Deduplication` ships only the in-memory default.
+A reference webhook bot for shared update deduplication and shared outbound rate limiting over a Redis-compatible
+server. Everything in this folder is application code: Trivium ships no Redis driver; `Trivium.Deduplication` and
+`Trivium.RateLimiting` ship only the in-memory defaults.
 
 ## What it demonstrates
 
 - `RedisUpdateDeduplicator` implementing `IUpdateDeduplicator` over Redis `SET NX PX`, `GET`, `SET XX PX` and `DEL`.
-- `AddDeduplication<RedisUpdateDeduplicator>()` wiring the shared backend for every transport.
+- `RedisOutboundRateLimiter` implementing `IOutboundRateLimiter` with atomic Lua sorted-set sliding windows for
+  Telegram's aggregate, private-chat and group limits.
+- `AddDeduplication<RedisUpdateDeduplicator>()` and `AddOutboundRateLimiting<RedisOutboundRateLimiter>()` wiring the
+  shared backends for every bot and transport.
 - The deduplication key layout `trivium:deduplication:{bot_id}:{update_id}`.
 - Lease and window from `DeduplicationOptions` (defaults: 5 minutes and 7 days).
 - An Aspire AppHost with a Redis container and the sample bot.
@@ -32,6 +36,27 @@ abandon   GET key; DEL only when "processing"
 
 The sample requires `ConnectionStrings:redis`; it exits with a configuration error when Redis is not configured and
 never falls back to the in-memory deduplicator.
+
+## Shared outbound rate limiter
+
+```text
+trivium:rate_limit:{bot_id}:aggregate
+trivium:rate_limit:{bot_id}:chat:{chat_key}
+
+limit     prune entries older than the window; if any window is full, return the
+          earliest retry delay; otherwise add one timestamp to every window
+```
+
+- Limits and windows come from `OutboundRateLimitOptions`: aggregate 30 per second (raise to 1000 for paid broadcasts),
+  private chat 1 per second, group/supergroup/channel 20 per minute.
+- Negative numeric chat ids and username targets use the group window; requests without a chat target use only the
+  aggregate window.
+- The `{bot_id}` hash tag keeps the aggregate and chat keys in the same Redis Cluster slot so one script reserves both
+  atomically.
+- Waiting requests poll until the returned retry delay elapses; `QueueLimit` bounds waiters per process for this
+  distributed backend, while the Redis windows enforce the shared Telegram budget across instances.
+- TLS and credentials come from the StackExchange.Redis connection string and are never logged.
+- `StackExchange.Redis` is referenced only by this sample, never by a package under `src/`.
 
 ## Running the sample
 
@@ -60,5 +85,5 @@ configured.
 ## Tests
 
 `tests/Trivium.Sample.Tests` starts the Aspire AppHost and runs `RedisUpdateDeduplicator` against the shared
-contract tests. The tests cover the same semantics as the in-memory backend, including concurrent delivery, lease
-takeover, abandon-and-retry and TTL expiry.
+contract tests and `RedisOutboundRateLimiter` against the aggregate, private-chat, group and wait-queue tests. The
+dedup tests cover concurrent delivery, lease takeover, abandon-and-retry and TTL expiry.

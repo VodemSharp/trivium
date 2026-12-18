@@ -39,14 +39,15 @@ These decisions shape every milestone. Changing one requires an explicit review 
 | Core                | Stores nothing. No users, state, schema or database types in `Trivium`; ingress filters are the seam, not a policy.                                                                                                                                    |
 | Hosting             | `Trivium.Hosting` (DI, polling, multi-bot) and `Trivium.AspNetCore` (webhook) are separate packages.                                                                                                                                                   |
 | Multi-bot           | First-class: keyed DI, immutable registry, per-bot routes, transports, commands and data partitions.                                                                                                                                                   |
-| Persistence         | Application-owned. No schema, no stores, no migrations and no state API ship with the framework. PostgreSQL for durable data and Redis-compatible servers for shared dedup are demonstrated in separate samples.                                       |
+| Persistence         | Application-owned. No schema, no stores, no migrations and no state API ship with the framework. PostgreSQL for durable data and Redis-compatible servers for shared dedup and rate limiting are demonstrated in samples.                              |
 | Dedup               | Policy in its own package: `Trivium.Deduplication` ships `IUpdateDeduplicator`, the filter, an in-memory implementation and `AddDeduplication()`. Core exposes only `IUpdateIngressFilter` and `IngressOutcome`. A shared backend is application code. |
+| Rate limiting       | Seam in `Trivium.Hosting` (`IOutboundRateLimiter`, `OutboundRequest`, `OutboundRateLimitResult`); `Trivium.RateLimiting` ships the Telegram-aware in-memory limiter and `AddOutboundRateLimiting()`. A shared/distributed backend is application code. |
 | Local orchestration | Aspire AppHost with PostgreSQL and Redis for the persistence and Redis samples; Aspire.Hosting.Testing for `Trivium.Sample.Tests`.                                                                                                                     |
 | Authorization       | Not provided. Trivium evaluates guards but ships no role or permission model; applications implement `IUpdateGuard` against their own principal.                                                                                                       |
 | Callback data       | Typed `[CallbackData]` codecs with a version byte and a 64-byte runtime guard; raw string paths remain supported.                                                                                                                                      |
 | Webhooks            | Secret validation in 1.0; the ingress verdict makes transports dedup-agnostic: `Acknowledge` → 200, `Defer` → 409. Durable outbox is deferred.                                                                                                         |
 | AOT                 | AOT/trimming-safe design from day one; full Native AOT publish validation is deferred until after the plan.                                                                                                                                            |
-| Packages            | Fine-grained: `Trivium`, `Trivium.Deduplication`, `Trivium.Hosting`, `Trivium.AspNetCore`, `Trivium.Generators`, `Trivium.OpenTelemetry`, `Trivium.Testing`, `Trivium.Templates`.                                                                      |
+| Packages            | Fine-grained: `Trivium`, `Trivium.Deduplication`, `Trivium.RateLimiting`, `Trivium.Hosting`, `Trivium.AspNetCore`, `Trivium.Generators`, `Trivium.OpenTelemetry`, `Trivium.Testing`, `Trivium.Templates`.                                              |
 | Process             | Repository conventions: `.slnx`, central packages, warnings as errors, banned APIs, xunit.v3/MTP, GitHub Actions, XML docs + VitePress + DocFX.                                                                                                        |
 | Time                | `TimeProvider` and `DateTimeOffset` everywhere.                                                                                                                                                                                                        |
 | License             | MIT.                                                                                                                                                                                                                                                   |
@@ -1068,8 +1069,9 @@ attack.
 #### 8.2 Resilience
 
 - [ ] Telegram.Bot built-in retry (`RetryCount`, `RetryThreshold`) configured per bot; document 429 behavior.
-- [ ] Optional per-bot outbound rate limiter (`System.Threading.RateLimiting`) with token bucket, not a sleeping
-      semaphore.
+- [x] Optional outbound rate limiter contract (`IOutboundRateLimiter`) in `Trivium.Hosting` with a Telegram-aware
+      in-memory default in `Trivium.RateLimiting` (aggregate broadcast, per-chat and per-group windows; async wait
+      queue; no blocking threads) and a shared Redis sample backend.
 - [ ] Broadcast mode: explicit API for sending to many chats with pacing, cancellation and progress.
 - [ ] Polling backoff with jitter; circuit breaker for persistent failures (401/403/409).
 - [ ] Webhook backpressure and timeout policies (M4).

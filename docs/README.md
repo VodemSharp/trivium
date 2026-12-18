@@ -72,7 +72,8 @@ Trivium is **not**:
 10. **AOT/trimming-safe by design.** No `MethodInfo.Invoke`, no `Activator.CreateInstance`, no runtime
     `MakeGenericType`, no `dynamic`, no Newtonsoft.Json. Full Native AOT validation is deferred beyond 1.0.
 11. **No data layer.** The framework ships no schema, stores, migrations or state API; applications own persistence and
-    use the tooling they already have. Dedup is ingress coordination, not storage, and it ships as its own package.
+    use the tooling they already have. Dedup is ingress coordination and outbound rate limiting is delivery coordination,
+    not storage; both ship as their own packages.
 12. **Boring where it matters.** Explicit types, explicit ordering, explicit failures, immutable startup state.
 
 ## Package map
@@ -83,6 +84,7 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
 | `Trivium`               | Core abstractions: `TriviumContext`, update kinds, route model, dispatcher, ingress filters, guards, middleware, attributes, argument parsing, reply helpers | `Telegram.Bot`, DI abstractions           |
 | `Trivium.Deduplication` | `IUpdateDeduplicator`, dedup filter, in-memory implementation, `AddDeduplication()`                                                                          | `Trivium.Hosting`                         |
+| `Trivium.RateLimiting`  | `IOutboundRateLimiter` default: Telegram aggregate/private-chat/group windows, `AddOutboundRateLimiting()`                                                   | `Trivium.Hosting`                         |
 | `Trivium.Hosting`       | DI, options, bot registry, polling workers, command sync, health checks, graceful shutdown                                                                   | `Trivium`, `Microsoft.Extensions.Hosting` |
 | `Trivium.AspNetCore`    | Webhook endpoint mapping, secret-token validation, JSON source-gen, request limits, JSON health endpoint                                                     | `Trivium.Hosting`, ASP.NET Core           |
 | `Trivium.Generators`    | Incremental source generator + compile-time diagnostics (routes, invokers, DI, callback data)                                                                | Roslyn                                    |
@@ -95,6 +97,10 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 one registration makes deduplication run on every transport — polling, webhooks and in-process dispatch.
 `Trivium.AspNetCore` never references it and maps a generic `Defer` outcome to `409 Conflict`. A shared backend is
 application code implementing the same contract.
+Outbound rate limiting has the same seam/policy split: `Trivium.Hosting` knows `IOutboundRateLimiter` and decorates every
+`ITelegramBotClient`, `Trivium.RateLimiting` supplies the single-process Telegram-aware limiter and
+`AddOutboundRateLimiting()`, and a shared backend is application code implementing the contract. The Redis sample implements
+both shared backends.
 
 Applications in the repository (not packaged):
 
@@ -104,10 +110,10 @@ Applications in the repository (not packaged):
 | `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: generated routes, health checks and test instructions       |
 | `samples/Trivium.Sample.Business` | Business Bot API 8–10 routing, helpers and sample webhook flows                       |
 | `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, migrations, Dapper repository and state guard    |
-| `samples/Trivium.Sample.Redis`    | Shared `IUpdateDeduplicator` backend over Redis                                       |
+| `samples/Trivium.Sample.Redis`    | Shared `IUpdateDeduplicator` and `IOutboundRateLimiter` backends over Redis           |
 
 `Trivium.Sample.Postgres` is the reference for application-owned schema, stores and migrations; `Trivium.Sample.Redis`
-is the reference for a shared dedup backend. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
+is the reference for a shared dedup and outbound rate limiting backend. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
 host; `Trivium.Sample.Business` demonstrates business messages, Stars, gifts, Stories, guest queries, reactions and
 chat join request queries. `Trivium.IntegrationTests` covers the framework's webhook and queued paths;
 `Trivium.Sample.Tests` covers the samples with `WebApplicationFactory`, `TestServer` and the Aspire AppHost.
@@ -118,6 +124,7 @@ chat join request queries. `Trivium.IntegrationTests` covers the framework's web
 src/
   Trivium/                         core kernel
   Trivium.Deduplication/           dedup filter + in-memory default
+  Trivium.RateLimiting/            outbound limiter + in-memory default
   Trivium.Hosting/                 polling + DI + multi-bot
   Trivium.AspNetCore/              webhook host
   Trivium.Generators/              source generator
@@ -131,7 +138,7 @@ samples/
   Trivium.Sample.MultiBot/
   Trivium.Sample.Business/
   Trivium.Sample.Postgres/        M6: application-owned schema, Dapper repository, state guard
-  Trivium.Sample.Redis/           M6: Redis-compatible shared deduplication backend
+  Trivium.Sample.Redis/           M6: Redis-compatible shared dedup and outbound rate limiting backend
 tests/
   Trivium.Tests/                   unit + architecture
   Trivium.IntegrationTests/        framework webhook + host lifecycle
@@ -159,6 +166,7 @@ The layout follows the repository conventions (`.slnx`, central package manageme
 | [Telegram coverage](reference/telegram-coverage.md) | All 28 update types, Bot API 8–10 feature matrix, helper coverage                    |
 | [Diagnostics](reference/diagnostics.md)             | Compile-time routing diagnostics, house-style analyzers, startup checks              |
 | [Observability](reference/observability.md)         | Activities, metrics, structured logs, redaction and dashboard queries                |
+| [Resilience](reference/resilience.md)               | Telegram limits and outbound rate limiting                                           |
 
 ## Milestone summary
 
