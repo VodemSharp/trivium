@@ -1,11 +1,14 @@
 ---
 title: Resilience
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 code_globs:
   - src/Trivium.Hosting/Configuration/**
   - src/Trivium.Hosting/Polling/**
   - src/Trivium.Hosting/RateLimiting/**
+  - src/Trivium.Hosting/Telemetry/**
   - src/Trivium.RateLimiting/**
+  - src/Trivium.AspNetCore/**
+  - samples/Trivium.Sample.Postgres/**
   - samples/Trivium.Sample.Redis/**
 ---
 
@@ -14,7 +17,8 @@ code_globs:
 [← Back to AGENTS.md](../../AGENTS.md)
 
 **Related:** [Docs index](../README.md) · [Architecture](../fundamental/architecture.md) ·
-[Observability](observability.md) · [Deduplication](deduplication.md) · [Roadmap](../plan/roadmap.md)
+[Observability](observability.md) · [Deduplication](deduplication.md) · [Security](security.md) ·
+[Roadmap](../plan/roadmap.md)
 
 This reference describes how to bound failures, retries, rate and blast radius. Every policy is explicit and observable;
 a failed policy never silently drops an update.
@@ -102,6 +106,37 @@ The Redis sample implements `RedisOutboundRateLimiter` using Lua and sorted-set 
 both keys in the same Redis Cluster slot so one script can reserve both windows atomically. The queue limit is
 per-instance for a distributed backend; the shared Redis windows enforce the Telegram limits across instances.
 
+## Broadcast guidance
+
+Trivium intentionally ships no broadcast helper or broadcast-specific API. Sending to many chats stays application code
+over `ITelegramBotClient`, paired with the outbound rate limiter:
+
+```csharp
+foreach (var recipient in recipients)
+{
+    ct.ThrowIfCancellationRequested();
+
+    var message = await bot.SendMessage(recipient.ChatId, text, cancellationToken: ct);
+    await deliveries.MarkSentAsync(batchId, recipient.ChatId, message.Id, ct);
+}
+```
+
+The application owns the loop and its policies:
+
+- **Pacing:** the registered outbound limiter already bounds every Bot API call by the aggregate and per-chat/group
+  windows; an application can still throttle its loop with `Task.Delay` on `TimeProvider` and `ct` when it wants a lower
+  ceiling or a predictable progress cadence.
+- **Progress and delivery records:** persist per-recipient status (sent, failed, skipped) keyed by broadcast id, chat id
+  and message id so a rerun is idempotent and can resume without sending duplicates. Report progress from those records.
+- **Failures:** classify per-recipient errors (`400`/`403` blocked or invalid chat versus transient failures) and choose
+  whether to continue or stop; do not blindly retry non-idempotent sends. `TriviumRateLimitException` means the limiter
+  queue rejected the request before it reached Telegram, so record it for a later retry. Telegram `429` responses are
+  handled by the retry policy above.
+- **Cancellation:** flow `ct` into every send and delivery-record write; cancellation stops further recipients while
+  records show what was already attempted.
+- **Scale:** for multiple broadcaster replicas, register a shared `IOutboundRateLimiter` backend (the Redis sample is the
+  reference) and partition recipients or serialize batches per bot so shared windows stay authoritative.
+
 ## Polling backoff and circuit breaker
 
 - Transient polling errors back off exponentially from one second to sixty seconds with up to 20% jitter.
@@ -112,3 +147,69 @@ per-instance for a distributed backend; the shared Redis windows enforce the Tel
 - Transient 5xx and network failures do not open the circuit; the health check reports the bot as degraded while its loop
   is running.
 - A deferred update holds the offset and re-reads the same update with the exponential backoff schedule.
+
+## Webhook backpressure and timeouts
+
+These settings are configured per bot through `UseWebhook(options => ...)`:
+
+| Option                      | Default             | Effect                                                                                                         |
+| --------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `MaxBodySizeBytes`          | 1 MiB               | Larger bodies return `413 Payload Too Large`; a lower server limit is kept.                                    |
+| `MaxJsonDepth`              | 64                  | Deeper JSON returns `400 Bad Request` before dispatch; the valid range is 1..1024.                             |
+| `ConcurrencyLimit`          | 0                   | `AfterProcess` admits at most this many concurrent updates; the rest get `503` and `Retry-After`.              |
+| `HandlerTimeout`            | none                | Cancels the handler token after the timeout; `AfterProcess` returns `500`, queued updates log and drop.        |
+| `AckMode`                   | AfterProcess        | `AfterEnqueue` returns `200` after a bounded in-memory enqueue; the queue is lossy on a crash.                 |
+| `QueueCapacity`             | 1000                | Bounded enqueue capacity for `AfterEnqueue`; a full queue returns `503` and abandons the ingress claim.        |
+| `RetryAfterSeconds`         | 1                   | Advisory `Retry-After` header for `409`, `500` and `503`; `0` omits it.                                        |
+| `Secret` / `PreviousSecret` | required / optional | Current secret required; previous accepted only before `PreviousSecretExpiresAt`; see [Security](security.md). |
+| `AllowedNetworks`           | empty               | Optional direct-peer IP allowlist; defense-in-depth behind the secret.                                         |
+
+## Data-access failure policy
+
+The framework issues no SQL and has no data layer. Application code owns the policy:
+
+- Retry only idempotent reads. Use a short bounded retry around `Get`/`Exists` operations, driven by `TimeProvider` and
+  cancelled by the update token.
+- Do not retry writes blindly. Rely on database guarantees: unique constraints, `INSERT ... ON CONFLICT` upserts,
+  compare-and-swap `WHERE version = @ExpectedVersion`, and idempotency keys. The PostgreSQL sample demonstrates these
+  patterns in `samples/Trivium.Sample.Postgres/Persistence/ConversationStateRepository.cs`.
+- Instrument the operation with the application's own `ActivitySource` and `Meter` so failures and latency are visible
+  on the update trace; never put chat ids, user ids or SQL text in metric labels.
+
+### Graceful degradation
+
+An outage can either fail the update or degrade a feature. Both are application decisions made with ordinary control
+flow:
+
+```csharp
+try
+{
+    var state = await repository.GetAsync(key, ct);
+    await ctx.ReplyAsync($"Step {state.Step}", ct);
+}
+catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
+{
+    // Fail the update (rethrow) or degrade a feature (reply with a limited response).
+    await ctx.ReplyAsync("Features are temporarily limited.", ct);
+}
+```
+
+Rethrowing hands the failure to `IUpdateErrorHandler`, which returns `500` for webhooks or leaves the polling offset in
+place; catching it and replying with a degraded response lets the update complete. A configuration flag or middleware can
+choose the policy per deployment. `tests/Trivium.Tests/Resilience/GracefulDegradationTests.cs` covers both paths.
+
+## Scaling model
+
+- **Vertical first.** One process handles many bots; per-bot clients, options, routes, scopes and health checks isolate
+  them. Use the outbound rate limiter and webhook concurrency gate to bound load; register a shared `IOutboundRateLimiter`
+  backend when multiple replicas send through the same bot.
+- **Horizontal scale needs shared deduplication.** The in-memory deduplicator and the `AfterEnqueue` webhook queue are
+  single-process and reset on restart. Multiple replicas must use a shared `IUpdateDeduplicator` backend (the Redis
+  sample is the reference), and each bot should have one poller; additional pollers receive `409` and open the polling
+  circuit breaker.
+- **Handlers must be idempotent.** Delivery is at-least-once; a crashed queued update, a failed handler or a dedup backend
+  outage can cause duplicate delivery. Dedup degrades to duplicate deliveries, never lost updates.
+- **Durable outbox is deferred beyond 1.0.** `AckMode.AfterEnqueue` acknowledges before processing and loses queued
+  updates on crash; choose `AfterProcess` when Telegram must retry, or implement an application-owned durable queue.
+- **No shared session state in the framework.** Conversation state belongs in the application store, partitioned per bot,
+  user and chat so replicas can serve any update.

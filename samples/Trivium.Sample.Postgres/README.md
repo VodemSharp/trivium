@@ -158,7 +158,10 @@ DELETE FROM app.conversation_states
 WHERE updated_at < now() - interval '30 days';
 ```
 
-Choose the cutoff for your product's conversations and indexes; the index on `updated_at` keeps the purge cheap.
+Choose the cutoff for your product's conversations and indexes; the index on `updated_at` keeps the purge cheap. The
+stored columns contain only the flow partition key (`bot_id`, `user_id`, `chat_id`, `state_key`), minimal payload fields
+(`step`, `status`) and timestamps; the full retention policy and deletion paths are documented in the
+[security reference](../../docs/reference/security.md).
 
 ## State guard
 

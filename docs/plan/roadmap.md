@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Milestones
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 ---
 
 # Trivium — Roadmap & Milestones
@@ -9,7 +9,9 @@ last_reviewed: 2026-12-18
 
 **Related:** [Docs index](../README.md) · [Architecture](../fundamental/architecture.md) ·
 [Deduplication](../reference/deduplication.md) · [Quality gates](../fundamental/quality.md) ·
-[Telegram coverage](../reference/telegram-coverage.md) · [Diagnostics](../reference/diagnostics.md)
+[Telegram coverage](../reference/telegram-coverage.md) · [Diagnostics](../reference/diagnostics.md) ·
+[Observability](../reference/observability.md) · [Resilience](../reference/resilience.md) ·
+[Security](../reference/security.md)
 
 ## How to read this plan
 
@@ -42,6 +44,7 @@ These decisions shape every milestone. Changing one requires an explicit review 
 | Persistence         | Application-owned. No schema, no stores, no migrations and no state API ship with the framework. PostgreSQL for durable data and Redis-compatible servers for shared dedup and rate limiting are demonstrated in samples.                              |
 | Dedup               | Policy in its own package: `Trivium.Deduplication` ships `IUpdateDeduplicator`, the filter, an in-memory implementation and `AddDeduplication()`. Core exposes only `IUpdateIngressFilter` and `IngressOutcome`. A shared backend is application code. |
 | Rate limiting       | Seam in `Trivium.Hosting` (`IOutboundRateLimiter`, `OutboundRequest`, `OutboundRateLimitResult`); `Trivium.RateLimiting` ships the Telegram-aware in-memory limiter and `AddOutboundRateLimiting()`. A shared/distributed backend is application code. |
+| Broadcast           | Not a framework helper. Sending to many chats stays application code over `ITelegramBotClient` with application-owned pacing, progress, cancellation and delivery records, paired with the outbound rate limiter.                                      |
 | Local orchestration | Aspire AppHost with PostgreSQL and Redis for the persistence and Redis samples; Aspire.Hosting.Testing for `Trivium.Sample.Tests`.                                                                                                                     |
 | Authorization       | Not provided. Trivium evaluates guards but ships no role or permission model; applications implement `IUpdateGuard` against their own principal.                                                                                                       |
 | Callback data       | Typed `[CallbackData]` codecs with a version byte and a 64-byte runtime guard; raw string paths remain supported.                                                                                                                                      |
@@ -1049,22 +1052,25 @@ attack.
 
 **Depends on:** M3, M4. **Scope size:** L.
 
+**Status:** complete (2026-12-19). Reference: [Observability](../reference/observability.md),
+[Resilience](../reference/resilience.md), [Security](../reference/security.md).
+
 ### Workstreams
 
 #### 8.1 Telemetry
 
-- [ ] `ActivitySource "Trivium"` and `Meter "Trivium"` in core.
-- [ ] One activity per update: tags `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`,
+- [x] `ActivitySource "Trivium"` and `Meter "Trivium"` in core.
+- [x] One activity per update: tags `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`,
       `trivium.update_kind`, `trivium.route`, `trivium.handler`, `trivium.transport`, `trivium.outcome`.
-- [ ] Spans for data access, webhook parsing, dedup and Telegram API calls (via an instrumented `ITelegramBotClient`
-      decorator, or `TelegramBotClient` request events where available).
-- [ ] Metrics: updates received/processed/failed, dispatch duration histogram, handler duration, Telegram request
-      duration/status, dedup hits/misses, queue depth, application data access duration.
-- [ ] `Trivium.OpenTelemetry` wires meters/activities and provides `WithTriviumInstrumentation()`.
-- [ ] Structured logs with scopes; `LoggerMessage` source generation.
-- [ ] Redaction: never log message text, captions, tokens, callback payloads, file URLs or phone numbers at Information
+- [x] Spans for webhook parsing, dedup and Telegram API calls (via an instrumented `ITelegramBotClient` decorator, or
+      `TelegramBotClient` request events where available). Application data access remains application-owned.
+- [x] Metrics: updates received/processed/failed, dispatch duration histogram, handler duration, Telegram request
+      duration/status, dedup hits/misses and queue depth.
+- [x] `Trivium.OpenTelemetry` wires meters/activities and provides `WithTriviumInstrumentation()`.
+- [x] Structured logs with scopes; `LoggerMessage` source generation.
+- [x] Redaction: never log message text, captions, tokens, callback payloads, file URLs or phone numbers at Information
       level. Debug logging requires explicit opt-in and still redacts secrets.
-- [ ] Tests: activity tags, metric emission, redaction.
+- [x] Tests: activity tags, metric emission, redaction.
 
 #### 8.2 Resilience
 
@@ -1072,26 +1078,27 @@ attack.
 - [x] Optional outbound rate limiter contract (`IOutboundRateLimiter`) in `Trivium.Hosting` with a Telegram-aware
       in-memory default in `Trivium.RateLimiting` (aggregate broadcast, per-chat and per-group windows; async wait
       queue; no blocking threads) and a shared Redis sample backend.
-- [ ] Broadcast mode: explicit API for sending to many chats with pacing, cancellation and progress.
+- [x] Broadcast guidance: sending to many chats stays application code over `ITelegramBotClient` with application-owned
+      pacing, progress, cancellation and delivery records, paired with the outbound rate limiter.
 - [x] Polling backoff with jitter; circuit breaker for persistent failures (401/403/409).
-- [ ] Webhook backpressure and timeout policies (M4).
-- [ ] Data-access failure policy: retry only idempotent reads; writes rely on unique constraints/upserts.
-- [ ] Graceful degradation: an application can configure a data-access outage to fail updates or degrade a feature.
-- [ ] Document scaling model: vertical first; horizontal needs shared dedup and idempotent handlers; the outbox is
+- [x] Webhook backpressure and timeout policies (M4).
+- [x] Data-access failure policy: retry only idempotent reads; writes rely on unique constraints/upserts.
+- [x] Graceful degradation: an application can fail the update or degrade a feature when data access is unavailable.
+- [x] Document scaling model: vertical first; horizontal needs shared dedup and idempotent handlers; the outbox is
       deferred beyond 1.0.
 
 #### 8.3 Security
 
-- [ ] Webhook secret validation and rotation (M4).
-- [ ] Optional IP allowlist documented; not a substitute for the secret.
+- [x] Webhook secret validation and rotation (M4).
+- [x] Optional IP allowlist documented; not a substitute for the secret.
 - [x] Request size limits and JSON depth limits.
-- [ ] Callback data is untrusted input: validate version, length and shape; never deserialize arbitrary types.
-- [ ] Token handling: environment/user-secrets only; never in logs, telemetry, exceptions or `/health`.
-- [ ] Mini App `initData` validation helper with constant-time HMAC and expiry check.
-- [ ] SQL injection: application SQL is parameterized; the framework issues no SQL of its own.
-- [ ] PII retention policy: what is stored, why, for how long, how to delete.
-- [ ] Dependency and container scanning in CI.
-- [ ] Apply the [security checklist](../fundamental/quality.md#Security%20checklist).
+- [x] Callback data is untrusted input: validate version, length and shape; never deserialize arbitrary types.
+- [x] Token handling: environment/user-secrets only; never in logs, telemetry, exceptions or `/health`.
+- [x] Mini App `initData` validation helper with constant-time HMAC and expiry check (shipped with M7's WebApp helper).
+- [x] SQL injection: application SQL is parameterized; the framework issues no SQL of its own.
+- [x] PII retention policy: what is stored, why, for how long, how to delete.
+- [x] Dependency scanning in CI.
+- [x] Apply the [security checklist](../fundamental/quality.md#Security%20checklist).
 
 ### Deliverables
 
@@ -1102,10 +1109,11 @@ attack.
 
 ### Exit criteria
 
-- [ ] An update can be traced end-to-end (webhook/polling → route → handler → data access → Telegram call) by `UpdateId`.
-- [ ] Metrics include the documented names and labels; cardinality is bounded.
-- [ ] No secret or message text appears in logs/telemetry in the redaction tests.
-- [ ] Security checklist is signed off; no high/critical dependency findings.
+- [x] An update can be traced end-to-end (webhook/polling → route → handler → Telegram call) by `UpdateId`; application
+      spans started inside a handler join the trace automatically.
+- [x] Metrics include the documented names and labels; cardinality is bounded.
+- [x] No secret or message text appears in logs/telemetry in the redaction tests.
+- [x] Security checklist is signed off; no high/critical dependency findings.
 
 ### Risks / watchouts
 
@@ -1155,6 +1163,7 @@ contributor can understand every design decision.
       multi-bot, testing.
 - [ ] Operations: configuration reference, webhook setup/rotation, migrations, backups, retention, scaling, health,
       dashboards.
+- [ ] Observability documentation: rendered charts/dashboard examples visualizing the documented metrics and traces.
 - [ ] XML docs on all public APIs; DocFX API reference; VitePress guide site.
 - [ ] Docs CI: build, link check, markdown lint, code snippet compilation where feasible.
 
