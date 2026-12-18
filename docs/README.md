@@ -109,6 +109,7 @@ Applications in the repository (not packaged):
 | Project                           | Purpose                                                                               |
 | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `samples/Trivium.AppHost`         | Aspire AppHost: the PostgreSQL and Redis samples with PostgreSQL and Redis containers |
+| `samples/Trivium.Sample.Polling`  | Console polling host: generated routes, groups, an owner guard and typed arguments    |
 | `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: generated routes, health checks and test instructions       |
 | `samples/Trivium.Sample.Business` | Business Bot API 8–10 routing, helpers and sample webhook flows                       |
 | `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, migrations, Dapper repository and state guard    |

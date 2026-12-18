@@ -1,6 +1,8 @@
 extern alias BusinessSample;
+extern alias PollingSample;
 extern alias WebhookSample;
 using BusinessSampleOptions = BusinessSample::Trivium.Sample.Business.Options.SampleOptions;
+using PollingSampleOptions = PollingSample::Trivium.Sample.Polling.Options.SampleOptions;
 using PostgresSampleOptions = Trivium.Sample.Postgres.Options.SampleOptions;
 using RedisSampleOptions = Trivium.Sample.Redis.Options.SampleOptions;
 using WebhookSampleOptions = WebhookSample::Trivium.Sample.Webhook.Options.SampleOptions;
@@ -24,6 +26,23 @@ public sealed class SampleOptionsTests
         Assert.Equal("100:token", options.Token);
         Assert.Equal("secret", options.WebhookSecret);
         Assert.Equal("business_bot", options.Username);
+    }
+
+    [Fact]
+    public void PollingSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new PollingSampleOptions
+        {
+            Token = "100:token",
+            Username = "polling_bot",
+            OwnerUserId = 7
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.Token);
+        Assert.Equal("polling_bot", options.Username);
+        Assert.Equal(7, options.OwnerUserId);
     }
 
     [Fact]
