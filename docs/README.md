@@ -1,6 +1,6 @@
 ---
 title: Design & Roadmap
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-18
 ---
 
 # Trivium — Design & Roadmap
@@ -11,7 +11,7 @@ last_reviewed: 2026-12-14
 [Deduplication](reference/deduplication.md) · [Quality gates](fundamental/quality.md) ·
 [Telegram coverage](reference/telegram-coverage.md) · [Diagnostics](reference/diagnostics.md)
 
-> **Status:** M0–M6 complete; M7 is next. There is no public package; the first and only release is 1.0, published
+> **Status:** M0–M7 complete; M8 is next. There is no public package; the first and only release is 1.0, published
 > after every milestone in the [roadmap](plan/roadmap.md) is complete.
 
 > **Internal document.** This page, `fundamental/` and `plan/` are contributor and agent documentation. The VitePress
@@ -102,13 +102,15 @@ Applications in the repository (not packaged):
 | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `samples/Trivium.AppHost`         | Aspire AppHost: the PostgreSQL and Redis samples with PostgreSQL and Redis containers |
 | `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: generated routes, health checks and test instructions       |
+| `samples/Trivium.Sample.Business` | Business Bot API 8–10 routing, helpers and sample webhook flows                       |
 | `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, migrations, Dapper repository and state guard    |
 | `samples/Trivium.Sample.Redis`    | Shared `IUpdateDeduplicator` backend over Redis                                       |
 
 `Trivium.Sample.Postgres` is the reference for application-owned schema, stores and migrations; `Trivium.Sample.Redis`
 is the reference for a shared dedup backend. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
-host. `Trivium.IntegrationTests` covers the framework's webhook and queued paths; `Trivium.Sample.Tests` covers the
-samples with `WebApplicationFactory`, `TestServer` and the Aspire AppHost.
+host; `Trivium.Sample.Business` demonstrates business messages, Stars, gifts, Stories, guest queries, reactions and
+chat join request queries. `Trivium.IntegrationTests` covers the framework's webhook and queued paths;
+`Trivium.Sample.Tests` covers the samples with `WebApplicationFactory`, `TestServer` and the Aspire AppHost.
 
 ## Repository layout
 

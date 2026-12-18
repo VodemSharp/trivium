@@ -18,7 +18,7 @@ internal static class WebhookTestSupport
         return $"/trivium/bots/{botId}/updates";
     }
 
-    internal static async Task<HttpResponseMessage> PostAsync(
+    internal static Task<HttpResponseMessage> PostAsync(
         HttpClient client,
         string path,
         string text,
@@ -27,6 +27,18 @@ internal static class WebhookTestSupport
         Action<HttpRequestMessage>? configureRequest = null)
     {
         var update = UpdateBuilder.CreateMessage(text);
+
+        return PostUpdateAsync(client, path, update, ct, secret, configureRequest);
+    }
+
+    internal static async Task<HttpResponseMessage> PostUpdateAsync(
+        HttpClient client,
+        string path,
+        Update update,
+        CancellationToken ct,
+        string? secret = Secret,
+        Action<HttpRequestMessage>? configureRequest = null)
+    {
         var json = JsonSerializer.Serialize(update, JsonBotSerializerContext.Default.Update);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, path);

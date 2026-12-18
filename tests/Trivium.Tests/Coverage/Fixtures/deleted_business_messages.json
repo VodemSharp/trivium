@@ -1,0 +1,12 @@
+{
+  "update_id": 1005,
+  "deleted_business_messages": {
+    "business_connection_id": "business",
+    "chat": {
+      "id": 42,
+      "type": "private",
+      "first_name": "Tester"
+    },
+    "message_ids": [1, 2]
+  }
+}

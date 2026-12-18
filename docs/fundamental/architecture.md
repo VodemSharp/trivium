@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -214,8 +214,13 @@ The helpers are deliberately minimal — they resolve the update's chat, message
 update supports the operation, and carry only the essential payload; every advanced Bot API option stays on `Bot`. A
 helper whose update cannot support it throws `InvalidOperationException` before calling Telegram. Telegram API failures
 are never swallowed: `ApiRequestException` propagates unchanged. The HTML helpers delegate parsing to Telegram.Bot's
-`SendHtml`/`EditHtml` helpers, and `DownloadFileAsync` enforces its byte limit before and during the download. Value
-objects are used for identifiers so Telegram's many `long` values cannot be mixed accidentally.
+`SendHtml`/`EditHtml` helpers, and `DownloadFileAsync` enforces its byte limit before and during the download. The Bot
+API 8–10 helpers add ephemeral replies, reaction changes, Stars refunds, actor verification, suggested-post decisions,
+live photos and chat join request query answers; they use the same validation and failure rules. The stateless
+`WebAppInitDataValidator.Validate` checks Mini App `initData` with the Bot API HMAC scheme, a constant-time signature
+comparison and an expiry check against `TimeProvider`, returning typed user, chat and session fields while retaining
+the raw decoded fields. Value objects are used for identifiers so Telegram's many `long` values cannot be mixed
+accidentally.
 
 The context's `CancellationToken` is the token the dispatcher passes to guards, the error handler and the handler;
 middleware reads it from the context, and the helpers take it explicitly so a handler can pass a narrower token for
@@ -780,7 +785,8 @@ No `async void`. No fire-and-forget without an explicit supervisor and error pat
 - **Callback data:** untrusted; versioned, size-limited, typed decoding; malformed data is a handled failure.
 - **SQL:** the framework issues none; application SQL is parameterized and runs under a least-privilege role.
 - **PII:** store only what is needed; document retention; redact logs/metrics by default.
-- **Mini Apps:** `initData` validation helper with HMAC and expiry (M7/M8).
+- **Mini Apps:** `WebAppInitDataValidator.Validate` validates `initData` with HMAC, constant-time comparison and expiry
+  (M7).
 - **Dependencies:** scanning and update cadence in CI.
 
 ## Versioning and compatibility

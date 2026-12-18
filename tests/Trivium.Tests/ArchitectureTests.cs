@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Trivium.Tests.Infrastructure;
 
 namespace Trivium.Tests;
 
@@ -95,7 +96,7 @@ public sealed class ArchitectureTests
     public void Sources_DoNotSuppressReSharperInspections(string rootDirectory)
     {
         // Arrange
-        var root = RepositoryRoot();
+        var root = RepositoryRootResolver.Resolve();
         var violations = new List<string>();
         var sources = Directory
             .EnumerateFiles(Path.Combine(root, rootDirectory), "*.cs", SearchOption.AllDirectories)
@@ -126,7 +127,7 @@ public sealed class ArchitectureTests
     /// </summary>
     private static IEnumerable<string> FrameworkProjects()
     {
-        var root = RepositoryRoot();
+        var root = RepositoryRootResolver.Resolve();
 
         return Directory.EnumerateFiles(Path.Combine(root, "src"), "*.csproj", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
@@ -170,21 +171,8 @@ public sealed class ArchitectureTests
 
     private static XDocument Load(string project)
     {
-        var path = Path.Combine(RepositoryRoot(), project.Replace('/', Path.DirectorySeparatorChar));
+        var path = Path.Combine(RepositoryRootResolver.Resolve(), project.Replace('/', Path.DirectorySeparatorChar));
 
         return XDocument.Load(path);
-    }
-
-    private static string RepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Trivium.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName
-               ?? throw new InvalidOperationException("Could not locate the repository root.");
     }
 }

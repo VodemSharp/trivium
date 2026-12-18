@@ -1,0 +1,12 @@
+{
+  "update_id": 1010,
+  "stopped_message_generation": {
+    "chat": {
+      "id": -1001,
+      "type": "supergroup",
+      "title": "Test group"
+    },
+    "message_thread_id": 7,
+    "draft_id": 1
+  }
+}

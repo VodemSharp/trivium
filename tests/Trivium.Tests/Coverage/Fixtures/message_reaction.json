@@ -1,0 +1,29 @@
+{
+  "update_id": 1006,
+  "message_reaction": {
+    "chat": {
+      "id": -1001,
+      "type": "supergroup",
+      "title": "Test group"
+    },
+    "message_id": 13,
+    "user": {
+      "id": 42,
+      "is_bot": false,
+      "first_name": "Tester"
+    },
+    "date": 1767225600,
+    "old_reaction": [
+      {
+        "type": "emoji",
+        "emoji": "\uD83D\uDC40"
+      }
+    ],
+    "new_reaction": [
+      {
+        "type": "emoji",
+        "emoji": "\uD83D\uDC4D"
+      }
+    ]
+  }
+}

@@ -7,6 +7,8 @@ using Telegram.Bot.Types.Payments;
 using Trivium.Bots;
 using Trivium.Routing;
 using Trivium.Updates;
+using ChatId = Trivium.Identifiers.ChatId;
+using UserId = Trivium.Identifiers.UserId;
 
 namespace Trivium;
 
@@ -133,6 +135,38 @@ public sealed class TriviumContext
         };
 
         return Bot.SendMessage(target.Chat.Id, text, replyParameters: replyParameters, cancellationToken: ct);
+    }
+
+    /// <summary>
+    /// Replies to the message the update carries with an ephemeral message. Advanced options stay on
+    /// <see cref="Bot"/>.
+    /// </summary>
+    /// <param name="text">The message text.</param>
+    /// <param name="ephemeral">The ephemeral delivery parameters, including the receiver and callback replacement.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>The sent message.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="text"/> or <paramref name="ephemeral"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The update carries no message to reply to.</exception>
+    public Task<Message> ReplyAsync(string text, EphemeralMessageParameters ephemeral, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(ephemeral);
+
+        var target = ResolveMessage("This update carries no message to reply to.");
+
+        var replyParameters = new ReplyParameters
+        {
+            MessageId = target.Id
+        };
+
+        return Bot.SendMessage(
+            target.Chat.Id,
+            text,
+            replyParameters: replyParameters,
+            ephemeralMessageParameters: ephemeral,
+            cancellationToken: ct);
     }
 
     /// <summary>
@@ -349,6 +383,211 @@ public sealed class TriviumContext
         return Bot.AnswerGuestQuery(guestQueryId, result, cancellationToken: ct);
     }
 
+    /// <summary>Sets a reaction on the message the update carries or reacted to.</summary>
+    /// <param name="reactions">The reaction types to set.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the reaction change.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="reactions"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The update carries no message to react to.</exception>
+    public Task SetReactionAsync(IEnumerable<ReactionType> reactions, CancellationToken ct)
+    {
+        return SetReactionAsync(reactions, false, ct);
+    }
+
+    /// <summary>Sets a reaction on the message the update carries or reacted to.</summary>
+    /// <param name="reactions">The reaction types to set.</param>
+    /// <param name="isBig">Whether to animate the reaction.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the reaction change.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="reactions"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The update carries no message to react to.</exception>
+    public Task SetReactionAsync(IEnumerable<ReactionType> reactions, bool isBig, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(reactions);
+
+        var target = ResolveReactionTarget();
+
+        return Bot.SetMessageReaction(target.Chat.Id, target.MessageId, reactions, isBig, ct);
+    }
+
+    /// <summary>Removes a reaction from the message the update carries or reacted to.</summary>
+    /// <param name="userId">The user whose reaction is removed, if the reaction was added by a user.</param>
+    /// <param name="actorChatId">The chat whose reaction is removed, if the reaction was added by a chat.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the reaction removal.</returns>
+    /// <exception cref="InvalidOperationException">The update carries no message to react to.</exception>
+    public Task DeleteReactionAsync(UserId? userId, ChatId? actorChatId, CancellationToken ct)
+    {
+        var target = ResolveReactionTarget();
+
+        return Bot.DeleteMessageReaction(
+            target.Chat.Id,
+            target.MessageId,
+            userId?.Value,
+            actorChatId?.Value,
+            ct);
+    }
+
+    /// <summary>Removes recent reactions added by a user or chat in the update's chat.</summary>
+    /// <param name="userId">The user whose reactions are removed, if the reactions were added by a user.</param>
+    /// <param name="actorChatId">The chat whose reactions are removed, if the reactions were added by a chat.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the reaction removal.</returns>
+    /// <exception cref="InvalidOperationException">The update carries no chat.</exception>
+    public Task DeleteAllReactionsAsync(UserId? userId, ChatId? actorChatId, CancellationToken ct)
+    {
+        var chat = ResolveChat();
+
+        return Bot.DeleteAllMessageReactions(chat.Id, userId?.Value, actorChatId?.Value, ct);
+    }
+
+    /// <summary>Refunds a successful Telegram Stars payment made by the update's user actor.</summary>
+    /// <param name="telegramPaymentChargeId">The Telegram payment identifier from the successful payment.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the refund.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="telegramPaymentChargeId"/> is empty or whitespace.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The update carries no user actor.</exception>
+    public Task RefundStarPaymentAsync(string telegramPaymentChargeId, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(telegramPaymentChargeId);
+
+        return Envelope.Actor is UserActor user
+            ? Bot.RefundStarPayment(user.UserId.Value, telegramPaymentChargeId, ct)
+            : throw new InvalidOperationException("This update carries no user actor whose payment can be refunded.");
+    }
+
+    /// <summary>Verifies the update's user or chat actor on behalf of the bot's organization.</summary>
+    /// <param name="customDescription">The custom verification description, or <see langword="null"/> for none.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the verification.</returns>
+    /// <exception cref="InvalidOperationException">The update carries no user or chat actor to verify.</exception>
+    public Task VerifyAsync(string? customDescription, CancellationToken ct)
+    {
+        return Envelope.Actor switch
+        {
+            UserActor user => Bot.VerifyUser(user.UserId.Value, customDescription, ct),
+            ChatActor chat => Bot.VerifyChat(chat.ChatId.Value, customDescription, ct),
+            _ => throw new InvalidOperationException("This update carries no user or chat actor to verify.")
+        };
+    }
+
+    /// <summary>Removes verification from the update's user or chat actor.</summary>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the removal.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The update carries no user or chat actor whose verification can be removed.
+    /// </exception>
+    public Task RemoveVerificationAsync(CancellationToken ct)
+    {
+        return Envelope.Actor switch
+        {
+            UserActor user => Bot.RemoveUserVerification(user.UserId.Value, ct),
+            ChatActor chat => Bot.RemoveChatVerification(chat.ChatId.Value, ct),
+            _ => throw new InvalidOperationException(
+                "This update carries no user or chat actor whose verification can be removed.")
+        };
+    }
+
+    /// <summary>Approves the suggested post the update carries.</summary>
+    /// <param name="sendDate">When the post should be published, or <see langword="null"/> to keep the suggested date.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the approval.</returns>
+    /// <exception cref="InvalidOperationException">The update carries no message to approve.</exception>
+    public Task ApproveSuggestedPostAsync(DateTimeOffset? sendDate, CancellationToken ct)
+    {
+        var target = ResolveMessage("This update carries no suggested post to approve.");
+        var sendDateValue = sendDate?.UtcDateTime;
+
+        return Bot.ApproveSuggestedPost(target.Chat.Id, target.Id, sendDateValue, ct);
+    }
+
+    /// <summary>Declines the suggested post the update carries.</summary>
+    /// <param name="comment">The comment shown to the author, or <see langword="null"/> for none.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the decline.</returns>
+    /// <exception cref="InvalidOperationException">The update carries no message to decline.</exception>
+    public Task DeclineSuggestedPostAsync(string? comment, CancellationToken ct)
+    {
+        var target = ResolveMessage("This update carries no suggested post to decline.");
+
+        return Bot.DeclineSuggestedPost(target.Chat.Id, target.Id, comment, ct);
+    }
+
+    /// <summary>Sends a live photo to the update's chat.</summary>
+    /// <param name="livePhoto">The live photo video.</param>
+    /// <param name="photo">The static photo.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>The sent message.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="livePhoto"/> or <paramref name="photo"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The update carries no chat.</exception>
+    public Task<Message> SendLivePhotoAsync(InputFile livePhoto, InputFile photo, CancellationToken ct)
+    {
+        return SendLivePhotoAsync(livePhoto, photo, caption: null, ct);
+    }
+
+    /// <summary>Sends a live photo with a caption to the update's chat.</summary>
+    /// <param name="livePhoto">The live photo video.</param>
+    /// <param name="photo">The static photo.</param>
+    /// <param name="caption">The caption, or <see langword="null"/> for none.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>The sent message.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="livePhoto"/> or <paramref name="photo"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The update carries no chat.</exception>
+    public Task<Message> SendLivePhotoAsync(InputFile livePhoto, InputFile photo, string? caption, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(livePhoto);
+        ArgumentNullException.ThrowIfNull(photo);
+
+        var chat = ResolveChat();
+
+        return Bot.SendLivePhoto(chat.Id, livePhoto, photo, caption, cancellationToken: ct);
+    }
+
+    /// <summary>Answers the chat join request query the update carries.</summary>
+    /// <param name="result">The result of the join request query.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the answer.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="result"/> is not a defined value.</exception>
+    /// <exception cref="InvalidOperationException">The update carries no chat join request query.</exception>
+    public Task AnswerChatJoinRequestAsync(ChatJoinRequestQueryResult result, CancellationToken ct)
+    {
+        var resultValue = result switch
+        {
+            ChatJoinRequestQueryResult.Approve => "approve",
+            ChatJoinRequestQueryResult.Decline => "decline",
+            ChatJoinRequestQueryResult.Queue => "queue",
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(result),
+                result,
+                "The chat join request query result is not defined.")
+        };
+
+        var queryId = ResolveChatJoinRequestQueryId();
+
+        return Bot.AnswerChatJoinRequestQuery(queryId, resultValue, ct);
+    }
+
+    /// <summary>Sends the Mini App URL that answers the chat join request query the update carries.</summary>
+    /// <param name="webAppUrl">The HTTPS URL of the Mini App.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the Web App.</returns>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="webAppUrl"/> is empty or whitespace.</exception>
+    /// <exception cref="InvalidOperationException">The update carries no chat join request query.</exception>
+    public Task SendChatJoinRequestWebAppAsync(string webAppUrl, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(webAppUrl);
+
+        var queryId = ResolveChatJoinRequestQueryId();
+
+        return Bot.SendChatJoinRequestWebApp(queryId, webAppUrl, ct);
+    }
+
     /// <summary>
     /// Downloads a Telegram file into <paramref name="destination"/>, rejecting files larger than
     /// <paramref name="maxBytes"/> before and during the download.
@@ -426,6 +665,35 @@ public sealed class TriviumContext
             : throw new InvalidOperationException(exceptionMessage);
     }
 
+    private MessageTarget ResolveReactionTarget()
+    {
+        if (UpdateResolver.TryFindMessage(Envelope.Update, Envelope.Kind, out var message))
+        {
+            return new MessageTarget(message.Chat, message.Id);
+        }
+
+        return Envelope switch
+        {
+            { Kind: UpdateKind.MessageReaction, Update.MessageReaction: { } reaction } =>
+                new MessageTarget(reaction.Chat, reaction.MessageId),
+            { Kind: UpdateKind.MessageReactionCount, Update.MessageReactionCount: { } counts } =>
+                new MessageTarget(counts.Chat, counts.MessageId),
+            _ => throw new InvalidOperationException("This update carries no message to react to.")
+        };
+    }
+
+    private string ResolveChatJoinRequestQueryId()
+    {
+        if (Envelope.Kind != UpdateKind.ChatJoinRequest
+            || Envelope.Update.ChatJoinRequest is not { } request
+            || string.IsNullOrWhiteSpace(request.QueryId))
+        {
+            throw new InvalidOperationException("This update carries no chat join request query.");
+        }
+
+        return request.QueryId;
+    }
+
     private string? GetInlineMessageId()
     {
         return Envelope.Update.CallbackQuery?.InlineMessageId;
@@ -473,6 +741,8 @@ public sealed class TriviumContext
                 CultureInfo.InvariantCulture,
                 $"The file '{fileId}' exceeds the {maxBytes}-byte download limit."));
     }
+
+    private readonly record struct MessageTarget(Chat Chat, int MessageId);
 
     private sealed class LimitedWriteStream : Stream
     {

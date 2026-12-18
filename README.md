@@ -4,7 +4,7 @@
 
 Trivium is a routing, dispatch and hosting framework for Telegram bots — for when `/start` isn't enough.
 
-> **Status:** M0 (foundation) in progress. There is no public package; 1.0 ships after every milestone in the
+> **Status:** M0–M7 complete; M8 is next. There is no public package; 1.0 ships after every milestone in the
 > [roadmap](docs/plan/roadmap.md) is complete.
 
 ## What it provides

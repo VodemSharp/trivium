@@ -369,6 +369,44 @@ public sealed class UpdateKindCoverageTests
     }
 
     [Fact]
+    public async Task GeneratedDispatcher_DispatchesEveryUpdateKindWithoutThrowing()
+    {
+        // Arrange
+        var run = GeneratorTestHost.Run(Source);
+
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+
+        var assembly = BuildAssembly(run);
+        var table = CreateTable(assembly);
+        var invoker = CreateInvoker(assembly);
+        var takeCalls = CreateProbe<Func<string[]>>(assembly, "Probe", "TakeCalls");
+        await using var provider = new ServiceCollection().BuildServiceProvider();
+        var scopeFactory = provider.GetRequiredService<IServiceScopeFactory>();
+        var bots = new Dictionary<BotId, ITelegramBotClient>
+        {
+            [new BotId(1)] = new FakeTelegramBotClient()
+        };
+
+        var dispatcher = new TriviumDispatcher(table, bots, invoker, scopeFactory, [], []);
+        var kinds = Enum.GetValues<UpdateKind>();
+        var calls = new List<string>();
+
+        // Act
+        foreach (var kind in kinds)
+        {
+            var update = CreateMatchingUpdate(kind);
+            var result = await dispatcher.DispatchAsync(new BotId(1), update, CancellationToken.None);
+
+            Assert.Equal(DispatchResult.Dispatched, result);
+            calls.AddRange(takeCalls());
+        }
+
+        // Assert
+        Assert.Equal(kinds.Length, calls.Count);
+    }
+
+    [Fact]
     public void GeneratedAllowedUpdateSet_CoversEveryUpdateTypeWhenACatchAllExists()
     {
         // Arrange
@@ -390,6 +428,18 @@ public sealed class UpdateKindCoverageTests
             .ToArray();
 
         Assert.Equal(expected, actual);
+    }
+
+    private static Update CreateMatchingUpdate(UpdateKind kind)
+    {
+        return kind switch
+        {
+            UpdateKind.Message => UpdateBuilder.CreateMessage("/message"),
+            UpdateKind.EditedMessage => UpdateBuilder.CreateEditedMessage("/edited"),
+            UpdateKind.BusinessMessage => UpdateBuilder.CreateBusinessMessage("/business"),
+            UpdateKind.EditedBusinessMessage => UpdateBuilder.CreateEditedBusinessMessage("/business-edit"),
+            _ => CreateUpdate(kind)
+        };
     }
 
     private static Update CreateUpdate(UpdateKind kind)
