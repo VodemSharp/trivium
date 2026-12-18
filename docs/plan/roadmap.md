@@ -1084,7 +1084,7 @@ attack.
 
 - [ ] Webhook secret validation and rotation (M4).
 - [ ] Optional IP allowlist documented; not a substitute for the secret.
-- [ ] Request size limits and JSON depth limits.
+- [x] Request size limits and JSON depth limits.
 - [ ] Callback data is untrusted input: validate version, length and shape; never deserialize arbitrary types.
 - [ ] Token handling: environment/user-secrets only; never in logs, telemetry, exceptions or `/health`.
 - [ ] Mini App `initData` validation helper with constant-time HMAC and expiry check.

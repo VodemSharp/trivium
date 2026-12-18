@@ -326,6 +326,27 @@ public sealed class TriviumWebhookEndpointTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenTheJsonExceedsTheDepthLimit_Returns400WithoutDispatch()
+    {
+        // Arrange
+        PollingRecordingApplication.Reset();
+
+        await using var provider = CreateProvider(options =>
+        {
+            options.MaxJsonDepth = 2;
+        });
+
+        var context = CreateContext(provider, CreateUpdateJson());
+
+        // Act
+        await TriviumWebhookEndpoint.HandleAsync(context);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+        Assert.Equal(0, PollingRecordingApplication.InvokedCount);
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenTheBodyExceedsTheLimit_Returns413()
     {
         // Arrange

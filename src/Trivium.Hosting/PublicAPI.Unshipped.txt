@@ -81,6 +81,8 @@ Trivium.Hosting.Configuration.WebhookOptions.HandlerTimeout.get -> System.TimeSp
 Trivium.Hosting.Configuration.WebhookOptions.HandlerTimeout.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.get -> long
 Trivium.Hosting.Configuration.WebhookOptions.MaxBodySizeBytes.set -> void
+Trivium.Hosting.Configuration.WebhookOptions.MaxJsonDepth.get -> int
+Trivium.Hosting.Configuration.WebhookOptions.MaxJsonDepth.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.PreviousSecret.get -> string?
 Trivium.Hosting.Configuration.WebhookOptions.PreviousSecret.set -> void
 Trivium.Hosting.Configuration.WebhookOptions.PreviousSecretExpiresAt.get -> System.DateTimeOffset?

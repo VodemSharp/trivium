@@ -638,7 +638,8 @@ app.MapTriviumWebhook(); // POST /trivium/bots/{botId}/updates
   replaces the secret, and IPv4-mapped addresses are normalized to IPv4 before matching. The remote address is the direct
   connection endpoint, so a proxy deployment configures `ForwardedHeadersMiddleware` with trusted proxies or networks.
 - The body must be `application/json`; the default limit is 1 MiB (`WebhookOptions.MaxBodySizeBytes`); a larger body is
-  413, and a stricter Kestrel or per-bot limit is never raised. Malformed JSON is 400 with no payload echo.
+  413, and a stricter Kestrel or per-bot limit is never raised. `WebhookOptions.MaxJsonDepth` (default 64, valid 1-1024)
+  rejects deeper JSON with 400 before dispatch. Malformed JSON is 400 with no payload echo.
 - Opt-in webhook management (`UseWebhookManagement`) calls `SetWebhook` at startup with the configured URL, the same
   secret, the application's allowed updates, and the optional `DropPendingUpdates`, `MaxConnections`, IP address and
   certificate. An existing webhook is left untouched unless `Replace` is set; one that already points to the configured
@@ -799,7 +800,7 @@ No `async void`. No fire-and-forget without an explicit supervisor and error pat
 ## Security model
 
 - **Webhook:** secret token required in production; constant-time comparison; optional IP allowlist as
-  defense-in-depth; body/depth limits; no payload echo in errors.
+  defense-in-depth; body and JSON depth limits; no payload echo in errors.
 - **Tokens:** configuration/user-secrets only; never logged, traced, returned by health or included in exceptions.
 - **Callback data:** untrusted; versioned, size-limited, typed decoding; malformed data is a handled failure.
 - **SQL:** the framework issues none; application SQL is parameterized and runs under a least-privilege role.

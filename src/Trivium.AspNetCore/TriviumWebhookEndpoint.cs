@@ -85,15 +85,22 @@ internal static partial class TriviumWebhookEndpoint
         }
 
         Update? update;
+        var documentOptions = new JsonDocumentOptions
+        {
+            MaxDepth = webhook.MaxJsonDepth
+        };
 
         try
         {
-            var deserialize = JsonSerializer.DeserializeAsync(
+            var parse = JsonDocument.ParseAsync(
                 context.Request.Body,
-                JsonBotSerializerContext.Default.Update,
+                documentOptions,
                 context.RequestAborted);
 
-            update = await deserialize;
+            using var document = await parse;
+            var deserialize = document.RootElement.Deserialize(JsonBotSerializerContext.Default.Update);
+
+            update = deserialize;
         }
         catch (JsonException)
         {

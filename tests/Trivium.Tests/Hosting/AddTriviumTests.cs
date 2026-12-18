@@ -148,6 +148,50 @@ public sealed class AddTriviumTests
     }
 
     [Fact]
+    public void AddTrivium_WhenTheWebhookJsonDepthIsNotPositive_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.MaxJsonDepth = 0;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("JSON depth", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddTrivium_WhenTheWebhookJsonDepthExceedsTheMaximum_Throws()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var exception = Assert.Throws<TriviumConfigurationException>(() =>
+            services.AddTrivium<PollingRecordingApplication>(builder => builder.AddBot(
+                "main",
+                bot => bot
+                    .UseWebhook(options =>
+                    {
+                        options.Secret = "secret";
+                        options.MaxJsonDepth = 1025;
+                    })
+                    .WithToken("100:secret"))));
+
+        // Assert
+        Assert.Contains("JSON depth", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AddTrivium_WhenTheWebhookQueueCapacityIsNotPositive_Throws()
     {
         // Arrange

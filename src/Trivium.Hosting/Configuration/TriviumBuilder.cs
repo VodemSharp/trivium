@@ -150,6 +150,12 @@ public sealed class TriviumBuilder
                 $"Bot '{definition.Name}' has a non-positive webhook body size limit.");
         }
 
+        if (webhook.MaxJsonDepth is < 1 or > 1024)
+        {
+            throw new TriviumConfigurationException(
+                $"Bot '{definition.Name}' has a webhook JSON depth limit outside 1..1024.");
+        }
+
         if (webhook.AckMode is AckMode.AfterEnqueue && webhook.QueueCapacity <= 0)
         {
             throw new TriviumConfigurationException(
