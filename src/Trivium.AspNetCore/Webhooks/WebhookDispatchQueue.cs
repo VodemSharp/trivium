@@ -1,6 +1,9 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Telegram.Bot.Types;
 using Trivium.Identifiers;
+using Trivium.Telemetry;
 
 namespace Trivium.AspNetCore.Webhooks;
 
@@ -8,9 +11,13 @@ namespace Trivium.AspNetCore.Webhooks;
 internal sealed class WebhookDispatchQueue
 {
     private readonly Channel<WebhookQueuedUpdate> _channel;
+    private readonly string _botName;
 
-    internal WebhookDispatchQueue(int capacity)
+    internal WebhookDispatchQueue(int capacity, string botName)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(botName);
+
+        _botName = botName;
         _channel = Channel.CreateBounded<WebhookQueuedUpdate>(new BoundedChannelOptions(capacity)
         {
             FullMode = BoundedChannelFullMode.Wait,
@@ -23,12 +30,27 @@ internal sealed class WebhookDispatchQueue
     {
         ArgumentNullException.ThrowIfNull(update);
 
-        return _channel.Writer.TryWrite(new WebhookQueuedUpdate(botId, update));
+        var parent = Activity.Current?.Context ?? default;
+
+        if (!_channel.Writer.TryWrite(new WebhookQueuedUpdate(botId, update, parent)))
+        {
+            return false;
+        }
+
+        TriviumTelemetry.AddWebhookQueueDepth(_botName, 1);
+
+        return true;
     }
 
-    internal IAsyncEnumerable<WebhookQueuedUpdate> ReadAllAsync(CancellationToken ct)
+    internal async IAsyncEnumerable<WebhookQueuedUpdate> ReadAllAsync(
+        [EnumeratorCancellation] CancellationToken ct)
     {
-        return _channel.Reader.ReadAllAsync(ct);
+        await foreach (var item in _channel.Reader.ReadAllAsync(ct))
+        {
+            TriviumTelemetry.AddWebhookQueueDepth(_botName, -1);
+
+            yield return item;
+        }
     }
 
     internal void Complete()

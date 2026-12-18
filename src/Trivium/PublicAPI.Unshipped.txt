@@ -58,7 +58,7 @@ Trivium.Dispatch.IngressOutcome.Defer = 2 -> Trivium.Dispatch.IngressOutcome
 Trivium.Dispatch.TriviumDispatcher
 Trivium.Dispatch.TriviumDispatcher.DispatchAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Dispatch.DispatchResult>
 Trivium.Dispatch.TriviumDispatcher.DispatchAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, Trivium.Dispatch.IngressMode ingressMode, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Dispatch.DispatchResult>
-Trivium.Dispatch.TriviumDispatcher.TriviumDispatcher(Trivium.Routing.TriviumRouteTable! table, System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.BotId, Telegram.Bot.ITelegramBotClient!>! bots, Trivium.Dispatch.IHandlerInvoker! invoker, Microsoft.Extensions.DependencyInjection.IServiceScopeFactory! scopeFactory, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateGuard!>! guards, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateMiddleware!>! middleware, Trivium.Dispatch.IUpdateIngress? ingress = null, Trivium.Dispatch.IUpdateErrorHandler? errorHandler = null, string? botName = null, string? botUsername = null, System.Collections.Generic.IReadOnlyList<string!>? botUsernameAliases = null, System.TimeProvider? timeProvider = null) -> void
+Trivium.Dispatch.TriviumDispatcher.TriviumDispatcher(Trivium.Routing.TriviumRouteTable! table, System.Collections.Generic.IReadOnlyDictionary<Trivium.Identifiers.BotId, Telegram.Bot.ITelegramBotClient!>! bots, Trivium.Dispatch.IHandlerInvoker! invoker, Microsoft.Extensions.DependencyInjection.IServiceScopeFactory! scopeFactory, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateGuard!>! guards, System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateMiddleware!>! middleware, Trivium.Dispatch.IUpdateIngress? ingress = null, Trivium.Dispatch.IUpdateErrorHandler? errorHandler = null, string? botName = null, string? botUsername = null, System.Collections.Generic.IReadOnlyList<string!>? botUsernameAliases = null, System.TimeProvider? timeProvider = null, Trivium.Updates.UpdateSource source = Trivium.Updates.UpdateSource.InProcess) -> void
 Trivium.Dispatch.DictionaryHandlerInvoker
 Trivium.Dispatch.DictionaryHandlerInvoker.CanInvoke(Trivium.Identifiers.RouteId routeId) -> bool
 Trivium.Dispatch.DictionaryHandlerInvoker.InvokeAsync(Trivium.Identifiers.RouteId routeId, Trivium.TriviumContext! ctx, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
@@ -475,3 +475,43 @@ Trivium.WebApps.WebAppInitData.User.get -> Telegram.Bot.Types.User?
 Trivium.WebApps.WebAppInitData.UserId.get -> Trivium.Identifiers.UserId?
 Trivium.WebApps.WebAppInitDataValidator
 static Trivium.WebApps.WebAppInitDataValidator.Validate(string! initData, string! botToken, System.TimeSpan maxAge, System.TimeProvider! timeProvider) -> Trivium.WebApps.WebAppInitData!
+Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.UpdateOutcome.Acknowledged = 1 -> Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.UpdateOutcome.Cancelled = 4 -> Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.UpdateOutcome.Deferred = 2 -> Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.UpdateOutcome.Dispatched = 0 -> Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.UpdateOutcome.Error = 5 -> Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.UpdateOutcome.Failed = 3 -> Trivium.Telemetry.UpdateOutcome
+Trivium.Telemetry.ClientRequestStatus
+static Trivium.Telemetry.ClientRequestStatus.Cancelled.get -> Trivium.Telemetry.ClientRequestStatus!
+static Trivium.Telemetry.ClientRequestStatus.Error.get -> Trivium.Telemetry.ClientRequestStatus!
+static Trivium.Telemetry.ClientRequestStatus.FromApiError(int errorCode) -> Trivium.Telemetry.ClientRequestStatus!
+Trivium.Telemetry.ClientRequestStatus.IsError.get -> bool
+static Trivium.Telemetry.ClientRequestStatus.Ok.get -> Trivium.Telemetry.ClientRequestStatus!
+Trivium.Telemetry.ClientRequestStatus.Value.get -> string!
+override Trivium.Telemetry.ClientRequestStatus.ToString() -> string!
+Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.DeduplicationOutcome.Accepted = 0 -> Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.DeduplicationOutcome.Cancelled = 3 -> Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.DeduplicationOutcome.Duplicate = 1 -> Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.DeduplicationOutcome.Error = 4 -> Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.DeduplicationOutcome.InProgress = 2 -> Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.DeduplicationOutcome.Unknown = 5 -> Trivium.Telemetry.DeduplicationOutcome
+Trivium.Telemetry.TriviumTelemetry
+const Trivium.Telemetry.TriviumTelemetry.ActivitySourceName = "Trivium" -> string!
+const Trivium.Telemetry.TriviumTelemetry.MeterName = "Trivium" -> string!
+static Trivium.Telemetry.TriviumTelemetry.AddWebhookQueueDepth(string! botName, long delta) -> void
+static Trivium.Telemetry.TriviumTelemetry.CompleteUpdateActivity(System.Diagnostics.Activity? activity, Trivium.Telemetry.UpdateOutcome outcome) -> void
+static Trivium.Telemetry.TriviumTelemetry.RecordDeduplicationResult(System.Diagnostics.Activity? activity, Trivium.Identifiers.BotId botId, Trivium.Telemetry.DeduplicationOutcome outcome, System.TimeSpan duration) -> void
+static Trivium.Telemetry.TriviumTelemetry.RecordHandlerDuration(Trivium.TriviumContext! context, Trivium.Routing.Route! route, System.TimeSpan duration) -> void
+static Trivium.Telemetry.TriviumTelemetry.RecordClientRequest(System.Diagnostics.Activity? activity, long botId, string! botName, string! methodName, Trivium.Telemetry.ClientRequestStatus! status, System.TimeSpan duration) -> void
+static Trivium.Telemetry.TriviumTelemetry.RecordUpdateCompleted(Trivium.Identifiers.BotId botId, Trivium.Updates.UpdateKind kind, Trivium.Updates.UpdateSource transport, Trivium.Telemetry.UpdateOutcome outcome, System.TimeSpan duration) -> void
+static Trivium.Telemetry.TriviumTelemetry.RecordUpdateReceived(Trivium.Identifiers.BotId botId, Trivium.Updates.UpdateKind kind, Trivium.Updates.UpdateSource transport) -> void
+static Trivium.Telemetry.TriviumTelemetry.SetUpdateRoute(System.Diagnostics.Activity? activity, Trivium.Routing.Route! route) -> void
+static Trivium.Telemetry.TriviumTelemetry.StartDeduplicationActivity(Trivium.Identifiers.BotId botId, int updateId) -> System.Diagnostics.Activity?
+static Trivium.Telemetry.TriviumTelemetry.StartHandlerActivity(Trivium.TriviumContext! context, Trivium.Routing.Route! route) -> System.Diagnostics.Activity?
+static Trivium.Telemetry.TriviumTelemetry.StartClientRequestActivity(long botId, string! botName, string! methodName) -> System.Diagnostics.Activity?
+static Trivium.Telemetry.TriviumTelemetry.StartUpdateActivity(Trivium.Identifiers.BotId botId, string? botName, Trivium.Identifiers.UpdateId updateId, Trivium.Updates.UpdateKind kind, Trivium.Updates.UpdateSource transport) -> System.Diagnostics.Activity?
+static Trivium.Telemetry.TriviumTelemetry.StartWebhookActivity(long botId, string! botName, int updateId) -> System.Diagnostics.Activity?
+static Trivium.Telemetry.TriviumTelemetry.StartWebhookDispatchActivity(Trivium.Identifiers.BotId botId, string! botName, int updateId, System.Diagnostics.ActivityContext parentContext) -> System.Diagnostics.Activity?
+static Trivium.Telemetry.TriviumTelemetry.SetWebhookUpdateId(System.Diagnostics.Activity? activity, int updateId) -> void

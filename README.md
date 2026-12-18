@@ -31,6 +31,7 @@ Trivium is a routing, dispatch and hosting framework for Telegram bots — for w
 | [Deduplication](docs/reference/deduplication.md)         | Ingress filters, dedup contract, in-memory default, shared backend |
 | [Quality gates](docs/fundamental/quality.md)             | Build, analyzers, tests, CI, packaging, security checklist         |
 | [Telegram coverage](docs/reference/telegram-coverage.md) | Update-type matrix and Bot API 8–10 feature matrix                 |
+| [Observability](docs/reference/observability.md)         | Activities, metrics, logs, redaction and sample dashboard queries  |
 
 ## Build
 

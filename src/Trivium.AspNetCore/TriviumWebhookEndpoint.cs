@@ -15,6 +15,7 @@ using Trivium.Dispatch;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
 using Trivium.Identifiers;
+using Trivium.Telemetry;
 
 namespace Trivium.AspNetCore;
 
@@ -42,6 +43,10 @@ internal static partial class TriviumWebhookEndpoint
         }
 
         var webhook = bot.Webhook ?? throw new InvalidOperationException("A webhook bot must have webhook options.");
+        using var webhookActivity = TriviumTelemetry.StartWebhookActivity(
+            bot.BotId?.Value ?? 0,
+            bot.Name,
+            updateId: 0);
 
         if (!HasValidSecret(context, bot, webhook, logger))
         {
@@ -101,6 +106,8 @@ internal static partial class TriviumWebhookEndpoint
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             return;
         }
+
+        TriviumTelemetry.SetWebhookUpdateId(webhookActivity, update.Id);
 
         var botId = bot.BotId ?? throw new InvalidOperationException("A webhook bot must have a bot id.");
         var lifetime = services.GetRequiredService<IHostApplicationLifetime>();

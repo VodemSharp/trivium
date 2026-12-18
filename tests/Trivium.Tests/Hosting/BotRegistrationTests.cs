@@ -4,6 +4,7 @@ using Trivium.Exceptions;
 using Trivium.Hosting;
 using Trivium.Hosting.Bots;
 using Trivium.Hosting.Configuration;
+using Trivium.Hosting.Telemetry;
 using Trivium.Identifiers;
 using Trivium.Tests.Hosting.TestApplications;
 
@@ -41,7 +42,7 @@ public sealed class BotRegistrationTests
         Assert.Null(spare.BotId);
         Assert.True(registry.TryFindById(new BotId(100), out var byId));
         Assert.Same(main, byId);
-        Assert.IsType<TelegramBotClient>(provider.GetRequiredKeyedService<ITelegramBotClient>("main"));
+        Assert.IsType<InstrumentedTelegramBotClient>(provider.GetRequiredKeyedService<ITelegramBotClient>("main"));
         Assert.Null(provider.GetKeyedService<ITelegramBotClient>("admin"));
         Assert.Null(provider.GetKeyedService<ITelegramBotClient>("spare"));
     }

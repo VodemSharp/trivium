@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../Trivium/Trivium.csproj" />
+    <PackageReference Include="OpenTelemetry" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
   </ItemGroup>
 
 </Project>
