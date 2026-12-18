@@ -6,6 +6,7 @@ namespace Trivium.Hosting.Configuration;
 public sealed class WebhookOptions
 {
     private const long DefaultMaxBodySizeBytes = 1024 * 1024;
+    private const int DefaultMaxJsonDepth = 64;
     private const int DefaultQueueCapacity = 1000;
     private const int DefaultRetryAfterSeconds = 1;
 
@@ -41,6 +42,12 @@ public sealed class WebhookOptions
     /// Gets or sets the maximum accepted request body size in bytes. The default is 1 MiB (1,048,576 bytes).
     /// </summary>
     public long MaxBodySizeBytes { get; set; } = DefaultMaxBodySizeBytes;
+
+    /// <summary>
+    /// Gets or sets the maximum JSON nesting depth accepted by the webhook reader. The default is 64 and the valid
+    /// range is 1-1024; deeper payloads are rejected with 400.
+    /// </summary>
+    public int MaxJsonDepth { get; set; } = DefaultMaxJsonDepth;
 
     /// <summary>
     /// Gets or sets how the endpoint acknowledges an update. The default is <see cref="AckMode.AfterProcess"/>.
