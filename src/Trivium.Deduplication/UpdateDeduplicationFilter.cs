@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot.Types;
 using Trivium.Dispatch;
 using Trivium.Identifiers;
+using Trivium.Telemetry;
 
 namespace Trivium.Deduplication;
 
@@ -25,22 +27,50 @@ public sealed partial class UpdateDeduplicationFilter(
             return IngressOutcome.Continue;
         }
 
+        using var activity = TriviumTelemetry.StartDeduplicationActivity(botId, update.Id);
+        var started = Stopwatch.GetTimestamp();
         DeduplicationResult result;
+        DeduplicationOutcome deduplicationOutcome;
 
         try
         {
             result = await deduplicator.TryBeginAsync(botId, new UpdateId(update.Id), ct);
+            deduplicationOutcome = result switch
+            {
+                DeduplicationResult.Accepted => DeduplicationOutcome.Accepted,
+                DeduplicationResult.Duplicate => DeduplicationOutcome.Duplicate,
+                DeduplicationResult.InProgress => DeduplicationOutcome.InProgress,
+                _ => DeduplicationOutcome.Unknown
+            };
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
+            TriviumTelemetry.RecordDeduplicationResult(
+                activity,
+                botId,
+                DeduplicationOutcome.Cancelled,
+                Stopwatch.GetElapsedTime(started));
+
             throw;
         }
         catch (Exception exception)
         {
+            TriviumTelemetry.RecordDeduplicationResult(
+                activity,
+                botId,
+                DeduplicationOutcome.Error,
+                Stopwatch.GetElapsedTime(started));
+
             LogBeginFailed(logger, botId.Value, update.Id, exception);
 
             return IngressOutcome.Continue;
         }
+
+        TriviumTelemetry.RecordDeduplicationResult(
+            activity,
+            botId,
+            deduplicationOutcome,
+            Stopwatch.GetElapsedTime(started));
 
         return result switch
         {

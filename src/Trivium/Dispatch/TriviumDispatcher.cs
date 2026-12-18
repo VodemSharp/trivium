@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
@@ -6,6 +7,7 @@ using Trivium.Bots;
 using Trivium.Exceptions;
 using Trivium.Identifiers;
 using Trivium.Routing;
+using Trivium.Telemetry;
 using Trivium.Updates;
 
 namespace Trivium.Dispatch;
@@ -29,6 +31,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     private readonly IUpdateIngress _ingress;
     private readonly IUpdateErrorHandler? _errorHandler;
     private readonly TimeProvider _timeProvider;
+    private readonly UpdateSource _source;
     private readonly UpdatePipeline _pipeline;
     private readonly string? _botName;
     private readonly string? _botUsername;
@@ -57,6 +60,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     /// rename, or <see langword="null"/> when there are none.
     /// </param>
     /// <param name="timeProvider">The clock used to stamp the envelope; defaults to <see cref="TimeProvider.System"/>.</param>
+    /// <param name="source">The transport that delivers updates to this dispatcher; defaults to <see cref="UpdateSource.InProcess"/>.</param>
     /// <exception cref="ArgumentNullException">Thrown when a required argument is <see langword="null"/>.</exception>
     /// <exception cref="TriviumConfigurationException">
     /// Thrown when no bot is registered, a bot has no client, a route has no handler, or a guard or middleware is
@@ -74,7 +78,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         string? botName = null,
         string? botUsername = null,
         IReadOnlyList<string>? botUsernameAliases = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        UpdateSource source = UpdateSource.InProcess)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(bots);
@@ -128,6 +133,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         _ingress = ingress ?? UpdateIngress.Empty;
         _errorHandler = errorHandler;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _source = source;
         _pipeline = BuildPipeline(middleware);
     }
 
@@ -154,6 +160,67 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
                     $"Bot {botId.Value} is not registered with this dispatcher."));
         }
 
+        var kind = update.Type.ToUpdateKind();
+        using var activity = TriviumTelemetry.StartUpdateActivity(
+            botId,
+            _botName,
+            new UpdateId(update.Id),
+            kind,
+            _source);
+
+        var started = Stopwatch.GetTimestamp();
+        var outcome = UpdateOutcome.Error;
+
+        TriviumTelemetry.RecordUpdateReceived(botId, kind, _source);
+
+        try
+        {
+            var result = await DispatchWithIngressAsync(botId, bot, update, ingressMode, ct);
+            outcome = MapOutcome(result);
+
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            outcome = UpdateOutcome.Cancelled;
+            throw;
+        }
+        catch (Exception)
+        {
+            outcome = UpdateOutcome.Error;
+            throw;
+        }
+        finally
+        {
+            TriviumTelemetry.CompleteUpdateActivity(activity, outcome);
+            TriviumTelemetry.RecordUpdateCompleted(
+                botId,
+                kind,
+                _source,
+                outcome,
+                Stopwatch.GetElapsedTime(started));
+        }
+    }
+
+    private static UpdateOutcome MapOutcome(DispatchResult result)
+    {
+        return result switch
+        {
+            DispatchResult.Dispatched => UpdateOutcome.Dispatched,
+            DispatchResult.Acknowledged => UpdateOutcome.Acknowledged,
+            DispatchResult.Deferred => UpdateOutcome.Deferred,
+            DispatchResult.Failed => UpdateOutcome.Failed,
+            _ => UpdateOutcome.Error
+        };
+    }
+
+    private async ValueTask<DispatchResult> DispatchWithIngressAsync(
+        BotId botId,
+        ITelegramBotClient bot,
+        Update update,
+        IngressMode ingressMode,
+        CancellationToken ct)
+    {
         var claimed = ingressMode is IngressMode.Skip;
 
         if (ingressMode is IngressMode.Run)
@@ -216,7 +283,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         Update update,
         CancellationToken ct)
     {
-        var envelope = UpdateEnvelope.Create(botId, update, UpdateSource.InProcess, _timeProvider.GetUtcNow());
+        var envelope = UpdateEnvelope.Create(botId, update, _source, _timeProvider.GetUtcNow());
         var text = UpdateResolver.ResolveText(update, envelope.Kind);
         var match = _matcher.Match(envelope.Kind, text);
 
@@ -224,6 +291,8 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         {
             return DispatchResult.Dispatched;
         }
+
+        TriviumTelemetry.SetUpdateRoute(Activity.Current, match.Route);
 
         await using var scope = _scopeFactory.CreateAsyncScope();
         var botInfo = new BotInfo(_botName, botId, _botUsername, _botUsernameAliases);
@@ -261,9 +330,11 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         {
             var fallbackContext = CreateFallbackContext(context, _fallback);
 
+            TriviumTelemetry.SetUpdateRoute(Activity.Current, _fallback);
+
             try
             {
-                await _invoker.InvokeAsync(_fallback.Id, fallbackContext, ct);
+                await InvokeHandlerAsync(_fallback.Id, fallbackContext, ct);
             }
             catch (OperationCanceledException)
             {
@@ -357,6 +428,30 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         var match = ctx.Match
             ?? throw new TriviumInvocationException("The terminal step ran without a matched route.");
 
-        return _invoker.InvokeAsync(match.Route.Id, ctx, ctx.CancellationToken);
+        return InvokeHandlerAsync(match.Route.Id, ctx, ctx.CancellationToken);
+    }
+
+    private async ValueTask InvokeHandlerAsync(RouteId routeId, TriviumContext ctx, CancellationToken ct)
+    {
+        var route = ctx.Match?.Route
+            ?? throw new TriviumInvocationException("The handler ran without a matched route.");
+
+        using var activity = TriviumTelemetry.StartHandlerActivity(ctx, route);
+        var started = Stopwatch.GetTimestamp();
+
+        try
+        {
+            await _invoker.InvokeAsync(routeId, ctx, ct);
+        }
+        catch (Exception)
+        {
+            activity?.SetStatus(ActivityStatusCode.Error);
+
+            throw;
+        }
+        finally
+        {
+            TriviumTelemetry.RecordHandlerDuration(ctx, route, Stopwatch.GetElapsedTime(started));
+        }
     }
 }

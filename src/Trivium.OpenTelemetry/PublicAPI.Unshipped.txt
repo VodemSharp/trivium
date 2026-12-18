@@ -1,1 +1,5 @@
 #nullable enable
+Trivium.OpenTelemetry.TriviumOpenTelemetryExtensions
+Trivium.OpenTelemetry.TriviumOpenTelemetryExtensions.extension(OpenTelemetry.IOpenTelemetryBuilder!)
+Trivium.OpenTelemetry.TriviumOpenTelemetryExtensions.extension(OpenTelemetry.IOpenTelemetryBuilder!).WithTriviumInstrumentation() -> OpenTelemetry.IOpenTelemetryBuilder!
+static Trivium.OpenTelemetry.TriviumOpenTelemetryExtensions.WithTriviumInstrumentation(this OpenTelemetry.IOpenTelemetryBuilder! builder) -> OpenTelemetry.IOpenTelemetryBuilder!

@@ -14,9 +14,11 @@ using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.Hosting.Logging;
 using Trivium.Hosting.Polling;
+using Trivium.Hosting.Telemetry;
 using Trivium.Hosting.Webhooks;
 using Trivium.Identifiers;
 using Trivium.Routing;
+using Trivium.Updates;
 
 namespace Trivium.Hosting;
 
@@ -249,10 +251,18 @@ public static class TriviumServiceCollectionExtensions
 
             services.AddKeyedSingleton<ITelegramBotClient>(
                 bot.Name,
-                (_, _) => new TelegramBotClient(token));
+                (_, _) => CreateTelegramBotClient(bot, token));
         }
 
         return registry;
+    }
+
+    private static InstrumentedTelegramBotClient CreateTelegramBotClient(BotOptions bot, string token)
+    {
+        var client = new TelegramBotClient(token);
+        var botId = bot.BotId ?? throw new TriviumConfigurationException($"Bot '{bot.Name}' has no bot id.");
+
+        return new InstrumentedTelegramBotClient(client, botId.Value, bot.Name);
     }
 
     private static void RegisterDispatchers(
@@ -320,11 +330,22 @@ public static class TriviumServiceCollectionExtensions
             botName: bot.Name,
             botUsername: bot.Username,
             botUsernameAliases: bot.UsernameAliases,
-            timeProvider: timeProvider);
+            timeProvider: timeProvider,
+            source: MapSource(bot.Transport));
 
         var logger = provider.GetRequiredService<ILogger<LoggingUpdateDispatcher>>();
 
         return new LoggingUpdateDispatcher(dispatcher, bot.Name, logger);
+    }
+
+    private static UpdateSource MapSource(BotTransport transport)
+    {
+        return transport switch
+        {
+            BotTransport.Polling => UpdateSource.Polling,
+            BotTransport.Webhook => UpdateSource.Webhook,
+            _ => UpdateSource.InProcess
+        };
     }
 
     private static void Validate(TriviumRouteTable table, IHandlerInvoker invoker, TriviumOptions options)

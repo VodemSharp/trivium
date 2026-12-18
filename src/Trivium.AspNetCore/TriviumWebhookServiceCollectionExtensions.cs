@@ -54,7 +54,7 @@ public static class TriviumWebhookServiceCollectionExtensions
                 continue;
             }
 
-            var queue = new WebhookDispatchQueue(webhook.QueueCapacity);
+            var queue = new WebhookDispatchQueue(webhook.QueueCapacity, bot.Name);
 
             services.AddKeyedSingleton(bot.Name, queue);
             services.AddSingleton<IHostedService>(provider => new BotWebhookDispatchService(

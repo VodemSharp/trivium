@@ -66,6 +66,16 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void OpenTelemetry_DependsOnCoreOnly()
+    {
+        // Arrange
+        var references = ProjectReferences("src/Trivium.OpenTelemetry/Trivium.OpenTelemetry.csproj");
+
+        // Assert
+        Assert.Equal(["Trivium"], references);
+    }
+
+    [Fact]
     public void FrameworkProjects_ReferenceNoDatabaseDriver()
     {
         // Act

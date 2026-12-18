@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Trivium.Dispatch;
+using Trivium.Telemetry;
 
 namespace Trivium.AspNetCore.Webhooks;
 
@@ -63,6 +64,12 @@ internal sealed partial class BotWebhookDispatchService(
     {
         await foreach (var item in queue.ReadAllAsync(CancellationToken.None))
         {
+            using var webhookActivity = TriviumTelemetry.StartWebhookDispatchActivity(
+                item.BotId,
+                botName,
+                item.Update.Id,
+                item.ParentContext);
+
             CancellationTokenSource? timeout = null;
             CancellationTokenSource? linked = null;
 

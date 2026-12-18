@@ -758,15 +758,18 @@ No `async void`. No fire-and-forget without an explicit supervisor and error pat
 
 ## Observability
 
-- `ActivitySource "Trivium"` with one activity per update and child activities for route match, guards, handler, data
-  access and Telegram calls.
-- `Meter "Trivium"` with counters/histograms for received, processed, failed, duration, queue depth, dedup hits and
-  data access latency.
-- Tags are bounded: bot id/name, update kind, route name, handler name, outcome, transport. Never chat id, user id,
-  message text or callback data as metric labels.
+- `ActivitySource "Trivium"` with one `trivium.update.dispatch` activity per update and child activities for webhook requests,
+  handlers, deduplication and Telegram API calls. Application persistence is not instrumented by core; applications add
+  their own `ActivitySource`/`Meter`.
+- `Meter "Trivium"` with counters/histograms/gauges for received, processed, failed, dispatch/handler duration, Telegram
+  request status/duration, dedup hits/misses and queue depth.
+- Tags are bounded: bot id/name, update id/kind, route name, handler name, outcome, transport and Telegram
+  method/status. Never chat id, user id, message text or callback data as metric labels.
 - Logs use `LoggerMessage` and scopes: `BotId`, `BotName`, `UpdateId`, `UpdateKind`, `Route`.
-- Redaction is enforced by tests.
-- `Trivium.OpenTelemetry` registers instrumentation; exporters are the host's choice.
+- Redaction is enforced by tests: message text, captions, tokens, callback payloads, file URLs and phone numbers never
+  appear in logs or telemetry.
+- `Trivium.OpenTelemetry` registers instrumentation via `WithTriviumInstrumentation()`; exporters are the host's choice.
+  The complete activity, metric and label reference is [Observability](../reference/observability.md).
 
 ## AOT and trimming
 
