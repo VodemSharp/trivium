@@ -63,8 +63,9 @@ public sealed class PollingRetryPolicyTests
 
     [Theory]
     [InlineData(401)]
+    [InlineData(403)]
     [InlineData(409)]
-    public void GetDelay_WhenUnauthorizedOrConflicting_HoldsAtTheCap(int errorCode)
+    public void GetDelay_WhenPersistentFailure_HoldsAtTheCap(int errorCode)
     {
         // Arrange
         var exception = new ApiRequestException("failure", errorCode);
@@ -74,6 +75,83 @@ public sealed class PollingRetryPolicyTests
 
         // Assert
         Assert.Equal(TimeSpan.FromSeconds(60), delay);
+    }
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    [InlineData(409)]
+    public void GetNextPersistentFailureCount_WhenPersistent_Increments(int errorCode)
+    {
+        // Arrange
+        var exception = new ApiRequestException("failure", errorCode);
+
+        // Act
+        var result = PollingRetryPolicy.GetNextPersistentFailureCount(2, exception);
+
+        // Assert
+        Assert.Equal(3, result);
+    }
+
+    [Theory]
+    [InlineData(429)]
+    [InlineData(500)]
+    public void GetNextPersistentFailureCount_WhenTransient_Resets(int errorCode)
+    {
+        // Arrange
+        var exception = new ApiRequestException("failure", errorCode);
+
+        // Act
+        var result = PollingRetryPolicy.GetNextPersistentFailureCount(2, exception);
+
+        // Assert
+        Assert.Equal(0, result);
+    }
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    [InlineData(409)]
+    public void ShouldOpenCircuit_AfterThreePersistentFailures_ReturnsTrue(int errorCode)
+    {
+        // Arrange
+        var exception = new ApiRequestException("failure", errorCode);
+
+        // Act
+        var result = PollingRetryPolicy.ShouldOpenCircuit(PollingRetryPolicy.CircuitBreakerThreshold, exception);
+
+        // Assert
+        Assert.True(result);
+    }
+
+    [Fact]
+    public void ShouldOpenCircuit_BeforeTheThreshold_ReturnsFalse()
+    {
+        // Arrange
+        var exception = new ApiRequestException("failure", 401);
+
+        // Act
+        var result = PollingRetryPolicy.ShouldOpenCircuit(
+            PollingRetryPolicy.CircuitBreakerThreshold - 1,
+            exception);
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Theory]
+    [InlineData(429)]
+    [InlineData(500)]
+    public void ShouldOpenCircuit_WhenTheFailureIsTransient_ReturnsFalse(int errorCode)
+    {
+        // Arrange
+        var exception = new ApiRequestException("failure", errorCode);
+
+        // Act
+        var result = PollingRetryPolicy.ShouldOpenCircuit(PollingRetryPolicy.CircuitBreakerThreshold, exception);
+
+        // Assert
+        Assert.False(result);
     }
 
     [Fact]

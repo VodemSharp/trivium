@@ -46,7 +46,9 @@ public sealed class TriviumBuilder
             builder.UsernameAliases,
             builder.CommandSync,
             builder.Webhook,
-            builder.WebhookManagement));
+            builder.WebhookManagement,
+            builder.TooManyRequestsRetryCount,
+            builder.TooManyRequestsRetryThreshold));
 
         return this;
     }
@@ -90,7 +92,9 @@ public sealed class TriviumBuilder
                 ResolveAliases(definition),
                 definition.CommandSync,
                 definition.Webhook,
-                definition.WebhookManagement);
+                definition.WebhookManagement,
+                definition.TooManyRequestsRetryCount,
+                definition.TooManyRequestsRetryThreshold);
         }
 
         return new TriviumOptions(bots);
@@ -284,6 +288,8 @@ public sealed class TriviumBuilder
         internal CommandSyncOptions CommandSync { get; }
         internal WebhookOptions? Webhook { get; }
         internal WebhookManagementOptions? WebhookManagement { get; }
+        internal int TooManyRequestsRetryCount { get; }
+        internal TimeSpan TooManyRequestsRetryThreshold { get; }
 
         internal BotDefinition(
             string name,
@@ -293,7 +299,9 @@ public sealed class TriviumBuilder
             IReadOnlyList<string> usernameAliases,
             CommandSyncOptions commandSync,
             WebhookOptions? webhook,
-            WebhookManagementOptions? webhookManagement)
+            WebhookManagementOptions? webhookManagement,
+            int retryCount,
+            TimeSpan retryThreshold)
         {
             Name = name;
             Transport = transport;
@@ -303,6 +311,8 @@ public sealed class TriviumBuilder
             CommandSync = commandSync;
             Webhook = webhook;
             WebhookManagement = webhookManagement;
+            TooManyRequestsRetryCount = retryCount;
+            TooManyRequestsRetryThreshold = retryThreshold;
         }
     }
 }

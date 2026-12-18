@@ -263,7 +263,14 @@ public static class TriviumServiceCollectionExtensions
         BotOptions bot,
         string token)
     {
-        var client = new TelegramBotClient(token);
+        var thresholdSeconds = (int)Math.Ceiling(bot.TooManyRequestsRetryThreshold.TotalSeconds);
+        var clientOptions = new TelegramBotClientOptions(token)
+        {
+            RetryCount = bot.TooManyRequestsRetryCount,
+            RetryThreshold = thresholdSeconds
+        };
+
+        var client = new TelegramBotClient(clientOptions);
         var botId = bot.BotId ?? throw new TriviumConfigurationException($"Bot '{bot.Name}' has no bot id.");
         ITelegramBotClient decorated = new InstrumentedTelegramBotClient(client, botId.Value, bot.Name);
 

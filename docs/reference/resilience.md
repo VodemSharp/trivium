@@ -2,6 +2,8 @@
 title: Resilience
 last_reviewed: 2026-12-18
 code_globs:
+  - src/Trivium.Hosting/Configuration/**
+  - src/Trivium.Hosting/Polling/**
   - src/Trivium.Hosting/RateLimiting/**
   - src/Trivium.RateLimiting/**
   - samples/Trivium.Sample.Redis/**
@@ -14,8 +16,25 @@ code_globs:
 **Related:** [Docs index](../README.md) · [Architecture](../fundamental/architecture.md) ·
 [Observability](observability.md) · [Deduplication](deduplication.md) · [Roadmap](../plan/roadmap.md)
 
-This reference describes outbound rate limiting and the Telegram Bot API limits it mirrors. A limit is explicit and
-fails loudly with `TriviumRateLimitException` when its wait queue is full.
+This reference describes how to bound failures, retries, rate and blast radius. Every policy is explicit and observable;
+a failed policy never silently drops an update.
+
+## Telegram.Bot retry and 429 behavior
+
+Configure Telegram.Bot's built-in retry for `429 Too Many Requests` responses per bot:
+
+```csharp
+trivium.AddBot("main", bot => bot
+    .UsePolling()
+    .WithToken(token)
+    .WithTooManyRequestsRetry(retryCount: 3, retryThreshold: TimeSpan.FromSeconds(60)));
+```
+
+The defaults are three retries and a 60-second threshold. When Telegram returns `429 Too Many Requests` with
+`retry_after` less than or equal to `RetryThreshold`, Telegram.Bot waits and retries automatically up to `RetryCount`
+times; when `retry_after` is above the threshold or the retry count is exhausted, `ApiRequestException` surfaces to
+Trivium. Polling then uses its own `retry_after` backoff below; an in-flight webhook handler reports a failure (`500`
+with `Retry-After`) so Telegram retries later. `WithTooManyRequestsRetry(0, TimeSpan.Zero)` disables automatic client retry.
 
 ## Telegram Bot API limits
 
@@ -28,7 +47,7 @@ Telegram documents three different delivery limits for bots ([Bots FAQ](https://
 
 The outbound limiter counts **all** Bot API calls sent through `ITelegramBotClient` (including edits, chat actions and
 file downloads), not only `sendMessage`; a bot sending fewer than 30 messages per second stays safely under the aggregate
-limit. Telegram `429` responses still surface through `Telegram.Bot` as usual.
+limit. Telegram `429` responses are still handled by the retry policy above.
 
 ## Outbound rate limiting
 
@@ -82,3 +101,14 @@ The Redis sample implements `RedisOutboundRateLimiter` using Lua and sorted-set 
 `trivium:rate_limit:{bot_id}:aggregate` and `trivium:rate_limit:{bot_id}:chat:{chat_key}`; the `{bot_id}` hash tag keeps
 both keys in the same Redis Cluster slot so one script can reserve both windows atomically. The queue limit is
 per-instance for a distributed backend; the shared Redis windows enforce the Telegram limits across instances.
+
+## Polling backoff and circuit breaker
+
+- Transient polling errors back off exponentially from one second to sixty seconds with up to 20% jitter.
+- `429 Too Many Requests` honours Telegram's `retry_after` (at least one second).
+- `401`, `403` and `409` hold at the 60-second cap because an invalid token, revoked access or competing poller will not
+  clear by itself. After three consecutive such failures, the circuit breaker opens: the bot is marked stopped, a
+  critical `PollingCircuitOpened` event is logged, and the host is asked to shut down instead of hammering Telegram.
+- Transient 5xx and network failures do not open the circuit; the health check reports the bot as degraded while its loop
+  is running.
+- A deferred update holds the offset and re-reads the same update with the exponential backoff schedule.

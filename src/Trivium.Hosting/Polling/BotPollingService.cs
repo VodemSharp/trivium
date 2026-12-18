@@ -18,9 +18,10 @@ namespace Trivium.Hosting.Polling;
 /// Receives updates for one bot with long polling and dispatches them through the bot's keyed dispatcher. The service is
 /// restartable: <see cref="StartAsync"/> and <see cref="StopAsync"/> may be called repeatedly, so one bot can be stopped
 /// or restarted without touching the others. The dispatcher is resolved when the loop starts, after
-/// <see cref="Bots.BotIdentityService"/> has resolved usernames and materialized the dispatchers, and polling errors are
-/// retried forever with a capped backoff until the run is stopped. A fatal receiver error stops the loop, reports the bot
-/// as stopped and requests host shutdown through <see cref="IHostApplicationLifetime"/>.
+/// <see cref="Bots.BotIdentityService"/> has resolved usernames and materialized the dispatchers. Polling errors use a
+/// capped exponential backoff; three consecutive 401, 403 or 409 failures open the circuit breaker and stop the loop. A
+/// fatal receiver error also stops the loop, reports the bot as stopped and requests host shutdown through
+/// <see cref="IHostApplicationLifetime"/>.
 /// </summary>
 internal sealed partial class BotPollingService : IHostedService, IDisposable, IAsyncDisposable
 {
@@ -258,7 +259,17 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
             }
             catch (Exception exception)
             {
-                await HandleErrorAsync(run, exception, HandleErrorSource.PollingError, run.RunCts.Token);
+                var stopped = await HandleErrorAsync(
+                    run,
+                    exception,
+                    HandleErrorSource.PollingError,
+                    run.RunCts.Token);
+
+                if (stopped)
+                {
+                    return;
+                }
+
                 continue;
             }
 
@@ -272,6 +283,8 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
 
                 return;
             }
+
+            run._consecutivePersistentFailures = 0;
 
             foreach (var update in updates)
             {
@@ -397,8 +410,8 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     /// <param name="exception">The error.</param>
     /// <param name="source">Where the error came from.</param>
     /// <param name="ct">The receiver's cancellation token.</param>
-    /// <returns>A task that completes after the retry delay.</returns>
-    private async Task HandleErrorAsync(
+    /// <returns><see langword="true"/> when the polling loop should stop; otherwise <see langword="false"/>.</returns>
+    private async ValueTask<bool> HandleErrorAsync(
         RunState run,
         Exception exception,
         HandleErrorSource source,
@@ -406,7 +419,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     {
         if (ct.IsCancellationRequested)
         {
-            return;
+            return false;
         }
 
         switch (source)
@@ -414,7 +427,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
             case HandleErrorSource.HandleUpdateError:
             {
                 LogUpdateFailed(_logger, BotName, exception);
-                return;
+                return false;
             }
             case HandleErrorSource.FatalError:
             {
@@ -422,20 +435,35 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
                 _health.Stopped(BotName);
                 LogFatal(_logger, BotName, exception);
                 _lifetime?.StopApplication();
-                return;
+                return true;
             }
             case HandleErrorSource.PollingError:
             {
                 var now = _timeProvider.GetUtcNow();
 
-                if (now - run._lastErrorAt > PollingRetryPolicy.MaxDelay)
+                if (now - run._lastErrorAt > PollingRetryPolicy.RetryResetWindow)
                 {
                     run._consecutiveRetries = 0;
+                    run._consecutivePersistentFailures = 0;
                 }
 
                 run._lastErrorAt = now;
                 run._consecutiveRetries++;
+                run._consecutivePersistentFailures = PollingRetryPolicy.GetNextPersistentFailureCount(
+                    run._consecutivePersistentFailures,
+                    exception);
+
                 _health.Failed(BotName, now, DescribeFailure(exception));
+
+                if (exception is ApiRequestException circuit &&
+                    PollingRetryPolicy.ShouldOpenCircuit(run._consecutivePersistentFailures, circuit))
+                {
+                    _health.Stopped(BotName);
+                    LogCircuitOpened(_logger, BotName, circuit.ErrorCode, PollingRetryPolicy.CircuitBreakerThreshold);
+                    _lifetime?.StopApplication();
+
+                    return true;
+                }
 
                 var delay = PollingRetryPolicy.GetDelay(
                     run._consecutiveRetries,
@@ -444,7 +472,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
 
                 switch (exception)
                 {
-                    case ApiRequestException { ErrorCode: 401 or 409 } api:
+                    case ApiRequestException { ErrorCode: 401 or 403 or 409 } api:
                     {
                         LogPollingFailure(_logger, BotName, api.ErrorCode, delay, exception);
                         break;
@@ -462,10 +490,10 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
                 }
 
                 await Task.Delay(delay, _timeProvider, ct);
-                return;
+                return false;
             }
             default:
-                return;
+                return false;
         }
     }
 
@@ -488,6 +516,7 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
     {
         internal int _draining;
         internal int _consecutiveRetries;
+        internal int _consecutivePersistentFailures;
         internal DateTimeOffset _lastErrorAt = DateTimeOffset.MinValue;
 
         internal CancellationTokenSource RunCts { get; } = new();
@@ -532,9 +561,9 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
 
     [LoggerMessage(
         EventId = 6,
-        EventName = "PollingUnauthorizedOrConflict",
+        EventName = "PollingPersistentFailure",
         Level = LogLevel.Error,
-        Message = "Polling for bot {BotName} failed with status {ErrorCode}; retrying in {Delay}. A 401 means the token is invalid and needs a restart; a 409 means another poller is using this bot.")]
+        Message = "Polling for bot {BotName} failed with status {ErrorCode}; retrying in {Delay}. A 401 or 403 means the token or access is invalid; a 409 means another poller is using this bot.")]
     private static partial void LogPollingFailure(
         ILogger logger,
         string botName,
@@ -576,4 +605,15 @@ internal sealed partial class BotPollingService : IHostedService, IDisposable, I
         Level = LogLevel.Debug,
         Message = "Polling for bot {BotName} deferred an update; re-reading in {Delay}.")]
     private static partial void LogDeferred(ILogger logger, string botName, TimeSpan delay);
+
+    [LoggerMessage(
+        EventId = 12,
+        EventName = "PollingCircuitOpened",
+        Level = LogLevel.Critical,
+        Message = "Polling for bot {BotName} stopped after {FailureCount} consecutive status {ErrorCode} failures; the circuit breaker is open.")]
+    private static partial void LogCircuitOpened(
+        ILogger logger,
+        string botName,
+        int errorCode,
+        int failureCount);
 }
