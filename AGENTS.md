@@ -68,6 +68,8 @@ Changing any of these requires explicit review and a docs update in the same cha
 - Outbound rate limiting is policy: `Trivium.Hosting` exposes `IOutboundRateLimiter` and the client decorator seam;
   `Trivium.RateLimiting` ships the Telegram-aware in-memory limiter with `AddOutboundRateLimiting()`, and a shared backend
   is application code implementing the contract.
+- Broadcast is application code: the framework ships no broadcast helper; pacing, progress, cancellation and delivery
+  records stay in the application and pair with the outbound rate limiter.
 - No ORM, no data-access abstraction, no EF migrations in the framework.
 - Multi-bot is first-class.
 - Deterministic routing: update kind → exact → longest parameterized prefix → default.

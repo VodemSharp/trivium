@@ -1,6 +1,6 @@
 ---
 title: Design & Roadmap
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 ---
 
 # Trivium — Design & Roadmap
@@ -9,9 +9,10 @@ last_reviewed: 2026-12-18
 
 **Related:** [Roadmap](plan/roadmap.md) · [Architecture](fundamental/architecture.md) ·
 [Deduplication](reference/deduplication.md) · [Quality gates](fundamental/quality.md) ·
-[Telegram coverage](reference/telegram-coverage.md) · [Diagnostics](reference/diagnostics.md)
+[Telegram coverage](reference/telegram-coverage.md) · [Diagnostics](reference/diagnostics.md) ·
+[Observability](reference/observability.md) · [Resilience](reference/resilience.md) · [Security](reference/security.md)
 
-> **Status:** M0–M7 complete; M8 is next. There is no public package; the first and only release is 1.0, published
+> **Status:** M0–M8 complete; M9 is next. There is no public package; the first and only release is 1.0, published
 > after every milestone in the [roadmap](plan/roadmap.md) is complete.
 
 > **Internal document.** This page, `fundamental/` and `plan/` are contributor and agent documentation. The VitePress
@@ -40,7 +41,8 @@ Trivium is a routing, dispatch and hosting framework for Telegram bots on .NET 1
 > Given one Telegram update, which handler should run, with which services, and what happens when it fails?
 
 Telegram.Bot remains the Bot API client. Trivium owns the application layer around it: route tables, update contexts,
-guards, middleware, multi-bot lifecycle, polling/webhook hosting, and optional update deduplication.
+guards, middleware, multi-bot lifecycle, polling/webhook hosting, optional update deduplication and outbound rate
+limiting.
 
 Trivium is **not**:
 
@@ -88,7 +90,7 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 | `Trivium.Hosting`       | DI, options, bot registry, polling workers, command sync, health checks, graceful shutdown                                                                   | `Trivium`, `Microsoft.Extensions.Hosting` |
 | `Trivium.AspNetCore`    | Webhook endpoint mapping, secret-token validation, JSON source-gen, request limits, JSON health endpoint                                                     | `Trivium.Hosting`, ASP.NET Core           |
 | `Trivium.Generators`    | Incremental source generator + compile-time diagnostics (routes, invokers, DI, callback data)                                                                | Roslyn                                    |
-| `Trivium.OpenTelemetry` | ActivitySource/Meter registration, OTel instrumentation helpers                                                                                              | `Trivium`                                 |
+| `Trivium.OpenTelemetry` | ActivitySource/Meter registration, OTel instrumentation helpers                                                                                              | `Trivium`, OpenTelemetry                  |
 | `Trivium.Testing`       | Fake Telegram client, update builders, test host and clock fakes                                                                                             | `Trivium`                                 |
 | `Trivium.Templates`     | `dotnet new trivium-bot` templates (polling, webhook, multi-bot)                                                                                             | —                                         |
 
@@ -166,7 +168,8 @@ The layout follows the repository conventions (`.slnx`, central package manageme
 | [Telegram coverage](reference/telegram-coverage.md) | All 28 update types, Bot API 8–10 feature matrix, helper coverage                    |
 | [Diagnostics](reference/diagnostics.md)             | Compile-time routing diagnostics, house-style analyzers, startup checks              |
 | [Observability](reference/observability.md)         | Activities, metrics, structured logs, redaction and dashboard queries                |
-| [Resilience](reference/resilience.md)               | Retry, rate limits and polling circuit breaker                                       |
+| [Resilience](reference/resilience.md)               | Retry, rate limits, broadcast guidance, circuit breaker, backpressure and scaling    |
+| [Security](reference/security.md)                   | Security checklist sign-off, token handling, IP allowlist and PII retention policy   |
 
 ## Milestone summary
 

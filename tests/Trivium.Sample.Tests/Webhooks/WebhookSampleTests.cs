@@ -243,6 +243,8 @@ public sealed class WebhookSampleTests
         Assert.Equal("Webhook", main.GetProperty("transport").GetString());
 
         Assert.True(checks.TryGetProperty("trivium-bot-webhooks", out _));
+        Assert.DoesNotContain("local-token", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("local-webhook-secret", body, StringComparison.Ordinal);
     }
 
     private static WebApplicationFactory<WebhookSample::Program> CreateFactory(

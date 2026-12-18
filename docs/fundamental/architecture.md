@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 code_globs:
   - src/Trivium/**
   - src/Trivium.Generators/**
@@ -15,7 +15,9 @@ code_globs:
 
 **Related:** [Docs index](../README.md) · [Roadmap](../plan/roadmap.md) ·
 [Deduplication](../reference/deduplication.md) · [Quality gates](quality.md) ·
-[Telegram coverage](../reference/telegram-coverage.md) · [Diagnostics](../reference/diagnostics.md)
+[Telegram coverage](../reference/telegram-coverage.md) · [Diagnostics](../reference/diagnostics.md) ·
+[Observability](../reference/observability.md) · [Resilience](../reference/resilience.md) ·
+[Security](../reference/security.md)
 
 ## Goals
 
@@ -764,7 +766,7 @@ Classification:
 | `ApiRequestException` (Telegram)                 | Log status/description, never the token; surface retry-after where available.      |
 | `GuardDeniedException`                           | Handled by the denial policy, not the error handler.                               |
 | `CallbackDataDecodeException`                    | Invokes the table's fallback route when one exists; otherwise reported.            |
-| Application data access exception                | Configurable retry for idempotent reads; writes rely on upserts.                   |
+| Application data access exception                | Application policy: retry idempotent reads; writes rely on upserts.                |
 | Handler exception                                | Log with route/handler/bot/update; return 5xx in webhook mode if not acknowledged. |
 | Unknown exception                                | Log with full exception; never crash the loop.                                     |
 
@@ -799,12 +801,13 @@ No `async void`. No fire-and-forget without an explicit supervisor and error pat
 
 ## Security model
 
-- **Webhook:** secret token required in production; constant-time comparison; optional IP allowlist as
-  defense-in-depth; body and JSON depth limits; no payload echo in errors.
+- **Webhook:** secret token required in production; constant-time comparison and bounded rotation; optional IP allowlist
+  as defense-in-depth; body and JSON depth limits; no payload echo in errors.
 - **Tokens:** configuration/user-secrets only; never logged, traced, returned by health or included in exceptions.
 - **Callback data:** untrusted; versioned, size-limited, typed decoding; malformed data is a handled failure.
 - **SQL:** the framework issues none; application SQL is parameterized and runs under a least-privilege role.
-- **PII:** store only what is needed; document retention; redact logs/metrics by default.
+- **PII:** store only what is needed; document retention; redact logs/metrics by default. The policy and checklist
+  sign-off are in [Security](../reference/security.md).
 - **Mini Apps:** `WebAppInitDataValidator.Validate` validates `initData` with HMAC, constant-time comparison and expiry
   (M7).
 - **Dependencies:** scanning and update cadence in CI.
