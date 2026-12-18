@@ -1,10 +1,13 @@
 extern alias BusinessSample;
+extern alias MultiBotSample;
 extern alias PollingSample;
 extern alias WebhookSample;
 using BusinessSampleOptions = BusinessSample::Trivium.Sample.Business.Options.SampleOptions;
+using MultiBotSampleOptions = MultiBotSample::Trivium.Sample.MultiBot.Options.SampleOptions;
 using PollingSampleOptions = PollingSample::Trivium.Sample.Polling.Options.SampleOptions;
 using PostgresSampleOptions = Trivium.Sample.Postgres.Options.SampleOptions;
 using RedisSampleOptions = Trivium.Sample.Redis.Options.SampleOptions;
+using SampleBotOptions = MultiBotSample::Trivium.Sample.MultiBot.Options.SampleBotOptions;
 using WebhookSampleOptions = WebhookSample::Trivium.Sample.Webhook.Options.SampleOptions;
 
 namespace Trivium.Sample.Tests.Configuration;
@@ -26,6 +29,31 @@ public sealed class SampleOptionsTests
         Assert.Equal("100:token", options.Token);
         Assert.Equal("secret", options.WebhookSecret);
         Assert.Equal("business_bot", options.Username);
+    }
+
+    [Fact]
+    public void MultiBotSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new MultiBotSampleOptions
+        {
+            SupportBot = new SampleBotOptions
+            {
+                Token = "100:token",
+                Username = "support_bot"
+            },
+            ShopBot = new SampleBotOptions
+            {
+                Token = "200:token",
+                Username = "shop_bot"
+            }
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.SupportBot.Token);
+        Assert.Equal("support_bot", options.SupportBot.Username);
+        Assert.Equal("200:token", options.ShopBot.Token);
+        Assert.Equal("shop_bot", options.ShopBot.Username);
     }
 
     [Fact]

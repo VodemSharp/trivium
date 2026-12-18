@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="../../samples/Trivium.AppHost/Trivium.AppHost.csproj" Aliases="AppHost" />
     <ProjectReference Include="../../samples/Trivium.Sample.Business/Trivium.Sample.Business.csproj" Aliases="BusinessSample" />
+    <ProjectReference Include="../../samples/Trivium.Sample.MultiBot/Trivium.Sample.MultiBot.csproj" Aliases="MultiBotSample" />
     <ProjectReference Include="../../samples/Trivium.Sample.Polling/Trivium.Sample.Polling.csproj" Aliases="PollingSample" />
     <ProjectReference Include="../../samples/Trivium.Sample.Postgres/Trivium.Sample.Postgres.csproj" />
     <ProjectReference Include="../../samples/Trivium.Sample.Redis/Trivium.Sample.Redis.csproj" />

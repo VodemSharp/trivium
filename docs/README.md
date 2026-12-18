@@ -110,6 +110,7 @@ Applications in the repository (not packaged):
 | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `samples/Trivium.AppHost`         | Aspire AppHost: the PostgreSQL and Redis samples with PostgreSQL and Redis containers |
 | `samples/Trivium.Sample.Polling`  | Console polling host: generated routes, groups, an owner guard and typed arguments    |
+| `samples/Trivium.Sample.MultiBot` | Two polling bots: per-bot routes, command manifests and shared routes                 |
 | `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: generated routes, health checks and test instructions       |
 | `samples/Trivium.Sample.Business` | Business Bot API 8–10 routing, helpers and sample webhook flows                       |
 | `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, migrations, Dapper repository and state guard    |
@@ -117,7 +118,8 @@ Applications in the repository (not packaged):
 
 `Trivium.Sample.Postgres` is the reference for application-owned schema, stores and migrations; `Trivium.Sample.Redis`
 is the reference for a shared dedup and outbound rate limiting backend. `Trivium.Sample.Webhook` is the minimal API reference for the webhook
-host; `Trivium.Sample.Business` demonstrates business messages, Stars, gifts, Stories, guest queries, reactions and
+host; `Trivium.Sample.MultiBot` runs two polling bots in one host with per-bot route scopes and command manifests;
+`Trivium.Sample.Business` demonstrates business messages, Stars, gifts, Stories, guest queries, reactions and
 chat join request queries. `Trivium.IntegrationTests` covers the framework's webhook and queued paths;
 `Trivium.Sample.Tests` covers the samples with `WebApplicationFactory`, `TestServer` and the Aspire AppHost.
 
