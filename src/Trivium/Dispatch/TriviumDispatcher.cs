@@ -35,7 +35,6 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     private readonly UpdatePipeline _pipeline;
     private readonly string? _botName;
     private readonly string? _botUsername;
-    private readonly string[] _botUsernameAliases;
 
     /// <summary>Initializes the dispatcher and validates the startup invariants.</summary>
     /// <param name="table">The route table to match against.</param>
@@ -55,10 +54,6 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
     /// <param name="botUsername">
     /// This bot's canonical username without the leading <c>@</c>, used to normalize <c>/command@bot</c>.
     /// </param>
-    /// <param name="botUsernameAliases">
-    /// Additional usernames accepted for <c>/command@username</c> normalization, such as the previous username during a
-    /// rename, or <see langword="null"/> when there are none.
-    /// </param>
     /// <param name="timeProvider">The clock used to stamp the envelope; defaults to <see cref="TimeProvider.System"/>.</param>
     /// <param name="source">The transport that delivers updates to this dispatcher; defaults to <see cref="UpdateSource.InProcess"/>.</param>
     /// <exception cref="ArgumentNullException">Thrown when a required argument is <see langword="null"/>.</exception>
@@ -77,7 +72,6 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         IUpdateErrorHandler? errorHandler = null,
         string? botName = null,
         string? botUsername = null,
-        IReadOnlyList<string>? botUsernameAliases = null,
         TimeProvider? timeProvider = null,
         UpdateSource source = UpdateSource.InProcess)
     {
@@ -124,8 +118,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         _bots = bots.ToDictionary(pair => pair.Key, pair => pair.Value);
         _botName = botName;
         _botUsername = botUsername;
-        _botUsernameAliases = botUsernameAliases is null ? [] : [.. botUsernameAliases];
-        _matcher = new RouteMatcher(table, botName, botUsername, _botUsernameAliases);
+        _matcher = new RouteMatcher(table, botName, botUsername);
         _fallback = table.FindFallback(botName);
         _invoker = invoker;
         _scopeFactory = scopeFactory;
@@ -295,7 +288,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         TriviumTelemetry.SetUpdateRoute(Activity.Current, match.Route);
 
         await using var scope = _scopeFactory.CreateAsyncScope();
-        var botInfo = new BotInfo(_botName, botId, _botUsername, _botUsernameAliases);
+        var botInfo = new BotInfo(_botName, botId, _botUsername);
 
         if (scope.ServiceProvider.GetService<BotContextAccessor>() is { } botContext)
         {
@@ -377,7 +370,7 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
 
         var fallbackContext = new TriviumContext(
             context.Envelope,
-            context.Bot,
+            context.BotClient,
             context.Services,
             context.CancellationToken,
             match,

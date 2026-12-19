@@ -5,6 +5,7 @@ using Telegram.Bot.Types.InlineQueryResults;
 using Telegram.Bot.Types.Payments;
 using Trivium.Routing.Attributes;
 using Trivium.Sample.Business.Services;
+using Trivium.Updates;
 
 namespace Trivium.Sample.Business.Controllers;
 
@@ -29,9 +30,9 @@ internal static class BusinessController
 
     [MessageCommand("/gift")]
     [CommandDescription("Send a sample gift to the current chat.")]
-    public static Task GiftCommandAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public static Task GiftAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
-        return ctx.Bot.SendGift(
+        return ctx.BotClient.SendGift(
             message.Chat.Id,
             giftId: "sample-gift",
             text: "A gift from Trivium",
@@ -65,7 +66,7 @@ internal static class BusinessController
     {
         var connectionId = RequireBusinessConnection(message);
 
-        return ctx.Bot.ReadBusinessMessage(connectionId, message.Chat.Id, message.Id, cancellationToken: ct);
+        return ctx.BotClient.ReadBusinessMessage(connectionId, message.Chat.Id, message.Id, cancellationToken: ct);
     }
 
     [BusinessMessage("/delete")]
@@ -74,7 +75,7 @@ internal static class BusinessController
     {
         var connectionId = RequireBusinessConnection(message);
 
-        return ctx.Bot.DeleteBusinessMessages(connectionId, [message.Id], cancellationToken: ct);
+        return ctx.BotClient.DeleteBusinessMessages(connectionId, [message.Id], cancellationToken: ct);
     }
 
     [EditedBusinessMessage("/catalog")]
@@ -104,7 +105,7 @@ internal static class BusinessController
     {
         var connectionId = RequireBusinessConnection(message);
 
-        return ctx.Bot.SetBusinessAccountName(connectionId, "Trivium Business", cancellationToken: ct);
+        return ctx.BotClient.SetBusinessAccountName(connectionId, "Trivium Business", cancellationToken: ct);
     }
 
     [BusinessMessage("/story")]
@@ -118,7 +119,7 @@ internal static class BusinessController
             Photo = new InputFileId("sample-story-photo")
         };
 
-        return ctx.Bot.PostStory(
+        return ctx.BotClient.PostStory(
             connectionId,
             content,
             activePeriod: 86400,
@@ -150,7 +151,7 @@ internal static class BusinessController
             ]
         };
 
-        return ctx.Bot.SendChecklist(connectionId, message.Chat.Id, checklist, cancellationToken: ct);
+        return ctx.BotClient.SendChecklist(connectionId, message.Chat.Id, checklist, cancellationToken: ct);
     }
 
     [BusinessMessage("/balance")]
@@ -158,7 +159,7 @@ internal static class BusinessController
     public static async Task BalanceAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
         var connectionId = RequireBusinessConnection(message);
-        var balance = await ctx.Bot.GetBusinessAccountStarBalance(connectionId, ct);
+        var balance = await ctx.BotClient.GetBusinessAccountStarBalance(connectionId, ct);
 
         await ctx.ReplyAsync(
             string.Create(CultureInfo.InvariantCulture, $"Business Stars balance: {balance.Amount}."),
@@ -170,7 +171,7 @@ internal static class BusinessController
     public static async Task GiftsAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
         var connectionId = RequireBusinessConnection(message);
-        var gifts = await ctx.Bot.GetBusinessAccountGifts(connectionId, cancellationToken: ct);
+        var gifts = await ctx.BotClient.GetBusinessAccountGifts(connectionId, cancellationToken: ct);
 
         await ctx.ReplyAsync(
             string.Create(CultureInfo.InvariantCulture, $"Business account owns {gifts.TotalCount} gifts."),

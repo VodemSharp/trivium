@@ -27,10 +27,12 @@ public sealed class WebhookManagementOptions
     public int? MaxConnections { get; set; }
 
     /// <summary>
-    /// Gets or sets whether the webhook may replace one registered by someone else. When <see langword="false"/>, an
-    /// existing webhook makes Trivium skip registration.
+    /// Gets or sets whether startup calls <c>SetWebhook</c> unconditionally, overwriting any existing webhook and
+    /// reapplying the configured settings even when the registered URL is unchanged. When <see langword="false"/>, an
+    /// existing webhook is skipped: a matching URL is adopted as managed without calling <c>SetWebhook</c>, and a
+    /// different URL is left untouched. The default is <see langword="false"/>.
     /// </summary>
-    public bool Replace { get; set; }
+    public bool OverwriteExisting { get; set; }
 
     /// <summary>
     /// Gets or sets whether the webhook is deleted when the host shuts down. A webhook that points to another URL is

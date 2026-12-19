@@ -1,5 +1,5 @@
 /**
- * Writes the list of Markdown files the docs tooling should look at.
+ * Lists repository files the docs tooling should look at.
  *
  * The source of truth is `.gitignore`: `git ls-files` returns tracked and untracked files and,
  * with `--exclude-standard`, drops everything ignored (node_modules, bin, obj, .obsidian, ...).
@@ -28,18 +28,21 @@ const FallbackSkippedDirectories = new Set([
 
 const MaxGitOutputBytes = 64 * 1024 * 1024;
 
-export function listMarkdownFiles(root: string): string[] {
+function listGitFiles(root: string, pathspecs: string[]): string[] | null {
     let output: string;
 
     try {
-        output = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "--deduplicate", "-z", "--", "*.md"], {
-            cwd: root,
-            encoding: "utf8",
-            stdio: ["ignore", "pipe", "ignore"],
-            maxBuffer: MaxGitOutputBytes,
-        });
+        output = execFileSync(
+            "git",
+            ["ls-files", "-co", "--exclude-standard", "--deduplicate", "-z", "--", ...pathspecs],
+            {
+                cwd: root,
+                encoding: "utf8",
+                stdio: ["ignore", "pipe", "ignore"],
+                maxBuffer: MaxGitOutputBytes,
+            });
     } catch {
-        return walkDirectories(root);
+        return null;
     }
 
     const files: string[] = [];
@@ -57,18 +60,33 @@ export function listMarkdownFiles(root: string): string[] {
     return files;
 }
 
-function walkDirectories(directory: string, collected: string[] = []): string[] {
+export function listMarkdownFiles(root: string): string[] {
+    return listGitFiles(root, ["*.md"]) ?? walkDirectories(root, (path) => extname(path) === ".md");
+}
+
+export function listDocumentationFiles(root: string): string[] {
+    return listGitFiles(root, ["docs"]) ?? walkDirectories(join(root, "docs"), () => true);
+}
+
+function walkDirectories(
+    directory: string,
+    predicate: (path: string) => boolean,
+    collected: string[] = []
+): string[] {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
         if (entry.isDirectory()) {
             if (!FallbackSkippedDirectories.has(entry.name)) {
-                walkDirectories(join(directory, entry.name), collected);
+                walkDirectories(join(directory, entry.name), predicate, collected);
             }
             continue;
         }
 
         // Symlinks report isDirectory() === false, so a link cycle cannot make this recurse forever.
-        if (entry.isFile() && extname(entry.name) === ".md") {
-            collected.push(join(directory, entry.name));
+        if (entry.isFile()) {
+            const file = join(directory, entry.name);
+            if (predicate(file)) {
+                collected.push(file);
+            }
         }
     }
 

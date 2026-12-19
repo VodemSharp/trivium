@@ -1,9 +1,10 @@
 ---
 title: Security
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 code_globs:
   - src/Trivium.AspNetCore/**
   - src/Trivium.Hosting/Configuration/**
+  - src/Trivium.Hosting/Logging/**
   - src/Trivium.Hosting/RateLimiting/**
   - src/Trivium.RateLimiting/**
   - src/Trivium/WebApps/**
@@ -17,76 +18,83 @@ code_globs:
 [← Back to AGENTS.md](../../AGENTS.md)
 
 **Related:** [Docs index](../README.md) · [Architecture](../fundamental/architecture.md) ·
-[Observability](observability.md) · [Resilience](resilience.md) · [Quality gates](../fundamental/quality.md)
+[Hosting and transports](../fundamental/hosting.md) · [Handlers](../fundamental/handlers.md) ·
+[Routing](../fundamental/routing.md) · [Observability](observability.md) · [Resilience](resilience.md) ·
+[Quality gates](../fundamental/quality.md)
 
-This page records the security model, the [security checklist](../fundamental/quality.md#Security%20checklist)
-sign-off and the PII retention policy. The checklist is run for every change that adds network, persistence or auth
-surface.
+This page states the trust boundaries, the controls Trivium enforces, the security work that remains application code and
+the retention rules for repository samples. Exact webhook options and failure behavior live in
+[Hosting and transports](../fundamental/hosting.md#Webhooks) and [Resilience](resilience.md); the change checklist lives
+in [Quality gates](../fundamental/quality.md#Security%20checklist).
 
-## Checklist sign-off (2026-12-19)
+## Trust boundaries
 
-- [x] **No secret in logs, traces, health or exceptions.** Tokens are stored in internal `BotOptions` and never passed to
-      logging, activity tags, metric labels or health data. Webhook secret rejection messages log only the bot id, remote
-      IP and a reason; the provided secret is never logged. Exception messages use sanitized classifications. Redaction
-      tests cover logs, traces and metrics (`WebhookTelemetryTests`, `TriviumTelemetryTests`,
-      `TelegramClientDecoratorTests`), and `/health` is asserted secret-free in `WebhookSampleTests`.
-- [x] **Webhook secret validation and rotation.** `UseWebhook` requires a valid `Secret` at startup (1–256 characters
-      from `A-Z`, `a-z`, `0-9`, `_`, `-`); validation uses `CryptographicOperations.FixedTimeEquals`. An optional
-      `PreviousSecret` with `PreviousSecretExpiresAt` is accepted only before the deadline, so rotation has a bounded
-      overlap window. Missing/empty headers return `401`; mismatches return `403`.
-- [x] **Request body and JSON depth limits.** `WebhookOptions.MaxBodySizeBytes` defaults to 1 MiB; `413` is returned
-      when exceeded, and a lower server request limit is preserved. `WebhookOptions.MaxJsonDepth` defaults to 64
-      (validated to 1..1024); deeper payloads return `400` before dispatch.
-- [x] **Callback data is untrusted.** `[CallbackData]` codecs carry a version byte, enforce the 64-byte runtime limit,
-      decode only the generated type shape and never deserialize arbitrary types. Malformed, oversized or unsupported
-      versions raise handled decode failures that route to the fallback or error handler.
-- [x] **Parameterized SQL.** The framework issues no SQL. The PostgreSQL sample uses Dapper parameters and inline
-      parameterized SQL; no dynamic concatenation or interpolation of user input exists in the repository.
-- [x] **Guards are opt-in and denial never falls through.** Global, group and route guards stop the matched route when
-      denied; a denied guard never falls back to another route, default route or unfiltered list.
-- [x] **Per-bot isolation.** `ConversationStateKey` includes `bot_id` and every repository query filters on it; route,
-      callback, command and scope matching are bot-scoped; each bot has its own client, transport and dispatcher.
-- [x] **PII minimized; retention documented; redaction tested.** See the PII retention policy below and the redaction
-      tests above. The framework stores nothing and logs no message content, captions, callback data, file URLs or phone
-      numbers.
-- [x] **Rate limits and backpressure.** Webhook body/depth limits, `ConcurrencyLimit` (`503`), bounded `AfterEnqueue`
-      queue (`503`), `HandlerTimeout` (`500`), per-bot outbound request limiter with aggregate/private-chat/group windows,
-      polling backoff and circuit breaker bound work and fan-out. Broadcast pacing, progress, cancellation and delivery
-      records are application-owned guidance in [Resilience](resilience.md).
-- [x] **Dependency and secret scanning.** CodeQL (C#), GitHub dependency review (fails on high severity) and GitGuardian
-      secret scanning run in CI. No high or critical dependency findings are open.
-- [x] **Error responses do not reveal internals.** Webhook responses are fixed status codes with an advisory
-      `Retry-After`; no exception text, token, URL, SQL or stack trace is returned. Health data reports sanitized failure
-      classifications and never includes exceptions or webhook URLs.
-- [x] **TLS in production.** Webhook management rejects non-HTTPS URLs except loopback in the Development environment.
-      Connection strings and database TLS are application configuration; the PostgreSQL sample reads connection strings
-      from configuration and never logs them.
-- [x] **Mini App `initData` validation.** `WebAppInitDataValidator.Validate` verifies the Bot API HMAC with the
-      `WebAppData` key, compares signatures with `CryptographicOperations.FixedTimeEquals`, rejects malformed/duplicate
-      fields, future-dated and expired payloads, and parses typed user/chat fields while retaining the raw map.
-- [x] **Application SQL is parameterized.** Verified across the PostgreSQL sample and tests; see quality gates.
+| Boundary                    | Untrusted input                             | Trivium enforces                                                         | Application owns                                                                 |
+| --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Telegram → webhook endpoint | Forged, replayed or oversized HTTP requests | Secret header check, request limits, IP allowlist, fixed error responses | Secret configuration, TLS, trusted-proxy setup and rotation schedule             |
+| Telegram update → handler   | Valid update requesting an unauthorized act | Routing, guard evaluation and no guard fallback                          | Authorization rules (`IUpdateGuard`); no built-in role or permission model       |
+| Client → callback data      | Client-controlled callback payloads         | Bounded, versioned generated codecs and handled decode failures          | Keeping secrets and sensitive PII out of payloads; re-checking state in handlers |
+| Mini App client → host      | Forged, replayed or expired `initData`      | Constant-time HMAC validation, shape checks and auth-date checks         | Session expiry, application authorization and bot-token configuration            |
+| Host → Telegram API         | Token disclosure and request floods         | Internal token storage, redacted telemetry and limiter/retry seams       | Secret storage, handling rate-limit exceptions and redacting application logging |
+| Application storage         | Cross-bot access, injection and PII growth  | No data layer; per-update scope exposes the current bot identity         | Parameterized SQL, bot-scoped queries, database TLS, retention and backups       |
 
-## Token handling
+## Framework guarantees
 
-- Supply tokens through environment variables, the secret store or `dotnet user-secrets`; never commit them. The
-  tracked `appsettings.Development.json` files contain local placeholders only.
-- `BotOptions.Token` is internal; tokens are never written to logs, telemetry, exceptions, startup banners or `/health`.
-- Configuration errors name the bot and the id prefix only, never the secret part of the token.
+- **Secrets and error detail.** Bot tokens are stored on internal `BotOptions` and are never written to logs, activities,
+  metrics, health data, startup banners or exception messages. Configuration errors name the bot and never include the
+  token secret. Webhook secret rejection logs only the bot id, remote IP and reason; the supplied secret is never logged.
+- **Webhook ingress.** `UseWebhook` requires a valid `Secret` at startup (1–256 characters from `A-Z`, `a-z`, `0-9`,
+  `_`, `-`). The `X-Telegram-Bot-Api-Secret-Token` header is compared with `CryptographicOperations.FixedTimeEquals`; a
+  missing or empty header returns `401`, a mismatch returns `403`, and both stop before dispatch. `PreviousSecret` with
+  `PreviousSecretExpiresAt` is accepted only before the deadline for a bounded rotation window.
+- **Request limits and responses.** `MaxBodySizeBytes` defaults to 1 MiB (`413`), requests must be `application/json`
+  (`415`), and `MaxJsonDepth` defaults to 64 (`400` for deeper input). Responses are fixed status codes with an advisory
+  `Retry-After`; exception text, tokens, URLs, SQL and stack traces are not returned. Health data uses sanitized failure
+  classifications and never includes exceptions or webhook URLs.
+- **Callback data.** `[CallbackData]` payloads are self-describing wire data, not trusted state. Generated encoders
+  enforce the 64-byte limit at runtime and throw `CallbackDataTooLargeException` when exceeded. Generated decoders carry
+  and check the version byte, decode only the generated type shape and report malformed or unsupported-version input as
+  handled decode failures. See [Handlers](../fundamental/handlers.md#Callback%20data).
+- **Mini App `initData`.** `WebAppInitDataValidator.Validate` verifies the Bot API HMAC with the `WebAppData` key,
+  compares signatures with `CryptographicOperations.FixedTimeEquals`, rejects malformed and duplicate fields, and rejects
+  future-dated and expired payloads. See [Telegram coverage](telegram-coverage.md#Helper%20surface).
+- **Authorization seam.** Guards run before middleware; a denied route does not execute and does not fall through to
+  another route, default route or unfiltered list. Trivium ships the seam, not an authorization policy. See
+  [Routing](../fundamental/routing.md#Guards%20and%20middleware).
+- **No storage layer.** The framework ships no schema, stores, migrations or state API and keeps no user data between
+  updates. Application data access, encryption and retention remain the application's responsibility.
+
+## Application responsibilities
+
+- Supply tokens and webhook secrets through environment variables, a secret store or `dotnet user-secrets`; never commit
+  them. The tracked `appsettings.Development.json` files contain local placeholders only.
+- Rotate webhook secrets by deploying the new secret with a bounded `PreviousSecret` window, updating Telegram with
+  `setWebhook`, then removing the previous-secret settings after expiry. When using webhook management with an existing
+  webhook, configure `OverwriteExisting` as needed so startup actually calls `SetWebhook`.
+- Implement authorization with `IUpdateGuard` or route guard attributes. The framework ships no roles, permissions or
+  policy engine.
+- Treat callback data and `initData` as untrusted input even when Trivium validates their shape and signature. Keep
+  secrets and sensitive personal data out of callback payloads, and enforce application session expiry for Mini Apps.
+- Scope queries to `bot_id`, use parameterized SQL, enable database TLS where supported, define retention and deletion,
+  and include backups in the retention policy. `samples/Trivium.Sample.Postgres` and `samples/Trivium.Sample.Redis`
+  demonstrate application-owned patterns.
+- Do not log message content, captions, callback payloads, file URLs or phone numbers. Any debug logging of payload content
+  is explicit opt-in and remains the application's responsibility to redact.
 
 ## IP allowlists
 
-`WebhookOptions.AllowedNetworks` optionally restricts delivery to configured networks. It is defense-in-depth behind
-the secret and never replaces it. The check uses the direct connection remote address; behind a proxy, configure
+`WebhookOptions.AllowedNetworks` optionally restricts delivery to configured networks. It is defense-in-depth behind the
+secret and never replaces it. The check uses the direct connection remote address; behind a proxy, configure
 `ForwardedHeadersMiddleware` with trusted proxies or networks first. Requests outside the allowlist or with no remote
 address receive `403`.
 
-## PII retention policy
+## PII and retention policy
 
 ### Framework
 
-Trivium has no schema, stores, migrations or state API. It keeps no user data between updates. Log scopes, activities
+Trivium has no schema, stores, migrations or state API and keeps no user data between updates. Log scopes, activities
 and metrics carry bot/update identifiers and bounded classifications only; message text, captions, callback payloads,
-file URLs and phone numbers are never logged or tagged at any level by default. Any application debug logging of payload
+file URLs and phone numbers are never logged or tagged at any level by default. Application debug logging of payload
 content is explicit opt-in and remains the application's responsibility to redact.
 
 ### PostgreSQL sample
@@ -112,7 +120,7 @@ follow the database's retention policy; deletion from the live table must be ref
 application stores additional PII in a payload, it must minimize the fields, document why they are stored, define a
 retention period and provide a deletion path. The `updated_at` index keeps purges cheap.
 
-### Redis dedup sample
+### Redis samples
 
 `Trivium.Sample.Redis` stores only `bot_id`, `update_id` and a processing/completed marker under
 `trivium:deduplication:{bot_id}:{update_id}`, plus outbound rate limit timestamps under
@@ -126,9 +134,12 @@ windows expire after their configured period; no PII is stored.
 does not persist it; applications should not store more fields than their session needs and should enforce their own
 session expiry.
 
-## Dependency and secret scanning
+## Verification and supply chain
 
+- Redaction tests cover logs, traces and metrics (`WebhookTelemetryTests`, `TriviumTelemetryTests`,
+  `TelegramClientDecoratorTests`), and `/health` is asserted secret-free in `WebhookSampleTests`.
+- Secret validation, rotation, limits, guards, callback codecs, `initData` validation and bot scoping are covered by the
+  test projects; the coverage matrix lives in [Testing](../fundamental/testing.md#Coverage%20matrix).
 - **Dependencies:** GitHub dependency review fails on high severity in pull requests; CodeQL analyzes C# on push, pull
-  request and weekly schedule; GitGuardian scans commits for secrets; `dotnet test`/build run with central pinned
-  package versions.
+  request and weekly schedule; GitGuardian scans commits for secrets; builds use central pinned package versions.
 - Re-run scans when adding a dependency; never merge with a high/critical finding open.

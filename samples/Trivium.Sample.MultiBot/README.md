@@ -58,5 +58,5 @@ down. See [the resilience reference](../../docs/reference/resilience.md).
 The host logs startup, both bot identities and graceful shutdown through the standard logging pipeline. Stop it with
 Ctrl+C to drain each bot's in-flight update.
 
-`tests/Trivium.Sample.Tests/MultiBot/MultiBotSampleTests.cs` drives both bots through their generated routes and
+`tests/Trivium.Sample.Tests/Scenarios/MultiBot/MultiBotSampleTests.cs` drives both bots through their generated routes and
 command manifests with `FakeTelegramBotClient` without network access.

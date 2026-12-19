@@ -10,6 +10,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Trivium.Sample.Tests.Fakes" />
+    <Using Include="Trivium.Sample.Tests.Fixtures" />
+    <Using Include="Trivium.Sample.Tests.Utilities" />
   </ItemGroup>
 
   <ItemGroup>

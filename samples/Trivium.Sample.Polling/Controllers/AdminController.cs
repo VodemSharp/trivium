@@ -4,7 +4,6 @@ using Trivium.Sample.Polling.Attributes;
 namespace Trivium.Sample.Polling.Controllers;
 
 [BotController]
-[CommandGroup("admin")]
 [OwnerOnly]
 internal static class AdminController
 {

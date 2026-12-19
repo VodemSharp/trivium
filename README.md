@@ -4,35 +4,41 @@
 
 Trivium is a routing, dispatch and hosting framework for Telegram bots — for when `/start` isn't enough.
 
-> **Status:** M0–M7 complete; M8 is next. There is no public package; 1.0 ships after every milestone in the
-> [roadmap](docs/plan/roadmap.md) is complete.
+> **Status:** M0–M8 are complete; M9 documentation finalization is in progress. There is no public package; 1.0 ships
+> after every milestone in the [roadmap](docs/plan/roadmap.md) is complete.
 
 ## What it provides
 
-- **One update, one handler.** Exact match, longest parameterized prefix, then the default; no fan-out or
-  registration-order surprises.
-- **Compiled, not reflected.** Attribute-first handlers become a route table, direct invokers and callback-data codecs;
-  no reflection in the hot path.
-- **Polling or webhooks.** First-class multi-bot hosting with per-bot routes, commands, transports and data partitions.
-- **Your data stays yours.** No schema, stores or migrations in the core; dedup is an ingress filter and persistence is
-  application code.
-- **Production concerns included.** AOT/trimming-safe core, OpenTelemetry and a documented security model.
+- **One update, one handler.** Exact match, most specific parameterized template, then default or fallback; no fan-out
+  and no registration-order surprises.
+- **Compiled, not reflected.** Attribute-first handlers become a route table, direct invokers, DI registrations and
+  callback-data codecs; no reflection in the hot path.
+- **Polling or webhooks.** First-class multi-bot hosting with per-bot routes, command manifests, transports and data
+  partitions, plus secure ASP.NET Core webhook endpoints.
+- **Your data stays yours.** No schema, stores or migrations in the framework; dedup and outbound rate limiting are
+  optional packages with application-owned shared backends.
+- **Production concerns included.** AOT/trimming-safe design, OpenTelemetry instrumentation, bounded retries,
+  backpressure and a documented security model.
 - **Coverage of current Telegram update types**, including business, reactions, boosts, paid media, guest mode, managed
   bots and subscriptions.
 
 ## Start here
 
-| Doc                                                      | Contents                                                           |
-| -------------------------------------------------------- | ------------------------------------------------------------------ |
-| [AGENTS.md](AGENTS.md)                                   | Working agreement, build gates, conventions, dependency rules      |
-| [Docs index](docs/README.md)                             | Design summary, principles, package map, milestone overview        |
-| [Roadmap](docs/plan/roadmap.md)                          | Locked decisions and milestones M0–M10 with exit criteria          |
-| [Architecture](docs/fundamental/architecture.md)         | Runtime pipeline, routing, generator, multi-bot, webhook           |
-| [Deduplication](docs/reference/deduplication.md)         | Ingress filters, dedup contract, in-memory default, shared backend |
-| [Quality gates](docs/fundamental/quality.md)             | Build, analyzers, tests, CI, packaging, security checklist         |
-| [Telegram coverage](docs/reference/telegram-coverage.md) | Update-type matrix and Bot API 8–10 feature matrix                 |
-| [Observability](docs/reference/observability.md)         | Activities, metrics, logs, redaction and sample dashboard queries  |
-| [Resilience](docs/reference/resilience.md)               | Retry, rate limits, polling circuit breaker and shared backends    |
+| Doc                                                      | Contents                                                              |
+| -------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Docs index](docs/README.md)                             | Complete documentation map and canonical sources                      |
+| [AGENTS.md](AGENTS.md)                                   | Working agreement, task router, hard rules and gates                  |
+| [Roadmap](docs/plan/roadmap.md)                          | Locked decisions, milestone status, remaining M9/M10 work and risks   |
+| [Architecture](docs/fundamental/architecture.md)         | Package graph, runtime pipeline, update/context model, error handling |
+| [Routing](docs/fundamental/routing.md)                   | Route model, matching precedence, guards and middleware               |
+| [Handlers](docs/fundamental/handlers.md)                 | Attributes, signatures, callback data and the composition root        |
+| [Hosting and transports](docs/fundamental/hosting.md)    | Registration, multi-bot, polling, webhooks, command sync and health   |
+| [Packages](docs/reference/packages.md)                   | Package responsibilities, entry points and sample projects            |
+| [Telegram coverage](docs/reference/telegram-coverage.md) | Update types, Bot API feature matrix, helpers and commands            |
+| [Quality gates](docs/fundamental/quality.md)             | Build, analyzers, tests, CI, packaging and security checklist         |
+| [Observability](docs/reference/observability.md)         | Activities, metrics, logs, redaction and sample queries               |
+| [Resilience](docs/reference/resilience.md)               | Retry, rate limits, broadcast guidance, circuit breaker, backpressure |
+| [Security](docs/reference/security.md)                   | Trust boundaries, guarantees, responsibilities and PII retention      |
 
 ## Build
 

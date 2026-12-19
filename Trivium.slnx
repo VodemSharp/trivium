@@ -12,16 +12,35 @@
     <File Path="docs/README.md" />
     <File Path="docs/index.md" />
   </Folder>
+  <Folder Name="/docs/.vitepress/">
+    <File Path="docs/.vitepress/config.mts" />
+    <File Path="docs/.vitepress/theme/custom.css" />
+    <File Path="docs/.vitepress/theme/index.ts" />
+  </Folder>
   <Folder Name="/docs/fundamental/">
+    <File Path="docs/fundamental/aot.md" />
     <File Path="docs/fundamental/architecture.md" />
+    <File Path="docs/fundamental/generator.md" />
+    <File Path="docs/fundamental/handlers.md" />
+    <File Path="docs/fundamental/hosting.md" />
     <File Path="docs/fundamental/quality.md" />
+    <File Path="docs/fundamental/routing.md" />
+    <File Path="docs/fundamental/structure.md" />
+    <File Path="docs/fundamental/testing.md" />
   </Folder>
   <Folder Name="/docs/plan/">
     <File Path="docs/plan/roadmap.md" />
   </Folder>
+  <Folder Name="/docs/public/">
+    <File Path="docs/public/logo.svg" />
+  </Folder>
   <Folder Name="/docs/reference/">
-    <File Path="docs/reference/diagnostics.md" />
     <File Path="docs/reference/deduplication.md" />
+    <File Path="docs/reference/diagnostics.md" />
+    <File Path="docs/reference/observability.md" />
+    <File Path="docs/reference/packages.md" />
+    <File Path="docs/reference/resilience.md" />
+    <File Path="docs/reference/security.md" />
     <File Path="docs/reference/telegram-coverage.md" />
   </Folder>
   <Folder Name="/src/">

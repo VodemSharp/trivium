@@ -1,6 +1,6 @@
 ---
 title: Deduplication
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-19
 code_globs:
   - src/Trivium/**
   - src/Trivium.Deduplication/**
@@ -124,9 +124,10 @@ How a webhook answers an in-progress duplicate:
 
 Polling defers by not advancing its offset and never returns a status code.
 
-> **Status:** the polling transport holds the offset at a deferred update, backs off and re-reads the batch; duplicate
-> `Acknowledge` advances the offset. The webhook endpoint maps `Acknowledge` to `200 OK` and `Defer` to `409 Conflict`.
-> See the polling and webhook sections in the [architecture guide](../fundamental/architecture.md).
+The polling transport holds the offset at a deferred update, backs off and re-reads the batch; duplicate
+`Acknowledge` advances the offset. The webhook endpoint maps `Acknowledge` to `200 OK` and `Defer` to `409 Conflict`.
+See the polling and webhook sections in the [hosting guide](../fundamental/hosting.md#Polling) and
+[hosting guide](../fundamental/hosting.md#Webhooks).
 
 ## In-memory implementation
 
@@ -167,5 +168,3 @@ Every implementation passes the same tests:
 - Update ids are scoped per bot.
 
 The in-memory implementation additionally tests that capacity eviction keeps memory bounded under sustained traffic.
-
-Conversation state is application code, not deduplication; `samples/Trivium.Sample.Postgres` owns that pattern.

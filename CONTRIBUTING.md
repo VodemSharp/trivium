@@ -5,7 +5,7 @@ public API is documented, and routing invariants are tested.
 
 ## Before you start
 
-- Read [AGENTS.md](AGENTS.md) and the [roadmap](docs/plan/roadmap.md).
+- Read [AGENTS.md](AGENTS.md), the [docs index](docs/README.md) and the [roadmap](docs/plan/roadmap.md).
 - Check the milestone the change belongs to. Work outside the current milestone needs an issue first.
 - For a design change, open a discussion/issue before writing code. The locked decisions are not casual preferences.
 
@@ -14,8 +14,9 @@ public API is documented, and routing invariants are tested.
 Requirements:
 
 - The .NET SDK pinned by `global.json`
-- Docker (integration tests)
-- Bun (docs site and markdown formatting)
+- Docker (persistence sample tests)
+- Bun (docs tooling and Markdown formatting)
+- ReSharper CLI via `dotnet tool restore` for inspections
 
 ```bash
 dotnet restore Trivium.slnx
@@ -40,13 +41,17 @@ Every pull request must pass:
 dotnet build Trivium.slnx -c Release
 dotnet format Trivium.slnx --verify-no-changes
 dotnet test Trivium.slnx
+bash scripts/smoke/generator.sh
+dotnet pack Trivium.slnx -c Release -o artifacts
+
 bun run docs:test
 bun run docs:check
 bun run format:md:check
 bun run docs:build
 ```
 
-Integration tests need Docker and run in CI. A red gate is fixed, not bypassed.
+Persistence sample tests need Docker and run in CI. Run solution-wide ReSharper inspections with the command in
+[Quality gates](docs/fundamental/quality.md#Commands). A red gate is fixed, not bypassed.
 
 ## Code and tests
 
@@ -62,9 +67,10 @@ Integration tests need Docker and run in CI. A red gate is fixed, not bypassed.
 - Update the matching fundamental/reference/plan doc in the same pull request.
 - Guides carry `title`, `last_reviewed` and — where the mapping is tight — `code_globs` frontmatter. Bump
   `last_reviewed` only when you actually re-check a guide against the code.
-- Use relative markdown links with the `.md` extension (never wikilinks or directory links). Anchors in `AGENTS.md`
-  and `docs/` use the heading's literal text, `%20`-encoded; GitHub-only files such as `README.md` use the slug.
+- Use relative Markdown links with the `.md` extension (never wikilinks or directory links). Anchors in `AGENTS.md` and
+  `docs/` use the heading's literal text, `%20`-encoded; GitHub-only files such as `README.md` use the slug.
   `bun run docs:check` verifies both.
+- Add every managed doc under `docs/` to [the docs index](docs/README.md); `bun run docs:test` enforces it.
 - There are no versioned preview plans; the roadmap is the single source of truth.
 - Do not include real bot tokens or secrets in docs or samples.
 

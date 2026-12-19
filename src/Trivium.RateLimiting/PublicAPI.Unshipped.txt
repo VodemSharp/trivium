@@ -7,8 +7,6 @@ Trivium.RateLimiting.OutboundRateLimitOptions.AggregateLimit.get -> int
 Trivium.RateLimiting.OutboundRateLimitOptions.AggregateLimit.set -> void
 Trivium.RateLimiting.OutboundRateLimitOptions.AggregatePeriod.get -> System.TimeSpan
 Trivium.RateLimiting.OutboundRateLimitOptions.AggregatePeriod.set -> void
-Trivium.RateLimiting.OutboundRateLimitOptions.ChatCapacity.get -> int
-Trivium.RateLimiting.OutboundRateLimitOptions.ChatCapacity.set -> void
 Trivium.RateLimiting.OutboundRateLimitOptions.GroupLimit.get -> int
 Trivium.RateLimiting.OutboundRateLimitOptions.GroupLimit.set -> void
 Trivium.RateLimiting.OutboundRateLimitOptions.GroupPeriod.get -> System.TimeSpan

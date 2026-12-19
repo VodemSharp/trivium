@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Migrations\*.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Persistence\Migrations\*.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

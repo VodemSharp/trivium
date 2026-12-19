@@ -9,8 +9,6 @@ public sealed class BotBuilder
     private static readonly TimeSpan _defaultTooManyRequestsRetryThreshold = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan _maxTooManyRequestsRetryThreshold = TimeSpan.FromSeconds(int.MaxValue);
 
-    private readonly List<string> _usernameAliases = [];
-
     /// <summary>Gets the chosen transport, or <see langword="null"/> when none was chosen yet.</summary>
     internal BotTransport? Transport { get; private set; }
 
@@ -19,9 +17,6 @@ public sealed class BotBuilder
 
     /// <summary>Gets the canonical username, or <see langword="null"/> when none was supplied.</summary>
     internal string? Username { get; private set; }
-
-    /// <summary>Gets the additional usernames accepted for command mentions.</summary>
-    internal IReadOnlyList<string> UsernameAliases => _usernameAliases;
 
     /// <summary>Gets how many automatic Telegram.Bot retries a 429 response may trigger.</summary>
     internal int TooManyRequestsRetryCount { get; private set; } = DefaultTooManyRequestsRetryCount;
@@ -151,27 +146,6 @@ public sealed class BotBuilder
     public BotBuilder WithUsername(string username)
     {
         Username = NormalizeUsername(username, nameof(username));
-
-        return this;
-    }
-
-    /// <summary>
-    /// Adds an additional username accepted for <c>/command@username</c>, such as the previous username during a rename.
-    /// </summary>
-    /// <param name="alias">The alias, with or without the leading <c>@</c>.</param>
-    /// <returns>This builder.</returns>
-    /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="alias"/> is empty, contains <c>@</c> after the optional leading one, or contains
-    /// whitespace.
-    /// </exception>
-    public BotBuilder WithUsernameAlias(string alias)
-    {
-        var normalized = NormalizeUsername(alias, nameof(alias));
-
-        if (!_usernameAliases.Contains(normalized, StringComparer.OrdinalIgnoreCase))
-        {
-            _usernameAliases.Add(normalized);
-        }
 
         return this;
     }
