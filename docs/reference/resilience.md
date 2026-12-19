@@ -16,7 +16,7 @@ code_globs:
 
 [← Back to AGENTS.md](../../AGENTS.md)
 
-**Related:** [Docs index](../README.md) · [Architecture](../fundamental/architecture.md) ·
+**Related:** [Docs index](../README.md) · [Hosting](../fundamental/hosting.md) · [Architecture](../fundamental/architecture.md) ·
 [Observability](observability.md) · [Deduplication](deduplication.md) · [Security](security.md) ·
 [Roadmap](../plan/roadmap.md)
 
@@ -80,7 +80,6 @@ builder.Services.Configure<OutboundRateLimitOptions>(options =>
     options.GroupLimit = 20;
     options.GroupPeriod = TimeSpan.FromMinutes(1);
     options.QueueLimit = 100;
-    options.ChatCapacity = 10_000;
 });
 ```
 
@@ -91,9 +90,9 @@ chat target (for example `getMe` or a file download) only use the aggregate limi
 sliding windows driven by `TimeProvider`.
 
 Waiting requests queue asynchronously without blocking a thread; `QueueLimit` bounds how many wait, and a request that
-cannot enter the queue is rejected (`QueueLimit = 0` rejects immediately). `ChatCapacity` bounds the per-chat window map
-in memory and evicts the oldest chat window when full. Invalid options fail at startup with
-`TriviumConfigurationException`.
+cannot enter the queue is rejected (`QueueLimit = 0` rejects immediately). Expired per-chat windows are removed
+automatically, so memory stays bounded by the chats active within their rate-limit windows. Invalid options fail at
+startup with `TriviumConfigurationException`.
 
 A horizontally scaled deployment should share the outbound budget with a custom backend:
 
@@ -196,7 +195,7 @@ catch (Exception exception) when (exception is NpgsqlException or TimeoutExcepti
 
 Rethrowing hands the failure to `IUpdateErrorHandler`, which returns `500` for webhooks or leaves the polling offset in
 place; catching it and replying with a degraded response lets the update complete. A configuration flag or middleware can
-choose the policy per deployment. `tests/Trivium.Tests/Resilience/GracefulDegradationTests.cs` covers both paths.
+choose the policy per deployment. `tests/Trivium.Tests/Scenarios/Hosting/Resilience/GracefulDegradationTests.cs` covers both paths.
 
 ## Scaling model
 

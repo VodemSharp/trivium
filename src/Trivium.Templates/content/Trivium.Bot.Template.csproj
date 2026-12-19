@@ -22,7 +22,7 @@
 
 <!--#if (UsePostgres) -->
   <ItemGroup>
-    <None Update="Migrations/*.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Persistence/Migrations/*.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 <!--#endif -->
 

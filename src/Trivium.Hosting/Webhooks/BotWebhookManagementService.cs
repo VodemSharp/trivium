@@ -81,7 +81,7 @@ internal sealed partial class BotWebhookManagementService(
 
         ValidateUrl(bot, new Uri(url, UriKind.Absolute));
 
-        if (!management.Replace)
+        if (!management.OverwriteExisting)
         {
             var current = await ReadWebhookInfoAsync(bot, ct);
 
@@ -239,7 +239,7 @@ internal sealed partial class BotWebhookManagementService(
         EventId = 5,
         EventName = "WebhookRegisteredElsewhere",
         Level = LogLevel.Warning,
-        Message = "Bot {BotName} has a different webhook registered; skipping because Replace is not set.")]
+        Message = "Bot {BotName} has a different webhook registered; skipping because OverwriteExisting is not set.")]
     private static partial void LogForeignWebhook(ILogger logger, string botName);
 
     [LoggerMessage(

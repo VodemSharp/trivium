@@ -23,9 +23,6 @@ public sealed class BotOptions
     /// <summary>Gets the canonical username, or <see langword="null"/> when none was configured.</summary>
     public string? Username { get; }
 
-    /// <summary>Gets the additional usernames accepted for <c>/command@username</c> normalization.</summary>
-    public IReadOnlyList<string> UsernameAliases { get; }
-
     /// <summary>Gets the command synchronization configuration.</summary>
     public CommandSyncOptions CommandSync { get; }
 
@@ -51,7 +48,6 @@ public sealed class BotOptions
         BotId? botId,
         string? token,
         string? username,
-        IReadOnlyList<string> usernameAliases,
         CommandSyncOptions commandSync,
         WebhookOptions? webhook,
         WebhookManagementOptions? webhookManagement,
@@ -62,7 +58,6 @@ public sealed class BotOptions
         Transport = transport;
         BotId = botId;
         Username = username;
-        UsernameAliases = [.. usernameAliases];
         CommandSync = commandSync;
         Webhook = webhook;
         WebhookManagement = webhookManagement;

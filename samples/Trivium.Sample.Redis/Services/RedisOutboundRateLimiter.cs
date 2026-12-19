@@ -93,8 +93,7 @@ public sealed class RedisOutboundRateLimiter : IOutboundRateLimiter
             PrivateChatPeriod = value.PrivateChatPeriod,
             GroupLimit = value.GroupLimit,
             GroupPeriod = value.GroupPeriod,
-            QueueLimit = value.QueueLimit,
-            ChatCapacity = value.ChatCapacity
+            QueueLimit = value.QueueLimit
         };
 
         _timeProvider = timeProvider ?? TimeProvider.System;

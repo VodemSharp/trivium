@@ -23,7 +23,7 @@ public sealed class TriviumContext
     public UpdateEnvelope Envelope { get; }
 
     /// <summary>Gets the client of the bot that received the update.</summary>
-    public ITelegramBotClient Bot { get; }
+    public ITelegramBotClient BotClient { get; }
 
     /// <summary>Gets the service scope the update runs in.</summary>
     public IServiceProvider Services { get; }
@@ -51,29 +51,29 @@ public sealed class TriviumContext
 
     /// <summary>Initializes the context for one update.</summary>
     /// <param name="envelope">The resolved update.</param>
-    /// <param name="bot">The client of the bot that received the update.</param>
+    /// <param name="botClient">The client of the bot that received the update.</param>
     /// <param name="services">The service scope the update runs in.</param>
     /// <param name="ct">The update's cancellation token.</param>
     /// <param name="match">The matched route, or <see langword="null"/> when nothing matched.</param>
     /// <param name="botInfo">The identity of the bot handling the update, or <see langword="null"/> when it is unknown.</param>
     /// <exception cref="ArgumentNullException">
-    /// Thrown when <paramref name="envelope"/>, <paramref name="bot"/> or <paramref name="services"/> is
+    /// Thrown when <paramref name="envelope"/>, <paramref name="botClient"/> or <paramref name="services"/> is
     /// <see langword="null"/>.
     /// </exception>
     public TriviumContext(
         UpdateEnvelope envelope,
-        ITelegramBotClient bot,
+        ITelegramBotClient botClient,
         IServiceProvider services,
         CancellationToken ct,
         RouteMatch? match = null,
         BotInfo? botInfo = null)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-        ArgumentNullException.ThrowIfNull(bot);
+        ArgumentNullException.ThrowIfNull(botClient);
         ArgumentNullException.ThrowIfNull(services);
 
         Envelope = envelope;
-        Bot = bot;
+        BotClient = botClient;
         Services = services;
         CancellationToken = ct;
         Match = match;
@@ -91,7 +91,7 @@ public sealed class TriviumContext
 
         var chat = ResolveChat();
 
-        return Bot.SendMessage(chat.Id, text, cancellationToken: ct);
+        return BotClient.SendMessage(chat.Id, text, cancellationToken: ct);
     }
 
     /// <summary>
@@ -115,7 +115,7 @@ public sealed class TriviumContext
 
         var chat = ResolveChat();
 
-        return Bot.SendHtml(chat.Id, html);
+        return BotClient.SendHtml(chat.Id, html);
     }
 
     /// <summary>Replies to the message the update carries, in the chat it belongs to.</summary>
@@ -134,12 +134,12 @@ public sealed class TriviumContext
             MessageId = target.Id
         };
 
-        return Bot.SendMessage(target.Chat.Id, text, replyParameters: replyParameters, cancellationToken: ct);
+        return BotClient.SendMessage(target.Chat.Id, text, replyParameters: replyParameters, cancellationToken: ct);
     }
 
     /// <summary>
     /// Replies to the message the update carries with an ephemeral message. Advanced options stay on
-    /// <see cref="Bot"/>.
+    /// <see cref="BotClient"/>.
     /// </summary>
     /// <param name="text">The message text.</param>
     /// <param name="ephemeral">The ephemeral delivery parameters, including the receiver and callback replacement.</param>
@@ -161,7 +161,7 @@ public sealed class TriviumContext
             MessageId = target.Id
         };
 
-        return Bot.SendMessage(
+        return BotClient.SendMessage(
             target.Chat.Id,
             text,
             replyParameters: replyParameters,
@@ -171,7 +171,7 @@ public sealed class TriviumContext
 
     /// <summary>
     /// Edits the message the update carries, or the inline message a callback query is attached to. Advanced options
-    /// stay on <see cref="Bot"/>.
+    /// stay on <see cref="BotClient"/>.
     /// </summary>
     /// <param name="text">The new message text.</param>
     /// <param name="ct">The cancellation token.</param>
@@ -186,7 +186,7 @@ public sealed class TriviumContext
 
         if (UpdateResolver.TryFindMessage(Envelope.Update, Envelope.Kind, out var target))
         {
-            var edited = await Bot.EditMessageText(target.Chat.Id, target.Id, text, cancellationToken: ct);
+            var edited = await BotClient.EditMessageText(target.Chat.Id, target.Id, text, cancellationToken: ct);
 
             return edited;
         }
@@ -196,14 +196,14 @@ public sealed class TriviumContext
             throw new InvalidOperationException("This update carries no message to edit.");
         }
 
-        await Bot.EditMessageText(inlineMessageId, text, cancellationToken: ct);
+        await BotClient.EditMessageText(inlineMessageId, text, cancellationToken: ct);
 
         return null;
     }
 
     /// <summary>
     /// Edits the message the update carries, or the inline message a callback query is attached to, using
-    /// Telegram.Bot's HTML helper. Advanced options stay on <see cref="Bot"/>.
+    /// Telegram.Bot's HTML helper. Advanced options stay on <see cref="BotClient"/>.
     /// </summary>
     /// <param name="html">The new message in Telegram HTML.</param>
     /// <param name="ct">The cancellation token.</param>
@@ -225,7 +225,7 @@ public sealed class TriviumContext
 
         if (UpdateResolver.TryFindMessage(Envelope.Update, Envelope.Kind, out var target))
         {
-            var edited = await Bot.EditHtml(target.Chat.Id, target.Id, html);
+            var edited = await BotClient.EditHtml(target.Chat.Id, target.Id, html);
 
             return edited;
         }
@@ -235,7 +235,7 @@ public sealed class TriviumContext
             throw new InvalidOperationException("This update carries no message to edit.");
         }
 
-        await Bot.EditHtmlInline(inlineMessageId, html);
+        await BotClient.EditHtmlInline(inlineMessageId, html);
 
         return null;
     }
@@ -248,7 +248,7 @@ public sealed class TriviumContext
     {
         var target = ResolveMessage("This update carries no message to delete.");
 
-        return Bot.DeleteMessage(target.Chat.Id, target.Id, cancellationToken: ct);
+        return BotClient.DeleteMessage(target.Chat.Id, target.Id, cancellationToken: ct);
     }
 
     /// <summary>Answers the callback query the update carries without showing an alert.</summary>
@@ -273,10 +273,10 @@ public sealed class TriviumContext
             ?? throw new InvalidOperationException(
                 "This update is not a callback query, so there is no callback to answer.");
 
-        return Bot.AnswerCallbackQuery(callback.Id, text, showAlert: showAlert, cancellationToken: ct);
+        return BotClient.AnswerCallbackQuery(callback.Id, text, showAlert: showAlert, cancellationToken: ct);
     }
 
-    /// <summary>Answers the inline query the update carries. Pagination and cache options stay on <see cref="Bot"/>.</summary>
+    /// <summary>Answers the inline query the update carries. Pagination and cache options stay on <see cref="BotClient"/>.</summary>
     /// <param name="results">The results shown to the user.</param>
     /// <param name="ct">The cancellation token.</param>
     /// <returns>A task that completes when Telegram accepts the answer.</returns>
@@ -290,7 +290,7 @@ public sealed class TriviumContext
             ?? throw new InvalidOperationException(
                 "This update is not an inline query, so there is no inline query to answer.");
 
-        return Bot.AnswerInlineQuery(inline.Id, results, cancellationToken: ct);
+        return BotClient.AnswerInlineQuery(inline.Id, results, cancellationToken: ct);
     }
 
     /// <summary>Answers the shipping query the update carries with the available shipping options.</summary>
@@ -309,7 +309,7 @@ public sealed class TriviumContext
             ?? throw new InvalidOperationException(
                 "This update is not a shipping query, so there is no shipping query to answer.");
 
-        return Bot.AnswerShippingQuery(shipping.Id, shippingOptions, cancellationToken: ct);
+        return BotClient.AnswerShippingQuery(shipping.Id, shippingOptions, cancellationToken: ct);
     }
 
     /// <summary>Answers the shipping query the update carries with an error.</summary>
@@ -328,7 +328,7 @@ public sealed class TriviumContext
             ?? throw new InvalidOperationException(
                 "This update is not a shipping query, so there is no shipping query to answer.");
 
-        return Bot.AnswerShippingQuery(shipping.Id, errorMessage: errorMessage, cancellationToken: ct);
+        return BotClient.AnswerShippingQuery(shipping.Id, errorMessage: errorMessage, cancellationToken: ct);
     }
 
     /// <summary>Answers the pre-checkout query the update carries successfully.</summary>
@@ -341,7 +341,7 @@ public sealed class TriviumContext
             ?? throw new InvalidOperationException(
                 "This update is not a pre-checkout query, so there is no pre-checkout query to answer.");
 
-        return Bot.AnswerPreCheckoutQuery(checkout.Id, cancellationToken: ct);
+        return BotClient.AnswerPreCheckoutQuery(checkout.Id, cancellationToken: ct);
     }
 
     /// <summary>Answers the pre-checkout query the update carries with an error.</summary>
@@ -360,7 +360,7 @@ public sealed class TriviumContext
             ?? throw new InvalidOperationException(
                 "This update is not a pre-checkout query, so there is no pre-checkout query to answer.");
 
-        return Bot.AnswerPreCheckoutQuery(checkout.Id, errorMessage, cancellationToken: ct);
+        return BotClient.AnswerPreCheckoutQuery(checkout.Id, errorMessage, cancellationToken: ct);
     }
 
     /// <summary>Answers the guest message query the update carries.</summary>
@@ -380,7 +380,7 @@ public sealed class TriviumContext
             throw new InvalidOperationException("This update carries no guest query to answer.");
         }
 
-        return Bot.AnswerGuestQuery(guestQueryId, result, cancellationToken: ct);
+        return BotClient.AnswerGuestQuery(guestQueryId, result, cancellationToken: ct);
     }
 
     /// <summary>Sets a reaction on the message the update carries or reacted to.</summary>
@@ -407,7 +407,7 @@ public sealed class TriviumContext
 
         var target = ResolveReactionTarget();
 
-        return Bot.SetMessageReaction(target.Chat.Id, target.MessageId, reactions, isBig, ct);
+        return BotClient.SetMessageReaction(target.Chat.Id, target.MessageId, reactions, isBig, ct);
     }
 
     /// <summary>Removes a reaction from the message the update carries or reacted to.</summary>
@@ -420,7 +420,7 @@ public sealed class TriviumContext
     {
         var target = ResolveReactionTarget();
 
-        return Bot.DeleteMessageReaction(
+        return BotClient.DeleteMessageReaction(
             target.Chat.Id,
             target.MessageId,
             userId?.Value,
@@ -438,7 +438,7 @@ public sealed class TriviumContext
     {
         var chat = ResolveChat();
 
-        return Bot.DeleteAllMessageReactions(chat.Id, userId?.Value, actorChatId?.Value, ct);
+        return BotClient.DeleteAllMessageReactions(chat.Id, userId?.Value, actorChatId?.Value, ct);
     }
 
     /// <summary>Refunds a successful Telegram Stars payment made by the update's user actor.</summary>
@@ -454,7 +454,7 @@ public sealed class TriviumContext
         ArgumentException.ThrowIfNullOrWhiteSpace(telegramPaymentChargeId);
 
         return Envelope.Actor is UserActor user
-            ? Bot.RefundStarPayment(user.UserId.Value, telegramPaymentChargeId, ct)
+            ? BotClient.RefundStarPayment(user.UserId.Value, telegramPaymentChargeId, ct)
             : throw new InvalidOperationException("This update carries no user actor whose payment can be refunded.");
     }
 
@@ -467,8 +467,8 @@ public sealed class TriviumContext
     {
         return Envelope.Actor switch
         {
-            UserActor user => Bot.VerifyUser(user.UserId.Value, customDescription, ct),
-            ChatActor chat => Bot.VerifyChat(chat.ChatId.Value, customDescription, ct),
+            UserActor user => BotClient.VerifyUser(user.UserId.Value, customDescription, ct),
+            ChatActor chat => BotClient.VerifyChat(chat.ChatId.Value, customDescription, ct),
             _ => throw new InvalidOperationException("This update carries no user or chat actor to verify.")
         };
     }
@@ -483,8 +483,8 @@ public sealed class TriviumContext
     {
         return Envelope.Actor switch
         {
-            UserActor user => Bot.RemoveUserVerification(user.UserId.Value, ct),
-            ChatActor chat => Bot.RemoveChatVerification(chat.ChatId.Value, ct),
+            UserActor user => BotClient.RemoveUserVerification(user.UserId.Value, ct),
+            ChatActor chat => BotClient.RemoveChatVerification(chat.ChatId.Value, ct),
             _ => throw new InvalidOperationException(
                 "This update carries no user or chat actor whose verification can be removed.")
         };
@@ -500,7 +500,7 @@ public sealed class TriviumContext
         var target = ResolveMessage("This update carries no suggested post to approve.");
         var sendDateValue = sendDate?.UtcDateTime;
 
-        return Bot.ApproveSuggestedPost(target.Chat.Id, target.Id, sendDateValue, ct);
+        return BotClient.ApproveSuggestedPost(target.Chat.Id, target.Id, sendDateValue, ct);
     }
 
     /// <summary>Declines the suggested post the update carries.</summary>
@@ -512,7 +512,7 @@ public sealed class TriviumContext
     {
         var target = ResolveMessage("This update carries no suggested post to decline.");
 
-        return Bot.DeclineSuggestedPost(target.Chat.Id, target.Id, comment, ct);
+        return BotClient.DeclineSuggestedPost(target.Chat.Id, target.Id, comment, ct);
     }
 
     /// <summary>Sends a live photo to the update's chat.</summary>
@@ -546,7 +546,7 @@ public sealed class TriviumContext
 
         var chat = ResolveChat();
 
-        return Bot.SendLivePhoto(chat.Id, livePhoto, photo, caption, cancellationToken: ct);
+        return BotClient.SendLivePhoto(chat.Id, livePhoto, photo, caption, cancellationToken: ct);
     }
 
     /// <summary>Answers the chat join request query the update carries.</summary>
@@ -570,7 +570,7 @@ public sealed class TriviumContext
 
         var queryId = ResolveChatJoinRequestQueryId();
 
-        return Bot.AnswerChatJoinRequestQuery(queryId, resultValue, ct);
+        return BotClient.AnswerChatJoinRequestQuery(queryId, resultValue, ct);
     }
 
     /// <summary>Sends the Mini App URL that answers the chat join request query the update carries.</summary>
@@ -585,7 +585,7 @@ public sealed class TriviumContext
 
         var queryId = ResolveChatJoinRequestQueryId();
 
-        return Bot.SendChatJoinRequestWebApp(queryId, webAppUrl, ct);
+        return BotClient.SendChatJoinRequestWebApp(queryId, webAppUrl, ct);
     }
 
     /// <summary>
@@ -721,7 +721,7 @@ public sealed class TriviumContext
             throw CreateFileTooLargeException(fileId, maxBytes);
         }
 
-        var file = await Bot.GetFile(fileId, ct);
+        var file = await BotClient.GetFile(fileId, ct);
 
         if (file.FileSize is { } sizeBytes && sizeBytes > maxBytes)
         {
@@ -729,7 +729,7 @@ public sealed class TriviumContext
         }
 
         await using var limitedDestination = new LimitedWriteStream(destination, fileId, maxBytes, leaveOpen: true);
-        await Bot.DownloadFile(file, limitedDestination, ct);
+        await BotClient.DownloadFile(file, limitedDestination, ct);
 
         return file;
     }

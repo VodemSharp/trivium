@@ -5,7 +5,7 @@ this folder is application code: Trivium ships no schema, repository, migrator o
 
 ## What it demonstrates
 
-- Forward-only SQL migrations in `Migrations/`, applied by DbUp with a PostgreSQL advisory lock.
+- Forward-only SQL migrations in `Persistence/Migrations/`, applied by DbUp with a PostgreSQL advisory lock.
 - `ConversationStateRepository` using Dapper and explicit SQL for get, upsert, compare-and-swap, delete,
   exists and purge.
 - Typed payloads with `System.Text.Json`, plus raw `JsonDocument` overloads.
@@ -15,7 +15,7 @@ this folder is application code: Trivium ships no schema, repository, migrator o
 
 ## Schema ownership
 
-`Migrations/0001_conversation_state.sql` creates:
+`Persistence/Migrations/0001_conversation_state.sql` creates:
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS app;

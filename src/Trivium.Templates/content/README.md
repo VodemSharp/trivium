@@ -31,9 +31,9 @@ The health endpoint is available at `/health`. The host logs startup and gracefu
 | `/ping`  | Replies with `pong`.                        |
 | `/noop`  | Accepts an update without calling Telegram. |
 
-When generated with `--persistence postgres`, the project also includes `Migrations/` and `Persistence/` with a
-conversation state store, `/state [value]` and `/clear` commands, and a `--migrate` mode. Set
-`ConnectionStrings:trivium` before starting, then run the migration once:
+When generated with `--persistence postgres`, the project also includes `Persistence/` with a conversation state
+store, SQL migrations under `Persistence/Migrations/`, `/state [value]` and `/clear` commands, and a `--migrate`
+mode. Set `ConnectionStrings:trivium` before starting, then run the migration once:
 
 ```bash
 ConnectionStrings__trivium="Host=localhost;Port=5432;Database=trivium;Username=postgres;Password=postgres" \

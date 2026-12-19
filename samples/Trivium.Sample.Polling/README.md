@@ -1,13 +1,12 @@
 # Trivium polling sample
 
-A console host that polls Telegram with Trivium's generated route table and demonstrates attributes, groups, guards
-and typed command arguments.
+A console host that polls Telegram with Trivium's generated route table and demonstrates attributes, guards and typed
+command arguments.
 
 ## What it demonstrates
 
 - `Host.CreateApplicationBuilder` with `AddTrivium<TriviumApplication>` and `UsePolling`.
-- Attribute-only routing: `[BotController]`, `[MessageCommand]`, `[CommandDescription]`, `[CommandGroup]` and
-  `[OwnerOnly]`.
+- Attribute-only routing: `[BotController]`, `[MessageCommand]`, `[CommandDescription]` and `[OwnerOnly]`.
 - A custom `IUpdateGuard` attribute (`OwnerOnlyAttribute`) that resolves `SampleOptions` from the update scope and
   denies every route on the guarded controller for anyone except the configured owner.
 - Template captures and `CommandArguments`: `/repeat 2 "hello world"` captures `count` and parses the quoted tail.
@@ -50,5 +49,5 @@ responses and asks the host to shut down. See [the resilience reference](../../d
 The host logs startup, bot identity and graceful shutdown through the standard logging pipeline. Stop it with Ctrl+C
 to drain the in-flight update.
 
-`tests/Trivium.Sample.Tests/Polling/PollingSampleTests.cs` drives the generated routes with `FakeTelegramBotClient`
+`tests/Trivium.Sample.Tests/Scenarios/Polling/PollingSampleTests.cs` drives the generated routes with `FakeTelegramBotClient`
 without network access.

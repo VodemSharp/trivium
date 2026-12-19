@@ -346,7 +346,6 @@ public static class TriviumServiceCollectionExtensions
             errorHandler,
             botName: bot.Name,
             botUsername: bot.Username,
-            botUsernameAliases: bot.UsernameAliases,
             timeProvider: timeProvider,
             source: MapSource(bot.Transport));
 

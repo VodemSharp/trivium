@@ -1,7 +1,7 @@
 ---
 title: Overview
 layout: home
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 
 hero:
   name: Trivium
@@ -22,7 +22,7 @@ hero:
 
 features:
   - title: One update, one handler
-    details: Exact match, longest prefix, then the default. No registration-order surprises.
+    details: Exact template, most specific template, then default or fallback. No registration-order surprises.
   - title: Compiled, not reflected
     details: Routes, invokers, DI and callback codecs are generated. No reflection in the hot path.
   - title: Your data stays yours
@@ -39,7 +39,8 @@ multi-bot hosting stay explicit.
 
 ## Status
 
-::: info In development · M8
-The design is settled and the implementation is underway. There is no public release yet; the
-[roadmap](https://github.com/VodemSharp/trivium/blob/main/docs/plan/roadmap.md) tracks each milestone.
+::: info In development · M9
+The implementation is complete through M8; M9 documentation is being finalized before the 1.0 release. There is no
+public release yet; the [roadmap](https://github.com/VodemSharp/trivium/blob/main/docs/plan/roadmap.md) tracks each
+milestone.
 :::

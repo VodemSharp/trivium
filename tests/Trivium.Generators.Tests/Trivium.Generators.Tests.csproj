@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Trivium.Generators.Tests.Builders" />
+    <Using Include="Trivium.Generators.Tests.Harness" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Baselines/generation-cost.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/generation-cost.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

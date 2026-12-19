@@ -19,7 +19,7 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
     /// <param name="options">The outbound rate limit options.</param>
     /// <param name="timeProvider">The clock; defaults to <see cref="TimeProvider.System"/>.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is <see langword="null"/>.</exception>
-    /// <exception cref="TriviumConfigurationException">Thrown when a limit, period, queue limit or capacity is invalid.</exception>
+    /// <exception cref="TriviumConfigurationException">Thrown when a limit, period or queue limit is invalid.</exception>
     public InMemoryOutboundRateLimiter(OutboundRateLimitOptions options, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -30,7 +30,6 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
         ValidatePeriod(options.PrivateChatPeriod, "private chat period");
         ValidatePositive(options.GroupLimit, "group limit");
         ValidatePeriod(options.GroupPeriod, "group period");
-        ValidatePositive(options.ChatCapacity, "chat capacity");
 
         if (options.QueueLimit < 0)
         {
@@ -45,8 +44,7 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
             PrivateChatPeriod = options.PrivateChatPeriod,
             GroupLimit = options.GroupLimit,
             GroupPeriod = options.GroupPeriod,
-            QueueLimit = options.QueueLimit,
-            ChatCapacity = options.ChatCapacity
+            QueueLimit = options.QueueLimit
         };
 
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -141,6 +139,7 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
     {
         private readonly WindowCounter _aggregate = new();
         private readonly Dictionary<string, ChatWindow> _chats = [];
+        private readonly PriorityQueue<ChatWindow, DateTimeOffset> _expiries = new();
 
         internal Lock Gate { get; } = new();
         internal int WaitingCount { get; set; }
@@ -152,6 +151,7 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
             out TimeSpan delay)
         {
             _aggregate.Prune(now, options.AggregatePeriod);
+            PurgeExpiredChats(now);
 
             var aggregateReady = _aggregate.Count < options.AggregateLimit;
             var aggregateDelay = aggregateReady
@@ -167,7 +167,7 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
                 var limit = request.IsGroup ? options.GroupLimit : options.PrivateChatLimit;
                 var period = request.IsGroup ? options.GroupPeriod : options.PrivateChatPeriod;
 
-                chat = GetOrCreateChat(chatKey, now, period, options);
+                chat = GetOrCreateChat(chatKey, now, period);
                 chat.Window.Prune(now, period);
                 chatReady = chat.Window.Count < limit;
                 chatDelay = chatReady
@@ -182,8 +182,8 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
                 if (chat is not null)
                 {
                     chat.Window.Record(now);
-                    chat.LastUsed = now;
                     chat.ExpiresAt = now + (request.IsGroup ? options.GroupPeriod : options.PrivateChatPeriod);
+                    _expiries.Enqueue(chat, chat.ExpiresAt);
                 }
 
                 delay = TimeSpan.Zero;
@@ -199,60 +199,44 @@ public sealed class InMemoryOutboundRateLimiter : IOutboundRateLimiter
         private ChatWindow GetOrCreateChat(
             string chatKey,
             DateTimeOffset now,
-            TimeSpan period,
-            OutboundRateLimitOptions options)
+            TimeSpan period)
         {
             if (_chats.TryGetValue(chatKey, out var existing))
             {
                 return existing;
             }
 
-            if (_chats.Count >= options.ChatCapacity)
-            {
-                PurgeExpiredChats(now);
-            }
-
-            if (_chats.Count >= options.ChatCapacity)
-            {
-                EvictOldestChat();
-            }
-
-            var created = new ChatWindow(now, period);
+            var created = new ChatWindow(chatKey, now, period);
 
             _chats.Add(chatKey, created);
+            _expiries.Enqueue(created, created.ExpiresAt);
 
             return created;
         }
 
         private void PurgeExpiredChats(DateTimeOffset now)
         {
-            List<string> expired = [.. _chats
-                .Where(pair => pair.Value.ExpiresAt <= now)
-                .Select(static pair => pair.Key)];
-
-            foreach (var key in expired)
+            while (_expiries.TryPeek(out var chat, out var expiresAt) && expiresAt <= now)
             {
-                _chats.Remove(key);
+                _expiries.Dequeue();
+
+                if (chat.ExpiresAt > now)
+                {
+                    continue;
+                }
+
+                if (_chats.TryGetValue(chat.Key, out var current) && ReferenceEquals(current, chat))
+                {
+                    _chats.Remove(chat.Key);
+                }
             }
-        }
-
-        private void EvictOldestChat()
-        {
-            if (_chats.Count == 0)
-            {
-                return;
-            }
-
-            var oldest = _chats.MinBy(static pair => pair.Value.LastUsed);
-
-            _chats.Remove(oldest.Key);
         }
     }
 
-    private sealed class ChatWindow(DateTimeOffset now, TimeSpan period)
+    private sealed class ChatWindow(string key, DateTimeOffset now, TimeSpan period)
     {
+        internal string Key { get; } = key;
         internal WindowCounter Window { get; } = new();
-        internal DateTimeOffset LastUsed { get; set; } = now;
         internal DateTimeOffset ExpiresAt { get; set; } = now + period;
     }
 

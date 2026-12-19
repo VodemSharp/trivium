@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Trivium.Analyzers.Tests.Builders" />
+    <Using Include="Trivium.Analyzers.Tests.Harness" />
   </ItemGroup>
 
   <ItemGroup>

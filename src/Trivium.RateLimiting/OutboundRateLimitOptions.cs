@@ -44,10 +44,4 @@ public sealed class OutboundRateLimitOptions
     /// immediately instead of waiting.
     /// </summary>
     public int QueueLimit { get; set; } = 100;
-
-    /// <summary>
-    /// Gets or sets the maximum number of per-chat windows kept in memory for one bot. The default is 10,000; the
-    /// oldest chat window is evicted when the capacity is reached.
-    /// </summary>
-    public int ChatCapacity { get; set; } = 10_000;
 }

@@ -67,7 +67,7 @@
       "modifiers": [
         {
           "condition": "(!UsePostgres)",
-          "exclude": ["Migrations/**", "Persistence/**"]
+          "exclude": ["Persistence/**"]
         }
       ]
     }

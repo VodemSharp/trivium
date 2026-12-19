@@ -1,6 +1,6 @@
 ---
 title: Diagnostics reference
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-19
 code_globs:
   - src/Trivium.Generators/**
   - src/analyzers/**
@@ -10,7 +10,7 @@ code_globs:
 
 [← Back to AGENTS.md](../../AGENTS.md)
 
-**Related:** [Docs index](../README.md) · [Source generator](../fundamental/architecture.md#Source%20generator) ·
+**Related:** [Docs index](../README.md) · [Generator](../fundamental/generator.md) ·
 [Roadmap](../plan/roadmap.md) · [In-house analyzers](../fundamental/quality.md#In-house%20analyzers)
 
 Trivium diagnostics fall into two groups:
@@ -19,9 +19,9 @@ Trivium diagnostics fall into two groups:
 - **House-style analyzers** (`TRIVSTYLE0001`–`TRIVSTYLE0006`) that keep this repository's code consistent with its own
   conventions, as part of the repository build.
 
-> **Status:** all `TRIVIUM0001`–`TRIVIUM0018` ship with the generator and have a test and a documentation entry. Once
-> 1.0 ships, an ID is a stable public identifier; removing or renaming it is a breaking change. The table is reviewed
-> at each milestone that adds a diagnostic.
+All `TRIVIUM0001`–`TRIVIUM0018` ship with the generator and have a test and a documentation entry. Once 1.0 ships, an
+ID is a stable public identifier; removing or renaming it is a breaking change. The table is reviewed at each milestone
+that adds a diagnostic.
 
 ## Compile-time diagnostics
 
@@ -94,19 +94,18 @@ These rules are the Trivium house-style family. All six are enabled as `warning`
 
 These are not compiler diagnostics because they depend on runtime configuration:
 
-| Check                                         | Behavior                                                  |
-| --------------------------------------------- | --------------------------------------------------------- |
-| Missing bot token                             | Startup error with the bot name, no token in the message  |
-| Invalid/duplicate bot id                      | Startup error                                             |
-| Username cannot be resolved                   | Startup error naming the bot; no token in the message     |
-| Unknown `[Bot]` name in a route               | Startup error listing the route                           |
-| Missing webhook secret in Production          | Startup error                                             |
-| Webhook URL not HTTPS in Production           | Startup error                                             |
-| Duplicate bot name                            | Startup error                                             |
-| No transport configured                       | Startup error unless the bot is explicitly disabled       |
-| Data access configured but migrations missing | Health check failure; startup warning or error per policy |
-| Command sync failure                          | Logged; does not stop the bot or the other scopes         |
-| Unresolvable handler service                  | Startup error (DI validation)                             |
+| Check                            | Behavior                                                 |
+| -------------------------------- | -------------------------------------------------------- |
+| Missing bot token                | Startup error with the bot name, no token in the message |
+| Invalid/duplicate bot id         | Startup error                                            |
+| Username cannot be resolved      | Startup error naming the bot; no token in the message    |
+| Unknown `[Bot]` name in a route  | Startup error listing the route                          |
+| Missing webhook secret           | Startup error                                            |
+| Non-HTTPS webhook management URL | Startup error (loopback HTTP allowed in Development)     |
+| Duplicate bot name               | Startup error                                            |
+| No transport configured          | Startup error unless the bot is explicitly disabled      |
+| Command sync failure             | Logged; does not stop the bot or the other scopes        |
+| Unresolvable handler service     | Startup error (DI validation)                            |
 
 Startup validation is part of the host, not the core, and runs before any transport starts.
 

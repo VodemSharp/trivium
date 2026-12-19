@@ -4,7 +4,6 @@ Trivium.Hosting.Bots.BotDescriptor.BotId.get -> Trivium.Identifiers.BotId?
 Trivium.Hosting.Bots.BotDescriptor.Name.get -> string!
 Trivium.Hosting.Bots.BotDescriptor.Transport.get -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Bots.BotDescriptor.Username.get -> string?
-Trivium.Hosting.Bots.BotDescriptor.UsernameAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Hosting.Bots.IBotLifecycle
 Trivium.Hosting.Bots.IBotLifecycle.IsRunning(string! botName) -> bool
 Trivium.Hosting.Bots.IBotLifecycle.RestartAsync(string! botName, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
@@ -26,14 +25,12 @@ Trivium.Hosting.Configuration.BotBuilder.UseWebhookManagement(System.Action<Triv
 Trivium.Hosting.Configuration.BotBuilder.WithCommandSync(Trivium.Hosting.Configuration.CommandSyncMode mode, params Telegram.Bot.Types.BotCommandScope![]! scopes) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithToken(string! token) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithUsername(string! username) -> Trivium.Hosting.Configuration.BotBuilder!
-Trivium.Hosting.Configuration.BotBuilder.WithUsernameAlias(string! alias) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotOptions
 Trivium.Hosting.Configuration.BotOptions.BotId.get -> Trivium.Identifiers.BotId?
 Trivium.Hosting.Configuration.BotOptions.CommandSync.get -> Trivium.Hosting.Configuration.CommandSyncOptions!
 Trivium.Hosting.Configuration.BotOptions.Name.get -> string!
 Trivium.Hosting.Configuration.BotOptions.Transport.get -> Trivium.Hosting.Configuration.BotTransport
 Trivium.Hosting.Configuration.BotOptions.Username.get -> string?
-Trivium.Hosting.Configuration.BotOptions.UsernameAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Hosting.Configuration.BotOptions.Webhook.get -> Trivium.Hosting.Configuration.WebhookOptions?
 Trivium.Hosting.Configuration.BotOptions.WebhookManagement.get -> Trivium.Hosting.Configuration.WebhookManagementOptions?
 Trivium.Hosting.Configuration.BotTransport
@@ -66,8 +63,8 @@ Trivium.Hosting.Configuration.WebhookManagementOptions.IpAddress.get -> string?
 Trivium.Hosting.Configuration.WebhookManagementOptions.IpAddress.set -> void
 Trivium.Hosting.Configuration.WebhookManagementOptions.MaxConnections.get -> int?
 Trivium.Hosting.Configuration.WebhookManagementOptions.MaxConnections.set -> void
-Trivium.Hosting.Configuration.WebhookManagementOptions.Replace.get -> bool
-Trivium.Hosting.Configuration.WebhookManagementOptions.Replace.set -> void
+Trivium.Hosting.Configuration.WebhookManagementOptions.OverwriteExisting.get -> bool
+Trivium.Hosting.Configuration.WebhookManagementOptions.OverwriteExisting.set -> void
 Trivium.Hosting.Configuration.WebhookManagementOptions.Url.get -> string?
 Trivium.Hosting.Configuration.WebhookManagementOptions.Url.set -> void
 Trivium.Hosting.Configuration.WebhookManagementOptions.WebhookManagementOptions() -> void

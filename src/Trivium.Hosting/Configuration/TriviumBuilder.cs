@@ -43,7 +43,6 @@ public sealed class TriviumBuilder
             builder.Transport,
             builder.Token,
             builder.Username,
-            builder.UsernameAliases,
             builder.CommandSync,
             builder.Webhook,
             builder.WebhookManagement,
@@ -89,7 +88,6 @@ public sealed class TriviumBuilder
                 botId,
                 definition.Token,
                 definition.Username,
-                ResolveAliases(definition),
                 definition.CommandSync,
                 definition.Webhook,
                 definition.WebhookManagement,
@@ -98,12 +96,6 @@ public sealed class TriviumBuilder
         }
 
         return new TriviumOptions(bots);
-    }
-
-    private static string[] ResolveAliases(BotDefinition definition)
-    {
-        return [.. definition.UsernameAliases.Where(
-            alias => !string.Equals(alias, definition.Username, StringComparison.OrdinalIgnoreCase))];
     }
 
     private static BotTransport RequireTransport(BotDefinition definition)
@@ -290,7 +282,6 @@ public sealed class TriviumBuilder
         internal BotTransport? Transport { get; }
         internal string? Token { get; }
         internal string? Username { get; }
-        internal IReadOnlyList<string> UsernameAliases { get; }
         internal CommandSyncOptions CommandSync { get; }
         internal WebhookOptions? Webhook { get; }
         internal WebhookManagementOptions? WebhookManagement { get; }
@@ -302,7 +293,6 @@ public sealed class TriviumBuilder
             BotTransport? transport,
             string? token,
             string? username,
-            IReadOnlyList<string> usernameAliases,
             CommandSyncOptions commandSync,
             WebhookOptions? webhook,
             WebhookManagementOptions? webhookManagement,
@@ -313,7 +303,6 @@ public sealed class TriviumBuilder
             Transport = transport;
             Token = token;
             Username = username;
-            UsernameAliases = usernameAliases;
             CommandSync = commandSync;
             Webhook = webhook;
             WebhookManagement = webhookManagement;

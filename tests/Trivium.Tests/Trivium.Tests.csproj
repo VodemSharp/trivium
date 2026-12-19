@@ -10,6 +10,16 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Trivium.Tests.Applications" />
+    <Using Include="Trivium.Tests.Collectors" />
+    <Using Include="Trivium.Tests.ErrorHandlers" />
+    <Using Include="Trivium.Tests.Fakes" />
+    <Using Include="Trivium.Tests.Fixtures" />
+    <Using Include="Trivium.Tests.Guards" />
+    <Using Include="Trivium.Tests.Lifetimes" />
+    <Using Include="Trivium.Tests.Middlewares" />
+    <Using Include="Trivium.Tests.Probes" />
+    <Using Include="Trivium.Tests.Utilities" />
   </ItemGroup>
 
   <ItemGroup>

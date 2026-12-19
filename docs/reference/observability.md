@@ -1,6 +1,6 @@
 ---
 title: Observability
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 code_globs:
   - src/Trivium/Telemetry/**
   - src/Trivium.OpenTelemetry/**
@@ -37,17 +37,17 @@ OpenTelemetry SDK and hosting abstractions; the core packages depend only on `Sy
 The activity source is `Trivium`. One update produces one `trivium.update.dispatch` activity; webhook, handler,
 deduplication and Telegram calls are child spans sharing its trace id.
 
-| Activity                      | Kind     | Emitted by                                  | Tags                                                                                                                                                                       |
-| ----------------------------- | -------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trivium.webhook.request`     | Server   | Webhook endpoint and queued dispatch        | `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`, `trivium.transport`                                                                                             |
-| `trivium.update.dispatch`     | Internal | Dispatcher, once per update                 | `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`, `trivium.update_kind`, `trivium.route`, `trivium.handler`, `trivium.transport`, `trivium.outcome`               |
-| `trivium.handler.invocation`  | Internal | Matched handler (including fallback)        | `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`, `trivium.update_kind`, `trivium.route`, `trivium.handler`                                                       |
-| `trivium.deduplication.claim` | Internal | Deduplication ingress filter                | `trivium.bot_id`, `trivium.update_id`, `trivium.deduplication.result` (rendered from `DeduplicationOutcome`: `accepted`, `duplicate`, `in_progress`, `error`, `cancelled`) |
-| `trivium.client.request`      | Client   | Instrumented `ITelegramBotClient` decorator | `trivium.bot_id`, `trivium.bot_name`, `trivium.client.method`, `trivium.status` (rendered from `ClientRequestStatus`: `ok`, `cancelled`, `error`, or API error code)       |
+| Activity                      | Kind              | Emitted by                                                   | Tags                                                                                                                                                                                  |
+| ----------------------------- | ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trivium.webhook.request`     | Server / Consumer | Webhook endpoint (`Server`) and queued dispatch (`Consumer`) | `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`, `trivium.transport`                                                                                                        |
+| `trivium.update.dispatch`     | Internal          | Dispatcher, once per update                                  | `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`, `trivium.update_kind`, `trivium.route`, `trivium.handler`, `trivium.transport`, `trivium.outcome`                          |
+| `trivium.handler.invocation`  | Internal          | Matched handler (including fallback)                         | `trivium.bot_id`, `trivium.bot_name`, `trivium.update_id`, `trivium.update_kind`, `trivium.route`, `trivium.handler`                                                                  |
+| `trivium.deduplication.claim` | Internal          | Deduplication ingress filter                                 | `trivium.bot_id`, `trivium.update_id`, `trivium.deduplication.result` (rendered from `DeduplicationOutcome`: `accepted`, `duplicate`, `in_progress`, `error`, `cancelled`, `unknown`) |
+| `trivium.client.request`      | Client            | Instrumented `ITelegramBotClient` decorator                  | `trivium.bot_id`, `trivium.bot_name`, `trivium.client.method`, `trivium.status` (rendered from `ClientRequestStatus`: `ok`, `cancelled`, `error`, or API error code)                  |
 
 `trivium.route` and `trivium.handler` are omitted when no route matched. Both carry the generated handler name (or the
 route identifier for table-driven tests). `trivium.outcome` is the name of `UpdateOutcome`: `Dispatched`, `Acknowledged`, `Deferred`, `Failed`, `Cancelled`
-or `Error`. For `AfterEnqueue`, the queued update carries the webhook activity context and resumes the trace
+or `Error`. Unknown update kinds are logged and routed to the fallback when one exists. For `AfterEnqueue`, the queued update carries the webhook activity context and resumes the trace
 in the background dispatcher.
 
 ### Application spans
@@ -114,12 +114,12 @@ A Grafana dashboard can plot these expressions directly; trace panels should fil
 update across webhook/polling, route, handler and Telegram calls. Trace filtering by `trivium.update_id` is safe
 because update ids stay in traces and logs, never in metric labels.
 
-> **Documentation follow-up:** add rendered charts/dashboard examples to the published observability docs to visualize
-> these metrics and traces visually.
+> **Documentation follow-up:** rendered charts and dashboard examples are tracked in the
+> [roadmap](../plan/roadmap.md) under M9.3. The sample queries above are the canonical source for those visuals.
 
 ## Redaction tests
 
-`tests/Trivium.Tests/Webhooks/WebhookTelemetryTests.cs` sends a payload containing tokens, secrets, a phone number, a
+`tests/Trivium.Tests/Scenarios/AspNetCore/Webhooks/WebhookTelemetryTests.cs` sends a payload containing tokens, secrets, a phone number, a
 callback-like token and a file URL, then asserts that no captured log entry, activity tag or metric tag contains any of
-them. `tests/Trivium.Tests/Telemetry/TriviumTelemetryTests.cs` covers activity tags, metric names and labels;
-`tests/Trivium.Tests/Hosting/Telemetry/TelegramClientDecoratorTests.cs` covers Telegram request spans and statuses.
+them. `tests/Trivium.Tests/Scenarios/Core/Telemetry/TriviumTelemetryTests.cs` covers activity tags, metric names and labels;
+`tests/Trivium.Tests/Scenarios/Hosting/Telemetry/TelegramClientDecoratorTests.cs` covers Telegram request spans and statuses.

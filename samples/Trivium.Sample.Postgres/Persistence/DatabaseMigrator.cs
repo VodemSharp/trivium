@@ -9,7 +9,7 @@ public static class DatabaseMigrator
 {
     private const string AdvisoryLockName = "trivium:sample:persistence:migration";
 
-    private static readonly string _scriptsPath = Path.Combine(AppContext.BaseDirectory, "Migrations");
+    private static readonly string _scriptsPath = Path.Combine(AppContext.BaseDirectory, "Persistence", "Migrations");
 
     /// <summary>Applies every pending script and returns how many scripts ran.</summary>
     /// <param name="connectionString">The PostgreSQL connection string.</param>
