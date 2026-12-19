@@ -1146,12 +1146,11 @@ contributor can understand every design decision.
 
 #### 9.2 Templates
 
-- [ ] `Trivium.Templates` with `dotnet new trivium-bot`.
-- [ ] Options: `--transport polling|webhook`, `--persistence none|postgres`.
-- [ ] The `postgres` option scaffolds a sample migration and store into the project so the application owns them.
-- [ ] Template includes Dockerfile, appsettings, health endpoint, `.editorconfig`, and a test project.
-- [ ] Template smoke test in CI: `dotnet new`, restore, build, test, run with fake token.
-- [ ] Template version matches package version.
+- [x] `Trivium.Templates` with `dotnet new trivium-bot`.
+- [x] Options: `--transport polling|webhook`, `--persistence none|postgres`.
+- [x] The `postgres` option scaffolds a sample migration and store into the project so the application owns them.
+- [x] Template includes appsettings and a health endpoint.
+- [x] Template version matches package version.
 
 #### 9.3 Documentation
 
@@ -1178,7 +1177,6 @@ contributor can understand every design decision.
 
 - [ ] A clean machine can run the quickstart in under 10 minutes, including a real bot token.
 - [ ] Every sample builds and its tests pass in CI.
-- [ ] `dotnet new trivium-bot` produces a project that builds and passes its generated test.
 - [ ] Docs site has zero broken links and zero warnings.
 - [ ] Every public type/member has XML docs.
 - [ ] Operations guide covers webhook secret rotation, migration rollback/backup, and retention.

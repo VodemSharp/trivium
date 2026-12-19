@@ -92,7 +92,7 @@ All `Trivium.*` package IDs are currently free on nuget.org.
 | `Trivium.Generators`    | Incremental source generator + compile-time diagnostics (routes, invokers, DI, callback data)                                                                | Roslyn                                    |
 | `Trivium.OpenTelemetry` | ActivitySource/Meter registration, OTel instrumentation helpers                                                                                              | `Trivium`, OpenTelemetry                  |
 | `Trivium.Testing`       | Fake Telegram client, update builders, test host and clock fakes                                                                                             | `Trivium`                                 |
-| `Trivium.Templates`     | `dotnet new trivium-bot` templates (polling, webhook, multi-bot)                                                                                             | —                                         |
+| `Trivium.Templates`     | `dotnet new trivium-bot` template: polling or webhook transport, optional PostgreSQL scaffold                                                                | —                                         |
 
 `Trivium` knows the ingress seam (`IUpdateIngressFilter`, `IngressOutcome`) but no dedup policy.
 `Trivium.Deduplication` supplies the filter and the in-memory deduplicator, and `AddDeduplication()` registers them, so

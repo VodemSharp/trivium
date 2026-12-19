@@ -9,5 +9,67 @@
     "language": "C#",
     "type": "project"
   },
-  "sourceName": "Trivium.Bot.Template"
+  "sourceName": "Trivium.Bot.Template",
+  "preferNameDirectory": true,
+  "symbols": {
+    "transport": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The transport used to receive Telegram updates.",
+      "choices": [
+        {
+          "choice": "polling",
+          "description": "Long polling host."
+        },
+        {
+          "choice": "webhook",
+          "description": "ASP.NET Core webhook host."
+        }
+      ],
+      "defaultValue": "polling"
+    },
+    "persistence": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "Optional application-owned persistence scaffold.",
+      "choices": [
+        {
+          "choice": "none",
+          "description": "No persistence scaffold."
+        },
+        {
+          "choice": "postgres",
+          "description": "PostgreSQL migration and conversation state store."
+        }
+      ],
+      "defaultValue": "none"
+    },
+    "UseWebhook": {
+      "type": "computed",
+      "value": "(transport == \"webhook\")"
+    },
+    "UsePostgres": {
+      "type": "computed",
+      "value": "(persistence == \"postgres\")"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Skip the automatic restore after project creation."
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [".template.config/**", "**/bin/**", "**/obj/**"],
+      "modifiers": [
+        {
+          "condition": "(!UsePostgres)",
+          "exclude": ["Migrations/**", "Persistence/**"]
+        }
+      ]
+    }
+  ]
 }
