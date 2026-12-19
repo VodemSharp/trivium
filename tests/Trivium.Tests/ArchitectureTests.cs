@@ -144,8 +144,10 @@ public sealed class ArchitectureTests
     }
 
     /// <summary>
-    /// Every project under <c>src</c> ships to consumers. Samples orchestrate containers and may reference hosting
-    /// integrations; the framework itself never touches a database.
+    /// Every framework project under <c>src</c> ships to consumers. Samples orchestrate containers and may reference
+    /// hosting integrations; the template content is application code generated for consumers, not a framework
+    /// project, so its optional PostgreSQL scaffold may reference a database driver. The framework itself never touches
+    /// a database.
     /// </summary>
     private static IEnumerable<string> FrameworkProjects()
     {
@@ -154,6 +156,7 @@ public sealed class ArchitectureTests
         return Directory.EnumerateFiles(Path.Combine(root, "src"), "*.csproj", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
             .Where(path => !path.Contains("/obj/", StringComparison.Ordinal))
+            .Where(path => !path.StartsWith("src/Trivium.Templates/content/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal);
     }
 

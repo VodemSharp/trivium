@@ -253,7 +253,8 @@ The C# conventions are:
 - `Trivium.RateLimiting` references `Trivium.Hosting` only among Trivium projects; no server client.
 - `Trivium.AspNetCore` references `Trivium.Hosting` only among Trivium projects, plus ASP.NET Core; never
   `Trivium.Deduplication` or `Trivium.RateLimiting`.
-- No project under `src` references Npgsql, Dapper, a database provider or a migration tool.
+- No framework project under `src` references Npgsql, Dapper, a database provider or a migration tool; the template
+  content is generated application code and may include the optional PostgreSQL scaffold.
 - No `MethodInfo.Invoke`/`DynamicInvoke`/`Activator.CreateInstance` in dispatch IL.
 - No `async void`, fire-and-forget task creation or blocking waits in the `Trivium`/`Trivium.Hosting` path
   (IL/metadata scan).

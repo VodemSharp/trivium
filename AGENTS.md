@@ -45,8 +45,8 @@ Dependency direction is enforced by architecture tests and must not be broken:
   live in `Trivium.Generators.CodeFixes`, which references Roslyn Workspaces and ships inside the generator
   package; the generator itself never references Workspaces. The build-order project reference between them is not
   a compile dependency.
-- No project under `src` references Npgsql, Dapper, a database provider or a migration tool.
-  Persistence is application code; the samples show how to write it.
+- No framework project under `src` references Npgsql, Dapper, a database provider or a migration tool.
+  Persistence is application code; the samples and the template's PostgreSQL scaffold show how to write it.
 
 ## Locked design decisions
 
