@@ -6,6 +6,7 @@
     <Description>Start a Trivium bot with dotnet new trivium-bot.</Description>
     <IsPackable>true</IsPackable>
     <PackageType>Template</PackageType>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
 

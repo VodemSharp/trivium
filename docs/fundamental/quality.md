@@ -283,7 +283,6 @@ Release tags additionally run:
 
 - full test matrix (Linux x64/arm64 where practical);
 - package signing;
-- install/run smoke test from the `dotnet new` template;
 - NuGet trusted publishing with a protected environment and manual approval.
 
 A red gate is never bypassed by merging with `--admin` or disabling the workflow. Fix the gate or revert.
