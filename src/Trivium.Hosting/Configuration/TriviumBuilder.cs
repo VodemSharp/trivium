@@ -47,7 +47,8 @@ public sealed class TriviumBuilder
             builder.Webhook,
             builder.WebhookManagement,
             builder.TooManyRequestsRetryCount,
-            builder.TooManyRequestsRetryThreshold));
+            builder.TooManyRequestsRetryThreshold,
+            builder.TestEnvironment));
 
         return this;
     }
@@ -92,7 +93,8 @@ public sealed class TriviumBuilder
                 definition.Webhook,
                 definition.WebhookManagement,
                 definition.TooManyRequestsRetryCount,
-                definition.TooManyRequestsRetryThreshold);
+                definition.TooManyRequestsRetryThreshold,
+                definition.TestEnvironment);
         }
 
         return new TriviumOptions(bots);
@@ -287,6 +289,7 @@ public sealed class TriviumBuilder
         internal WebhookManagementOptions? WebhookManagement { get; }
         internal int TooManyRequestsRetryCount { get; }
         internal TimeSpan TooManyRequestsRetryThreshold { get; }
+        internal bool TestEnvironment { get; }
 
         internal BotDefinition(
             string name,
@@ -297,7 +300,8 @@ public sealed class TriviumBuilder
             WebhookOptions? webhook,
             WebhookManagementOptions? webhookManagement,
             int retryCount,
-            TimeSpan retryThreshold)
+            TimeSpan retryThreshold,
+            bool testEnvironment)
         {
             Name = name;
             Transport = transport;
@@ -308,6 +312,7 @@ public sealed class TriviumBuilder
             WebhookManagement = webhookManagement;
             TooManyRequestsRetryCount = retryCount;
             TooManyRequestsRetryThreshold = retryThreshold;
+            TestEnvironment = testEnvironment;
         }
     }
 }

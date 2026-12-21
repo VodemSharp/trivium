@@ -18,6 +18,9 @@ public sealed class BotBuilder
     /// <summary>Gets the canonical username, or <see langword="null"/> when none was supplied.</summary>
     internal string? Username { get; private set; }
 
+    /// <summary>Gets whether the client calls Telegram's test environment.</summary>
+    internal bool TestEnvironment { get; private set; }
+
     /// <summary>Gets how many automatic Telegram.Bot retries a 429 response may trigger.</summary>
     internal int TooManyRequestsRetryCount { get; private set; } = DefaultTooManyRequestsRetryCount;
 
@@ -90,6 +93,17 @@ public sealed class BotBuilder
     public BotBuilder UseNone()
     {
         Transport = BotTransport.None;
+
+        return this;
+    }
+
+    /// <summary>
+    /// Routes Bot API calls through Telegram's test environment (<c>/test/</c> endpoints) with a test bot token.
+    /// </summary>
+    /// <returns>This builder.</returns>
+    public BotBuilder UseTestEnvironment()
+    {
+        TestEnvironment = true;
 
         return this;
     }

@@ -264,7 +264,10 @@ public static class TriviumServiceCollectionExtensions
         string token)
     {
         var thresholdSeconds = (int)Math.Ceiling(bot.TooManyRequestsRetryThreshold.TotalSeconds);
-        var clientOptions = new TelegramBotClientOptions(token)
+        var clientOptions = new TelegramBotClientOptions(
+            token,
+            baseUrl: null,
+            useTestEnvironment: bot.UseTestEnvironment)
         {
             RetryCount = bot.TooManyRequestsRetryCount,
             RetryThreshold = thresholdSeconds
