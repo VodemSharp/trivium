@@ -42,6 +42,9 @@ public sealed class BotOptions
     /// <summary>Gets the longest <c>retry_after</c> delay that Telegram.Bot retries automatically.</summary>
     public TimeSpan TooManyRequestsRetryThreshold { get; }
 
+    /// <summary>Gets whether Bot API calls use Telegram's test environment.</summary>
+    public bool UseTestEnvironment { get; }
+
     internal BotOptions(
         string name,
         BotTransport transport,
@@ -52,7 +55,8 @@ public sealed class BotOptions
         WebhookOptions? webhook,
         WebhookManagementOptions? webhookManagement,
         int retryCount,
-        TimeSpan retryThreshold)
+        TimeSpan retryThreshold,
+        bool useTestEnvironment = false)
     {
         Name = name;
         Transport = transport;
@@ -63,6 +67,7 @@ public sealed class BotOptions
         WebhookManagement = webhookManagement;
         TooManyRequestsRetryCount = retryCount;
         TooManyRequestsRetryThreshold = retryThreshold;
+        UseTestEnvironment = useTestEnvironment;
         Token = token;
     }
 }

@@ -19,7 +19,8 @@ code_globs:
 `Trivium.Hosting` owns DI registration, bot options, the immutable bot registry, polling, command sync, webhook
 management, health checks, logging and client decorators. `Trivium.AspNetCore` owns the ASP.NET Core webhook endpoint
 and JSON health writer. The framework does not ship a configuration schema; applications bind their own options and
-call the fluent builder.
+call the fluent builder, including `UseTestEnvironment()` for Telegram's test environment (`/test/` endpoints) with
+a test bot token.
 
 ## Registration
 

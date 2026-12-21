@@ -20,6 +20,7 @@ Trivium.Hosting.Configuration.BotBuilder
 Trivium.Hosting.Configuration.BotBuilder.BotBuilder() -> void
 Trivium.Hosting.Configuration.BotBuilder.UseNone() -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UsePolling() -> Trivium.Hosting.Configuration.BotBuilder!
+Trivium.Hosting.Configuration.BotBuilder.UseTestEnvironment() -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UseWebhook(System.Action<Trivium.Hosting.Configuration.WebhookOptions!>! configure) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.UseWebhookManagement(System.Action<Trivium.Hosting.Configuration.WebhookManagementOptions!>! configure) -> Trivium.Hosting.Configuration.BotBuilder!
 Trivium.Hosting.Configuration.BotBuilder.WithCommandSync(Trivium.Hosting.Configuration.CommandSyncMode mode, params Telegram.Bot.Types.BotCommandScope![]! scopes) -> Trivium.Hosting.Configuration.BotBuilder!
@@ -30,6 +31,7 @@ Trivium.Hosting.Configuration.BotOptions.BotId.get -> Trivium.Identifiers.BotId?
 Trivium.Hosting.Configuration.BotOptions.CommandSync.get -> Trivium.Hosting.Configuration.CommandSyncOptions!
 Trivium.Hosting.Configuration.BotOptions.Name.get -> string!
 Trivium.Hosting.Configuration.BotOptions.Transport.get -> Trivium.Hosting.Configuration.BotTransport
+Trivium.Hosting.Configuration.BotOptions.UseTestEnvironment.get -> bool
 Trivium.Hosting.Configuration.BotOptions.Username.get -> string?
 Trivium.Hosting.Configuration.BotOptions.Webhook.get -> Trivium.Hosting.Configuration.WebhookOptions?
 Trivium.Hosting.Configuration.BotOptions.WebhookManagement.get -> Trivium.Hosting.Configuration.WebhookManagementOptions?

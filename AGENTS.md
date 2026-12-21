@@ -58,7 +58,7 @@ These are the locked decisions; the full list with review rules is in the
 - AOT/trimming-safe by design: keep reflection and trim hazards out of the runtime path; full Native AOT publish validation is not part of 1.0 and is not a committed post-1.0 deliverable.
 - `TimeProvider` and `DateTimeOffset` for all time.
 - Host configuration stays fluent (`AddBot`, `UsePolling`, `UseWebhook`, `UseWebhookManagement`, `WithToken`,
-  `WithUsername`, `WithCommandSync`, `WithCommandLanguages`, `WithTooManyRequestsRetry`).
+  `WithUsername`, `WithCommandSync`, `WithCommandLanguages`, `WithTooManyRequestsRetry`, `UseTestEnvironment`).
 
 ## Repository layout
 
