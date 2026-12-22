@@ -47,6 +47,8 @@ public static class UpdateKindExtensions
                 UpdateKind.ManagedBot => typeof(ManagedBotUpdated),
                 UpdateKind.Subscription => typeof(BotSubscriptionUpdated),
                 UpdateKind.StoppedMessageGeneration => typeof(MessageGenerationStopped),
+                UpdateKind.WidgetQuery => typeof(WidgetQuery),
+                UpdateKind.SharedWidgetQuery => typeof(SharedWidgetQuery),
                 _ => null
             };
 
@@ -62,6 +64,13 @@ public static class UpdateKindExtensions
                 or UpdateKind.BusinessMessage
                 or UpdateKind.EditedBusinessMessage
                 or UpdateKind.GuestMessage;
+        }
+
+        internal bool UsesColonSeparatedTemplate()
+        {
+            return kind is UpdateKind.CallbackQuery
+                or UpdateKind.WidgetQuery
+                or UpdateKind.SharedWidgetQuery;
         }
     }
 }

@@ -16,6 +16,7 @@ public sealed class UpdateKindCoverageTests
 {
     private const string Source = """
         using System.Collections.Generic;
+        using Telegram.Bot.Types;
         using Telegram.Bot.Types.Payments;
 
         [BotController]
@@ -239,6 +240,22 @@ public sealed class UpdateKindCoverageTests
 
             [Subscription]
             public static Task OnSubscription(TriviumContext ctx, BotSubscriptionUpdated payload)
+            {
+                Capture(ctx, payload);
+
+                return Task.CompletedTask;
+            }
+
+            [WidgetQuery]
+            public static Task OnWidgetQuery(TriviumContext ctx, WidgetQuery payload)
+            {
+                Capture(ctx, payload);
+
+                return Task.CompletedTask;
+            }
+
+            [SharedWidgetQuery]
+            public static Task OnSharedWidgetQuery(TriviumContext ctx, SharedWidgetQuery payload)
             {
                 Capture(ctx, payload);
 
@@ -474,6 +491,8 @@ public sealed class UpdateKindCoverageTests
             UpdateKind.ManagedBot => UpdateBuilder.CreateManagedBot(),
             UpdateKind.Subscription => UpdateBuilder.CreateSubscription(),
             UpdateKind.StoppedMessageGeneration => UpdateBuilder.CreateStoppedMessageGeneration(),
+            UpdateKind.WidgetQuery => UpdateBuilder.CreateWidgetQuery(),
+            UpdateKind.SharedWidgetQuery => UpdateBuilder.CreateSharedWidgetQuery(),
             UpdateKind.Unknown => UpdateBuilder.CreateUnknown(),
             _ => throw new InvalidOperationException($"No update fixture for '{kind}'.")
         };

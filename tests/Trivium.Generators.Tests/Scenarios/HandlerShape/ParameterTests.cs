@@ -227,4 +227,32 @@ public sealed class ParameterTests
         Assert.Empty(run.CompilationErrors);
         Assert.Empty(run.Diagnostics);
     }
+
+    [Fact]
+    public void Handler_WithEveryAllowedSlot_OnWidgetQuery_IsClean()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class SampleController
+            {
+                [WidgetQuery("date:select:{date}")]
+                public static Task Open(
+                    TriviumContext ctx,
+                    WidgetQuery query,
+                    CommandArguments args,
+                    CancellationToken ct)
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
 }

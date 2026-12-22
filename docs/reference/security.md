@@ -29,14 +29,14 @@ in [Quality gates](../fundamental/quality.md#Security%20checklist).
 
 ## Trust boundaries
 
-| Boundary                    | Untrusted input                             | Trivium enforces                                                           | Application owns                                                                 |
-| --------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Telegram → webhook endpoint | Forged, replayed or oversized HTTP requests | Secret header check, request limits, IP allowlist, fixed error responses   | Secret configuration, TLS, trusted-proxy setup and rotation schedule             |
-| Telegram update → handler   | Valid update requesting an unauthorized act | Routing, guard evaluation and no guard fallback                            | Authorization rules (`IUpdateGuard`); no built-in role or permission model       |
-| Client → callback data      | Client-controlled callback payloads         | Colon-separated callback template routing; payloads stay untrusted strings | Keeping secrets and sensitive PII out of payloads; validating shape and state    |
-| Mini App client → host      | Forged, replayed or expired `initData`      | Constant-time HMAC validation, shape checks and auth-date checks           | Session expiry, application authorization and bot-token configuration            |
-| Host → Telegram API         | Token disclosure and request floods         | Internal token storage, redacted telemetry and limiter/retry seams         | Secret storage, handling rate-limit exceptions and redacting application logging |
-| Application storage         | Cross-bot access, injection and PII growth  | No data layer; per-update scope exposes the current bot identity           | Parameterized SQL, bot-scoped queries, database TLS, retention and backups       |
+| Boundary                    | Untrusted input                             | Trivium enforces                                                         | Application owns                                                                 |
+| --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Telegram → webhook endpoint | Forged, replayed or oversized HTTP requests | Secret header check, request limits, IP allowlist, fixed error responses | Secret configuration, TLS, trusted-proxy setup and rotation schedule             |
+| Telegram update → handler   | Valid update requesting an unauthorized act | Routing, guard evaluation and no guard fallback                          | Authorization rules (`IUpdateGuard`); no built-in role or permission model       |
+| Client → query data         | Client-controlled callback and widget data  | Colon-separated template routing; payloads stay untrusted strings        | Keeping secrets and sensitive PII out of payloads; validating shapes and state   |
+| Mini App client → host      | Forged, replayed or expired `initData`      | Constant-time HMAC validation, shape checks and auth-date checks         | Session expiry, application authorization and bot-token configuration            |
+| Host → Telegram API         | Token disclosure and request floods         | Internal token storage, redacted telemetry and limiter/retry seams       | Secret storage, handling rate-limit exceptions and redacting application logging |
+| Application storage         | Cross-bot access, injection and PII growth  | No data layer; per-update scope exposes the current bot identity         | Parameterized SQL, bot-scoped queries, database TLS, retention and backups       |
 
 ## Framework guarantees
 
@@ -51,9 +51,10 @@ in [Quality gates](../fundamental/quality.md#Security%20checklist).
   (`415`), and `MaxJsonDepth` defaults to 64 (`400` for deeper input). Responses are fixed status codes with an advisory
   `Retry-After`; exception text, tokens, URLs, SQL and stack traces are not returned. Health data uses sanitized failure
   classifications and never includes exceptions or webhook URLs.
-- **Callback data.** Callback data is matched as a raw colon-separated template, not trusted state; Trivium ships no
-  payload codec or version field. The generator warns when a literal callback template exceeds Telegram's 64-byte limit.
-  See [Handlers](../fundamental/handlers.md#Callback%20query%20data).
+- **Query data.** Callback and widget query data are matched as raw colon-separated templates, not trusted state; Trivium
+  ships no payload codec or version field. The generator warns when a literal callback or widget query template exceeds
+  Telegram's 64-byte limit. See
+  [Handlers](../fundamental/handlers.md#Callback%20and%20widget%20query%20data).
 - **Mini App `initData`.** `WebAppInitDataValidator.Validate` verifies the Bot API HMAC with the `WebAppData` key,
   compares signatures with `CryptographicOperations.FixedTimeEquals`, rejects malformed and duplicate fields, and rejects
   future-dated and expired payloads. See [Telegram coverage](telegram-coverage.md#Helper%20surface).
@@ -72,14 +73,14 @@ in [Quality gates](../fundamental/quality.md#Security%20checklist).
   webhook, configure `OverwriteExisting` as needed so startup actually calls `SetWebhook`.
 - Implement authorization with `IUpdateGuard` or route guard attributes. The framework ships no roles, permissions or
   policy engine.
-- Treat callback data and `initData` as untrusted input. Keep secrets and sensitive personal data out of callback
-  payloads, validate captured segments and current state in handlers, and enforce application session expiry for Mini
-  Apps.
+- Treat callback data, widget query data and `initData` as untrusted input. Keep secrets and sensitive personal data
+  out of query payloads, validate captured segments and current state in handlers, and enforce application session expiry
+  for Mini Apps.
 - Scope queries to `bot_id`, use parameterized SQL, enable database TLS where supported, define retention and deletion,
   and include backups in the retention policy. `samples/Trivium.Sample.Postgres` and `samples/Trivium.Sample.Redis`
   demonstrate application-owned patterns.
-- Do not log message content, captions, callback payloads, file URLs or phone numbers. Any debug logging of payload content
-  is explicit opt-in and remains the application's responsibility to redact.
+- Do not log message content, captions, callback and widget query payloads, file URLs or phone numbers. Any debug logging
+  of payload content is explicit opt-in and remains the application's responsibility to redact.
 
 ## IP allowlists
 
@@ -138,7 +139,7 @@ session expiry.
 
 - Redaction tests cover logs, traces and metrics (`WebhookTelemetryTests`, `TriviumTelemetryTests`,
   `TelegramClientDecoratorTests`), and `/health` is asserted secret-free in `WebhookSampleTests`.
-- Secret validation, rotation, limits, guards, callback route templates, `initData` validation and bot scoping are covered by the
+- Secret validation, rotation, limits, guards, query routing, `initData` validation and bot scoping are covered by the
   test projects; the coverage matrix lives in [Testing](../fundamental/testing.md#Coverage%20matrix).
 - **Dependencies:** GitHub dependency review fails on high severity in pull requests; CodeQL analyzes C# on push, pull
   request and weekly schedule; GitGuardian scans commits for secrets; builds use central pinned package versions.

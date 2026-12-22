@@ -62,8 +62,9 @@ public sealed class RouteMatcher
 
         if (normalizedText is not null)
         {
-            var candidates = kind == UpdateKind.CallbackQuery
-                ? _table.FindCallbackTemplates(CountSegments(normalizedText, isColonSeparated: true))
+            var colonSeparated = kind.UsesColonSeparatedTemplate();
+            var candidates = colonSeparated
+                ? _table.FindTemplates(kind, CountSegments(normalizedText, isColonSeparated: true))
                 : _table.FindTemplates(kind);
 
             for (var candidateIndex = 0; candidateIndex < candidates.Length; candidateIndex++)
@@ -110,7 +111,7 @@ public sealed class RouteMatcher
     private bool TryFindExact(UpdateKind kind, string? text, [MaybeNullWhen(false)] out RouteMatch match)
     {
         if (text is null
-            || !IsCanonical(text, kind == UpdateKind.CallbackQuery)
+            || !IsCanonical(text, kind.UsesColonSeparatedTemplate())
             || !_table.TryFindExact(kind, text, _botName, out var route))
         {
             match = null;

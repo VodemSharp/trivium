@@ -105,6 +105,9 @@ internal static class RouteTableEmitter
         {
             UpdateKind.CallbackQuery => $"new global::Trivium.Routing.CallbackQueryRoute({literal}{ignoreCase})",
             UpdateKind.InlineQuery => $"new global::Trivium.Routing.InlineQueryRoute({literal}{ignoreCase})",
+            UpdateKind.WidgetQuery => $"new global::Trivium.Routing.WidgetQueryRoute({literal}{ignoreCase})",
+            UpdateKind.SharedWidgetQuery =>
+                $"new global::Trivium.Routing.SharedWidgetQueryRoute({literal}{ignoreCase})",
             _ => $"new global::Trivium.Routing.MessageRoute({kindName}, {literal}{ignoreCase})"
         };
     }

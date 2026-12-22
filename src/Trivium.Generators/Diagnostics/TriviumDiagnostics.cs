@@ -73,12 +73,12 @@ internal static class TriviumDiagnostics
     public static readonly DiagnosticDescriptor RoutePayloadTooLong = new(
         RoutePayloadTooLongId,
         "Route payload is longer than 64 bytes",
-        "Route '{0}' has a payload of {1} bytes; callback data must fit in 64 bytes",
+        "Route '{0}' has a payload of {1} bytes; callback and widget query data must fit in 64 bytes",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description:
-            "Telegram rejects callback data longer than 64 bytes. Only literal callback templates can be sized at build time; templates with captures depend on the value sent at runtime.");
+            "Telegram rejects callback data and widget query data longer than 64 bytes. Only literal templates can be sized at build time; templates with captures depend on the value sent at runtime.");
 
     public static readonly DiagnosticDescriptor UnknownKind = new(
         UnknownKindId,

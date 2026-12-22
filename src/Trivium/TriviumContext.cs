@@ -2,6 +2,7 @@ using System.Globalization;
 using Telegram.Bot;
 using Telegram.Bot.Extensions;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.InlineQueryResults;
 using Telegram.Bot.Types.Payments;
 using Trivium.Bots;
@@ -276,6 +277,57 @@ public sealed class TriviumContext
         return BotClient.AnswerCallbackQuery(callback.Id, text, showAlert: showAlert, cancellationToken: ct);
     }
 
+    /// <summary>Answers the widget query the update carries.</summary>
+    /// <param name="data">Data returned to the widget, 0-1024 bytes, or <see langword="null"/> for none.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the answer.</returns>
+    /// <exception cref="InvalidOperationException">The update is not a widget query.</exception>
+    public Task AnswerWidgetAsync(string? data, CancellationToken ct)
+    {
+        var queryId = ResolveWidgetQueryId();
+
+        return BotClient.AnswerWidgetQuery(queryId, data, cancellationToken: ct);
+    }
+
+    /// <summary>
+    /// Edits the chat state, and optionally the public state, of the widget in the message the update carries.
+    /// Shared-widget public data stays on <see cref="BotClient"/>.
+    /// </summary>
+    /// <param name="publicData">The new public data, or <see langword="null"/> to leave it unchanged.</param>
+    /// <param name="chatData">The new chat data, or <see langword="null"/> to leave it unchanged.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the edit.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The update is not a widget query from a message or inline message that can be edited.
+    /// </exception>
+    public Task EditWidgetDataAsync(string? publicData, string? chatData, CancellationToken ct)
+    {
+        var query = Envelope.Update.WidgetQuery
+            ?? throw new InvalidOperationException(
+                "This update is not a widget query from a message, so there is no widget message to edit.");
+
+        if (query.Chat is not null && query.MessageId is { } messageId)
+        {
+            return BotClient.EditMessageWidgetData(
+                query.Chat.Id,
+                messageId,
+                publicData,
+                chatData,
+                cancellationToken: ct);
+        }
+
+        if (!string.IsNullOrEmpty(query.InlineMessageId))
+        {
+            return BotClient.EditMessageWidgetData(
+                query.InlineMessageId,
+                publicData,
+                chatData,
+                cancellationToken: ct);
+        }
+
+        throw new InvalidOperationException("This widget query carries no widget message to edit.");
+    }
+
     /// <summary>Answers the inline query the update carries. Pagination and cache options stay on <see cref="BotClient"/>.</summary>
     /// <param name="results">The results shown to the user.</param>
     /// <param name="ct">The cancellation token.</param>
@@ -465,10 +517,41 @@ public sealed class TriviumContext
     /// <exception cref="InvalidOperationException">The update carries no user or chat actor to verify.</exception>
     public Task VerifyAsync(string? customDescription, CancellationToken ct)
     {
+        return VerifyAsync(customDescription, ParseMode.None, customDescriptionEntities: null, ct);
+    }
+
+    /// <summary>
+    /// Verifies the update's user or chat actor on behalf of the bot's organization, with formatting options for the
+    /// custom description.
+    /// </summary>
+    /// <param name="customDescription">The custom verification description, or <see langword="null"/> for none.</param>
+    /// <param name="customDescriptionParseMode">The formatting mode for <paramref name="customDescription"/>.</param>
+    /// <param name="customDescriptionEntities">
+    /// Text-link entities for the custom description, or <see langword="null"/> for none.
+    /// </param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>A task that completes when Telegram accepts the verification.</returns>
+    /// <exception cref="InvalidOperationException">The update carries no user or chat actor to verify.</exception>
+    public Task VerifyAsync(
+        string? customDescription,
+        ParseMode customDescriptionParseMode,
+        IEnumerable<MessageEntity>? customDescriptionEntities,
+        CancellationToken ct)
+    {
         return Envelope.Actor switch
         {
-            UserActor user => BotClient.VerifyUser(user.UserId.Value, customDescription, ct),
-            ChatActor chat => BotClient.VerifyChat(chat.ChatId.Value, customDescription, ct),
+            UserActor user => BotClient.VerifyUser(
+                user.UserId.Value,
+                customDescription,
+                customDescriptionParseMode,
+                customDescriptionEntities,
+                cancellationToken: ct),
+            ChatActor chat => BotClient.VerifyChat(
+                chat.ChatId.Value,
+                customDescription,
+                customDescriptionParseMode,
+                customDescriptionEntities,
+                cancellationToken: ct),
             _ => throw new InvalidOperationException("This update carries no user or chat actor to verify.")
         };
     }
@@ -692,6 +775,22 @@ public sealed class TriviumContext
         }
 
         return request.QueryId;
+    }
+
+    private string ResolveWidgetQueryId()
+    {
+        if (Envelope.Update.WidgetQuery?.Id is { Length: > 0 } widgetQueryId)
+        {
+            return widgetQueryId;
+        }
+
+        if (Envelope.Update.SharedWidgetQuery?.Id is { Length: > 0 } sharedWidgetQueryId)
+        {
+            return sharedWidgetQueryId;
+        }
+
+        throw new InvalidOperationException(
+            "This update is not a widget query, so there is no widget query to answer.");
     }
 
     private string? GetInlineMessageId()

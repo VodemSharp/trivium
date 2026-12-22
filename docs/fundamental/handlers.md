@@ -38,6 +38,14 @@ public static ValueTask Settings(TriviumContext ctx, CancellationToken ct)
     return ctx.EditAsync($"Settings section: {label}", ct);
 }
 
+[WidgetQuery("v1:date:select:{date}")]
+public static ValueTask SelectStartDate(TriviumContext ctx, CancellationToken ct)
+{
+    var found = ctx.Parameters.TryGet("date", out var date);
+
+    return ctx.AnswerWidgetAsync(found ? date : "unavailable", ct);
+}
+
 [BotController]
 public sealed class AdminController
 {
@@ -125,16 +133,18 @@ The table and its descriptors are public because generated code lives in the use
 second way to write handlers; `Trivium.Testing` populates the same types so tests can dispatch a small table without a
 generator. See [Generator](generator.md) for the generated artifacts.
 
-## Callback query data
+## Callback and widget query data
 
-Callback query data is matched as a raw colon-separated template. There is no framework payload codec or wire format:
-`[CallbackQuery("v1:menu:{section}")]` captures whole segments into `ctx.Parameters`, and the typed update payload
-remains available when a handler needs the original `Data` string. A version segment such as `v1:` is an application
-convention; old and new routes can overlap while old payloads are still accepted.
+Callback query data and widget query data are matched as raw colon-separated templates. There is no framework payload
+codec or wire format: `[CallbackQuery("v1:menu:{section}")]` and `[WidgetQuery("v1:date:select:{date}")]` capture
+whole segments into `ctx.Parameters`, and the typed update payload remains available when a handler needs the original
+`Data` string. A version segment such as `v1:` is an application convention; old and new routes can overlap while old
+payloads are still accepted.
 
-Telegram limits callback data to 64 bytes. A fully literal template longer than 64 bytes produces `TRIVIUM0006`; a
-template with captures depends on the value sent at runtime. Callback data is untrusted input: validate captured values,
-authorization and current state in the handler or a guard, and keep secrets and sensitive personal data out of payloads.
+Telegram limits callback data and widget query data to 64 bytes. A fully literal template longer than 64 bytes produces
+`TRIVIUM0006`; a template with captures depends on the value sent at runtime. Callback and widget query data are untrusted
+input: validate captured values, authorization and current state in the handler or a guard, and keep secrets and
+sensitive personal data out of payloads.
 
 ## Context helpers
 

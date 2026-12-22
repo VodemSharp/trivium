@@ -414,8 +414,7 @@ internal static class HandlerModelFactory
         }
 
         if (attribute.ConstructorArguments[0].Value is int value
-            and >= (int)UpdateKind.Unknown
-            and <= (int)UpdateKind.StoppedMessageGeneration)
+            && Enum.IsDefined(typeof(UpdateKind), value))
         {
             return (UpdateKind)value;
         }

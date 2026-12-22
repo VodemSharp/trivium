@@ -726,6 +726,66 @@ public static class UpdateBuilder
         };
     }
 
+    /// <summary>Creates a query update from an HTML widget in a private-chat message.</summary>
+    /// <param name="data">The query data sent by the widget.</param>
+    /// <param name="chatId">The chat identifier of the message that contains the widget.</param>
+    /// <param name="userId">The user who sent the query.</param>
+    /// <param name="updateId">The update identifier.</param>
+    /// <param name="messageId">The message identifier that contains the widget.</param>
+    /// <returns>An update with <see cref="UpdateType.WidgetQuery"/>.</returns>
+    public static Update CreateWidgetQuery(
+        string data = "widget:select:option",
+        long chatId = 1,
+        long userId = 1,
+        int updateId = 1,
+        int messageId = 1)
+    {
+        var query = new WidgetQuery
+        {
+            Id = "widget-query",
+            From = CreateUser(userId),
+            Chat = CreatePrivateChat(chatId),
+            MessageId = messageId,
+            ChatInstance = "chat-instance",
+            Type = new WidgetQueryTypeData(),
+            Data = data
+        };
+
+        return new Update
+        {
+            Id = updateId,
+            WidgetQuery = query
+        };
+    }
+
+    /// <summary>Creates a query update from a forwarded shared widget.</summary>
+    /// <param name="data">The query data sent by the widget.</param>
+    /// <param name="userId">The user who sent the query.</param>
+    /// <param name="updateId">The update identifier.</param>
+    /// <param name="widgetId">The shared widget identifier.</param>
+    /// <returns>An update with <see cref="UpdateType.SharedWidgetQuery"/>.</returns>
+    public static Update CreateSharedWidgetQuery(
+        string data = "refresh",
+        long userId = 1,
+        int updateId = 1,
+        string widgetId = "shared-widget")
+    {
+        var query = new SharedWidgetQuery
+        {
+            Id = "shared-widget-query",
+            From = CreateUser(userId),
+            Type = new WidgetQueryTypeData(),
+            Data = data,
+            WidgetId = widgetId
+        };
+
+        return new Update
+        {
+            Id = updateId,
+            SharedWidgetQuery = query
+        };
+    }
+
     /// <summary>Creates an update with no recognized payload.</summary>
     /// <param name="updateId">The update identifier.</param>
     /// <returns>An update with <see cref="UpdateType.Unknown"/>.</returns>

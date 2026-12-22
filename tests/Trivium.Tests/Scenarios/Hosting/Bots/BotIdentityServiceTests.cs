@@ -26,7 +26,7 @@ public sealed class BotIdentityServiceTests
         IdentityRecordingApplication.Reset();
 
         var client = new FakeTelegramBotClient(100);
-        client.Enqueue(new User
+        client.Enqueue(new BotFullInfo
         {
             Id = 100,
             Username = "resolved_bot",
@@ -95,7 +95,7 @@ public sealed class BotIdentityServiceTests
     {
         // Arrange
         var client = new FakeTelegramBotClient(100);
-        client.Enqueue(new User
+        client.Enqueue(new BotFullInfo
         {
             Id = 100,
             FirstName = "Bot"
@@ -172,12 +172,12 @@ public sealed class BotIdentityServiceTests
 
         public Task<T> SendRequest<T>(IRequest<T> request, CancellationToken ct)
         {
-            if (typeof(T) != typeof(User))
+            if (typeof(T) != typeof(BotFullInfo))
             {
                 throw new InvalidOperationException("Only GetMe is expected.");
             }
 
-            var response = Task.FromResult<User?>(null);
+            var response = Task.FromResult<BotFullInfo?>(null);
 
             return (Task<T>)(object)response;
         }

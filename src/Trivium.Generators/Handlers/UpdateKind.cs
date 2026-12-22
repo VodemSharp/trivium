@@ -33,5 +33,7 @@ internal enum UpdateKind
     GuestMessage = 24,
     ManagedBot = 25,
     Subscription = 26,
-    StoppedMessageGeneration = 27
+    StoppedMessageGeneration = 27,
+    WidgetQuery = 28,
+    SharedWidgetQuery = 29
 }

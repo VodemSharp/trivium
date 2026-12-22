@@ -60,3 +60,5 @@ Trivium.Testing.Harness.TriviumTestHostBuilder.WithBotId(long botId) -> Trivium.
 Trivium.Testing.Harness.TriviumTestHostBuilder.WithBotName(string! botName) -> Trivium.Testing.Harness.TriviumTestHostBuilder!
 Trivium.Testing.Harness.TriviumTestHostBuilder.WithBotUsername(string! botUsername) -> Trivium.Testing.Harness.TriviumTestHostBuilder!
 Trivium.Testing.Harness.TriviumTestHostBuilder.WithTimeProvider(System.TimeProvider! timeProvider) -> Trivium.Testing.Harness.TriviumTestHostBuilder!
+static Trivium.Testing.Builders.UpdateBuilder.CreateWidgetQuery(string! data = "widget:select:option", long chatId = 1, long userId = 1, int updateId = 1, int messageId = 1) -> Telegram.Bot.Types.Update!
+static Trivium.Testing.Builders.UpdateBuilder.CreateSharedWidgetQuery(string! data = "refresh", long userId = 1, int updateId = 1, string! widgetId = "shared-widget") -> Telegram.Bot.Types.Update!

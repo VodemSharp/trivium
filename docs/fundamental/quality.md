@@ -251,7 +251,7 @@ additionally run the M10 validation, signing and trusted publishing steps in the
 | Metadata     | Repository URL, tags, description, `PackageLicenseExpression=MIT`                  |
 | API surface  | `PublicApiAnalyzers` snapshot now; `Microsoft.DotNet.ApiCompat` planned for M10    |
 | Signing      | Repository/author signing as available; verify before publish                      |
-| Dependencies | Central pinned versions; minimum `Telegram.Bot 22.10.3.3`; no floating ranges      |
+| Dependencies | Central pinned versions; minimum `Telegram.Bot 22.10.5.2`; no floating ranges      |
 | Target       | `net10.0` only; generator/analyzers `netstandard2.0`                               |
 | Trimming     | `IsTrimmable=true`; trim analysis clean on libraries                               |
 | AOT          | Design-clean; full Native AOT validation deferred beyond 1.0                       |
@@ -264,7 +264,7 @@ application responsibilities and the PII retention policy live in the [security 
 - [x] No secret is logged, traced, returned by health, or embedded in an exception.
 - [x] Webhook secret is validated with a constant-time comparison; production cannot start without it.
 - [x] Request body and JSON depth are limited.
-- [x] Callback data is treated as untrusted; captured segments, size and shape are validated.
+- [x] Callback and widget query data are treated as untrusted; captured segments, size and shape are validated.
 - [x] Application SQL is parameterized; no dynamic concatenation.
 - [x] Guards are opt-in, but a denied route never falls through to another route.
 - [x] Per-bot isolation is enforced in every application store query.

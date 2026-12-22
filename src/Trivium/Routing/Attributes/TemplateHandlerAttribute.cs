@@ -4,8 +4,9 @@ namespace Trivium.Routing.Attributes;
 
 /// <summary>
 /// The base for handler attributes whose route matches text: literal segments and <c>{name}</c> captures. The
-/// convenience attributes in this namespace fix the update kind, which selects the separator, so applications never
-/// spell this type at a usage site.
+/// convenience attributes in this namespace fix the update kind, which selects the separator (whitespace for message
+/// and inline-query kinds, <c>:</c> for callback and widget-query kinds), so applications never spell this type at a
+/// usage site.
 /// </summary>
 /// <remarks>
 /// It sits between <see cref="UpdateHandlerAttribute"/> and the kind-specific attributes for the same reason
@@ -16,9 +17,10 @@ namespace Trivium.Routing.Attributes;
 public abstract class TemplateHandlerAttribute : UpdateHandlerAttribute
 {
     /// <summary>
-    /// Gets the route template: whitespace-separated segments for message and inline-query kinds,
-    /// <c>:</c>-separated segments for callback queries, each literal text or one <c>{name}</c> capture.
-    /// <see langword="null"/> makes the route the default for <see cref="UpdateHandlerAttribute.Kind"/>.
+    /// Gets the route template: whitespace-separated segments for message and inline-query kinds, and
+    /// <c>:</c>-separated segments for callback, widget-query and shared-widget-query kinds, each literal text or one
+    /// <c>{name}</c> capture. <see langword="null"/> makes the route the default for
+    /// <see cref="UpdateHandlerAttribute.Kind"/>.
     /// </summary>
     public string? Text { get; }
 

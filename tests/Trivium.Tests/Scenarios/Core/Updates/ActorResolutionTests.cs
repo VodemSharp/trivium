@@ -390,6 +390,26 @@ public sealed class ActorResolutionTests
             DraftId = 1
         };
 
+        var widgetQuery = new WidgetQuery
+        {
+            Id = "widget-query",
+            From = user,
+            Chat = group,
+            MessageId = 11,
+            ChatInstance = "chat-instance",
+            Type = new WidgetQueryTypeData(),
+            Data = "widget:select:option"
+        };
+
+        var sharedWidgetQuery = new SharedWidgetQuery
+        {
+            Id = "shared-widget-query",
+            From = user,
+            Type = new WidgetQueryTypeData(),
+            Data = "refresh",
+            WidgetId = "shared-widget"
+        };
+
         return
         [
             CreateCase("Message", update => update.Message = message, UserIdValue, null, ChatIdValue),
@@ -441,6 +461,12 @@ public sealed class ActorResolutionTests
             CreateCase("StoppedMessageGeneration",
                 update => update.StoppedMessageGeneration = stopped,
                 null, null, ChatIdValue),
+            CreateCase("WidgetQuery",
+                update => update.WidgetQuery = widgetQuery,
+                UserIdValue, null, ChatIdValue),
+            CreateCase("SharedWidgetQuery",
+                update => update.SharedWidgetQuery = sharedWidgetQuery,
+                UserIdValue, null, null),
             CreateCase("Unknown", _ => { }, null, null, null)
         ];
     }

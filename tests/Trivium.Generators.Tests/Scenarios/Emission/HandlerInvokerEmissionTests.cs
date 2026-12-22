@@ -335,6 +335,37 @@ public sealed class HandlerInvokerEmissionTests
                     Data = "menu:42"
                 }
             },
+            WidgetQueryRoute => new Update
+            {
+                Id = 5,
+                WidgetQuery = new WidgetQuery
+                {
+                    Id = "widget",
+                    From = new User
+                    {
+                        Id = 2,
+                        FirstName = "Ada"
+                    },
+                    Data = "date:select:2026-12-24",
+                    Type = new WidgetQueryTypeData()
+                }
+            },
+            SharedWidgetQueryRoute => new Update
+            {
+                Id = 6,
+                SharedWidgetQuery = new SharedWidgetQuery
+                {
+                    Id = "shared-widget",
+                    From = new User
+                    {
+                        Id = 2,
+                        FirstName = "Ada"
+                    },
+                    Data = "share:42",
+                    Type = new WidgetQueryTypeData(),
+                    WidgetId = "shared"
+                }
+            },
             InlineQueryRoute => new Update
             {
                 Id = 3,

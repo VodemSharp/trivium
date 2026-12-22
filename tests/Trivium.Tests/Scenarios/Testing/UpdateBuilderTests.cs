@@ -344,6 +344,10 @@ public sealed class UpdateBuilderTests
             new UpdateFixture("StoppedMessageGeneration",
                 UpdateKind.StoppedMessageGeneration,
                 static () => UpdateBuilder.CreateStoppedMessageGeneration()),
+            new UpdateFixture("WidgetQuery", UpdateKind.WidgetQuery, static () => UpdateBuilder.CreateWidgetQuery()),
+            new UpdateFixture("SharedWidgetQuery",
+                UpdateKind.SharedWidgetQuery,
+                static () => UpdateBuilder.CreateSharedWidgetQuery()),
             new UpdateFixture("Unknown", UpdateKind.Unknown, static () => UpdateBuilder.CreateUnknown())
         ];
     }

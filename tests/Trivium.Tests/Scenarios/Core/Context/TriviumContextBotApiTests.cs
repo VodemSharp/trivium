@@ -1,6 +1,7 @@
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Requests;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using Trivium.Identifiers;
 using Trivium.Testing.Builders;
 using Trivium.Testing.Fakes;
@@ -35,7 +36,10 @@ public sealed class TriviumContextBotApiTests
         Assert.Same(sent, actual);
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal("hi", request.Text);
         Assert.NotNull(request.ReplyParameters);
         Assert.Equal(5, request.ReplyParameters.MessageId);
@@ -71,7 +75,10 @@ public sealed class TriviumContextBotApiTests
 
         // Assert
         var request = Assert.IsType<SetMessageReactionRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(5, request.MessageId);
         Assert.Same(reaction, Assert.Single(request.Reaction ?? []));
         Assert.False(request.IsBig);
@@ -114,7 +121,10 @@ public sealed class TriviumContextBotApiTests
 
         // Assert
         var request = Assert.IsType<SetMessageReactionRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(-1002, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(-1002, chatId.Identifier);
         Assert.Equal(5, request.MessageId);
     }
 
@@ -176,7 +186,10 @@ public sealed class TriviumContextBotApiTests
 
         // Assert
         var request = Assert.IsType<DeleteMessageReactionRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(5, request.MessageId);
         Assert.Equal(9, request.UserId);
         Assert.Null(request.ActorChatId);
@@ -195,7 +208,10 @@ public sealed class TriviumContextBotApiTests
 
         // Assert
         var request = Assert.IsType<DeleteAllMessageReactionsRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Null(request.UserId);
         Assert.Equal(-1001, request.ActorChatId);
     }
@@ -289,8 +305,74 @@ public sealed class TriviumContextBotApiTests
 
         // Assert
         var request = Assert.IsType<VerifyChatRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(-1002, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(-1002, chatId.Identifier);
         Assert.Equal("Verified channel", request.CustomDescription);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_WithFormatting_ForAUserActor_ForwardsDescriptionOptions()
+    {
+        // Arrange
+        var context = CreateContext(UpdateBuilder.CreateMessage(userId: 9));
+        var bot = (FakeTelegramBotClient)context.BotClient;
+        bot.Enqueue(true);
+
+        var entities = new MessageEntity[]
+        {
+            new()
+            {
+                Type = MessageEntityType.TextLink,
+                Offset = 0,
+                Length = 8,
+                Url = "https://example.com"
+            }
+        };
+
+        // Act
+        await context.VerifyAsync("Verified", ParseMode.Html, entities, CancellationToken.None);
+
+        // Assert
+        var request = Assert.IsType<VerifyUserRequest>(Assert.Single(bot.Requests));
+        Assert.Equal(9, request.UserId);
+        Assert.Equal("Verified", request.CustomDescription);
+        Assert.Equal(ParseMode.Html, request.CustomDescriptionParseMode);
+        Assert.Equal(entities, request.CustomDescriptionEntities);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_WithFormatting_ForAChatActor_ForwardsDescriptionOptions()
+    {
+        // Arrange
+        var context = CreateContext(UpdateBuilder.CreateChannelPost(channelId: -1002));
+        var bot = (FakeTelegramBotClient)context.BotClient;
+        bot.Enqueue(true);
+
+        var entities = new MessageEntity[]
+        {
+            new()
+            {
+                Type = MessageEntityType.TextLink,
+                Offset = 0,
+                Length = 8,
+                Url = "https://example.com"
+            }
+        };
+
+        // Act
+        await context.VerifyAsync("Verified", ParseMode.Html, entities, CancellationToken.None);
+
+        // Assert
+        var request = Assert.IsType<VerifyChatRequest>(Assert.Single(bot.Requests));
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(-1002, chatId.Identifier);
+        Assert.Equal("Verified", request.CustomDescription);
+        Assert.Equal(ParseMode.Html, request.CustomDescriptionParseMode);
+        Assert.Equal(entities, request.CustomDescriptionEntities);
     }
 
     [Fact]
@@ -336,7 +418,10 @@ public sealed class TriviumContextBotApiTests
 
         // Assert
         var request = Assert.IsType<RemoveChatVerificationRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(-1002, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(-1002, chatId.Identifier);
     }
 
     [Fact]
@@ -454,7 +539,10 @@ public sealed class TriviumContextBotApiTests
         Assert.Same(sent, actual);
 
         var request = Assert.IsType<SendLivePhotoRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Same(livePhoto, request.LivePhoto);
         Assert.Same(photo, request.Photo);
         Assert.Equal("Live", request.Caption);

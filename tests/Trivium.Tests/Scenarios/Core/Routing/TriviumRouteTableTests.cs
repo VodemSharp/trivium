@@ -106,6 +106,29 @@ public sealed class TriviumRouteTableTests
     }
 
     [Fact]
+    public void Create_RejectsWidgetQueryTemplatesThatOverlap()
+    {
+        // Act
+        var exception = Assert.Throws<TriviumRoutingException>(
+            () => TriviumRouteTable.Create(
+                [new WidgetQueryRoute("date:{first}"), new WidgetQueryRoute("date:{second}")]));
+
+        // Assert
+        Assert.Contains("can both match", exception.Message);
+    }
+
+    [Fact]
+    public void Create_AllowsTheSameTemplateForCallbackAndWidgetQueryRoutes()
+    {
+        // Act
+        var table = TriviumRouteTable.Create(
+            [new CallbackQueryRoute("date:select"), new WidgetQueryRoute("date:select")]);
+
+        // Assert
+        Assert.Equal(2, table.Routes.Count);
+    }
+
+    [Fact]
     public void Create_AllowsTemplatesWhereOneHasMoreLiterals()
     {
         // Act
