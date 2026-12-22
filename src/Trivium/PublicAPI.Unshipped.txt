@@ -240,6 +240,10 @@ Trivium.Routing.RouteParameters
 Trivium.Routing.RouteParameters.Count.get -> int
 Trivium.Routing.RouteParameters.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trivium.Routing.RouteParameters.TryGet(string! name, out string! value) -> bool
+Trivium.Routing.SharedWidgetQueryRoute
+Trivium.Routing.SharedWidgetQueryRoute.SharedWidgetQueryRoute(string! text, bool ignoreCase = false) -> void
+Trivium.Routing.WidgetQueryRoute
+Trivium.Routing.WidgetQueryRoute.WidgetQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.TemplateRoute
 Trivium.Routing.TemplateRoute.IgnoreCase.get -> bool
 Trivium.Routing.TemplateRoute.Parameters.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -421,6 +425,7 @@ Trivium.TriviumContext.DeleteReactionAsync(Trivium.Identifiers.UserId? userId, T
 Trivium.TriviumContext.DeleteAllReactionsAsync(Trivium.Identifiers.UserId? userId, Trivium.Identifiers.ChatId? actorChatId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Trivium.TriviumContext.RefundStarPaymentAsync(string! telegramPaymentChargeId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Trivium.TriviumContext.VerifyAsync(string? customDescription, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.VerifyAsync(string? customDescription, Telegram.Bot.Types.Enums.ParseMode customDescriptionParseMode, System.Collections.Generic.IEnumerable<Telegram.Bot.Types.MessageEntity!>? customDescriptionEntities, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Trivium.TriviumContext.RemoveVerificationAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Trivium.TriviumContext.ApproveSuggestedPostAsync(System.DateTimeOffset? sendDate, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Trivium.TriviumContext.DeclineSuggestedPostAsync(string? comment, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
@@ -487,3 +492,11 @@ Trivium.Exceptions.TriviumRateLimitException
 Trivium.Exceptions.TriviumRateLimitException.TriviumRateLimitException() -> void
 Trivium.Exceptions.TriviumRateLimitException.TriviumRateLimitException(string! message) -> void
 Trivium.Exceptions.TriviumRateLimitException.TriviumRateLimitException(string! message, System.Exception! innerException) -> void
+Trivium.Updates.UpdateKind.WidgetQuery = 28 -> Trivium.Updates.UpdateKind
+Trivium.Updates.UpdateKind.SharedWidgetQuery = 29 -> Trivium.Updates.UpdateKind
+Trivium.Routing.Attributes.WidgetQueryAttribute
+Trivium.Routing.Attributes.WidgetQueryAttribute.WidgetQueryAttribute(string? text = null) -> void
+Trivium.Routing.Attributes.SharedWidgetQueryAttribute
+Trivium.Routing.Attributes.SharedWidgetQueryAttribute.SharedWidgetQueryAttribute(string? text = null) -> void
+Trivium.TriviumContext.AnswerWidgetAsync(string? data, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Trivium.TriviumContext.EditWidgetDataAsync(string? publicData, string? chatData, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!

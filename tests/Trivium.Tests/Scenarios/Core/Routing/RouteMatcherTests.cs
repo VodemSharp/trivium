@@ -637,6 +637,105 @@ public sealed class RouteMatcherTests
         Assert.Equal(RouteMatchQuality.Fallback, match.Quality);
     }
 
+    [Fact]
+    public void Match_WhenWidgetQueryDataMatchesTemplate_CapturesSegments()
+    {
+        // Arrange
+        var route = new WidgetQueryRoute("date:select:{date}");
+        var matcher = CreateMatcher(route);
+
+        // Act
+        var match = matcher.Match(UpdateKind.WidgetQuery, "date:select:2026-12-24");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(route, match.Route);
+        Assert.True(match.Parameters.TryGet("date", out var date));
+        Assert.Equal("2026-12-24", date);
+    }
+
+    [Fact]
+    public void Match_WhenWidgetQueryDataHasExtraSegments_DoesNotMatchTemplate()
+    {
+        // Arrange
+        var matcher = CreateMatcher(new WidgetQueryRoute("date:select:{date}"));
+
+        // Act
+        var match = matcher.Match(UpdateKind.WidgetQuery, "date:select:2026:12:24");
+
+        // Assert
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void Match_WhenWidgetQueryTemplateIsMostSpecific_ChoosesIt()
+    {
+        // Arrange
+        var generic = new WidgetQueryRoute("date:{action}");
+        var specific = new WidgetQueryRoute("date:select:{date}");
+        var matcher = CreateMatcher(generic, specific);
+
+        // Act
+        var match = matcher.Match(UpdateKind.WidgetQuery, "date:select:2026-12-24");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(specific, match.Route);
+    }
+
+    [Fact]
+    public void Match_WhenWidgetQueryDataMatchesNoTemplate_UsesTheDefaultRoute()
+    {
+        // Arrange
+        var template = new WidgetQueryRoute("date:confirm");
+        var defaultRoute = new DefaultRoute(UpdateKind.WidgetQuery);
+        var matcher = CreateMatcher(template, defaultRoute);
+
+        // Act
+        var match = matcher.Match(UpdateKind.WidgetQuery, "date:other");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(defaultRoute, match.Route);
+        Assert.Equal(RouteMatchQuality.Default, match.Quality);
+    }
+
+    [Fact]
+    public void Match_WhenWidgetQueryTemplateIsForAnotherKind_DoesNotMatch()
+    {
+        // Arrange
+        var callbackRoute = new CallbackQueryRoute("date:{action}");
+        var widgetRoute = new WidgetQueryRoute("date:{action}");
+        var matcher = CreateMatcher(callbackRoute, widgetRoute);
+
+        // Act
+        var callbackMatch = matcher.Match(UpdateKind.CallbackQuery, "date:select");
+        var widgetMatch = matcher.Match(UpdateKind.WidgetQuery, "date:select");
+
+        // Assert
+        Assert.NotNull(callbackMatch);
+        Assert.Same(callbackRoute, callbackMatch.Route);
+        Assert.NotNull(widgetMatch);
+        Assert.Same(widgetRoute, widgetMatch.Route);
+    }
+
+    [Fact]
+    public void Match_WhenSharedWidgetQueryDataMatchesTemplate_CapturesSegments()
+    {
+        // Arrange
+        var route = new SharedWidgetQueryRoute("share:{id}");
+        var matcher = CreateMatcher(route);
+
+        // Act
+        var match = matcher.Match(UpdateKind.SharedWidgetQuery, "share:42");
+
+        // Assert
+        Assert.NotNull(match);
+        Assert.Same(route, match.Route);
+        Assert.True(match.Parameters.TryGet("id", out var id));
+        Assert.Equal("42", id);
+    }
+
     private static RouteMatcher CreateMatcher(params Route[] routes)
     {
         var table = TriviumRouteTable.Create(routes);

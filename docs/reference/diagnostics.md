@@ -15,7 +15,7 @@ code_globs:
 
 Trivium diagnostics fall into two groups:
 
-- **Compile-time diagnostics** from `Trivium.Generators` (routing, signatures, callback route data).
+- **Compile-time diagnostics** from `Trivium.Generators` (routing, signatures, route payloads).
 - **House-style analyzers** (`TRIVSTYLE0001`–`TRIVSTYLE0006`) that keep this repository's code consistent with its own
   conventions, as part of the repository build.
 
@@ -34,7 +34,7 @@ that adds a diagnostic.
 | `TRIVIUM0003` | Error    | Multiple default/catch-all routes for the same kind and bot                    | Keep one default; use guards/state for branching                                                                                                 |
 | `TRIVIUM0004` | Error    | Unsupported handler return type                                                | Return `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>`                                                                                          |
 | `TRIVIUM0005` | Error    | Unsupported handler parameter                                                  | Use `TriviumContext`, the typed payload, `CancellationToken` or `CommandArguments`                                                               |
-| `TRIVIUM0006` | Warning  | Route payload may exceed 64 bytes                                              | Shorten the literal callback template or capture the variable part                                                                               |
+| `TRIVIUM0006` | Warning  | Route payload may exceed 64 bytes                                              | Shorten the literal callback or widget query template or capture the variable part                                                               |
 | `TRIVIUM0007` | Error    | Route targets `UpdateKind.Unknown`                                             | Drop the kind to declare the catch-all, or name a real kind                                                                                      |
 | `TRIVIUM0008` | Error    | Handler class mixes static and instance handlers                               | Make every handler in the class static, or every handler an instance method                                                                      |
 | `TRIVIUM0009` | Warning  | Command route has no description and is not hidden                             | Add `[CommandDescription("...")]`, or mark the command `[CommandHidden]`                                                                         |
@@ -51,13 +51,14 @@ that adds a diagnostic.
 
 - `TRIVIUM0001`–`TRIVIUM0003` are the routing invariants. They are **errors**, not warnings: an ambiguous route table
   must never ship.
-- `TRIVIUM0006` is reported only for a callback template that is fully literal, whose size the generator knows exactly;
-  a template with captures depends on the value sent at runtime. Telegram limits callback data to 64 bytes.
+- `TRIVIUM0006` is reported only for a callback or widget query template that is fully literal, whose size the generator
+  knows exactly; a template with captures depends on the value sent at runtime. Telegram limits callback data and widget
+  query data to 64 bytes.
 - `TRIVIUM0007` rejects `UpdateKind.Unknown`: the catch-all route is declared by omitting the kind, not by naming the
   unknown one.
 - `TRIVIUM0009` applies only to command-like message templates: `Message`, `EditedMessage`, `BusinessMessage` and
-  `EditedBusinessMessage`. Callback and inline-query routes are not advertised in the command manifest and produce no
-  warning. A default `[CommandDescription]` is required unless the command has `[CommandHidden]`.
+  `EditedBusinessMessage`. Callback, widget query and inline-query routes are not advertised in the command manifest and
+  produce no warning. A default `[CommandDescription]` is required unless the command has `[CommandHidden]`.
 - `TRIVIUM0010` only validates the shape of the name. Whether the bot is declared in configuration is a **startup**
   concern (see below). A method-level `[Bot]` replaces the class-level scope, so only the names that apply to a handler
   are validated for it.

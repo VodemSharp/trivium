@@ -89,5 +89,11 @@ public enum UpdateKind
     Subscription,
 
     /// <summary>A user asked the bot to stop generating a message.</summary>
-    StoppedMessageGeneration
+    StoppedMessageGeneration,
+
+    /// <summary>A query sent by an HTML widget in a message.</summary>
+    WidgetQuery,
+
+    /// <summary>A query sent by a forwarded shared HTML widget.</summary>
+    SharedWidgetQuery
 }

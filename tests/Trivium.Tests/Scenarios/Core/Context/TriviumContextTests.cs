@@ -118,7 +118,9 @@ public sealed class TriviumContextTests
         Assert.Same(sent, actual);
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal("hi", request.Text);
     }
 
@@ -165,7 +167,10 @@ public sealed class TriviumContextTests
 
         // Assert
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(5, request.ReplyParameters?.MessageId);
     }
 
@@ -182,7 +187,10 @@ public sealed class TriviumContextTests
 
         // Assert
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(1, request.ReplyParameters?.MessageId);
     }
 
@@ -216,7 +224,10 @@ public sealed class TriviumContextTests
         Assert.Same(edited, actual);
 
         var request = Assert.IsType<EditMessageTextRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(5, request.MessageId);
         Assert.Equal("new", request.Text);
     }
@@ -268,7 +279,10 @@ public sealed class TriviumContextTests
 
         // Assert
         var request = Assert.IsType<DeleteMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(5, request.MessageId);
     }
 
@@ -285,7 +299,10 @@ public sealed class TriviumContextTests
 
         // Assert
         var request = Assert.IsType<DeleteMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(1, request.MessageId);
     }
 

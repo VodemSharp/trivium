@@ -21,30 +21,33 @@ These rules are the contract; the tests follow them.
 
 Routes are immutable descriptors created at startup and held in a `TriviumRouteTable`.
 
-| Type                 | Purpose                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| `Route`              | Base descriptor: `Id`, optional `Name`, `Bots`, `Tags` and `Guards`                              |
-| `TemplateRoute`      | Base for text-matching routes: `Text`, `IgnoreCase`, parsed `Parameters`                         |
-| `MessageRoute`       | Text route for one of the seven message kinds (`Message`, edited, channel post, business, guest) |
-| `CallbackQueryRoute` | Text route for callback queries; segments are `:`-separated                                      |
-| `InlineQueryRoute`   | Text route for inline queries; segments are whitespace-separated                                 |
-| `DefaultRoute`       | Answers one update kind when no template matches                                                 |
-| `FallbackRoute`      | The single catch-all route when no kind-specific route matches                                   |
+| Type                     | Purpose                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `Route`                  | Base descriptor: `Id`, optional `Name`, `Bots`, `Tags` and `Guards`                              |
+| `TemplateRoute`          | Base for text-matching routes: `Text`, `IgnoreCase`, parsed `Parameters`                         |
+| `MessageRoute`           | Text route for one of the seven message kinds (`Message`, edited, channel post, business, guest) |
+| `CallbackQueryRoute`     | Text route for callback queries; segments are `:`-separated                                      |
+| `WidgetQueryRoute`       | Text route for widget queries; segments are `:`-separated                                        |
+| `SharedWidgetQueryRoute` | Text route for shared-widget queries; segments are `:`-separated                                 |
+| `InlineQueryRoute`       | Text route for inline queries; segments are whitespace-separated                                 |
+| `DefaultRoute`           | Answers one update kind when no template matches                                                 |
+| `FallbackRoute`          | The single catch-all route when no kind-specific route matches                                   |
 
 Invalid combinations are not expressible: a fallback cannot carry text, and a route without text cannot claim
 `IgnoreCase`. `Bots` is empty for routes that serve every bot; `Tags` and `Name` are descriptive metadata.
 
 ## Templates
 
-- A template is a list of segments: whitespace-separated for message and inline routes, `:`-separated for callback
-  routes. Whitespace splitting drops empty entries; an empty `:` segment is rejected.
+- A template is a list of segments: whitespace-separated for message and inline routes, `:`-separated for callback,
+  widget-query and shared-widget-query routes. Whitespace splitting drops empty entries; an empty `:` segment is
+  rejected.
 - A segment is either literal text or one `{name}` capture. A capture must occupy a whole segment, so
-  `menu:{section}:{action}` and `/move {direction} {steps}` work while `item-{id}` is rejected.
+  `menu:{section}:{action}`, `date:select:{date}` and `/move {direction} {steps}` work while `item-{id}` is rejected.
 - A capture name is non-empty and contains letters, digits or `_`; repeated names are rejected.
 - A template needs at least one literal segment.
 - Byte-for-byte matching is ordinal and case-sensitive by default; `IgnoreCase` is per route.
-- Routing input is the update kind's text field: message text, inline query text or callback query data. Captions and
-  other media fields are payload, not routing input.
+- Routing input is the update kind's text field: message text, inline query text, callback query data or widget query
+  data. Captions and other media fields are payload, not routing input.
 
 ## Matching precedence
 
@@ -53,8 +56,8 @@ Invalid combinations are not expressible: a fallback cannot carry text, and a ro
    arguments.
 3. Otherwise the most specific matching template wins: more literal segments, then more literal characters, then more
    segments. Ties in specificity are rejected at startup.
-4. A message template matches a prefix of the segments; the remainder becomes `CommandArguments`. A callback template
-   must consume every segment.
+4. A message template matches a prefix of the segments; the remainder becomes `CommandArguments`. Callback and
+   widget-query templates must consume every segment.
 5. The kind's `DefaultRoute` runs when no template matches.
 6. The table's `FallbackRoute` catches any kind with no other match; `UpdateKind.Unknown` only matches a fallback.
 7. No match returns `null` from the matcher and is acknowledged by the transport without invoking a handler.
@@ -79,8 +82,9 @@ Captures land in `RouteParameters`, addressable by the names written in the temp
 parses a token, and `IsEmpty` reports an empty tail. Neither throws on malformed input: `TryGet` returns `false`, and an
 unbalanced quote runs to the end of the tail.
 
-On callback routes, parameters come from `ctx.Parameters` and the template consumes the whole data string. A version
-prefix such as `v1:menu:{section}` is an application convention; Trivium adds no payload codec or version field.
+On callback and widget query routes, parameters come from `ctx.Parameters` and the template consumes the whole data
+string. A version prefix such as `v1:menu:{section}` is an application convention; Trivium adds no payload codec or
+version field.
 
 ## Route table validation
 

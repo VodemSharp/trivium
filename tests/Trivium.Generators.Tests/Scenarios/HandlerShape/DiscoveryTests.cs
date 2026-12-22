@@ -50,6 +50,39 @@ public sealed class DiscoveryTests
     }
 
     [Fact]
+    public void Handler_WhenDeclaredWithTheGenericAttributeForWidgetQueries_ReadsTheKinds()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class SampleController
+            {
+                [UpdateHandler(UpdateKind.WidgetQuery)]
+                public static Task OnWidgetQuery(WidgetQuery query, TriviumContext ctx, CancellationToken ct)
+                {
+                    return Task.CompletedTask;
+                }
+
+                [UpdateHandler(UpdateKind.SharedWidgetQuery)]
+                public static Task OnSharedWidgetQuery(
+                    SharedWidgetQuery query,
+                    TriviumContext ctx,
+                    CancellationToken ct)
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Empty(run.Diagnostics);
+    }
+
+    [Fact]
     public void Handler_WithTwoRoutesSharingAPayload_IsClean()
     {
         // Arrange

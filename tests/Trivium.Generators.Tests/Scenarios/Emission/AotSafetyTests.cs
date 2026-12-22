@@ -39,6 +39,12 @@ public sealed class AotSafetyTests
                 {
                     return Task.CompletedTask;
                 }
+
+                [WidgetQuery("date:select:{date}")]
+                public Task Select(TriviumContext ctx, WidgetQuery query, CancellationToken ct)
+                {
+                    return Task.CompletedTask;
+                }
             }
             """;
 

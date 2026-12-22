@@ -61,7 +61,7 @@ internal static class RouteConflictValidator
                 if (!RouteTemplate.TryCreate(
                     templateMetadata.Text,
                     templateMetadata.IgnoreCase,
-                    kind == UpdateKind.CallbackQuery,
+                    kind.UsesColonSeparatedTemplate(),
                     out var template,
                     out var error))
                 {

@@ -164,7 +164,9 @@ public sealed class RoutingAttributeTests
             typeof(EditedChannelPostCommandAttribute),
             typeof(CallbackQueryAttribute),
             typeof(InlineQueryAttribute),
-            typeof(GuestMessageAttribute)
+            typeof(GuestMessageAttribute),
+            typeof(WidgetQueryAttribute),
+            typeof(SharedWidgetQueryAttribute)
         ];
 
         // Act
@@ -203,6 +205,8 @@ public sealed class RoutingAttributeTests
             (new ChannelPostCommandAttribute("/post"), "/post"),
             (new EditedChannelPostCommandAttribute("/post-edit"), "/post-edit"),
             (new CallbackQueryAttribute("menu:settings"), "menu:settings"),
+            (new WidgetQueryAttribute("date:select:{date}"), "date:select:{date}"),
+            (new SharedWidgetQueryAttribute("share:{id}"), "share:{id}"),
             (new InlineQueryAttribute("gif {query}"), "gif {query}"),
             (new BusinessMessageAttribute("/inbox"), "/inbox"),
             (new EditedBusinessMessageAttribute("/inbox-edit"), "/inbox-edit"),
@@ -295,7 +299,9 @@ public sealed class RoutingAttributeTests
             new GuestMessageAttribute(),
             new ManagedBotAttribute(),
             new SubscriptionAttribute(),
-            new StoppedMessageGenerationAttribute()
+            new StoppedMessageGenerationAttribute(),
+            new WidgetQueryAttribute(),
+            new SharedWidgetQueryAttribute()
         ];
 
         UpdateKind[] expected =
@@ -326,7 +332,9 @@ public sealed class RoutingAttributeTests
             UpdateKind.GuestMessage,
             UpdateKind.ManagedBot,
             UpdateKind.Subscription,
-            UpdateKind.StoppedMessageGeneration
+            UpdateKind.StoppedMessageGeneration,
+            UpdateKind.WidgetQuery,
+            UpdateKind.SharedWidgetQuery
         ];
 
         // Act
@@ -369,9 +377,11 @@ public sealed class RoutingAttributeTests
             "PreCheckoutQueryAttribute",
             "PurchasedPaidMediaAttribute",
             "RemovedChatBoostAttribute",
+            "SharedWidgetQueryAttribute",
             "ShippingQueryAttribute",
             "StoppedMessageGenerationAttribute",
-            "SubscriptionAttribute"
+            "SubscriptionAttribute",
+            "WidgetQueryAttribute"
         ];
 
         // Act

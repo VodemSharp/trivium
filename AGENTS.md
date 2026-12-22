@@ -40,7 +40,7 @@ before editing:
 These are the locked decisions; the full list with review rules is in the
 [roadmap](docs/plan/roadmap.md#Locked%20decisions).
 
-- .NET 10 only; `Telegram.Bot 22.10.3.3` / Bot API 10.3 baseline.
+- .NET 10 only; `Telegram.Bot 22.10.5.2` / Bot API 10.5 baseline.
 - Attribute-first handlers are the only route-authoring model; the generator emits the route table, invokers, DI
   registration. Zero runtime reflection in routing, dispatch and DI registration.
 - Closed handler signature set; anything else is a diagnostic.

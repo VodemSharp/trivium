@@ -596,4 +596,58 @@ public sealed class RouteConflictTests
         Assert.Empty(run.CompilationErrors);
         Assert.Equal(["TRIVIUM0003"], GeneratorTestHost.GetDiagnosticIds(run));
     }
+
+    [Fact]
+    public void WidgetQueryTemplate_WithAnEmptySegment_Reports0014()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class SampleController
+            {
+                [WidgetQuery("date::select")]
+                public static Task Select()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0014"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
+
+    [Fact]
+    public void WidgetQueryRoutes_WhenTemplatesOverlap_Reports0002()
+    {
+        // Arrange
+        const string source = """
+            [BotController]
+            internal static class SampleController
+            {
+                [WidgetQuery("date:{first}:x")]
+                public static Task First()
+                {
+                    return Task.CompletedTask;
+                }
+
+                [WidgetQuery("date:select:{second}")]
+                public static Task Second()
+                {
+                    return Task.CompletedTask;
+                }
+            }
+            """;
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+        Assert.Equal(["TRIVIUM0002"], GeneratorTestHost.GetDiagnosticIds(run));
+    }
 }

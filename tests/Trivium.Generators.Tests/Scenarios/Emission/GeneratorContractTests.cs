@@ -19,6 +19,12 @@ public sealed class GeneratorContractTests
                 return Task.CompletedTask;
             }
 
+            [WidgetQuery("date:select:{date}")]
+            public Task Select(WidgetQuery query)
+            {
+                return Task.CompletedTask;
+            }
+
             [UpdateHandler]
             public Task CatchAll()
             {

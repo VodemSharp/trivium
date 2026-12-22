@@ -156,4 +156,36 @@ public sealed class RouteMatcherAllocationTests
         // Assert
         Assert.Equal(0, allocated);
     }
+
+    [Fact]
+    public void Match_WhenWidgetQueryDataMatchesNoTemplate_DoesNotAllocate()
+    {
+        // Arrange
+        var table = TriviumRouteTable.Create(
+        [
+            new WidgetQueryRoute("date:select:{date}"),
+            new SharedWidgetQueryRoute("share:{id}")
+        ]);
+
+        var matcher = new RouteMatcher(table);
+        const string text = "unknown:data";
+
+        for (var index = 0; index < 100; index++)
+        {
+            _ = matcher.Match(UpdateKind.WidgetQuery, text);
+        }
+
+        // Act
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        for (var index = 0; index < 1_000; index++)
+        {
+            _ = matcher.Match(UpdateKind.WidgetQuery, text);
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        // Assert
+        Assert.Equal(0, allocated);
+    }
 }

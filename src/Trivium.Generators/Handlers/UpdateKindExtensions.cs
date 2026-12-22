@@ -44,6 +44,8 @@ internal static class UpdateKindExtensions
                 UpdateKind.ManagedBot => "Trivium.Routing.Attributes.ManagedBotAttribute",
                 UpdateKind.Subscription => "Trivium.Routing.Attributes.SubscriptionAttribute",
                 UpdateKind.StoppedMessageGeneration => "Trivium.Routing.Attributes.StoppedMessageGenerationAttribute",
+                UpdateKind.WidgetQuery => "Trivium.Routing.Attributes.WidgetQueryAttribute",
+                UpdateKind.SharedWidgetQuery => "Trivium.Routing.Attributes.SharedWidgetQueryAttribute",
                 _ => null
             };
         }
@@ -69,6 +71,13 @@ internal static class UpdateKindExtensions
                 or UpdateKind.BusinessMessage
                 or UpdateKind.EditedBusinessMessage
                 or UpdateKind.GuestMessage;
+        }
+
+        internal bool UsesColonSeparatedTemplate()
+        {
+            return kind is UpdateKind.CallbackQuery
+                or UpdateKind.WidgetQuery
+                or UpdateKind.SharedWidgetQuery;
         }
 
         /// <summary>
@@ -106,6 +115,8 @@ internal static class UpdateKindExtensions
                 UpdateKind.ManagedBot => "ManagedBot",
                 UpdateKind.Subscription => "Subscription",
                 UpdateKind.StoppedMessageGeneration => "StoppedMessageGeneration",
+                UpdateKind.WidgetQuery => "WidgetQuery",
+                UpdateKind.SharedWidgetQuery => "SharedWidgetQuery",
                 _ => null
             };
         }
@@ -140,6 +151,8 @@ internal static class UpdateKindExtensions
                 UpdateKind.ManagedBot => "Telegram.Bot.Types.ManagedBotUpdated",
                 UpdateKind.Subscription => "Telegram.Bot.Types.BotSubscriptionUpdated",
                 UpdateKind.StoppedMessageGeneration => "Telegram.Bot.Types.MessageGenerationStopped",
+                UpdateKind.WidgetQuery => "Telegram.Bot.Types.WidgetQuery",
+                UpdateKind.SharedWidgetQuery => "Telegram.Bot.Types.SharedWidgetQuery",
                 _ => null
             };
         }

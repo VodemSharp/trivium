@@ -25,7 +25,10 @@ public sealed class TriviumContextHtmlTests
         Assert.Same(sent, Assert.Single(actual));
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal("<b>hi</b>", request.Text);
         Assert.Equal(ParseMode.Html, request.ParseMode);
     }
@@ -92,7 +95,10 @@ public sealed class TriviumContextHtmlTests
         Assert.Same(edited, actual);
 
         var request = Assert.IsType<EditMessageTextRequest>(Assert.Single(bot.Requests));
-        Assert.Equal(7, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(7, chatId.Identifier);
         Assert.Equal(5, request.MessageId);
         Assert.Equal("<b>new</b>", request.Text);
         Assert.Equal(ParseMode.Html, request.ParseMode);

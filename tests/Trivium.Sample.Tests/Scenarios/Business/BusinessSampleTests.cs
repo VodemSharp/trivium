@@ -39,7 +39,10 @@ public sealed class BusinessSampleTests
         var request = Assert.IsType<SendMessageRequest>(
             Assert.Single(bot.Requests.OfType<SendMessageRequest>()));
 
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal("Business catalog: live photos, gifts and Stories.", request.Text);
     }
 
@@ -65,7 +68,10 @@ public sealed class BusinessSampleTests
         var request = Assert.IsType<EditMessageTextRequest>(
             Assert.Single(bot.Requests.OfType<EditMessageTextRequest>()));
 
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal(11, request.MessageId);
         Assert.Equal("Business catalog refreshed.", request.Text);
     }
@@ -246,7 +252,10 @@ public sealed class BusinessSampleTests
             Assert.Single(bot.Requests.OfType<SendChecklistRequest>()));
 
         Assert.Equal("business", request.BusinessConnectionId);
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal("Business checklist", request.Checklist.Title);
         Assert.Equal(2, request.Checklist.Tasks.Count());
     }

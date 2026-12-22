@@ -71,7 +71,7 @@ Notable behavior:
   naming `UpdateKind.Unknown` is `TRIVIUM0007`.
 - Route conflicts are reported both by generator diagnostics and by `TriviumRouteTable.Create` at startup.
 - Invalid handler shapes, accessibility, generic methods and controller contracts are compile-time errors, not
-  per-update failures; literal callback templates longer than 64 bytes produce `TRIVIUM0006`.
+  per-update failures; literal callback and widget query templates longer than 64 bytes produce `TRIVIUM0006`.
 - Generated code uses direct calls and explicit registrations; it contains no reflection, `Activator.CreateInstance` or
   runtime generic construction. `AotSafetyTests` guards the emitted code.
 

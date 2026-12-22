@@ -45,6 +45,8 @@ public static class UpdateTypeExtensions
             UpdateType.ManagedBot => UpdateKind.ManagedBot,
             UpdateType.Subscription => UpdateKind.Subscription,
             UpdateType.StoppedMessageGeneration => UpdateKind.StoppedMessageGeneration,
+            UpdateType.WidgetQuery => UpdateKind.WidgetQuery,
+            UpdateType.SharedWidgetQuery => UpdateKind.SharedWidgetQuery,
             _ => UpdateKind.Unknown
         };
     }

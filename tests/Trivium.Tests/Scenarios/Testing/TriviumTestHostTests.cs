@@ -46,7 +46,10 @@ public sealed class TriviumTestHostTests
         var request = Assert.Single(host.Client.Requests.OfType<SendMessageRequest>());
 
         Assert.Equal("hello", request.Text);
-        Assert.Equal(1, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(1, chatId.Identifier);
         Assert.Equal(DispatchResult.Dispatched, result);
     }
 

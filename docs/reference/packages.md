@@ -23,7 +23,7 @@ repository.
 
 - **Target framework:** `net10.0` for packages, samples and tests. The generator and repository analyzers target
   `netstandard2.0` because the compiler loads them in host processes.
-- **Telegram baseline:** `Telegram.Bot 22.10.3.3` (Bot API 10.3). The public Bot API client remains
+- **Telegram baseline:** `Telegram.Bot 22.10.5.2` (Bot API 10.5). The public Bot API client remains
   `ITelegramBotClient`; Trivium adds routing, dispatch and hosting around it.
 - **Version:** development packages are `1.0.0-dev`; the `v1.0.0` git tag produces `1.0.0`. There are no preview
   releases.

@@ -16,7 +16,7 @@ public sealed class TriviumRouteTable
     private readonly Dictionary<UpdateKind, DefaultRoute[]> _defaultRoutes;
     private readonly FallbackRoute[] _fallbackRoutes;
     private readonly Dictionary<UpdateKind, TemplateRoute[]> _templateRoutesByKind;
-    private readonly Dictionary<int, TemplateRoute[]> _callbackRoutesBySegmentCount;
+    private readonly Dictionary<UpdateKind, Dictionary<int, TemplateRoute[]>> _colonRoutesByKindAndSegmentCount;
     private readonly Dictionary<UpdateKind, Dictionary<string, List<TemplateRoute>>> _exactOrdinalRoutes;
     private readonly Dictionary<UpdateKind, Dictionary<string, List<TemplateRoute>>> _exactIgnoreCaseRoutes;
 
@@ -96,12 +96,16 @@ public sealed class TriviumRouteTable
                 static group => group.Key,
                 static group => RankByPrecedence(group));
 
-        _callbackRoutesBySegmentCount = templateRoutes
+        _colonRoutesByKindAndSegmentCount = templateRoutes
             .Where(static route => route.Pattern.IsColonSeparated)
-            .GroupBy(static route => route.Pattern.Segments.Length)
+            .GroupBy(static route => GetTemplateKind(route))
             .ToDictionary(
                 static group => group.Key,
-                static group => RankByPrecedence(group));
+                static group => group
+                    .GroupBy(static route => route.Pattern.Segments.Length)
+                    .ToDictionary(
+                        static segmentGroup => segmentGroup.Key,
+                        static segmentGroup => RankByPrecedence(segmentGroup)));
 
         var exactOrdinalRoutes = new Dictionary<UpdateKind, Dictionary<string, List<TemplateRoute>>>();
         var exactIgnoreCaseRoutes = new Dictionary<UpdateKind, Dictionary<string, List<TemplateRoute>>>();
@@ -213,9 +217,15 @@ public sealed class TriviumRouteTable
         return _templateRoutesByKind.TryGetValue(kind, out var routes) ? routes : [];
     }
 
-    internal TemplateRoute[] FindCallbackTemplates(int segmentCount)
+    internal TemplateRoute[] FindTemplates(UpdateKind kind, int segmentCount)
     {
-        return _callbackRoutesBySegmentCount.TryGetValue(segmentCount, out var routes) ? routes : [];
+        if (_colonRoutesByKindAndSegmentCount.TryGetValue(kind, out var routesBySegmentCount)
+            && routesBySegmentCount.TryGetValue(segmentCount, out var routes))
+        {
+            return routes;
+        }
+
+        return [];
     }
 
     internal bool TryFindExact(

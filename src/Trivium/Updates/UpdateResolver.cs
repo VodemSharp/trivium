@@ -42,6 +42,8 @@ internal static class UpdateResolver
             UpdateKind.ManagedBot => ResolveManagedBot(update, kind),
             UpdateKind.Subscription => ResolveSubscription(update, kind),
             UpdateKind.StoppedMessageGeneration => ResolveStoppedMessageGeneration(update, kind),
+            UpdateKind.WidgetQuery => ResolveWidgetQuery(update, kind),
+            UpdateKind.SharedWidgetQuery => ResolveSharedWidgetQuery(update, kind),
             _ => default
         };
     }
@@ -65,6 +67,8 @@ internal static class UpdateResolver
             {
                 UpdateKind.CallbackQuery => update.CallbackQuery?.Data,
                 UpdateKind.InlineQuery => update.InlineQuery?.Query,
+                UpdateKind.WidgetQuery => update.WidgetQuery?.Data,
+                UpdateKind.SharedWidgetQuery => update.SharedWidgetQuery?.Data,
                 _ => null
             };
         }
@@ -242,6 +246,20 @@ internal static class UpdateResolver
         var stopped = update.StoppedMessageGeneration ?? throw CreateMissingPayloadException(update, kind);
 
         return new UpdateResolution(null, stopped.Chat);
+    }
+
+    private static UpdateResolution ResolveWidgetQuery(Update update, UpdateKind kind)
+    {
+        var query = update.WidgetQuery ?? throw CreateMissingPayloadException(update, kind);
+
+        return new UpdateResolution(CreateUserActor(query.From), query.Chat);
+    }
+
+    private static UpdateResolution ResolveSharedWidgetQuery(Update update, UpdateKind kind)
+    {
+        var query = update.SharedWidgetQuery ?? throw CreateMissingPayloadException(update, kind);
+
+        return new UpdateResolution(CreateUserActor(query.From), null);
     }
 
     private static Actor ResolveMessageActor(Message message)

@@ -143,6 +143,25 @@ public sealed class MetadataTests
     }
 
     [Fact]
+    public void ColonSeparatedTemplateKinds_AreCallbackAndWidgetQueries()
+    {
+        // Act
+        var kinds = _routable
+            .Where(static kind => kind.UsesColonSeparatedTemplate())
+            .Select(static kind => (Updates.UpdateKind)(int)kind)
+            .ToArray();
+
+        // Assert
+        Assert.Equal(
+            [
+                Updates.UpdateKind.CallbackQuery,
+                Updates.UpdateKind.WidgetQuery,
+                Updates.UpdateKind.SharedWidgetQuery
+            ],
+            kinds);
+    }
+
+    [Fact]
     public void BotAttributeName_MatchesTheKernel()
     {
         // Assert

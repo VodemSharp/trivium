@@ -44,7 +44,7 @@ public sealed class RoutePayloadTests
 
         Assert.Equal(
             "Route 'SampleController.Menu' has a payload of " + size + " bytes; " +
-            "callback data must fit in 64 bytes",
+            "callback and widget query data must fit in 64 bytes",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
 
         Assert.Equal($"CallbackQuery(\"{text}\")", GetSpanText(diagnostic));
@@ -68,7 +68,7 @@ public sealed class RoutePayloadTests
         Assert.Equal("TRIVIUM0006", diagnostic.Id);
         Assert.Equal(
             "Route 'SampleController.Menu' has a payload of 80 bytes; " +
-            "callback data must fit in 64 bytes",
+            "callback and widget query data must fit in 64 bytes",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
     }
 
@@ -85,6 +85,32 @@ public sealed class RoutePayloadTests
         // Assert
         Assert.Empty(run.CompilationErrors);
         Assert.Empty(run.Diagnostics);
+    }
+
+    [Theory]
+    [InlineData("WidgetQuery")]
+    [InlineData("SharedWidgetQuery")]
+    public void WidgetRoute_WhenTheLiteralPayloadExceedsTheLimit_Reports0006(string attribute)
+    {
+        // Arrange
+        var text = "date:" + new string('a', MaxPayloadBytes - 4);
+        var source = CreateRouteHandler(attribute, text);
+
+        // Act
+        var run = GeneratorTestHost.Run(source);
+
+        // Assert
+        Assert.Empty(run.CompilationErrors);
+
+        var diagnostic = Assert.Single(run.Diagnostics);
+
+        Assert.Equal("TRIVIUM0006", diagnostic.Id);
+        Assert.Equal(
+            "Route 'SampleController.Menu' has a payload of 65 bytes; " +
+            "callback and widget query data must fit in 64 bytes",
+            diagnostic.GetMessage(CultureInfo.InvariantCulture));
+
+        Assert.Equal($"{attribute}(\"{text}\")", GetSpanText(diagnostic));
     }
 
     [Fact]

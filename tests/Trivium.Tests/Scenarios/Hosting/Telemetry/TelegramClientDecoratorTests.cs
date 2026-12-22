@@ -22,7 +22,7 @@ public sealed class TelegramClientDecoratorTests
         using var activities = new ActivityCollector();
         using var metrics = new MetricCollector();
         var fake = new FakeTelegramBotClient(SuccessBotId);
-        fake.Enqueue(CreateUser());
+        fake.Enqueue(CreateBotFullInfo());
         var client = new InstrumentedTelegramBotClient(fake, SuccessBotId, "main");
         var request = new GetMeRequest();
 
@@ -94,9 +94,9 @@ public sealed class TelegramClientDecoratorTests
         Assert.Equal("403", counter.Tag("trivium.status"));
     }
 
-    private static User CreateUser()
+    private static BotFullInfo CreateBotFullInfo()
     {
-        return new User
+        return new BotFullInfo
         {
             Id = 1,
             FirstName = "Tester",

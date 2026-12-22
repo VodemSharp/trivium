@@ -37,7 +37,7 @@ internal sealed partial class BotIdentityService(
             }
 
             var client = provider.GetRequiredKeyedService<ITelegramBotClient>(bot.Name);
-            User? me;
+            BotFullInfo? me;
 
             try
             {
@@ -50,15 +50,23 @@ internal sealed partial class BotIdentityService(
                     exception);
             }
 
-            if (me is null || string.IsNullOrWhiteSpace(me.Username))
+            if (me is null)
             {
                 throw new TriviumConfigurationException(
                     $"Bot '{bot.Name}' did not report a username; configure it with WithUsername(...).");
             }
 
-            bot.Username = me.Username;
+            var username = me.Username;
 
-            LogResolvedUsername(logger, bot.Name, me.Username);
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                throw new TriviumConfigurationException(
+                    $"Bot '{bot.Name}' did not report a username; configure it with WithUsername(...).");
+            }
+
+            bot.Username = username;
+
+            LogResolvedUsername(logger, bot.Name, username);
         }
 
         MaterializeDispatchers();

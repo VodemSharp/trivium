@@ -94,12 +94,12 @@ internal sealed class RateLimitedTelegramBotClient : ITelegramBotClient
 
         var targetChat = targetable.ChatId;
 
-        if (targetChat.Identifier is { } identifier && identifier != 0)
+        if (targetChat?.Identifier is { } identifier && identifier != 0)
         {
             return new OutboundRequest(_botId, request.MethodName, new TriviumChatId(identifier));
         }
 
-        return new OutboundRequest(_botId, request.MethodName, chatUsername: targetChat.Username);
+        return new OutboundRequest(_botId, request.MethodName, chatUsername: targetChat?.Username);
     }
 
     private async Task<T> AcquireAndRunAsync<T>(OutboundRequest request, Func<Task<T>> action, CancellationToken ct)

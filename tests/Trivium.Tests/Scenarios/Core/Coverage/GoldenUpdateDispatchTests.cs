@@ -34,7 +34,10 @@ public sealed class GoldenUpdateDispatchTests
         Assert.Equal(DispatchResult.Dispatched, result);
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(host.Client.Requests));
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal("pong", request.Text);
         Assert.NotNull(request.ReplyParameters);
         Assert.Equal(10, request.ReplyParameters.MessageId);
@@ -91,7 +94,10 @@ public sealed class GoldenUpdateDispatchTests
         Assert.Equal(DispatchResult.Dispatched, result);
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(host.Client.Requests));
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal("catalog", request.Text);
     }
 
@@ -116,7 +122,10 @@ public sealed class GoldenUpdateDispatchTests
         Assert.Equal(DispatchResult.Dispatched, result);
 
         var request = Assert.IsType<EditMessageTextRequest>(Assert.Single(host.Client.Requests));
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal(11, request.MessageId);
         Assert.Equal("catalog", request.Text);
     }
@@ -149,7 +158,10 @@ public sealed class GoldenUpdateDispatchTests
         Assert.Equal(UpdateKind.DeletedBusinessMessages, observedKind);
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(host.Client.Requests));
-        Assert.Equal(42, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(42, chatId.Identifier);
         Assert.Equal("deleted", request.Text);
     }
 
@@ -182,7 +194,10 @@ public sealed class GoldenUpdateDispatchTests
         Assert.Equal(DispatchResult.Dispatched, result);
 
         var request = Assert.IsType<SetMessageReactionRequest>(Assert.Single(host.Client.Requests));
-        Assert.Equal(-1001, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(-1001, chatId.Identifier);
         Assert.Equal(13, request.MessageId);
 
         var actualReaction = Assert.Single(request.Reaction ?? []);
@@ -296,7 +311,10 @@ public sealed class GoldenUpdateDispatchTests
         Assert.Equal(DispatchResult.Dispatched, result);
 
         var request = Assert.IsType<SendMessageRequest>(Assert.Single(host.Client.Requests));
-        Assert.Equal(-1001, request.ChatId.Identifier);
+        var chatId = request.ChatId;
+
+        Assert.NotNull(chatId);
+        Assert.Equal(-1001, chatId.Identifier);
         Assert.Equal("stopped", request.Text);
     }
 
