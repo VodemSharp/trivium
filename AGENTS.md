@@ -27,7 +27,7 @@ before editing:
 | If you are…                                              | Read                                                                                                                                                                                   |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | changing routing, templates, guards or middleware        | [Routing](docs/fundamental/routing.md), [Diagnostics](docs/reference/diagnostics.md)                                                                                                   |
-| changing attributes, signatures or callback data         | [Handlers](docs/fundamental/handlers.md), [Generator](docs/fundamental/generator.md)                                                                                                   |
+| changing attributes, signatures or route data            | [Handlers](docs/fundamental/handlers.md), [Generator](docs/fundamental/generator.md)                                                                                                   |
 | changing hosting, polling, webhooks, multi-bot or DI     | [Hosting](docs/fundamental/hosting.md), [Architecture](docs/fundamental/architecture.md)                                                                                               |
 | changing dedup, rate limiting, observability or security | [Deduplication](docs/reference/deduplication.md), [Resilience](docs/reference/resilience.md), [Observability](docs/reference/observability.md), [Security](docs/reference/security.md) |
 | changing build, analyzers, CI, packaging or tests        | [Quality gates](docs/fundamental/quality.md), [Testing](docs/fundamental/testing.md), [Structure](docs/fundamental/structure.md)                                                       |
@@ -42,7 +42,7 @@ These are the locked decisions; the full list with review rules is in the
 
 - .NET 10 only; `Telegram.Bot 22.10.3.3` / Bot API 10.3 baseline.
 - Attribute-first handlers are the only route-authoring model; the generator emits the route table, invokers, DI
-  registration and callback codecs. Zero runtime reflection in routing, dispatch, callback data and DI registration.
+  registration. Zero runtime reflection in routing, dispatch and DI registration.
 - Closed handler signature set; anything else is a diagnostic.
 - `TriviumRouteTable` is the generator's compilation target and `Trivium.Testing`'s table type; it is data, not a second
   way to author routes.

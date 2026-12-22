@@ -76,10 +76,8 @@ internal static class HandlerShapeValidator
 
         var contextParameters = 0;
         var argumentsParameters = 0;
-        var callbackDataParameters = 0;
         var payloadParameters = 0;
         var cancellationTokens = 0;
-        var onlyCallbackRoutes = AreOnlyCallbackRoutes(handler.Routes);
 
         foreach (var parameter in handler.Parameters.Items)
         {
@@ -140,30 +138,6 @@ internal static class HandlerShapeValidator
                     break;
                 }
 
-                case ParameterSlot.CallbackData:
-                {
-                    callbackDataParameters++;
-
-                    if (callbackDataParameters > 1)
-                    {
-                        ReportUnsupported(
-                            diagnostics,
-                            handler,
-                            parameter,
-                            "only one [CallbackData] parameter is allowed");
-                    }
-                    else if (!onlyCallbackRoutes)
-                    {
-                        ReportUnsupported(
-                            diagnostics,
-                            handler,
-                            parameter,
-                            "[CallbackData] payloads are only supported on callback routes");
-                    }
-
-                    break;
-                }
-
                 case ParameterSlot.Payload:
                 {
                     payloadParameters++;
@@ -190,7 +164,7 @@ internal static class HandlerShapeValidator
                         diagnostics,
                         handler,
                         parameter,
-                        "use TriviumContext, the typed payload, CancellationToken, CommandArguments or a [CallbackData] payload");
+                        "use TriviumContext, the typed payload, CancellationToken or CommandArguments");
 
                     break;
                 }
@@ -205,12 +179,6 @@ internal static class HandlerShapeValidator
         }
 
         return new HandlerShapeValidation(handler, diagnostics.ToImmutable());
-    }
-
-    private static bool AreOnlyCallbackRoutes(EquatableArray<RouteDeclaration> routes)
-    {
-        return routes.Count > 0
-            && routes.Items.All(static route => route.Kind == UpdateKind.CallbackQuery);
     }
 
     private static void ReportUnsupported(

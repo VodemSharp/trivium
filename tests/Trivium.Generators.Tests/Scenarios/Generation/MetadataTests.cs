@@ -143,13 +143,6 @@ public sealed class MetadataTests
     }
 
     [Fact]
-    public void CallbackDataAttributeName_MatchesTheKernel()
-    {
-        // Assert
-        Assert.Equal(HandlerModelFactory.CallbackDataAttribute, typeof(CallbackDataAttribute).FullName);
-    }
-
-    [Fact]
     public void BotAttributeName_MatchesTheKernel()
     {
         // Assert
@@ -175,13 +168,6 @@ public sealed class MetadataTests
     {
         // Assert
         Assert.Equal(ControllerModelFactory.ControllerLifetimeAttribute, typeof(ControllerLifetimeAttribute).FullName);
-    }
-
-    [Fact]
-    public void CallbackDataVersionName_MatchesTheKernel()
-    {
-        // Assert
-        Assert.Equal(nameof(CallbackDataAttribute.Version), CallbackDataModelFactory.VersionName);
     }
 
     [Fact]

@@ -255,7 +255,7 @@ public sealed class RouteConflictTests
     }
 
     [Fact]
-    public void Route_WithoutADescription_Reports0010()
+    public void Route_WithoutADescription_Reports0009()
     {
         // Arrange
         const string source = """
@@ -275,7 +275,7 @@ public sealed class RouteConflictTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0010"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0009"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]
@@ -352,7 +352,7 @@ public sealed class RouteConflictTests
     }
 
     [Fact]
-    public void CallbackTemplate_WithAnEmptySegment_Reports0015()
+    public void CallbackTemplate_WithAnEmptySegment_Reports0014()
     {
         // Arrange
         const string source = """
@@ -372,11 +372,11 @@ public sealed class RouteConflictTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0014"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]
-    public void MessageTemplate_WithAPartialCapture_Reports0015()
+    public void MessageTemplate_WithAPartialCapture_Reports0014()
     {
         // Arrange
         const string source = """
@@ -397,7 +397,7 @@ public sealed class RouteConflictTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0014"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]

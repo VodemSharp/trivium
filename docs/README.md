@@ -1,6 +1,6 @@
 ---
 title: Documentation index
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 ---
 
 # Trivium documentation index
@@ -32,7 +32,7 @@ elsewhere, the page named here wins. Milestone status lives only in the [roadmap
 | How do I contribute and run the gates?                            | [CONTRIBUTING.md](../CONTRIBUTING.md)                     |
 | How is the pipeline, package graph and error model structured?    | [Architecture](fundamental/architecture.md)               |
 | How do routes, templates, guards and middleware work?             | [Routing](fundamental/routing.md)                         |
-| How do I write handlers, attributes and callback payloads?        | [Handlers](fundamental/handlers.md)                       |
+| How do I write handlers, attributes and route templates?          | [Handlers](fundamental/handlers.md)                       |
 | What does the source generator emit and validate?                 | [Source generator](fundamental/generator.md)              |
 | How do I host polling, webhooks, multi-bot, commands and health?  | [Hosting and transports](fundamental/hosting.md)          |
 | Which packages exist and what may depend on what?                 | [Packages and repository projects](reference/packages.md) |
@@ -60,7 +60,7 @@ elsewhere, the page named here wins. Milestone status lives only in the [roadmap
 | [index.md](index.md)                                             | Site        | Site visitors       | Current VitePress landing page; replaced by Astro in the next docs PR   |
 | [fundamental/architecture.md](fundamental/architecture.md)       | Fundamental | Contributors/agents | Goals, package graph, pipeline, update/context model, error handling    |
 | [fundamental/routing.md](fundamental/routing.md)                 | Fundamental | Contributors/agents | Route model, templates, matching precedence, guards, middleware         |
-| [fundamental/handlers.md](fundamental/handlers.md)               | Fundamental | Contributors/agents | Attributes, signatures, composition root, callback data                 |
+| [fundamental/handlers.md](fundamental/handlers.md)               | Fundamental | Contributors/agents | Attributes, signatures, composition root, route data                    |
 | [fundamental/generator.md](fundamental/generator.md)             | Fundamental | Contributors/agents | Generator inputs, outputs, mirrored rules, validation and quality       |
 | [fundamental/hosting.md](fundamental/hosting.md)                 | Fundamental | Contributors/agents | Registration, multi-bot, polling, webhooks, commands, health, logging   |
 | [fundamental/structure.md](fundamental/structure.md)             | Fundamental | Contributors/agents | Namespace/folder rules, layout, new-type placement, test layout         |

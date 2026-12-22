@@ -17,9 +17,6 @@ internal enum ParameterSlot
     /// <summary>The parsed text tail, <c>CommandArguments</c>.</summary>
     Arguments,
 
-    /// <summary>A partial payload type marked with <c>[CallbackData]</c>.</summary>
-    CallbackData,
-
     /// <summary>The typed Telegram payload of the update kind.</summary>
     Payload
 }
@@ -27,11 +24,11 @@ internal enum ParameterSlot
 /// <summary>One handler parameter, reduced to the facts the validator needs.</summary>
 internal sealed class ParameterDeclaration : IEquatable<ParameterDeclaration>
 {
+    /// <summary>Gets the parameter type, as written in diagnostics.</summary>
+    private string TypeName { get; }
+
     /// <summary>Gets the parameter name.</summary>
     internal string Name { get; }
-
-    /// <summary>Gets the parameter type, as written in diagnostics.</summary>
-    internal string TypeName { get; }
 
     /// <summary>Gets the slot the parameter fills.</summary>
     internal ParameterSlot Slot { get; }

@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 code_globs:
   - src/Trivium/**
   - src/Trivium.Hosting/**
@@ -195,8 +195,6 @@ Classification:
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `OperationCanceledException`                               | Propagates as cancellation; telemetry records `Cancelled`; never reported as an error.              |
 | `ApiRequestException` (Telegram)                           | Reported to the error handler; logs status/description, never the token.                            |
-| `CallbackDataDecodeException` with a fallback route        | Invokes the table's fallback route; guards and middleware are not re-run for the fallback.          |
-| `CallbackDataDecodeException` without a fallback           | Reported to the error handler.                                                                      |
 | Guard, middleware or handler exception                     | Reported to the error handler; returns `DispatchResult.Failed` when an error handler is configured. |
 | Application data access exception                          | Handled by application policy or the error handler; the framework retries nothing automatically.    |
 | Throw from an ingress filter, envelope creation or matcher | Escapes to the transport; there is no update context yet.                                           |

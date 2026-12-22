@@ -7,11 +7,11 @@ using Trivium.Generators.Routing;
 namespace Trivium.Generators.Diagnostics;
 
 /// <summary>
-/// Checks the callback payloads the generator can size at build time. A callback route's text is the data Telegram sends
-/// back, so a fully literal route longer than 64 bytes can never receive a tap; a template with captures depends on the
-/// value substituted at runtime and is checked there instead.
+/// Checks the callback route payloads the generator can size at build time. A callback route's text is the data
+/// Telegram sends back, so a fully literal route longer than 64 bytes can never arrive; a template with captures depends
+/// on the value substituted at runtime and is checked there instead.
 /// </summary>
-internal static class CallbackPayloadValidator
+internal static class RoutePayloadValidator
 {
     /// <summary>Telegram's limit for callback data, in UTF-8 bytes.</summary>
     private const int MaxPayloadBytes = 64;
@@ -48,7 +48,7 @@ internal static class CallbackPayloadValidator
 
             context.ReportDiagnostic(
                 Diagnostic.Create(
-                    TriviumDiagnostics.CallbackPayloadTooLong,
+                    TriviumDiagnostics.RoutePayloadTooLong,
                     route.Location,
                     handler.Name,
                     size.ToString(CultureInfo.InvariantCulture)));

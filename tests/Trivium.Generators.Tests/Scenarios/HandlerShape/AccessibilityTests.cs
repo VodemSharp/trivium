@@ -3,7 +3,7 @@ namespace Trivium.Generators.Tests.Scenarios.HandlerShape;
 public sealed class AccessibilityTests
 {
     [Fact]
-    public void Handler_WhenTheMethodIsPrivate_Reports0013()
+    public void Handler_WhenTheMethodIsPrivate_Reports0012()
     {
         // Arrange
         const string source = """
@@ -24,11 +24,11 @@ public sealed class AccessibilityTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0013"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0012"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]
-    public void Handler_WhenANestedTypeIsPrivate_Reports0013()
+    public void Handler_WhenANestedTypeIsPrivate_Reports0012()
     {
         // Arrange
         const string source = """
@@ -52,11 +52,11 @@ public sealed class AccessibilityTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0013"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0012"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]
-    public void Handler_WhenItIsALocalFunction_Reports0013()
+    public void Handler_WhenItIsALocalFunction_Reports0012()
     {
         // Arrange
         const string source = """
@@ -80,7 +80,7 @@ public sealed class AccessibilityTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0013"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0012"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 ---
 title: Quality gates
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 code_globs:
   - .editorconfig
   - BannedSymbols.txt
@@ -147,7 +147,7 @@ scan.
 
 ### In-house analyzers
 
-Repository-only analyzer rules live in `src/analyzers`. Consumer-facing diagnostics `TRIVIUM0001`–`TRIVIUM0018` come
+Repository-only analyzer rules live in `src/analyzers`. Consumer-facing diagnostics `TRIVIUM0001`–`TRIVIUM0017` come
 from `Trivium.Generators` and are documented in the [diagnostics reference](../reference/diagnostics.md). House-style
 analyzers apply to this repository's code only:
 
@@ -264,7 +264,7 @@ application responsibilities and the PII retention policy live in the [security 
 - [x] No secret is logged, traced, returned by health, or embedded in an exception.
 - [x] Webhook secret is validated with a constant-time comparison; production cannot start without it.
 - [x] Request body and JSON depth are limited.
-- [x] Callback data is treated as untrusted; version, size and shape are validated.
+- [x] Callback data is treated as untrusted; captured segments, size and shape are validated.
 - [x] Application SQL is parameterized; no dynamic concatenation.
 - [x] Guards are opt-in, but a denied route never falls through to another route.
 - [x] Per-bot isolation is enforced in every application store query.

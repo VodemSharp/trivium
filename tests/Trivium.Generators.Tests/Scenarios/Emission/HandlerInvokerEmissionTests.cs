@@ -37,9 +37,9 @@ public sealed class HandlerInvokerEmissionTests
             }
 
             [CallbackQuery("menu:{id}")]
-            public static Task Menu(TriviumContext ctx, CallbackQuery callback, MenuCallback data)
+            public static Task Menu(TriviumContext ctx, CallbackQuery callback)
             {
-                Calls.Add("SampleController.Menu:" + callback.Data + ":" + data.Id);
+                Calls.Add("SampleController.Menu:" + callback.Data);
 
                 return Task.CompletedTask;
             }
@@ -57,16 +57,8 @@ public sealed class HandlerInvokerEmissionTests
             }
         }
 
-        [CallbackData]
-        internal sealed partial record MenuCallback(string Id);
-
         internal static class Probe
         {
-            internal static string Encode(string id)
-            {
-                return Trivium.Generated.TriviumCallbackDataSerializer.Encode(new MenuCallback(id));
-            }
-
             internal static IServiceProvider CreateServices()
             {
                 return new InstanceServiceProvider();
@@ -129,16 +121,10 @@ public sealed class HandlerInvokerEmissionTests
 
         Assert.Contains("var updatePayload = ctx.Envelope.Update.InlineQuery", generated);
         Assert.Contains("var task = handler.Search(updatePayload);", generated);
-        Assert.Contains(
-            "var callbackData = global::Trivium.Generated.TriviumCallbackDataSerializer.TryDecodeMenuCallback(",
-            generated);
-
-        Assert.Contains("ctx.Envelope.Update.CallbackQuery?.Data);", generated);
-        Assert.Contains("var callbackPayload = callbackData.Payload", generated);
-        Assert.Contains("var task = global::SampleController.Menu(ctx, updatePayload, callbackPayload);", generated);
-
-        Assert.Contains("new global::Trivium.Exceptions.CallbackDataDecodeException(", generated);
+        Assert.Contains("var updatePayload = ctx.Envelope.Update.CallbackQuery", generated);
+        Assert.Contains("var task = global::SampleController.Menu(ctx, updatePayload);", generated);
         Assert.Contains("?? throw new global::Trivium.Exceptions.TriviumInvocationException(", generated);
+        Assert.DoesNotContain("Serializer", generated, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -175,10 +161,8 @@ public sealed class HandlerInvokerEmissionTests
         var assembly = BuildAssembly(run);
         var table = CreateTable(assembly);
         var invoker = CreateInvoker(assembly);
-        var encode = CreateProbe<Func<string, string>>(assembly, "Probe", "Encode");
         var createServices = CreateProbe<Func<IServiceProvider>>(assembly, "Probe", "CreateServices");
         var takeCalls = CreateProbe<Func<string>>(assembly, "Probe", "TakeCalls");
-        var encoded = encode("42");
 
         // Act
         var calls = new List<string>();
@@ -192,7 +176,7 @@ public sealed class HandlerInvokerEmissionTests
                 RouteParameters.Empty,
                 RouteMatchQuality.Exact);
 
-            var context = CreateContext(route, encoded, createServices(), match);
+            var context = CreateContext(route, createServices(), match);
 
             Assert.True(invoker.CanInvoke(new RouteId(index)));
 
@@ -207,47 +191,11 @@ public sealed class HandlerInvokerEmissionTests
         Assert.Equal(
             [
                 "InstanceController.Search:gif cat",
-                "SampleController.Menu:" + encoded + ":42",
+                "SampleController.Menu:menu:42",
                 "SampleController.Poll",
                 "SampleController.Start:/start alpha beta:alpha beta:True"
             ],
             calls);
-    }
-
-    [Fact]
-    public async Task GeneratedInvoker_WhenCallbackDataIsMalformed_ThrowsTypedException()
-    {
-        // Arrange
-        var run = GeneratorTestHost.Run(Source);
-        var assembly = BuildAssembly(run);
-        var table = CreateTable(assembly);
-        var invoker = CreateInvoker(assembly);
-        var route = table.Routes.Single(item => item.Name == "SampleController.Menu");
-        var createServices = CreateProbe<Func<IServiceProvider>>(assembly, "Probe", "CreateServices");
-        var context = CreateContext(
-            new Update
-            {
-                Id = 1,
-                CallbackQuery = new CallbackQuery
-                {
-                    Id = "callback",
-                    From = new User
-                    {
-                        Id = 2,
-                        FirstName = "Ada"
-                    },
-                    Data = "not json"
-                }
-            },
-            createServices());
-
-        // Act
-        var exception = await Assert.ThrowsAsync<CallbackDataDecodeException>(
-            async () => await invoker.InvokeAsync(route.Id, context, CancellationToken.None));
-
-        // Assert
-        Assert.Equal(CallbackDataDecodeFailure.Malformed, exception.Failure);
-        Assert.Same(assembly.GetType("MenuCallback", throwOnError: true), exception.PayloadType);
     }
 
     [Fact]
@@ -349,7 +297,6 @@ public sealed class HandlerInvokerEmissionTests
 
     private static TriviumContext CreateContext(
         Route route,
-        string encoded,
         IServiceProvider services,
         RouteMatch? match = null)
     {
@@ -385,7 +332,7 @@ public sealed class HandlerInvokerEmissionTests
                         Id = 2,
                         FirstName = "Ada"
                     },
-                    Data = encoded
+                    Data = "menu:42"
                 }
             },
             InlineQueryRoute => new Update

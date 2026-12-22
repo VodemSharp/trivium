@@ -3,7 +3,7 @@ namespace Trivium.Generators.Tests.Scenarios.HandlerShape;
 public sealed class GenericHandlerTests
 {
     [Fact]
-    public void Handler_WhenGeneric_Reports0014()
+    public void Handler_WhenGeneric_Reports0013()
     {
         // Arrange
         const string source = """
@@ -24,6 +24,6 @@ public sealed class GenericHandlerTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0014"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0013"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 }

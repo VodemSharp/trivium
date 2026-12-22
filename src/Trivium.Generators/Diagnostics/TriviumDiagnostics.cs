@@ -10,19 +10,18 @@ internal static class TriviumDiagnostics
     private const string MultipleDefaultsId = "TRIVIUM0003";
     private const string UnsupportedReturnTypeId = "TRIVIUM0004";
     private const string UnsupportedParameterId = "TRIVIUM0005";
-    private const string InvalidCallbackDataId = "TRIVIUM0006";
-    private const string CallbackPayloadTooLongId = "TRIVIUM0007";
-    private const string UnknownKindId = "TRIVIUM0008";
-    private const string MixedStaticAndInstanceHandlersId = "TRIVIUM0009";
-    private const string MissingDescriptionId = "TRIVIUM0010";
-    private const string InvalidBotNameId = "TRIVIUM0011";
-    private const string MultipleCancellationTokensId = "TRIVIUM0012";
-    private const string InaccessibleHandlerId = "TRIVIUM0013";
-    private const string GenericHandlerId = "TRIVIUM0014";
-    private const string InvalidTemplateId = "TRIVIUM0015";
-    private const string InvalidBotControllerId = "TRIVIUM0016";
-    private const string CommandMetadataWithoutTemplateId = "TRIVIUM0017";
-    private const string InvalidCommandLocalizationId = "TRIVIUM0018";
+    private const string RoutePayloadTooLongId = "TRIVIUM0006";
+    private const string UnknownKindId = "TRIVIUM0007";
+    private const string MixedStaticAndInstanceHandlersId = "TRIVIUM0008";
+    private const string MissingDescriptionId = "TRIVIUM0009";
+    private const string InvalidBotNameId = "TRIVIUM0010";
+    private const string MultipleCancellationTokensId = "TRIVIUM0011";
+    private const string InaccessibleHandlerId = "TRIVIUM0012";
+    private const string GenericHandlerId = "TRIVIUM0013";
+    private const string InvalidTemplateId = "TRIVIUM0014";
+    private const string InvalidBotControllerId = "TRIVIUM0015";
+    private const string CommandMetadataWithoutTemplateId = "TRIVIUM0016";
+    private const string InvalidCommandLocalizationId = "TRIVIUM0017";
     private const string Category = "Trivium.Routing";
 
     public static readonly DiagnosticDescriptor DuplicateRoute = new(
@@ -69,27 +68,17 @@ internal static class TriviumDiagnostics
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description:
-            "A handler takes TriviumContext, the typed payload, CancellationToken, CommandArguments or a [CallbackData] payload, at most once per slot.");
+            "A handler takes TriviumContext, the typed payload, CancellationToken or CommandArguments, at most once per slot.");
 
-    public static readonly DiagnosticDescriptor InvalidCallbackData = new(
-        InvalidCallbackDataId,
-        "Invalid callback data type",
-        "Callback data type '{0}' {1}",
-        Category,
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        description:
-            "A [CallbackData] type is a partial, non-static, non-abstract, non-generic class or record that generated code can name.");
-
-    public static readonly DiagnosticDescriptor CallbackPayloadTooLong = new(
-        CallbackPayloadTooLongId,
-        "Callback payload is longer than 64 bytes",
-        "Route '{0}' has a callback payload of {1} bytes; callback data must fit in 64 bytes",
+    public static readonly DiagnosticDescriptor RoutePayloadTooLong = new(
+        RoutePayloadTooLongId,
+        "Route payload is longer than 64 bytes",
+        "Route '{0}' has a payload of {1} bytes; callback data must fit in 64 bytes",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description:
-            "Telegram rejects callback data longer than 64 bytes. Only literal payloads can be sized at build time; parameterized payloads are checked at runtime.");
+            "Telegram rejects callback data longer than 64 bytes. Only literal callback templates can be sized at build time; templates with captures depend on the value sent at runtime.");
 
     public static readonly DiagnosticDescriptor UnknownKind = new(
         UnknownKindId,

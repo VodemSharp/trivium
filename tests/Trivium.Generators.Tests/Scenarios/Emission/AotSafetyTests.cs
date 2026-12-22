@@ -35,14 +35,11 @@ public sealed class AotSafetyTests
             internal sealed class Menu
             {
                 [CallbackQuery("menu:{id}")]
-                public Task Open(TriviumContext ctx, MenuCallback data, CancellationToken ct)
+                public Task Open(TriviumContext ctx, CallbackQuery query, CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
             }
-
-            [CallbackData]
-            internal sealed partial record MenuCallback(string Id);
             """;
 
         // Act
@@ -50,7 +47,7 @@ public sealed class AotSafetyTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(7, run.GeneratedTrees.Length);
+        Assert.Equal(6, run.GeneratedTrees.Length);
 
         var generated = string.Join("\n", run.GeneratedTrees.Select(static tree => tree.ToString()));
 

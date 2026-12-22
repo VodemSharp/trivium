@@ -24,7 +24,7 @@ features:
   - title: One update, one handler
     details: Exact template, most specific template, then default or fallback. No registration-order surprises.
   - title: Compiled, not reflected
-    details: Routes, invokers, DI and callback codecs are generated. No reflection in the hot path.
+    details: Routes, invokers and DI are generated. No reflection in the hot path.
   - title: Your data stays yours
     details: No schema, no stores, no migrations. Dedup is an ingress filter; persistence stays in your code.
   - title: Many bots, one process
@@ -34,7 +34,7 @@ features:
 ## After /start
 
 Telegram bots start with `/start` and grow beyond a command handler. Trivium is the structure around that growth: one
-update lands on exactly one handler, routing and callback codecs are generated at build time, and guards, middleware and
+update lands on exactly one handler, routing and dispatch are generated at build time, and guards, middleware and
 multi-bot hosting stay explicit.
 
 ## Status

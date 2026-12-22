@@ -126,34 +126,6 @@ public sealed class ParameterTests
     }
 
     [Fact]
-    public void Handler_WithCallbackDataOnAMessageRoute_Reports0005()
-    {
-        // Arrange
-        const string source = """
-            [BotController]
-            internal static class SampleController
-            {
-                [MessageCommand("/start")]
-                [CommandDescription("Start")]
-                public static Task Start(MenuCallback data)
-                {
-                    return Task.CompletedTask;
-                }
-            }
-
-            [CallbackData]
-            public sealed partial record MenuCallback(string Id);
-            """;
-
-        // Act
-        var run = GeneratorTestHost.Run(source);
-
-        // Assert
-        Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0005"], GeneratorTestHost.GetDiagnosticIds(run));
-    }
-
-    [Fact]
     public void Handler_WithTwoPayloads_Reports0005()
     {
         // Arrange
@@ -237,14 +209,15 @@ public sealed class ParameterTests
             internal static class SampleController
             {
                 [CallbackQuery("menu:{id}")]
-                public static Task Open(TriviumContext ctx, MenuCallback data, CommandArguments args, CancellationToken ct)
+                public static Task Open(
+                    TriviumContext ctx,
+                    CallbackQuery query,
+                    CommandArguments args,
+                    CancellationToken ct)
                 {
                     return Task.CompletedTask;
                 }
             }
-
-            [CallbackData]
-            public sealed partial record MenuCallback(string Id);
             """;
 
         // Act
