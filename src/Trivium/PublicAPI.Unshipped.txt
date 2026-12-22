@@ -68,20 +68,6 @@ Trivium.Dispatch.UpdateIngress.CompleteAsync(Trivium.Identifiers.BotId botId, Te
 Trivium.Dispatch.UpdateIngress.RunAsync(Trivium.Identifiers.BotId botId, Telegram.Bot.Types.Update! update, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Trivium.Dispatch.IngressOutcome>
 Trivium.Dispatch.UpdateIngress.UpdateIngress(System.Collections.Generic.IReadOnlyList<Trivium.Dispatch.IUpdateIngressFilter!>! filters) -> void
 Trivium.Dispatch.UpdatePipeline
-Trivium.Exceptions.CallbackDataDecodeException
-Trivium.Exceptions.CallbackDataDecodeException.CallbackDataDecodeException() -> void
-Trivium.Exceptions.CallbackDataDecodeException.CallbackDataDecodeException(System.Type! payloadType, Trivium.Routing.CallbackDataDecodeFailure failure) -> void
-Trivium.Exceptions.CallbackDataDecodeException.CallbackDataDecodeException(string! message) -> void
-Trivium.Exceptions.CallbackDataDecodeException.CallbackDataDecodeException(string! message, System.Exception! innerException) -> void
-Trivium.Exceptions.CallbackDataDecodeException.Failure.get -> Trivium.Routing.CallbackDataDecodeFailure?
-Trivium.Exceptions.CallbackDataDecodeException.PayloadType.get -> System.Type?
-Trivium.Exceptions.CallbackDataTooLargeException
-Trivium.Exceptions.CallbackDataTooLargeException.CallbackDataTooLargeException() -> void
-Trivium.Exceptions.CallbackDataTooLargeException.CallbackDataTooLargeException(int encodedLength) -> void
-Trivium.Exceptions.CallbackDataTooLargeException.CallbackDataTooLargeException(string! message) -> void
-Trivium.Exceptions.CallbackDataTooLargeException.CallbackDataTooLargeException(string! message, System.Exception! innerException) -> void
-Trivium.Exceptions.CallbackDataTooLargeException.EncodedLength.get -> int
-const Trivium.Exceptions.CallbackDataTooLargeException.MaxEncodedBytes = 64 -> int
 Trivium.Exceptions.MalformedUpdateException
 Trivium.Exceptions.MalformedUpdateException.MalformedUpdateException() -> void
 Trivium.Exceptions.MalformedUpdateException.MalformedUpdateException(string! message) -> void
@@ -145,10 +131,6 @@ Trivium.Routing.Attributes.BusinessConnectionAttribute
 Trivium.Routing.Attributes.BusinessConnectionAttribute.BusinessConnectionAttribute() -> void
 Trivium.Routing.Attributes.BusinessMessageAttribute
 Trivium.Routing.Attributes.BusinessMessageAttribute.BusinessMessageAttribute(string? text = null) -> void
-Trivium.Routing.Attributes.CallbackDataAttribute
-Trivium.Routing.Attributes.CallbackDataAttribute.CallbackDataAttribute() -> void
-Trivium.Routing.Attributes.CallbackDataAttribute.Version.get -> int
-Trivium.Routing.Attributes.CallbackDataAttribute.Version.init -> void
 Trivium.Routing.Attributes.ControllerLifetimeAttribute
 Trivium.Routing.Attributes.ControllerLifetimeAttribute.ControllerLifetimeAttribute(Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime) -> void
 Trivium.Routing.Attributes.ControllerLifetimeAttribute.Lifetime.get -> Microsoft.Extensions.DependencyInjection.ServiceLifetime
@@ -211,16 +193,6 @@ Trivium.Routing.Attributes.UpdateHandlerAttribute
 Trivium.Routing.Attributes.UpdateHandlerAttribute.Kind.get -> Trivium.Updates.UpdateKind?
 Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute() -> void
 Trivium.Routing.Attributes.UpdateHandlerAttribute.UpdateHandlerAttribute(Trivium.Updates.UpdateKind kind) -> void
-Trivium.Routing.CallbackDataDecodeFailure
-Trivium.Routing.CallbackDataDecodeFailure.Malformed = 0 -> Trivium.Routing.CallbackDataDecodeFailure
-Trivium.Routing.CallbackDataDecodeFailure.None = 2 -> Trivium.Routing.CallbackDataDecodeFailure
-Trivium.Routing.CallbackDataDecodeFailure.UnsupportedVersion = 1 -> Trivium.Routing.CallbackDataDecodeFailure
-Trivium.Routing.CallbackDataDecodeResult<T>
-Trivium.Routing.CallbackDataDecodeResult<T>.CallbackDataDecodeResult() -> void
-Trivium.Routing.CallbackDataDecodeResult<T>.CallbackDataDecodeResult(T? payload, Trivium.Routing.CallbackDataDecodeFailure failure) -> void
-Trivium.Routing.CallbackDataDecodeResult<T>.Failure.get -> Trivium.Routing.CallbackDataDecodeFailure
-Trivium.Routing.CallbackDataDecodeResult<T>.Payload.get -> T?
-Trivium.Routing.CallbackDataDecodeResult<T>.Succeeded.get -> bool
 Trivium.Routing.CallbackQueryRoute
 Trivium.Routing.CallbackQueryRoute.CallbackQueryRoute(string! text, bool ignoreCase = false) -> void
 Trivium.Routing.CommandArguments

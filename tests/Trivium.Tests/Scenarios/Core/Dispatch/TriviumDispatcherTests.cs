@@ -341,7 +341,11 @@ public sealed class TriviumDispatcherTests
     public async Task DispatchAsync_WhenTheFallbackIsScoped_UsesTheBotsFallback()
     {
         // Arrange
-        var route = new CallbackQueryRoute("menu:{id}");
+        var route = new MessageRoute(UpdateKind.Message, "/start")
+        {
+            Bots = ["main"]
+        };
+
         var main = new FallbackRoute
         {
             Bots = ["main"]
@@ -357,19 +361,19 @@ public sealed class TriviumDispatcherTests
         var adminInvoked = false;
         var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
         {
-            [route.Id] = (_, _) => throw new CallbackDataDecodeException(
-                typeof(string),
-                CallbackDataDecodeFailure.Malformed),
+            [route.Id] = (_, _) =>
+            {
+                mainInvoked = true;
+                return ValueTask.CompletedTask;
+            },
             [main.Id] = (_, _) =>
             {
                 mainInvoked = true;
-
                 return ValueTask.CompletedTask;
             },
             [admin.Id] = (_, _) =>
             {
                 adminInvoked = true;
-
                 return ValueTask.CompletedTask;
             }
         };
@@ -380,7 +384,7 @@ public sealed class TriviumDispatcherTests
         // Act
         await dispatcher.DispatchAsync(
             new BotId(1),
-            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            UpdateBuilder.CreateMessage(),
             CancellationToken.None);
 
         // Assert
@@ -411,95 +415,17 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
-    public async Task DispatchAsync_WhenCallbackDataCannotBeDecoded_InvokesTheFallback()
-    {
-        // Arrange
-        var route = new CallbackQueryRoute("menu:{id}");
-        var fallback = new FallbackRoute();
-        var table = TriviumRouteTable.Create([route, fallback]);
-        TriviumContext? fallbackContext = null;
-
-        var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
-        {
-            [route.Id] = (_, _) => throw new CallbackDataDecodeException(
-                typeof(string),
-                CallbackDataDecodeFailure.Malformed),
-            [fallback.Id] = (ctx, _) =>
-            {
-                fallbackContext = ctx;
-
-                return ValueTask.CompletedTask;
-            }
-        };
-
-        var invoker = new DictionaryHandlerInvoker(handlers);
-        var errors = new CapturingErrorHandler();
-        var middlewareRuns = 0;
-        var middleware = new DelegateMiddleware(async (ctx, pipeline) =>
-        {
-            middlewareRuns++;
-            ctx.Items["marker"] = "middleware";
-
-            await pipeline(ctx);
-        });
-
-        var dispatcher = CreateDispatcher(table, invoker, middleware: [middleware], errorHandler: errors);
-
-        // Act
-        await dispatcher.DispatchAsync(
-            new BotId(1),
-            UpdateBuilder.CreateCallbackQuery("menu:42"),
-            CancellationToken.None);
-
-        // Assert
-        Assert.Equal(1, middlewareRuns);
-        Assert.Null(errors.Exception);
-        Assert.NotNull(fallbackContext);
-        Assert.Same(fallback, fallbackContext.Match?.Route);
-        Assert.Equal(RouteMatchQuality.Fallback, fallbackContext.Match?.Quality);
-        Assert.Equal("middleware", fallbackContext.Items["marker"]);
-        Assert.True(fallbackContext.Arguments.IsEmpty);
-    }
-
-    [Fact]
-    public async Task DispatchAsync_WhenCallbackDataCannotBeDecodedWithoutAFallback_ReportsIt()
-    {
-        // Arrange
-        var route = new CallbackQueryRoute("menu:{id}");
-        var table = TriviumRouteTable.Create([route]);
-
-        var invoker = CreateInvoker(
-            route,
-            (_, _) => throw new CallbackDataDecodeException(typeof(string), CallbackDataDecodeFailure.Malformed));
-
-        var errors = new CapturingErrorHandler();
-        var dispatcher = CreateDispatcher(table, invoker, errorHandler: errors);
-
-        // Act
-        await dispatcher.DispatchAsync(
-            new BotId(1),
-            UpdateBuilder.CreateCallbackQuery("menu:42"),
-            CancellationToken.None);
-
-        // Assert
-        Assert.IsType<CallbackDataDecodeException>(errors.Exception);
-        Assert.Same(route, errors.Context?.Match?.Route);
-    }
-
-    [Fact]
     public async Task DispatchAsync_WhenTheFallbackHandlerThrows_ReportsTheFallbackFailure()
     {
         // Arrange
         var failure = new InvalidOperationException("fallback");
-        var route = new CallbackQueryRoute("menu:{id}");
+        var route = new MessageRoute(UpdateKind.Message, "/start");
         var fallback = new FallbackRoute();
         var table = TriviumRouteTable.Create([route, fallback]);
 
         var handlers = new Dictionary<RouteId, Func<TriviumContext, CancellationToken, ValueTask>>
         {
-            [route.Id] = (_, _) => throw new CallbackDataDecodeException(
-                typeof(string),
-                CallbackDataDecodeFailure.Malformed),
+            [route.Id] = (_, _) => ValueTask.CompletedTask,
             [fallback.Id] = (_, _) => throw failure
         };
 
@@ -510,7 +436,7 @@ public sealed class TriviumDispatcherTests
         // Act
         var result = await dispatcher.DispatchAsync(
             new BotId(1),
-            UpdateBuilder.CreateCallbackQuery("menu:42"),
+            UpdateBuilder.CreateMessage("hello"),
             CancellationToken.None);
 
         // Assert
@@ -520,7 +446,7 @@ public sealed class TriviumDispatcherTests
     }
 
     [Fact]
-    public async Task DispatchAsync_WhenANonDecodeExceptionEscapes_DoesNotInvokeTheFallback()
+    public async Task DispatchAsync_WhenTheHandlerThrows_DoesNotInvokeTheFallback()
     {
         // Arrange
         var failure = new InvalidOperationException("handler");

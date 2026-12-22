@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Composition;
-using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -11,21 +10,19 @@ using Microsoft.CodeAnalysis.Formatting;
 namespace Trivium.Generators.CodeFixes;
 
 /// <summary>
-/// The code fixes the generator can offer for its own diagnostics. Only the unambiguous cases are covered: adding
-/// <c>partial</c> to a callback data type and adding a derived <c>[CommandDescription]</c> to a command handler.
-/// Removing a used parameter or choosing between static and instance changes intent, so those stay editor suggestions.
+/// The code fixes the generator can offer for its own diagnostics. Only the unambiguous case is covered: adding a
+/// derived <c>[CommandDescription]</c> to a command handler. Removing a used parameter or choosing between static and
+/// instance changes intent, so those stay editor suggestions.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(TriviumGeneratorCodeFixProvider))]
 [Shared]
 public sealed class TriviumGeneratorCodeFixProvider : CodeFixProvider
 {
-    private const string InvalidCallbackDataId = "TRIVIUM0006";
-    private const string MissingDescriptionId = "TRIVIUM0010";
-    private const string AddPartialTitle = "Make the callback data type partial";
+    private const string MissingDescriptionId = "TRIVIUM0009";
     private const string AddDescriptionTitle = "Add a description";
 
     /// <inheritdoc />
-    public override ImmutableArray<string> FixableDiagnosticIds => [InvalidCallbackDataId, MissingDescriptionId];
+    public override ImmutableArray<string> FixableDiagnosticIds => [MissingDescriptionId];
 
     /// <inheritdoc />
     public override FixAllProvider GetFixAllProvider()
@@ -44,35 +41,15 @@ public sealed class TriviumGeneratorCodeFixProvider : CodeFixProvider
 
         foreach (var diagnostic in context.Diagnostics)
         {
+            if (!string.Equals(diagnostic.Id, MissingDescriptionId, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
 
-            if (string.Equals(diagnostic.Id, InvalidCallbackDataId, StringComparison.Ordinal))
-            {
-                RegisterAddPartial(context, node, diagnostic);
-            }
-            else if (string.Equals(diagnostic.Id, MissingDescriptionId, StringComparison.Ordinal))
-            {
-                RegisterAddDescription(context, node, diagnostic);
-            }
+            RegisterAddDescription(context, node, diagnostic);
         }
-    }
-
-    private static void RegisterAddPartial(CodeFixContext context, SyntaxNode node, Diagnostic diagnostic)
-    {
-        if (node.FirstAncestorOrSelf<TypeDeclarationSyntax>() is not { } type
-            || type.Modifiers.Any(SyntaxKind.PartialKeyword)
-            || !diagnostic.GetMessage(CultureInfo.InvariantCulture)
-                .EndsWith("must be declared partial", StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        context.RegisterCodeFix(
-            CodeAction.Create(
-                AddPartialTitle,
-                ct => AddPartialAsync(context.Document, type, ct),
-                equivalenceKey: InvalidCallbackDataId),
-            diagnostic);
     }
 
     private static void RegisterAddDescription(CodeFixContext context, SyntaxNode node, Diagnostic diagnostic)
@@ -92,26 +69,6 @@ public sealed class TriviumGeneratorCodeFixProvider : CodeFixProvider
                 ct => AddDescriptionAsync(context.Document, attribute, description, ct),
                 equivalenceKey: MissingDescriptionId),
             diagnostic);
-    }
-
-    private static async Task<Document> AddPartialAsync(
-        Document document,
-        TypeDeclarationSyntax type,
-        CancellationToken ct)
-    {
-        var root = await document.GetSyntaxRootAsync(ct);
-        if (root is null)
-        {
-            return document;
-        }
-
-        var partial = SyntaxFactory.Token(SyntaxKind.PartialKeyword)
-            .WithTrailingTrivia(SyntaxFactory.Space);
-
-        var updated = type.WithModifiers(type.Modifiers.Add(partial));
-        var changed = document.WithSyntaxRoot(root.ReplaceNode(type, updated));
-
-        return await Formatter.FormatAsync(changed, cancellationToken: ct);
     }
 
     private static async Task<Document> AddDescriptionAsync(

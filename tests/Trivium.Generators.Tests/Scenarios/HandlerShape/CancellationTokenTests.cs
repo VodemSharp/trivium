@@ -3,7 +3,7 @@ namespace Trivium.Generators.Tests.Scenarios.HandlerShape;
 public sealed class CancellationTokenTests
 {
     [Fact]
-    public void Handler_WithTwoCancellationTokens_Reports0012()
+    public void Handler_WithTwoCancellationTokens_Reports0011()
     {
         // Arrange
         const string source = """
@@ -24,7 +24,7 @@ public sealed class CancellationTokenTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0012"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0011"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -49,7 +49,7 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
 |   2 | `EditedMessage`            | `EditedMessage` / `Message`                             | `[EditedMessageCommand]`     | Routed, Typed         | Same argument model                   |
 |   3 | `ChannelPost`              | `ChannelPost` / `Message`                               | `[ChannelPostCommand]`       | Routed, Typed         | Actor is the channel, not a user      |
 |   4 | `EditedChannelPost`        | `EditedChannelPost` / `Message`                         | `[EditedChannelPostCommand]` | Routed, Typed         |                                       |
-|   5 | `CallbackQuery`            | `CallbackQuery` / `CallbackQuery`                       | `[CallbackQuery]`            | Routed, Typed, Helper | Typed `[CallbackData]` or raw path    |
+|   5 | `CallbackQuery`            | `CallbackQuery` / `CallbackQuery`                       | `[CallbackQuery]`            | Routed, Typed, Helper | Colon-separated templates             |
 |   6 | `InlineQuery`              | `InlineQuery` / `InlineQuery`                           | `[InlineQuery]`              | Routed, Typed, Helper | `AnswerInlineQuery` helper            |
 |   7 | `ChosenInlineResult`       | `ChosenInlineResult` / `ChosenInlineResult`             | `[ChosenInlineResult]`       | Routed, Typed         |                                       |
 |   8 | `ShippingQuery`            | `ShippingQuery` / `ShippingQuery`                       | `[ShippingQuery]`            | Routed, Typed, Helper | Answer success/failure                |
@@ -232,9 +232,9 @@ Rules:
   `BotCommand.IsEphemeral`.
 - Command text normalization is consistent with routing: template whitespace is collapsed, and `/command@bot` mentions
   are stripped before routing while the manifest advertises the bare command name. Invalid command metadata produces
-  `TRIVIUM0018`.
+  `TRIVIUM0017`.
 - Command descriptions should be short, imperative and localized. A non-hidden command without a default description
-  produces a `TRIVIUM0010` warning.
+  produces a `TRIVIUM0009` warning.
 - Sync never deletes manually managed commands unless `CommandSyncMode.Replace` is explicit.
 
 ## Coverage tests

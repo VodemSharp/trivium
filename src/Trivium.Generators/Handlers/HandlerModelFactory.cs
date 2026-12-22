@@ -10,7 +10,6 @@ internal static class HandlerModelFactory
 {
     internal const string IgnoreCaseName = "IgnoreCase";
     internal const string LanguageName = "Language";
-    internal const string CallbackDataAttribute = "Trivium.Routing.Attributes.CallbackDataAttribute";
     internal const string BotAttribute = "Trivium.Routing.Attributes.BotAttribute";
     internal const string CommandDescriptionAttribute = "Trivium.Routing.Attributes.CommandDescriptionAttribute";
     internal const string CommandOrderAttribute = "Trivium.Routing.Attributes.CommandOrderAttribute";
@@ -494,29 +493,7 @@ internal static class HandlerModelFactory
             return ParameterSlot.Arguments;
         }
 
-        if (IsCallbackData(parameter.Type))
-        {
-            return ParameterSlot.CallbackData;
-        }
-
         return IsPayloadType(typeName) ? ParameterSlot.Payload : ParameterSlot.Unsupported;
-    }
-
-    private static bool IsCallbackData(ITypeSymbol type)
-    {
-        foreach (var attribute in type.GetAttributes())
-        {
-            if (attribute.AttributeClass is { } attributeClass
-                && string.Equals(
-                    attributeClass.ToDisplayString(),
-                    CallbackDataAttribute,
-                    StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static bool IsSupportedReturnType(ITypeSymbol type)

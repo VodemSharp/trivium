@@ -23,14 +23,13 @@ post-1.0 deliverable.
 
 ## Rules
 
-- No reflection in routing, dispatch, callback-data codecs or DI registration: no `MethodInfo.Invoke`,
+- No reflection in routing, dispatch or DI registration: no `MethodInfo.Invoke`,
   `Delegate.DynamicInvoke`, `Activator.CreateInstance`, `MakeGenericType`, runtime expression compilation or `dynamic`.
   `BannedSymbols.txt` and the analyzers enforce common cases; `ReflectionScanTests` scans the `Trivium` assembly IL.
-- Attributes and the incremental source generator produce direct call sites, an immutable route table, explicit DI
-  registrations and manual callback-data serialization.
-- Callback data uses manual `Utf8JsonWriter`/`JsonDocument` code; no source-generated `JsonSerializerContext` is
-  required for Trivium-owned payloads. Webhook deserialization uses Telegram.Bot's source-generated
-  `JsonBotSerializerContext`.
+- Attributes and the incremental source generator produce direct call sites, an immutable route table and explicit DI
+  registrations.
+- Trivium owns no payload serialization; route data is matched as raw strings. Webhook deserialization uses
+  Telegram.Bot's source-generated `JsonBotSerializerContext`.
 - Trimmer annotations and trim analyzers are enabled on every packable framework library:
   `IsAotCompatible=true`, `IsTrimmable=true`, `EnableTrimAnalyzer=true`.
 - Generated code avoids reflection APIs; `AotSafetyTests` guards the emitters.

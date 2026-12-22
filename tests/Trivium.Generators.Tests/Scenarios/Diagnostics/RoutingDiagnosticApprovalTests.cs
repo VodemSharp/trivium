@@ -142,7 +142,7 @@ public sealed class RoutingDiagnosticApprovalTests
         var diagnostic = Assert.Single(run.Diagnostics);
 
         // Assert
-        Assert.Equal("TRIVIUM0010", diagnostic.Id);
+        Assert.Equal("TRIVIUM0009", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal(
             "Route 'SampleController.Start' has no description; add [CommandDescription] or mark it [CommandHidden]",
@@ -174,7 +174,7 @@ public sealed class RoutingDiagnosticApprovalTests
         var diagnostic = Assert.Single(run.Diagnostics);
 
         // Assert
-        Assert.Equal("TRIVIUM0011", diagnostic.Id);
+        Assert.Equal("TRIVIUM0010", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
             "Handler 'SampleController.Start' is scoped to an invalid bot name ' '",
@@ -206,7 +206,7 @@ public sealed class RoutingDiagnosticApprovalTests
         var diagnostic = Assert.Single(run.Diagnostics);
 
         // Assert
-        Assert.Equal("TRIVIUM0017", diagnostic.Id);
+        Assert.Equal("TRIVIUM0016", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal(
             "Handler 'SampleController.Start' sets command metadata but has no command template; the metadata is ignored",
@@ -238,7 +238,7 @@ public sealed class RoutingDiagnosticApprovalTests
         var diagnostic = Assert.Single(run.Diagnostics);
 
         // Assert
-        Assert.Equal("TRIVIUM0018", diagnostic.Id);
+        Assert.Equal("TRIVIUM0017", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
             "Handler 'SampleController.Start' has invalid command metadata: language 'english' must be a two-letter ISO 639-1 code",
@@ -271,7 +271,7 @@ public sealed class RoutingDiagnosticApprovalTests
         var diagnostic = Assert.Single(run.Diagnostics);
 
         // Assert
-        Assert.Equal("TRIVIUM0015", diagnostic.Id);
+        Assert.Equal("TRIVIUM0014", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
             "Route 'SampleController.Lookup' has an invalid template: The route template '/user {id}-x' has a " +

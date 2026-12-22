@@ -6,7 +6,7 @@ namespace Trivium.Generators.Tests.Scenarios.HandlerShape;
 public sealed class MixedHandlersTests
 {
     [Fact]
-    public void HandlerClass_WhenItMixesStaticAndInstanceHandlers_Reports0009()
+    public void HandlerClass_WhenItMixesStaticAndInstanceHandlers_Reports0008()
     {
         // Arrange
         const string source = """
@@ -37,7 +37,7 @@ public sealed class MixedHandlersTests
 
         var diagnostic = Assert.Single(run.Diagnostics);
 
-        Assert.Equal("TRIVIUM0009", diagnostic.Id);
+        Assert.Equal("TRIVIUM0008", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
             "Handler class 'SampleController' mixes static and instance handlers; make every handler static or every handler an instance method",
@@ -78,7 +78,7 @@ public sealed class MixedHandlersTests
 
         var diagnostic = Assert.Single(run.Diagnostics);
 
-        Assert.Equal("TRIVIUM0009", diagnostic.Id);
+        Assert.Equal("TRIVIUM0008", diagnostic.Id);
         Assert.Equal("Stop", GetSpanText(diagnostic));
     }
 
@@ -189,7 +189,7 @@ public sealed class MixedHandlersTests
 
         var diagnostic = Assert.Single(run.Diagnostics);
 
-        Assert.Equal("TRIVIUM0009", diagnostic.Id);
+        Assert.Equal("TRIVIUM0008", diagnostic.Id);
 
         var message = diagnostic.GetMessage(CultureInfo.InvariantCulture);
 
@@ -244,7 +244,7 @@ public sealed class MixedHandlersTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0009", "TRIVIUM0009"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0008", "TRIVIUM0008"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     private static string GetSpanText(Diagnostic diagnostic)

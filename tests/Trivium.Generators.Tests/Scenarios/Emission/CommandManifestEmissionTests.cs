@@ -349,7 +349,7 @@ public sealed class CommandManifestEmissionTests
     }
 
     [Fact]
-    public void GeneratedManifest_WhenCommandMetadataIsInvalid_Reports0018()
+    public void GeneratedManifest_WhenCommandMetadataIsInvalid_Reports0017()
     {
         // Arrange
         const string source = """
@@ -372,7 +372,7 @@ public sealed class CommandManifestEmissionTests
 
         // Act
         var run = GeneratorTestHost.Run(source);
-        var diagnostics = run.Diagnostics.Where(static diagnostic => diagnostic.Id == "TRIVIUM0018").ToArray();
+        var diagnostics = run.Diagnostics.Where(static diagnostic => diagnostic.Id == "TRIVIUM0017").ToArray();
 
         // Assert
         Assert.Empty(run.CompilationErrors);

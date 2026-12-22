@@ -56,7 +56,7 @@ public sealed class BotControllerTests
     }
 
     [Fact]
-    public void Controller_WhenAStaticHandlerClassIsUnmarked_Reports0016()
+    public void Controller_WhenAStaticHandlerClassIsUnmarked_Reports0015()
     {
         // Arrange
         const string source = """
@@ -79,7 +79,7 @@ public sealed class BotControllerTests
 
         var diagnostic = Assert.Single(run.Diagnostics);
 
-        Assert.Equal("TRIVIUM0016", diagnostic.Id);
+        Assert.Equal("TRIVIUM0015", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal(
             "Handler class 'SampleController' declares handlers but is not marked [BotController]",
@@ -89,7 +89,7 @@ public sealed class BotControllerTests
     }
 
     [Fact]
-    public void Controller_WhenItDeclaresNoHandlers_Reports0016()
+    public void Controller_WhenItDeclaresNoHandlers_Reports0015()
     {
         // Arrange
         const string source = """
@@ -103,14 +103,14 @@ public sealed class BotControllerTests
         var run = GeneratorTestHost.Run(source);
 
         // Assert
-        Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
             "Handler class 'SampleController' is marked [BotController] but declares no handlers",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Fact]
-    public void Controller_WhenItIsAbstract_Reports0016()
+    public void Controller_WhenItIsAbstract_Reports0015()
     {
         // Arrange
         const string source = """
@@ -130,14 +130,14 @@ public sealed class BotControllerTests
         var run = GeneratorTestHost.Run(source);
 
         // Assert
-        Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
             "Handler class 'SampleController' is marked [BotController] but is abstract",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Fact]
-    public void Controller_WhenItIsGeneric_Reports0016()
+    public void Controller_WhenItIsGeneric_Reports0015()
     {
         // Arrange
         const string source = """
@@ -157,14 +157,14 @@ public sealed class BotControllerTests
         var run = GeneratorTestHost.Run(source);
 
         // Assert
-        Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
             "Handler class 'SampleController<T>' is marked [BotController] but is generic",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Fact]
-    public void Controller_WhenItIsInaccessible_Reports0016Alongside0013()
+    public void Controller_WhenItIsInaccessible_Reports0015Alongside0013()
     {
         // Arrange
         const string source = """
@@ -187,15 +187,15 @@ public sealed class BotControllerTests
         var run = GeneratorTestHost.Run(source);
 
         // Assert
-        Assert.Equal(["TRIVIUM0013", "TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0012", "TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
             "Handler class 'Host.SampleController' is marked [BotController] but is not accessible to generated code",
-            run.Diagnostics.Single(static diagnostic => diagnostic.Id == "TRIVIUM0016")
+            run.Diagnostics.Single(static diagnostic => diagnostic.Id == "TRIVIUM0015")
                 .GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Fact]
-    public void Controller_WhenTheLifetimeIsDeclaredWithoutTheMarker_Reports0016()
+    public void Controller_WhenTheLifetimeIsDeclaredWithoutTheMarker_Reports0015()
     {
         // Arrange
         const string source = """
@@ -209,14 +209,14 @@ public sealed class BotControllerTests
         var run = GeneratorTestHost.Run(source);
 
         // Assert
-        Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
             "Handler class 'SampleController' declares [ControllerLifetime] but is not marked [BotController]",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Fact]
-    public void Controller_WhenTheLifetimeIsDeclaredOnAnUnmarkedHandlerClass_Reports0016()
+    public void Controller_WhenTheLifetimeIsDeclaredOnAnUnmarkedHandlerClass_Reports0015()
     {
         // Arrange
         const string source = """
@@ -238,7 +238,7 @@ public sealed class BotControllerTests
         // Assert
         var diagnostic = Assert.Single(run.Diagnostics);
 
-        Assert.Equal("TRIVIUM0016", diagnostic.Id);
+        Assert.Equal("TRIVIUM0015", diagnostic.Id);
         Assert.Equal(
             "Handler class 'SampleController' declares handlers but is not marked [BotController]",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));
@@ -247,7 +247,7 @@ public sealed class BotControllerTests
     }
 
     [Fact]
-    public void Controller_WhenTheLifetimeIsDeclaredOnAStaticController_Reports0016()
+    public void Controller_WhenTheLifetimeIsDeclaredOnAStaticController_Reports0015()
     {
         // Arrange
         const string source = """
@@ -268,7 +268,7 @@ public sealed class BotControllerTests
         var run = GeneratorTestHost.Run(source);
 
         // Assert
-        Assert.Equal(["TRIVIUM0016"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0015"], GeneratorTestHost.GetDiagnosticIds(run));
         Assert.Equal(
             "Handler class 'SampleController' declares [ControllerLifetime] but has no instance handlers",
             Assert.Single(run.Diagnostics).GetMessage(CultureInfo.InvariantCulture));
@@ -307,7 +307,7 @@ public sealed class BotControllerTests
         // Assert
         var diagnostic = Assert.Single(run.Diagnostics);
 
-        Assert.Equal("TRIVIUM0016", diagnostic.Id);
+        Assert.Equal("TRIVIUM0015", diagnostic.Id);
         Assert.Equal(
             "Handler class 'Shop' declares handlers but is not marked [BotController]",
             diagnostic.GetMessage(CultureInfo.InvariantCulture));

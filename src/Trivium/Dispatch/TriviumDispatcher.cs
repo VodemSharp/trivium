@@ -16,15 +16,13 @@ namespace Trivium.Dispatch;
 /// The M1 dispatch pipeline: ingress filters, one scope per dispatched update, one matched route, guards before
 /// middleware, and a strongly typed invoker at the end. Exceptions that escape a guard, middleware or handler are
 /// reported to the configured handler and produce <see cref="DispatchResult.Failed"/>; filter, envelope and matching
-/// failures escape. A callback payload that cannot be decoded invokes the table's fallback route when one exists,
-/// instead of the error handler. Cancellation is never reported as an error. An ingress claim is completed after a
-/// successful dispatch and abandoned on failure or cancellation.
+/// failures escape. Cancellation is never reported as an error. An ingress claim is completed after a successful
+/// dispatch and abandoned on failure or cancellation.
 /// </summary>
 public sealed class TriviumDispatcher : IUpdateDispatcher
 {
     private readonly Dictionary<BotId, ITelegramBotClient> _bots;
     private readonly RouteMatcher _matcher;
-    private readonly FallbackRoute? _fallback;
     private readonly IHandlerInvoker _invoker;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IUpdateGuard[] _guards;
@@ -119,7 +117,6 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         _botName = botName;
         _botUsername = botUsername;
         _matcher = new RouteMatcher(table, botName, botUsername);
-        _fallback = table.FindFallback(botName);
         _invoker = invoker;
         _scopeFactory = scopeFactory;
         _guards = [.. guards];
@@ -319,32 +316,6 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         {
             throw;
         }
-        catch (CallbackDataDecodeException) when (_fallback is not null)
-        {
-            var fallbackContext = CreateFallbackContext(context, _fallback);
-
-            TriviumTelemetry.SetUpdateRoute(Activity.Current, _fallback);
-
-            try
-            {
-                await InvokeHandlerAsync(_fallback.Id, fallbackContext, ct);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception fallbackException)
-            {
-                if (_errorHandler is null)
-                {
-                    throw;
-                }
-
-                await _errorHandler.HandleAsync(fallbackContext, fallbackException, ct);
-
-                return DispatchResult.Failed;
-            }
-        }
         catch (Exception exception)
         {
             if (_errorHandler is null)
@@ -358,30 +329,6 @@ public sealed class TriviumDispatcher : IUpdateDispatcher
         }
 
         return DispatchResult.Dispatched;
-    }
-
-    private static TriviumContext CreateFallbackContext(TriviumContext context, FallbackRoute fallback)
-    {
-        var match = new RouteMatch(
-            fallback,
-            CommandArguments.Empty,
-            RouteParameters.Empty,
-            RouteMatchQuality.Fallback);
-
-        var fallbackContext = new TriviumContext(
-            context.Envelope,
-            context.BotClient,
-            context.Services,
-            context.CancellationToken,
-            match,
-            context.BotInfo);
-
-        foreach (var pair in context.Items)
-        {
-            fallbackContext.Items[pair.Key] = pair.Value;
-        }
-
-        return fallbackContext;
     }
 
     private static async ValueTask<bool> EvaluateGuardsAsync(

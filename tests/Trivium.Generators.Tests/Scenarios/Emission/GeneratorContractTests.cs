@@ -14,7 +14,7 @@ public sealed class GeneratorContractTests
             }
 
             [CallbackQuery("menu:{id}")]
-            public Task Menu(MenuCallback data)
+            public Task Menu(CallbackQuery query)
             {
                 return Task.CompletedTask;
             }
@@ -25,9 +25,6 @@ public sealed class GeneratorContractTests
                 return Task.CompletedTask;
             }
         }
-
-        [CallbackData]
-        internal sealed partial record MenuCallback(int Id);
         """;
 
     private static readonly string[] _hintNames =
@@ -37,8 +34,7 @@ public sealed class GeneratorContractTests
         "TriviumServiceMap.g.cs",
         "TriviumHandlerInvoker.g.cs",
         "TriviumCommandManifest.g.cs",
-        "TriviumAllowedUpdateSet.g.cs",
-        "TriviumCallbackDataSerializer.g.cs"
+        "TriviumAllowedUpdateSet.g.cs"
     ];
 
     [Fact]
@@ -93,8 +89,7 @@ public sealed class GeneratorContractTests
             ["TriviumServiceMap.g.cs"] = "class TriviumServiceMap",
             ["TriviumHandlerInvoker.g.cs"] = "class TriviumHandlerInvoker",
             ["TriviumCommandManifest.g.cs"] = "class TriviumCommandManifest",
-            ["TriviumAllowedUpdateSet.g.cs"] = "class TriviumAllowedUpdateSet",
-            ["TriviumCallbackDataSerializer.g.cs"] = "class TriviumCallbackDataSerializer"
+            ["TriviumAllowedUpdateSet.g.cs"] = "class TriviumAllowedUpdateSet"
         };
 
         // Act

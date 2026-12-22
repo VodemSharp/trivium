@@ -7,16 +7,13 @@ namespace Trivium.Generators.Emission;
 
 /// <summary>
 /// Emits the invoker that switches on the route identifier and calls each handler directly. Routes keep the table's
-/// order, so a route identifier selects the same handler in both files; <c>[CallbackData]</c> payloads are decoded
-/// before the call and a failed decode throws <c>CallbackDataDecodeException</c>.
+/// order, so a route identifier selects the same handler in both files.
 /// </summary>
 internal static class HandlerInvokerEmitter
 {
     internal const string HintName = "TriviumHandlerInvoker.g.cs";
 
-    internal static string Emit(
-        ImmutableArray<HandlerShapeValidation> validations,
-        ImmutableArray<CallbackDataDeclaration> payloads)
+    internal static string Emit(ImmutableArray<HandlerShapeValidation> validations)
     {
         var invalid = new HashSet<HandlerDeclaration>(
             validations
@@ -25,7 +22,6 @@ internal static class HandlerInvokerEmitter
 
         var routes = RouteSorter.Sort([.. validations.Select(static validation => validation.Handler)]);
         var hasInvocableRoute = routes.Any(route => !invalid.Contains(route.Handler));
-        var decodeNames = CallbackDataDecodeNameFactory.Create(payloads);
 
         var file = new GeneratedFile();
 
@@ -36,7 +32,7 @@ internal static class HandlerInvokerEmitter
 
         AppendCanInvoke(file, routes);
         file.AppendLine();
-        AppendInvoke(file, routes, decodeNames, invalid, hasInvocableRoute);
+        AppendInvoke(file, routes, invalid, hasInvocableRoute);
 
         file.AppendLine("}");
 
@@ -73,7 +69,6 @@ internal static class HandlerInvokerEmitter
     private static void AppendInvoke(
         GeneratedFile file,
         ImmutableArray<RouteEntry> routes,
-        Dictionary<string, string> decodeNames,
         HashSet<HandlerDeclaration> invalid,
         bool hasInvocableRoute)
     {
@@ -98,7 +93,7 @@ internal static class HandlerInvokerEmitter
         {
             var route = routes[index];
 
-            AppendCase(file, route, index, decodeNames, !invalid.Contains(route.Handler));
+            AppendCase(file, route, index, !invalid.Contains(route.Handler));
             file.AppendLine();
         }
 
@@ -114,7 +109,6 @@ internal static class HandlerInvokerEmitter
         GeneratedFile file,
         RouteEntry route,
         int index,
-        Dictionary<string, string> decodeNames,
         bool isValid)
     {
         file.Append("            case ");
@@ -122,7 +116,7 @@ internal static class HandlerInvokerEmitter
         file.AppendLine(":");
         file.AppendLine("            {");
 
-        if (!isValid || !CanBindArguments(route, decodeNames))
+        if (!isValid || !CanBindArguments(route))
         {
             AppendInvocationThrow(
                 file,
@@ -132,7 +126,6 @@ internal static class HandlerInvokerEmitter
             return;
         }
 
-        AppendCallbackDataDecode(file, route, decodeNames);
         AppendUpdatePayload(file, route);
 
         if (!route.Handler.IsStatic)
@@ -177,46 +170,11 @@ internal static class HandlerInvokerEmitter
         file.AppendLine("));");
     }
 
-    private static void AppendCallbackDataDecode(
-        GeneratedFile file,
-        RouteEntry route,
-        Dictionary<string, string> decodeNames)
-    {
-        foreach (var parameter in route.Handler.Parameters.Items)
-        {
-            if (parameter.Slot != ParameterSlot.CallbackData
-                || !decodeNames.TryGetValue(parameter.TypeName, out var decodeName))
-            {
-                continue;
-            }
-
-            file.Append("                var callbackData = global::Trivium.Generated.TriviumCallbackDataSerializer.");
-            file.Append(decodeName);
-            file.AppendLine("(");
-            file.AppendLine("                    ctx.Envelope.Update.CallbackQuery?.Data);");
-            file.AppendLine();
-            file.AppendLine("                if (!callbackData.Succeeded)");
-            file.AppendLine("                {");
-            file.AppendLine("                    throw new global::Trivium.Exceptions.CallbackDataDecodeException(");
-            file.Append("                        typeof(global::");
-            file.Append(parameter.TypeName);
-            file.AppendLine("),");
-            file.AppendLine("                        callbackData.Failure);");
-            file.AppendLine("                }");
-            file.AppendLine();
-            file.AppendLine("                var callbackPayload = callbackData.Payload");
-            file.AppendLine("                    ?? throw new global::Trivium.Exceptions.TriviumInvocationException(");
-            file.AppendLine("                        \"The decoded callback data has no payload.\");");
-            file.AppendLine();
-        }
-    }
-
-    private static bool CanBindArguments(RouteEntry route, Dictionary<string, string> decodeNames)
+    private static bool CanBindArguments(RouteEntry route)
     {
         return route.Handler.Parameters.Items.All(parameter => parameter.Slot switch
         {
             ParameterSlot.Unsupported => false,
-            ParameterSlot.CallbackData => decodeNames.ContainsKey(parameter.TypeName),
             ParameterSlot.Payload => route.Route.Kind?.GetUpdatePropertyName() is not null,
             _ => true
         });
@@ -265,7 +223,6 @@ internal static class HandlerInvokerEmitter
             ParameterSlot.Context => "ctx",
             ParameterSlot.CancellationToken => "ct",
             ParameterSlot.Arguments => "ctx.Arguments",
-            ParameterSlot.CallbackData => "callbackPayload",
             ParameterSlot.Payload => "updatePayload",
             ParameterSlot.Unsupported => throw new InvalidOperationException(
                 $"Handler {route.Handler.Name} has an unsupported parameter slot '{parameter.Slot}'."),

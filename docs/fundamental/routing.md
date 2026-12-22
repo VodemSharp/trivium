@@ -1,6 +1,6 @@
 ---
 title: Routing
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 code_globs:
   - src/Trivium/Routing/**
   - src/Trivium/Dispatch/**
@@ -43,7 +43,8 @@ Invalid combinations are not expressible: a fallback cannot carry text, and a ro
 - A capture name is non-empty and contains letters, digits or `_`; repeated names are rejected.
 - A template needs at least one literal segment.
 - Byte-for-byte matching is ordinal and case-sensitive by default; `IgnoreCase` is per route.
-- Only message text is matched; captions and other media fields are payload, not routing input.
+- Routing input is the update kind's text field: message text, inline query text or callback query data. Captions and
+  other media fields are payload, not routing input.
 
 ## Matching precedence
 
@@ -77,6 +78,9 @@ Captures land in `RouteParameters`, addressable by the names written in the temp
 `CommandArguments`: `Raw` is the trimmed tail, `Values` is a quote-aware token list, `TryGet<T>(index, out value)`
 parses a token, and `IsEmpty` reports an empty tail. Neither throws on malformed input: `TryGet` returns `false`, and an
 unbalanced quote runs to the end of the tail.
+
+On callback routes, parameters come from `ctx.Parameters` and the template consumes the whole data string. A version
+prefix such as `v1:menu:{section}` is an application convention; Trivium adds no payload codec or version field.
 
 ## Route table validation
 

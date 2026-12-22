@@ -1,6 +1,6 @@
 ---
 title: Handlers
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 code_globs:
   - src/Trivium/Routing/Attributes/**
   - src/Trivium/TriviumContext.cs
@@ -29,10 +29,13 @@ public static ValueTask Start(TriviumContext ctx, CancellationToken ct)
     return ctx.ReplyAsync("Hello!", ct);
 }
 
-[CallbackQuery("menu:settings")]
-public static ValueTask Settings(TriviumContext ctx, SettingsCallback data, CancellationToken ct)
+[CallbackQuery("v1:menu:{section}")]
+public static ValueTask Settings(TriviumContext ctx, CancellationToken ct)
 {
-    return ctx.EditAsync($"Theme: {data.Theme}", ct);
+    var found = ctx.Parameters.TryGet("section", out var section);
+    var label = found ? section : "unknown";
+
+    return ctx.EditAsync($"Settings section: {label}", ct);
 }
 
 [BotController]
@@ -60,11 +63,10 @@ and reads whatever principal your application already owns.
 | `[Bot("main")]`                                                                | Scopes the route to one bot name; method-level `[Bot]` replaces class-level; absence means every bot                        |
 | `[CommandDescription("...")]`                                                  | Default or localized (`Language = "de"`) command description; repeatable                                                    |
 | `[CommandOrder(n)]`, `[CommandHidden]`, `[CommandScope]`, `[CommandEphemeral]` | Command manifest metadata; see [Commands and localization](../reference/telegram-coverage.md#Commands%20and%20localization) |
-| `[CallbackData]`                                                               | Marks a partial record/class for generated compact encoding and decoding                                                    |
 
 Route attributes describe matching only. Command metadata lives on separate method-level attributes; metadata on a
-handler without a command template produces `TRIVIUM0017`. A non-hidden command route without a default description
-produces `TRIVIUM0010`.
+handler without a command template produces `TRIVIUM0016`. A non-hidden command route without a default description
+produces `TRIVIUM0009`.
 
 Class-level guard attributes compose onto every handler in the class. The generator collects guard attributes from the
 class and the method and stores them on the route; the dispatcher evaluates them after global guards. See
@@ -81,13 +83,12 @@ Host configuration stays fluent: `AddBot`, `UsePolling`, `UseWebhook`, `UseWebho
 | Typed payload (`Message`, `CallbackQuery`, …) | Yes, at most one | Must match the update kind                    |
 | `CancellationToken`                           | Yes, at most one | From transport, shutdown and optional timeout |
 | `CommandArguments`                            | Yes, at most one | Parsed text tail                              |
-| `[CallbackData]` payload                      | Yes, at most one | Callback routes only                          |
 | Anything else                                 | No               | Compile-time diagnostic                       |
 
-A second parameter in the same slot is a diagnostic (`TRIVIUM0005`; `TRIVIUM0012` for a second `CancellationToken`).
+A second parameter in the same slot is a diagnostic (`TRIVIUM0005`; `TRIVIUM0011` for a second `CancellationToken`).
 Return types follow the same closed-list rule: `Task`, `Task<T>`, `ValueTask` and `ValueTask<T>` are allowed; `void`,
-`async void` and everything else produce `TRIVIUM0004`. Generic handler methods (`TRIVIUM0014`), inaccessible handler
-types (`TRIVIUM0013`) and classes mixing static and instance handlers (`TRIVIUM0009`) are rejected.
+`async void` and everything else produce `TRIVIUM0004`. Generic handler methods (`TRIVIUM0013`), inaccessible handler
+types (`TRIVIUM0012`) and classes mixing static and instance handlers (`TRIVIUM0008`) are rejected.
 
 Services are injected through the handler class constructor (instance handlers) or resolved from `ctx.Services`
 (static handlers). Instance handlers live in the update's DI scope; scoped services live and die with the update.
@@ -124,24 +125,16 @@ The table and its descriptors are public because generated code lives in the use
 second way to write handlers; `Trivium.Testing` populates the same types so tests can dispatch a small table without a
 generator. See [Generator](generator.md) for the generated artifacts.
 
-## Callback data
+## Callback query data
 
-`[CallbackData]` marks a partial record or class as a typed callback payload. The generated serializer:
+Callback query data is matched as a raw colon-separated template. There is no framework payload codec or wire format:
+`[CallbackQuery("v1:menu:{section}")]` captures whole segments into `ctx.Parameters`, and the typed update payload
+remains available when a handler needs the original `Data` string. A version segment such as `v1:` is an application
+convention; old and new routes can overlap while old payloads are still accepted.
 
-- derives compact wire keys from member names (a `JsonPropertyName` overrides it) and reserves a version field;
-- encodes and decodes with manual `Utf8JsonWriter`/`JsonDocument` logic and no reflection or Newtonsoft.Json;
-- enforces the 64-byte limit at runtime; oversized payloads throw `CallbackDataTooLargeException` with the encoded
-  length;
-- reports decode failures through `CallbackDataDecodeResult<T>` and `CallbackDataDecodeFailure`, distinguishing
-  malformed data from an unsupported version.
-
-A malformed callback payload does not crash the dispatcher. If the route table has a fallback route, the dispatcher
-invokes it with a fallback context; guards and middleware are not re-run for that fallback. Otherwise the decode failure
-reaches the error handler. Raw string callback paths remain first-class for small or static keyboards.
-
-`CallbackDataAttribute.Version` is the schema version (default 1). Additive changes need no bump; rename or removal
-that changes wire keys requires a version bump so old payloads fail as `UnsupportedVersion` instead of decoding into the
-wrong shape. See [Diagnostics](../reference/diagnostics.md#Notes) for generator validation rules.
+Telegram limits callback data to 64 bytes. A fully literal template longer than 64 bytes produces `TRIVIUM0006`; a
+template with captures depends on the value sent at runtime. Callback data is untrusted input: validate captured values,
+authorization and current state in the handler or a guard, and keep secrets and sensitive personal data out of payloads.
 
 ## Context helpers
 

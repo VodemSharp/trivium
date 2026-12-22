@@ -1,6 +1,6 @@
 ---
 title: Source generator
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 code_globs:
   - src/Trivium.Generators/**
   - src/Trivium.Generators.CodeFixes/**
@@ -24,7 +24,6 @@ attribute-first handlers into the immutable runtime artifacts `Trivium.Hosting` 
 - `[BotController]`, `[ControllerLifetime]`, `[Bot]` and application guard attributes (attributes implementing
   `IUpdateGuard`).
 - Command metadata attributes on handler methods.
-- `[CallbackData]` partial types.
 
 There is no partial-class hook for hand-written registrations: the attribute set is the complete input. The generator
 targets `netstandard2.0`, is loaded as a compiler analyzer, and never references the kernel or
@@ -33,15 +32,14 @@ ship inside the generator package; the build-order project reference is not a co
 
 ## Outputs
 
-| Generated file                       | Contents                                                                                  | Emitted when               |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------- |
-| `TriviumRouteTable.g.cs`             | Provider that builds the route table from declared routes, defaults and metadata          | Kernel is referenced       |
-| `TriviumHandlerInvoker.g.cs`         | Direct method-group calls or instance handlers resolved from DI                           | Kernel is referenced       |
-| `TriviumServiceMap.g.cs`             | Controller DI registrations with declared lifetimes                                       | Kernel is referenced       |
-| `TriviumCommandManifest.g.cs`        | Per-bot manifest entries with command, description, scope, language, hidden and ephemeral | Kernel is referenced       |
-| `TriviumCallbackDataSerializer.g.cs` | Manual JSON encode/decode for valid `[CallbackData]` types                                | Kernel + callback types    |
-| `TriviumAllowedUpdateSet.g.cs`       | Per-bot minimal `AllowedUpdates` set from routed kinds                                    | Kernel is referenced       |
-| `TriviumApplication.g.cs`            | Composition root implementing `ITriviumApplication`                                       | Kernel + `Trivium.Hosting` |
+| Generated file                 | Contents                                                                                  | Emitted when               |
+| ------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------- |
+| `TriviumRouteTable.g.cs`       | Provider that builds the route table from declared routes, defaults and metadata          | Kernel is referenced       |
+| `TriviumHandlerInvoker.g.cs`   | Direct method-group calls or instance handlers resolved from DI                           | Kernel is referenced       |
+| `TriviumServiceMap.g.cs`       | Controller DI registrations with declared lifetimes                                       | Kernel is referenced       |
+| `TriviumCommandManifest.g.cs`  | Per-bot manifest entries with command, description, scope, language, hidden and ephemeral | Kernel is referenced       |
+| `TriviumAllowedUpdateSet.g.cs` | Per-bot minimal `AllowedUpdates` set from routed kinds                                    | Kernel is referenced       |
+| `TriviumApplication.g.cs`      | Composition root implementing `ITriviumApplication`                                       | Kernel + `Trivium.Hosting` |
 
 Generated type names are singular and describe the artifact they own (`TriviumRouteTable`, `TriviumServiceMap`,
 `TriviumCommandManifest`), never plural container classes. Generated files carry `[GeneratedCode]` and deterministic
@@ -63,19 +61,19 @@ kernel rule, update the generator copy and the parity cases together.
 
 ## Validation and diagnostics
 
-The generator is the only signature and route validator. It reports `TRIVIUM0001`–`TRIVIUM0018`; the full table,
-severity, notes and typical fixes are in [Diagnostics](../reference/diagnostics.md#Compile-time%20diagnostics). Code
-fixes ship for `TRIVIUM0006` (add `partial`) and `TRIVIUM0010` (add `[CommandDescription]`).
+The generator is the only signature and route validator. It reports `TRIVIUM0001`–`TRIVIUM0017`; the full table,
+severity, notes and typical fixes are in [Diagnostics](../reference/diagnostics.md#Compile-time%20diagnostics). The code
+fix ships for `TRIVIUM0009` (add `[CommandDescription]`).
 
 Notable behavior:
 
 - `[UpdateHandler]` without a kind is the single fallback route; `[UpdateHandler(kind)]` is the kind's default route;
-  naming `UpdateKind.Unknown` is `TRIVIUM0008`.
+  naming `UpdateKind.Unknown` is `TRIVIUM0007`.
 - Route conflicts are reported both by generator diagnostics and by `TriviumRouteTable.Create` at startup.
-- Invalid handler shapes, accessibility, generic methods, controller contracts and callback payloads are compile-time
-  errors, not per-update failures.
-- Generated code uses direct calls, manual callback serialization and explicit registrations; it contains no reflection,
-  `Activator.CreateInstance` or runtime generic construction. `AotSafetyTests` guards the emitted code.
+- Invalid handler shapes, accessibility, generic methods and controller contracts are compile-time errors, not
+  per-update failures; literal callback templates longer than 64 bytes produce `TRIVIUM0006`.
+- Generated code uses direct calls and explicit registrations; it contains no reflection, `Activator.CreateInstance` or
+  runtime generic construction. `AotSafetyTests` guards the emitted code.
 
 ## Quality and performance
 

@@ -3,7 +3,7 @@ namespace Trivium.Generators.Tests.Scenarios.HandlerShape;
 public sealed class UnknownKindTests
 {
     [Fact]
-    public void Handler_WhenTargetingUnknownKind_Reports0008()
+    public void Handler_WhenTargetingUnknownKind_Reports0007()
     {
         // Arrange
         const string source = """
@@ -23,7 +23,7 @@ public sealed class UnknownKindTests
 
         // Assert
         Assert.Empty(run.CompilationErrors);
-        Assert.Equal(["TRIVIUM0008"], GeneratorTestHost.GetDiagnosticIds(run));
+        Assert.Equal(["TRIVIUM0007"], GeneratorTestHost.GetDiagnosticIds(run));
     }
 
     [Fact]
