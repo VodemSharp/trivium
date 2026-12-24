@@ -4,8 +4,10 @@ using Trivium.Dispatch;
 using Trivium.Identifiers;
 using Trivium.Routing;
 using Trivium.Sample.Postgres.Attributes;
-using Trivium.Sample.Postgres.Models;
-using Trivium.Sample.Postgres.Persistence;
+using Trivium.Sample.Postgres.Enums;
+using Trivium.Sample.Postgres.Persistence.Models;
+using Trivium.Sample.Postgres.Persistence.Repositories;
+using Trivium.Sample.Postgres.ValueObjects;
 using Trivium.Testing.Builders;
 using Trivium.Testing.Harness;
 using Trivium.Updates;
@@ -53,7 +55,7 @@ public sealed class RequireStateGuardTests(PersistenceFixture fixture)
         var key = new ConversationStateKey(
             new BotId(100),
             new UserId(42),
-            -1001,
+            new ChatId(-1001),
             ConversationStateName.Onboarding);
 
         await repository.UpsertAsync(

@@ -4,7 +4,7 @@ namespace Trivium.Sample.MultiBot.Controllers;
 
 [BotController]
 [Bot("shop")]
-internal static class ShopController
+internal sealed class ShopController
 {
     [MessageCommand("/start")]
     [CommandDescription("Start the shop bot.")]

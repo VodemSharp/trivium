@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Trivium.Sample.Postgres.Models;
+namespace Trivium.Sample.Postgres.Enums;
 
 /// <summary>The lifecycle status recorded on a sample flow.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FlowStatus>))]

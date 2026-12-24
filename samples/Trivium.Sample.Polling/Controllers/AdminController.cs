@@ -5,7 +5,7 @@ namespace Trivium.Sample.Polling.Controllers;
 
 [BotController]
 [OwnerOnly]
-internal static class AdminController
+internal sealed class AdminController
 {
     [MessageCommand("/admin")]
     [CommandDescription("Show the guarded admin panel.")]

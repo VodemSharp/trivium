@@ -7,6 +7,7 @@ using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.Sample.Postgres.Options;
 using Trivium.Sample.Postgres.Persistence;
+using Trivium.Sample.Postgres.Persistence.Repositories;
 
 if (args.Contains("--migrate", StringComparer.Ordinal))
 {

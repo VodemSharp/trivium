@@ -1,0 +1,359 @@
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        padding: 8px 10px 12px;
+        font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--tg-theme-text-color, #1f2937);
+        background: transparent
+    }
+
+    .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 5px
+    }
+
+    .title {
+        font-weight: 700;
+        font-size: 14px
+    }
+
+    .place {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--tg-theme-hint-color, #6b7280)
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 4px
+    }
+
+    .month {
+        min-width: 112px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700
+    }
+
+    .nav {
+        width: 26px;
+        height: 24px;
+        padding: 0;
+        font: inherit;
+        font-size: 17px;
+        line-height: 1;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--tg-theme-hint-color, #6b7280);
+        cursor: pointer
+    }
+
+    .nav:hover {
+        background: var(--tg-theme-secondary-bg-color, #eef1f2);
+        color: var(--tg-theme-text-color, #1f2937)
+    }
+
+    .nav:disabled {
+        opacity: .35;
+        cursor: default
+    }
+
+    .week, .days {
+        display: grid;
+        grid-template-columns:repeat(7, minmax(0, 1fr));
+        gap: 3px;
+        text-align: center
+    }
+
+    .week {
+        margin-bottom: 2px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        color: var(--tg-theme-hint-color, #6b7280)
+    }
+
+    .day {
+        height: 25px;
+        padding: 0;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--tg-theme-text-color, #1f2937);
+        cursor: pointer
+    }
+
+    .day:disabled {
+        opacity: .3;
+        cursor: default
+    }
+
+    .day.today {
+        box-shadow: inset 0 0 0 1px var(--tg-theme-hint-color, #9ca3af)
+    }
+
+    .day.selected {
+        border-color: var(--tg-theme-button-color, #1f7a4d);
+        background: var(--tg-theme-button-color, #1f7a4d);
+        color: var(--tg-theme-button-text-color, #ffffff)
+    }
+
+    .confirm {
+        width: 100%;
+        min-height: 32px;
+        margin-top: 7px;
+        padding: 7px 8px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--tg-theme-secondary-bg-color, #d6dde3);
+        border-radius: 8px;
+        background: var(--tg-theme-secondary-bg-color, #f1f3f4);
+        color: var(--tg-theme-text-color, #1f2937);
+        cursor: pointer
+    }
+
+    .confirm:disabled {
+        color: var(--tg-theme-hint-color, #6b7280);
+        cursor: default
+    }
+
+    .confirm.done {
+        border-color: var(--tg-theme-button-color, #1f7a4d);
+        background: transparent;
+        color: var(--tg-theme-button-color, #1f7a4d)
+    }
+
+    .note {
+        min-height: 0;
+        margin-top: 0;
+        font-size: 10px;
+        line-height: 1.2;
+        text-align: center;
+        color: var(--tg-theme-hint-color, #6b7280)
+    }
+
+    .note:not(:empty) {
+        margin-top: 3px
+    }
+</style>
+
+<div class="head">
+    <span class="title">Start date</span>
+    <span class="place">Trivium Pass</span>
+</div>
+<div class="bar">
+    <button class="nav" id="prev" type="button" aria-label="Previous month">‹</button>
+    <span class="month" id="month"></span>
+    <button class="nav" id="next" type="button" aria-label="Next month">›</button>
+</div>
+<div class="week" aria-hidden="true">
+    <span>Mo</span>
+    <span>Tu</span>
+    <span>We</span>
+    <span>Th</span>
+    <span>Fr</span>
+    <span>Sa</span>
+    <span>Su</span>
+</div>
+<div class="days" id="days"></div>
+<button class="confirm" id="confirm" type="button" disabled>Confirm start date</button>
+<div class="note" id="note"></div>
+
+<script>
+    (() => {
+        const widget = window.TelegramWidget;
+        const previousButton = document.getElementById('prev');
+        const nextButton = document.getElementById('next');
+        const monthLabel = document.getElementById('month');
+        const daysGrid = document.getElementById('days');
+        const confirmButton = document.getElementById('confirm');
+        const noteElement = document.getElementById('note');
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const shortMonthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        let chatData = {min: '', max: '', selected: null, confirmed: false, revision: -1};
+        let visibleMonth = {year: 0, month: 0};
+        let busy = false;
+
+        function parseIsoDate(value) {
+            const [year, month, day] = value.split('-').map(Number);
+            return {year, month: month - 1, day};
+        }
+
+        function formatIsoDate(year, month, day) {
+            return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        }
+
+        function formatDayLabel(value) {
+            const {day, month} = parseIsoDate(value);
+            return day + ' ' + shortMonthNames[month];
+        }
+
+        function monthKey(year, month) {
+            return year * 12 + month;
+        }
+
+        function syncVisibleMonth() {
+            const picked = chatData.selected || chatData.min;
+
+            if (!picked) {
+                return;
+            }
+
+            const {year, month} = parseIsoDate(picked);
+            visibleMonth = {year, month};
+        }
+
+        function createDayButton(value, day, allowed) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'day';
+            button.textContent = String(day);
+            button.dataset.date = value;
+            button.disabled = busy || !allowed || chatData.confirmed;
+            button.classList.toggle('today', value === chatData.min);
+            button.classList.toggle('selected', value === chatData.selected);
+            button.setAttribute('aria-pressed', String(value === chatData.selected));
+            button.setAttribute('aria-label', day + ' ' + monthNames[visibleMonth.month] + ' ' + visibleMonth.year);
+            return button;
+        }
+
+        function render() {
+            if (!chatData.min || !chatData.max) {
+                return;
+            }
+
+            const min = parseIsoDate(chatData.min);
+            const max = parseIsoDate(chatData.max);
+            const firstWeekday = new Date(Date.UTC(visibleMonth.year, visibleMonth.month, 1)).getUTCDay();
+            const leadingDays = (firstWeekday + 6) % 7;
+            const daysInMonth = new Date(Date.UTC(visibleMonth.year, visibleMonth.month + 1, 0)).getUTCDate();
+            const children = Array.from({length: leadingDays}, () => document.createElement('span'));
+
+            monthLabel.textContent = monthNames[visibleMonth.month] + ' ' + visibleMonth.year;
+            previousButton.disabled = busy || monthKey(visibleMonth.year, visibleMonth.month) <= monthKey(min.year, min.month);
+            nextButton.disabled = busy || monthKey(visibleMonth.year, visibleMonth.month) >= monthKey(max.year, max.month);
+
+            for (let day = 1; day <= daysInMonth; day += 1) {
+                const value = formatIsoDate(visibleMonth.year, visibleMonth.month, day);
+                children.push(createDayButton(value, day, value >= chatData.min && value <= chatData.max));
+            }
+
+            daysGrid.replaceChildren(...children);
+            confirmButton.classList.toggle('done', chatData.confirmed);
+            confirmButton.textContent = chatData.confirmed
+                ? formatDayLabel(chatData.selected) + ' confirmed ✓'
+                : chatData.selected
+                    ? 'Confirm ' + formatDayLabel(chatData.selected)
+                    : 'Confirm start date';
+
+            confirmButton.disabled = busy || chatData.confirmed || !chatData.selected;
+        }
+
+        function show(text) {
+            let nextChatData;
+
+            try {
+                nextChatData = JSON.parse(text);
+            } catch {
+                return false;
+            }
+
+            if (!nextChatData || typeof nextChatData.revision !== 'number' || nextChatData.revision < chatData.revision) {
+                return false;
+            }
+
+            const changed = nextChatData.selected !== chatData.selected;
+            chatData = nextChatData;
+
+            if (changed || !visibleMonth.year) {
+                syncVisibleMonth();
+            }
+
+            render();
+            return true;
+        }
+
+        function send(data) {
+            if (!widget || busy) {
+                return;
+            }
+
+            busy = true;
+            noteElement.textContent = '';
+            render();
+
+            widget.request(data).then((answer) => {
+                busy = false;
+
+                if (answer.result && show(answer.result)) {
+                    noteElement.textContent = '';
+                } else {
+                    render();
+                    noteElement.textContent = 'Could not update date';
+                }
+            }, (error) => {
+                busy = false;
+                render();
+                noteElement.textContent = error.code === 'TIMEOUT' ? 'The bot did not answer' : 'Not sent: ' + error.code;
+            });
+        }
+
+        function changeMonth(delta) {
+            if (busy || chatData.confirmed) {
+                return;
+            }
+
+            visibleMonth.month += delta;
+
+            if (visibleMonth.month < 0) {
+                visibleMonth.month = 11;
+                visibleMonth.year -= 1;
+            } else if (visibleMonth.month > 11) {
+                visibleMonth.month = 0;
+                visibleMonth.year += 1;
+            }
+
+            render();
+        }
+
+        previousButton.addEventListener('click', () => changeMonth(-1));
+        nextButton.addEventListener('click', () => changeMonth(1));
+
+        daysGrid.addEventListener('click', (event) => {
+            const button = event.target.closest('button.day');
+
+            if (button && !button.disabled) {
+                send('date:select:' + button.dataset.date);
+            }
+        });
+
+        confirmButton.addEventListener('click', () => {
+            if (chatData.selected && !chatData.confirmed) {
+                send('date:confirm');
+            }
+        });
+
+        if (widget) {
+            widget.onEvent('chatDataChanged', () => show(widget.chatData));
+            show(widget.chatData);
+        }
+    })();
+</script>

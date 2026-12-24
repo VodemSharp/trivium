@@ -1,6 +1,6 @@
 ---
 title: Resilience
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-23
 code_globs:
   - src/Trivium.Hosting/Configuration/**
   - src/Trivium.Hosting/Polling/**
@@ -167,11 +167,11 @@ These settings are configured per bot through `UseWebhook(options => ...)`:
 
 The framework issues no SQL and has no data layer. Application code owns the policy:
 
-- Retry only idempotent reads. Use a short bounded retry around `Get`/`Exists` operations, driven by `TimeProvider` and
+- Retry only idempotent reads. Use a short bounded retry around `Find`/`Exists` operations, driven by `TimeProvider` and
   cancelled by the update token.
 - Do not retry writes blindly. Rely on database guarantees: unique constraints, `INSERT ... ON CONFLICT` upserts,
   compare-and-swap `WHERE version = @ExpectedVersion`, and idempotency keys. The PostgreSQL sample demonstrates these
-  patterns in `samples/Trivium.Sample.Postgres/Persistence/ConversationStateRepository.cs`.
+  patterns in `samples/Trivium.Sample.Postgres/Persistence/Repositories/ConversationStateRepository.cs`.
 - Instrument the operation with the application's own `ActivitySource` and `Meter` so failures and latency are visible
   on the update trace; never put chat ids, user ids or SQL text in metric labels.
 
@@ -183,8 +183,14 @@ flow:
 ```csharp
 try
 {
-    var state = await repository.GetAsync(key, ct);
-    await ctx.ReplyAsync($"Step {state.Step}", ct);
+    var state = await repository.FindAsync(key, ct);
+    if (state is null)
+    {
+        await ctx.ReplyAsync("No flow state exists.", ct);
+        return;
+    }
+
+    await ctx.ReplyAsync($"Step {state.Payload.Step}", ct);
 }
 catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
 {

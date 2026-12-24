@@ -1,6 +1,6 @@
 using Trivium.Sample.Postgres.Attributes;
 
-namespace Trivium.Sample.Postgres.Models;
+namespace Trivium.Sample.Postgres.ValueObjects;
 
 /// <summary>
 /// The name of a conversation flow. The <c>const</c> text is what <see cref="RequireStateAttribute"/> records because

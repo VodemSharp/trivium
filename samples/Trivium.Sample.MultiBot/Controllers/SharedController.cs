@@ -3,7 +3,7 @@ using Trivium.Routing.Attributes;
 namespace Trivium.Sample.MultiBot.Controllers;
 
 [BotController]
-internal static class SharedController
+internal sealed class SharedController
 {
     [MessageCommand("/help")]
     [CommandDescription("Show the commands for this bot.")]

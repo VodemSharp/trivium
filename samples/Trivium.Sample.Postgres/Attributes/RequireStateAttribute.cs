@@ -1,7 +1,6 @@
-using System.Globalization;
 using Trivium.Dispatch;
-using Trivium.Sample.Postgres.Models;
-using Trivium.Sample.Postgres.Persistence;
+using Trivium.Sample.Postgres.Persistence.Repositories;
+using Trivium.Sample.Postgres.ValueObjects;
 using Trivium.Updates;
 
 namespace Trivium.Sample.Postgres.Attributes;
@@ -28,14 +27,12 @@ public sealed class RequireStateAttribute(string stateKey) : Attribute, IUpdateG
             return GuardResult.Deny("Conversation state requires a user actor.");
         }
 
-        var key = ConversationStateKey.FromUpdate(ctx, _stateName);
+        var key = ConversationStateKey.CreateFromUpdate(ctx.Envelope, _stateName);
 
         var exists = await repository.ExistsAsync(key, ct);
 
         return exists
             ? GuardResult.Allow
-            : GuardResult.Deny(string.Create(
-                CultureInfo.InvariantCulture,
-                $"Conversation state '{_stateName.Value}' does not exist."));
+            : GuardResult.Deny($"Conversation state '{_stateName.Value}' does not exist.");
     }
 }

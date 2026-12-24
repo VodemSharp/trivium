@@ -10,12 +10,16 @@ using Trivium.Updates;
 namespace Trivium.Sample.Business.Controllers;
 
 [BotController]
-internal static class BusinessController
+internal sealed partial class BusinessController(
+    BusinessConnectionState businessState,
+    ILogger<BusinessController> logger)
 {
     [MessageCommand("/start")]
     [CommandDescription("Show how the business sample routes updates.")]
-    public static Task StartAsync(TriviumContext ctx, CancellationToken ct)
+    public Task StartAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(StartAsync));
+
         return ctx.ReplyAsync(
             "Trivium business sample is running. Use /refund or send a business message.",
             ct);
@@ -23,15 +27,19 @@ internal static class BusinessController
 
     [MessageCommand("/refund")]
     [CommandDescription("Refund a Stars payment made by the current user.")]
-    public static Task RefundAsync(TriviumContext ctx, CancellationToken ct)
+    public Task RefundAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(RefundAsync));
+
         return ctx.RefundStarPaymentAsync("sample-charge-id", ct);
     }
 
     [MessageCommand("/gift")]
     [CommandDescription("Send a sample gift to the current chat.")]
-    public static Task GiftAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public Task GiftAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(GiftAsync));
+
         return ctx.BotClient.SendGift(
             message.Chat.Id,
             giftId: "sample-gift",
@@ -40,30 +48,34 @@ internal static class BusinessController
     }
 
     [BusinessConnection]
-    public static Task ConnectionAsync(
-        TriviumContext ctx,
+    public Task ConnectionAsync(
         BusinessConnection connection,
         CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(ConnectionAsync));
+
         ct.ThrowIfCancellationRequested();
 
-        var state = ctx.Services.GetRequiredService<BusinessConnectionState>();
-        state.RecordConnection(connection.IsEnabled);
+        businessState.RecordConnection(connection.IsEnabled);
 
         return Task.CompletedTask;
     }
 
     [BusinessMessage("/catalog")]
     [CommandDescription("List the business catalog.")]
-    public static Task CatalogAsync(TriviumContext ctx, CancellationToken ct)
+    public Task CatalogAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(CatalogAsync));
+
         return ctx.ReplyAsync("Business catalog: live photos, gifts and Stories.", ct);
     }
 
     [BusinessMessage("/read")]
     [CommandDescription("Mark the incoming business message as read.")]
-    public static Task ReadAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public Task ReadAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(ReadAsync));
+
         var connectionId = RequireBusinessConnection(message);
 
         return ctx.BotClient.ReadBusinessMessage(connectionId, message.Chat.Id, message.Id, cancellationToken: ct);
@@ -71,8 +83,10 @@ internal static class BusinessController
 
     [BusinessMessage("/delete")]
     [CommandDescription("Delete the incoming business message.")]
-    public static Task DeleteAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public Task DeleteAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(DeleteAsync));
+
         var connectionId = RequireBusinessConnection(message);
 
         return ctx.BotClient.DeleteBusinessMessages(connectionId, [message.Id], cancellationToken: ct);
@@ -80,29 +94,33 @@ internal static class BusinessController
 
     [EditedBusinessMessage("/catalog")]
     [CommandDescription("Refresh the edited business catalog.")]
-    public static Task EditedCatalogAsync(TriviumContext ctx, CancellationToken ct)
+    public Task EditedCatalogAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(EditedCatalogAsync));
+
         return ctx.EditAsync("Business catalog refreshed.", ct);
     }
 
     [DeletedBusinessMessages]
-    public static Task DeletedAsync(
-        TriviumContext ctx,
+    public Task DeletedAsync(
         BusinessMessagesDeleted deleted,
         CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(DeletedAsync));
+
         ct.ThrowIfCancellationRequested();
 
-        var state = ctx.Services.GetRequiredService<BusinessConnectionState>();
-        state.RecordDeletedMessages(deleted.MessageIds);
+        businessState.RecordDeletedMessages(deleted.MessageIds);
 
         return Task.CompletedTask;
     }
 
     [BusinessMessage("/profile")]
     [CommandDescription("Rename the connected business account.")]
-    public static Task ProfileAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public Task ProfileAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(ProfileAsync));
+
         var connectionId = RequireBusinessConnection(message);
 
         return ctx.BotClient.SetBusinessAccountName(connectionId, "Trivium Business", cancellationToken: ct);
@@ -110,8 +128,10 @@ internal static class BusinessController
 
     [BusinessMessage("/story")]
     [CommandDescription("Post a Story for the connected business account.")]
-    public static Task StoryAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public Task StoryAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(StoryAsync));
+
         var connectionId = RequireBusinessConnection(message);
 
         var content = new InputStoryContentPhoto
@@ -129,8 +149,10 @@ internal static class BusinessController
 
     [BusinessMessage("/checklist")]
     [CommandDescription("Send a business checklist.")]
-    public static Task ChecklistAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public Task ChecklistAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(ChecklistAsync));
+
         var connectionId = RequireBusinessConnection(message);
 
         var checklist = new InputChecklist
@@ -156,8 +178,10 @@ internal static class BusinessController
 
     [BusinessMessage("/balance")]
     [CommandDescription("Read the connected business account Stars balance.")]
-    public static async Task BalanceAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public async Task BalanceAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(BalanceAsync));
+
         var connectionId = RequireBusinessConnection(message);
         var balance = await ctx.BotClient.GetBusinessAccountStarBalance(connectionId, ct);
 
@@ -168,8 +192,10 @@ internal static class BusinessController
 
     [BusinessMessage("/gifts")]
     [CommandDescription("Count the gifts owned by the connected business account.")]
-    public static async Task GiftsAsync(TriviumContext ctx, Message message, CancellationToken ct)
+    public async Task GiftsAsync(TriviumContext ctx, Message message, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(GiftsAsync));
+
         var connectionId = RequireBusinessConnection(message);
         var gifts = await ctx.BotClient.GetBusinessAccountGifts(connectionId, cancellationToken: ct);
 
@@ -179,28 +205,32 @@ internal static class BusinessController
     }
 
     [PreCheckoutQuery]
-    public static Task PreCheckoutAsync(TriviumContext ctx, CancellationToken ct)
+    public Task PreCheckoutAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(PreCheckoutAsync));
+
         return ctx.AnswerPreCheckoutAsync(ct);
     }
 
     [PurchasedPaidMedia]
-    public static Task PurchasedPaidMediaAsync(
-        TriviumContext ctx,
+    public Task PurchasedPaidMediaAsync(
         PaidMediaPurchased purchased,
         CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(PurchasedPaidMediaAsync));
+
         ct.ThrowIfCancellationRequested();
 
-        var state = ctx.Services.GetRequiredService<BusinessConnectionState>();
-        state.RecordPaidMediaPayload(purchased.PaidMediaPayload);
+        businessState.RecordPaidMediaPayload(purchased.PaidMediaPayload);
 
         return Task.CompletedTask;
     }
 
     [GuestMessage("/guest")]
-    public static Task GuestAsync(TriviumContext ctx, CancellationToken ct)
+    public Task GuestAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(GuestAsync));
+
         InlineQueryResult result = new InlineQueryResultArticle(
             "business-guest",
             "Business guest menu",
@@ -210,11 +240,13 @@ internal static class BusinessController
     }
 
     [ChatJoinRequest]
-    public static Task JoinRequestAsync(
+    public Task JoinRequestAsync(
         TriviumContext ctx,
         ChatJoinRequest request,
         CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(JoinRequestAsync));
+
         if (!string.IsNullOrWhiteSpace(request.QueryId))
         {
             return ctx.AnswerChatJoinRequestAsync(ChatJoinRequestQueryResult.Approve, ct);
@@ -226,15 +258,15 @@ internal static class BusinessController
     }
 
     [MessageReaction]
-    public static Task ReactionAsync(
-        TriviumContext ctx,
+    public Task ReactionAsync(
         MessageReactionUpdated reaction,
         CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(ReactionAsync));
+
         ct.ThrowIfCancellationRequested();
 
-        var state = ctx.Services.GetRequiredService<BusinessConnectionState>();
-        state.RecordReactions(reaction.NewReaction.Length);
+        businessState.RecordReactions(reaction.NewReaction.Length);
 
         return Task.CompletedTask;
     }
@@ -245,4 +277,11 @@ internal static class BusinessController
             ? message.BusinessConnectionId
             : throw new InvalidOperationException("This business message carries no business connection.");
     }
+
+    [LoggerMessage(
+        EventId = 1,
+        EventName = "BusinessHandlerInvoked",
+        Level = LogLevel.Debug,
+        Message = "Business handler {Handler} invoked.")]
+    private static partial void LogHandlerInvoked(ILogger logger, string handler);
 }

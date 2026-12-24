@@ -4,6 +4,7 @@ using Trivium.Generated;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
+using Trivium.Sample.Webhook.Controllers;
 using Trivium.Sample.Webhook.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -46,6 +47,7 @@ builder.Services.AddTrivium<TriviumApplication>((trivium, provider) =>
 
 builder.Services.AddTriviumWebhook();
 builder.Services.AddTriviumHealthChecks();
+builder.Services.AddScoped<SampleController>();
 
 var app = builder.Build();
 

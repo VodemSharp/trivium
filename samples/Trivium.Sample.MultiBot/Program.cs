@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Trivium.Generated;
 using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
+using Trivium.Sample.MultiBot.Controllers;
 using Trivium.Sample.MultiBot.Options;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -39,6 +40,10 @@ builder.Services.AddTrivium<TriviumApplication>((trivium, provider) =>
         .WithUsername(options.ShopBot.Username)
         .WithCommandSync(CommandSyncMode.MissingOnly));
 });
+
+builder.Services.AddScoped<SupportController>();
+builder.Services.AddScoped<ShopController>();
+builder.Services.AddScoped<SharedController>();
 
 var host = builder.Build();
 

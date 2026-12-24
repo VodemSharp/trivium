@@ -7,6 +7,7 @@ using Trivium.Hosting;
 using Trivium.Hosting.Configuration;
 using Trivium.Hosting.Health;
 using Trivium.RateLimiting;
+using Trivium.Sample.Redis.Controllers;
 using Trivium.Sample.Redis.Options;
 using Trivium.Sample.Redis.Services;
 
@@ -58,6 +59,7 @@ builder.Services.AddSingleton(provider =>
 
 builder.Services.AddDeduplication<RedisUpdateDeduplicator>();
 builder.Services.AddOutboundRateLimiting<RedisOutboundRateLimiter>();
+builder.Services.AddScoped<SampleController>();
 
 var app = builder.Build();
 
