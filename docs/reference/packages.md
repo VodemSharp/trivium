@@ -1,6 +1,6 @@
 ---
 title: Packages and repository projects
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 code_globs:
   - src/**
   - samples/**
@@ -72,16 +72,17 @@ These boundaries are enforced by architecture tests in `tests/Trivium.Tests/Scen
 
 These projects are built and tested but are not packaged as framework assemblies.
 
-| Project                           | Purpose                                                                                              | Guide                                                            |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `samples/Trivium.AppHost`         | Aspire AppHost with ephemeral PostgreSQL and Redis, the migration job and the persistence samples    | `samples/Trivium.AppHost/Program.cs`                             |
-| `samples/Trivium.Sample.Polling`  | Console polling host: generated routes, guards, command arguments, graceful shutdown                 | [Sample README](../../samples/Trivium.Sample.Polling/README.md)  |
-| `samples/Trivium.Sample.MultiBot` | Two polling bots in one host: per-bot route scopes, command manifests and a shared route             | [Sample README](../../samples/Trivium.Sample.MultiBot/README.md) |
-| `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: secret validation, health JSON, concurrency limits and rotation examples   | [Sample README](../../samples/Trivium.Sample.Webhook/README.md)  |
-| `samples/Trivium.Sample.Business` | Webhook host for Bot API 8–10 routing, helpers, business messages, Stars, gifts, Stories and queries | [Sample README](../../samples/Trivium.Sample.Business/README.md) |
-| `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, DbUp migration, Dapper repository and state guard               | [Sample README](../../samples/Trivium.Sample.Postgres/README.md) |
-| `samples/Trivium.Sample.Redis`    | Shared Redis deduplicator and outbound rate limiter backends                                         | [Sample README](../../samples/Trivium.Sample.Redis/README.md)    |
-| `src/Trivium.Templates/content`   | Generated application scaffold for `dotnet new trivium-bot`                                          | [Template README](../../src/Trivium.Templates/content/README.md) |
+| Project                           | Purpose                                                                                                      | Guide                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `samples/Trivium.AppHost`         | Aspire AppHost with ephemeral PostgreSQL and Redis, the migration job and the persistence samples            | `samples/Trivium.AppHost/Program.cs`                             |
+| `samples/Trivium.Sample.Polling`  | Console polling host: generated routes, guards, command arguments, graceful shutdown                         | [Sample README](../../samples/Trivium.Sample.Polling/README.md)  |
+| `samples/Trivium.Sample.MultiBot` | Two polling bots in one host: per-bot route scopes, command manifests and a shared route                     | [Sample README](../../samples/Trivium.Sample.MultiBot/README.md) |
+| `samples/Trivium.Sample.Checkout` | Digital pass checkout: Stars callbacks, keyed conversation state, widget queries and Telegram Stars payments | [Sample README](../../samples/Trivium.Sample.Checkout/README.md) |
+| `samples/Trivium.Sample.Webhook`  | Minimal API webhook host: secret validation, health JSON, concurrency limits and rotation examples           | [Sample README](../../samples/Trivium.Sample.Webhook/README.md)  |
+| `samples/Trivium.Sample.Business` | Webhook host for routing, helpers, business messages, Stars, gifts, Stories and queries                      | [Sample README](../../samples/Trivium.Sample.Business/README.md) |
+| `samples/Trivium.Sample.Postgres` | Application-owned PostgreSQL schema, DbUp migration, Dapper repository and state guard                       | [Sample README](../../samples/Trivium.Sample.Postgres/README.md) |
+| `samples/Trivium.Sample.Redis`    | Shared Redis deduplicator and outbound rate limiter backends                                                 | [Sample README](../../samples/Trivium.Sample.Redis/README.md)    |
+| `src/Trivium.Templates/content`   | Generated application scaffold for `dotnet new trivium-bot`                                                  | [Template README](../../src/Trivium.Templates/content/README.md) |
 
-All six sample apps and the generated template use `Microsoft.NET.Sdk.Web`; `Trivium.AppHost` uses
+All seven sample apps and the generated template use `Microsoft.NET.Sdk.Web`; `Trivium.AppHost` uses
 `Aspire.AppHost.Sdk/13.6.5`. Samples own their configuration, schema and stores; the framework ships no database layer.

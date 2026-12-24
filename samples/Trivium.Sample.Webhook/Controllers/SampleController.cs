@@ -3,7 +3,7 @@ using Trivium.Routing.Attributes;
 namespace Trivium.Sample.Webhook.Controllers;
 
 [BotController]
-internal static class SampleController
+internal sealed class SampleController
 {
     [MessageCommand("/start")]
     [CommandDescription("Start the sample bot.")]

@@ -1,6 +1,6 @@
 ---
 title: Roadmap & milestones
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 
 # Trivium — Roadmap and milestones
@@ -81,7 +81,7 @@ Every milestone must satisfy all of these before it is closed:
 | **M4** Webhook        | Complete    | Secure ASP.NET Core webhook endpoint with ingress verdict, limits and management         |
 | **M5** Deduplication  | Complete    | `Trivium.Deduplication`: contract, filter, in-memory default, contract tests             |
 | **M6** Persistence    | Complete    | PostgreSQL schema/store/guard and Redis dedup/rate-limit sample backends                 |
-| **M7** Coverage       | Complete    | Every Telegram.Bot 22.10 update type routed and typed; Bot API 8–10 features             |
+| **M7** Coverage       | Complete    | Every Telegram.Bot update type routed and typed; Telegram feature coverage               |
 | **M8** Observability  | Complete    | OTel traces/metrics/logs, resilience, load and security tests                            |
 | **M9** Samples & docs | In progress | Samples and templates complete; documentation content and final docs checks remain       |
 | **M10** 1.0           | Planned     | API frozen, packages signed and published, all gates green                               |
@@ -100,7 +100,7 @@ tracked in [9.4 Residual engineering follow-ups](#9.4%20Residual%20engineering%2
 | **M4**    | Webhook endpoint, constant-time secret validation/rotation, IP allowlist, body/depth limits, `AfterProcess`/`AfterEnqueue`, concurrency gate, webhook management, OpenAPI metadata, JSON health                 | [Hosting](../fundamental/hosting.md), [Security](../reference/security.md), `samples/Trivium.Sample.Webhook`                   |
 | **M5**    | `IUpdateIngressFilter` integration, `IUpdateDeduplicator`, in-memory lease/window/capacity implementation, dispatcher complete/abandon hooks, contract tests                                                    | [Deduplication](../reference/deduplication.md)                                                                                 |
 | **M6**    | PostgreSQL sample schema/migration/Dapper repository/state guard, Redis shared deduplicator and outbound rate limiter, Aspire AppHost and persistence tests                                                     | `samples/Trivium.Sample.Postgres`, `samples/Trivium.Sample.Redis`, `Trivium.AppHost`, `Trivium.Sample.Tests`                   |
-| **M7**    | All 29 update kinds routed and typed, Bot API 8–10.5 coverage matrix, context helpers, `WebAppInitDataValidator`, localized command manifest, golden fixtures, business sample                                  | [Telegram coverage](../reference/telegram-coverage.md), `samples/Trivium.Sample.Business`                                      |
+| **M7**    | All 29 update kinds routed and typed, Telegram coverage matrix, context helpers, `WebAppInitDataValidator`, localized command manifest, golden fixtures, business and Checkout samples                          | [Telegram coverage](../reference/telegram-coverage.md), `samples/Trivium.Sample.Business`, `samples/Trivium.Sample.Checkout`   |
 | **M8**    | `Trivium.OpenTelemetry`, activities/metrics/logs/redaction tests, Telegram 429 retry, outbound rate limiting, polling backoff/circuit breaker, webhook backpressure, security checklist sign-off and PII policy | [Observability](../reference/observability.md), [Resilience](../reference/resilience.md), [Security](../reference/security.md) |
 
 ## M9 — Samples, templates and documentation
@@ -113,9 +113,10 @@ contributor or agent can understand every design decision.
 ### Completed in M9
 
 - **9.1 Samples:** `Trivium.Sample.Polling`, `Trivium.Sample.Webhook`, `Trivium.Sample.MultiBot`,
-  `Trivium.Sample.Business`, `Trivium.Sample.Postgres` and `Trivium.Sample.Redis` each have a README, environment/user
-  secret instructions and fake-client/sample tests; `Trivium.AppHost` orchestrates the container-backed samples. All are
-  built and tested in CI with no hardcoded tokens or production connection strings.
+  `Trivium.Sample.Business`, `Trivium.Sample.Checkout`, `Trivium.Sample.Postgres` and `Trivium.Sample.Redis`
+  each have a README, environment/user secret instructions and fake-client/sample tests; `Trivium.AppHost` orchestrates
+  the container-backed samples. All are built and tested in CI with no hardcoded tokens or production connection
+  strings.
 - **9.2 Templates:** `dotnet new trivium-bot` with `--transport polling|webhook` and `--persistence none|postgres`;
   polling exposes `/health`, webhook adds `Trivium.AspNetCore`, secret configuration, endpoint and JSON health; the
   PostgreSQL option scaffolds an application-owned migration, DbUp migrator, Dapper store and `/state`/`/clear` commands;
@@ -151,7 +152,8 @@ Carried over from older milestone checklists rather than discarded:
 
 ### Deliverables
 
-- Six runnable samples (`Polling`, `Webhook`, `MultiBot`, `Business`, `Postgres`, `Redis`) plus `Trivium.AppHost`.
+- Seven runnable samples (`Polling`, `Webhook`, `MultiBot`, `Business`, `Checkout`, `Postgres`, `Redis`) plus
+  `Trivium.AppHost`.
 - `dotnet new trivium-bot` template.
 - Published docs site (Astro migration).
 - Quickstarts and operations runbook.
@@ -170,7 +172,7 @@ Carried over from older milestone checklists rather than discarded:
 - Docs drift. Mitigation: docs are part of the definition of done; docs index/structure checks and freshness report; the
   feature matrix is checked in CI.
 - Samples rot with API changes. Mitigation: samples are part of the build and test matrix from M9 onward.
-- Too many samples. Mitigation: six focused samples; cookbook covers variants.
+- Too many samples. Mitigation: seven focused samples; cookbook covers variants.
 
 ---
 

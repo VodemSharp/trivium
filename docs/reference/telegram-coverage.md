@@ -1,6 +1,6 @@
 ---
 title: Telegram coverage
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 code_globs:
   - src/Trivium/**
   - Directory.Packages.props
@@ -58,7 +58,7 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
 |  11 | `PollAnswer`               | `PollAnswer` / `PollAnswer`                             | `[PollAnswer]`               | Routed, Typed         | Includes option persistent ids         |
 |  12 | `ChatMember`               | `ChatMember` / `ChatMemberUpdated`                      | `[ChatMember]`               | Routed, Typed         | `ChatMemberUpdated`, not `ChatMember`  |
 |  13 | `MyChatMember`             | `MyChatMember` / `ChatMemberUpdated`                    | `[MyChatMember]`             | Routed, Typed         | Bot's own membership                   |
-|  14 | `ChatJoinRequest`          | `ChatJoinRequest` / `ChatJoinRequest`                   | `[ChatJoinRequest]`          | Routed, Typed, Helper | Approve/decline; 10.1 query answer     |
+|  14 | `ChatJoinRequest`          | `ChatJoinRequest` / `ChatJoinRequest`                   | `[ChatJoinRequest]`          | Routed, Typed, Helper | Approve/decline; query answer          |
 |  15 | `BusinessConnection`       | `BusinessConnection` / `BusinessConnection`             | `[BusinessConnection]`       | Routed, Typed         | Connection enabled/disabled            |
 |  16 | `BusinessMessage`          | `BusinessMessage` / `Message`                           | `[BusinessMessage]`          | Routed, Typed, Sample | Business account inbox                 |
 |  17 | `EditedBusinessMessage`    | `EditedBusinessMessage` / `Message`                     | `[EditedBusinessMessage]`    | Routed, Typed, Sample |                                        |
@@ -68,7 +68,7 @@ also be declared with `[UpdateHandler(UpdateKind.X)]`.
 |  21 | `ChatBoost`                | `ChatBoost` / `ChatBoostUpdated`                        | `[ChatBoost]`                | Routed, Typed         |                                        |
 |  22 | `RemovedChatBoost`         | `RemovedChatBoost` / `ChatBoostRemoved`                 | `[RemovedChatBoost]`         | Routed, Typed         |                                        |
 |  23 | `PurchasedPaidMedia`       | `PurchasedPaidMedia` / `PaidMediaPurchased`             | `[PurchasedPaidMedia]`       | Routed, Typed         | Stars payment for paid media           |
-|  24 | `GuestMessage`             | `GuestMessage` / `Message`                              | `[GuestMessage]`             | Routed, Typed, Sample | Guest mode (Bot API 10.0)              |
+|  24 | `GuestMessage`             | `GuestMessage` / `Message`                              | `[GuestMessage]`             | Routed, Typed, Sample | Guest mode                             |
 |  25 | `ManagedBot`               | `ManagedBot` / `ManagedBotUpdated`                      | `[ManagedBot]`               | Routed, Typed         | Managed bot created/token changed      |
 |  26 | `Subscription`             | `Subscription` / `BotSubscriptionUpdated`               | `[Subscription]`             | Routed, Typed         | User payment subscription changed      |
 |  27 | `StoppedMessageGeneration` | `StoppedMessageGeneration` / `MessageGenerationStopped` | `[StoppedMessageGeneration]` | Routed, Typed         | User stopped draft generation          |
@@ -100,7 +100,7 @@ anything else, like a message with no sender at all, is a `MalformedUpdateExcept
 Every kind has a convenience routing attribute, a typed handler payload and an `UpdateBuilder` fixture. The
 [helper surface](#Helper%20surface) below lists the context helpers and the Telegram.Bot members used directly.
 
-## Bot API 8–10 feature matrix
+## Feature matrix
 
 This matrix tracks **Trivium-provided support**, not the existence of the Bot API method. Every method is available
 via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
@@ -116,14 +116,14 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 | Telegram Stars                  | `GetMyStarBalance`, `GetStarTransactions`, `RefundStarPayment`, `EditUserStarSubscription`                                                      | Passthrough, Helper (refund)                    |
 | Gifts                           | `GetAvailableGifts`, `SendGift`, `GiftPremiumSubscription`, `GetUserGifts`, `GetChatGifts`                                                      | Passthrough, Sample                             |
 | Unique gifts                    | `UniqueGift`, `UpgradeGift`, `ConvertGiftToStars`, `TransferGift`                                                                               | Passthrough, Sample                             |
-| Gift presentation               | `GiftBackground`, `UniqueGiftColors`, gift variant fields (9.3)                                                                                 | Passthrough                                     |
+| Gift presentation               | `GiftBackground`, `UniqueGiftColors`, gift variant fields                                                                                       | Passthrough                                     |
 | Stories                         | `Story`, story service messages                                                                                                                 | Routed where applicable, Passthrough            |
 | Checklists                      | `Checklist`, `ChecklistTasksDone`, `ChecklistTasksAdded`, reply to task                                                                         | Typed where applicable, Passthrough             |
 | Rich messages                   | `SendRichMessage`, `SendRichMessageDraft`, `InputRichMessage`, rich blocks                                                                      | Helper (`SendHtml`/`EditHtml`), Passthrough     |
-| Rich message buttons            | `RichMessageButton`, `RichTextButton` (10.3)                                                                                                    | Passthrough                                     |
-| HTML widgets                    | `SendWidget`, `WidgetQuery`, `AnswerWidgetQuery`, `EditMessageWidgetData` (10.4)                                                                | Routed, Typed, Helper                           |
-| Shared widgets                  | `SendSharedWidget`, `SharedWidgetQuery`, `EditSharedWidgetData` (10.4)                                                                          | Routed, Typed, Helper                           |
-| Bot settings                    | `SetMySettings`, `BotFullInfo` (10.5)                                                                                                           | Passthrough                                     |
+| Rich message buttons            | `RichMessageButton`, `RichTextButton`                                                                                                           | Passthrough                                     |
+| HTML widgets                    | `SendWidget`, `WidgetQuery`, `AnswerWidgetQuery`, `EditMessageWidgetData`                                                                       | Routed, Typed, Helper, Sample                   |
+| Shared widgets                  | `SendSharedWidget`, `SharedWidgetQuery`, `EditSharedWidgetData`                                                                                 | Routed, Typed, Helper                           |
+| Bot settings                    | `SetMySettings`, `BotFullInfo`                                                                                                                  | Passthrough                                     |
 | Ephemeral messages              | `EphemeralMessageParameters`, send/edit/delete, `receiver_user`, `ephemeral_message_id`                                                         | Typed, Passthrough, Helper (reply)              |
 | Guest mode                      | `GuestMessage`, `AnswerGuestQuery`, guest caller fields                                                                                         | Routed, Typed, Helper (answer), Sample          |
 | Managed bots                    | `ManagedBot` update, `GetManagedBotToken`, `ReplaceManagedBotToken`, access settings                                                            | Routed, Typed, Passthrough                      |
@@ -132,33 +132,33 @@ via `ITelegramBotClient` (Passthrough) even when Trivium adds no helper.
 | Direct messages in channels     | `DirectMessagesTopic`, `direct_messages_topic_id`, `DirectMessagePriceChanged`                                                                  | Typed, Passthrough                              |
 | Live photos                     | `SendLivePhoto`, `InputMediaLivePhoto`, `PaidMediaLivePhoto`                                                                                    | Passthrough, Helper (send)                      |
 | Poll media                      | `PollMedia`, `InputPollMedia`, `InputPollOptionMedia`                                                                                           | Typed, Passthrough                              |
-| Polls 9.6/10.x                  | multiple correct answers, options added/deleted, descriptions, country codes, members-only, revoting/shuffle, persistent ids                    | Typed, Passthrough                              |
+| Polls                           | multiple correct answers, options added/deleted, descriptions, country codes, members-only, revoting/shuffle, persistent ids                    | Typed, Passthrough                              |
 | Reactions                       | `SetMessageReaction`, `DeleteMessageReaction`, `DeleteAllMessageReactions`, `MessageReaction*` updates                                          | Routed, Typed, Helper                           |
 | Boosts                          | `ChatBoost`, `RemovedChatBoost`, `GetUserChatBoosts`                                                                                            | Routed, Typed, Passthrough                      |
 | Paid media                      | `PurchasedPaidMedia`, `SendPaidMedia`, paid media types                                                                                         | Routed, Typed, Passthrough                      |
 | Verification                    | `VerifyUser`, `VerifyChat`, `RemoveUserVerification`, `RemoveChatVerification`                                                                  | Passthrough, Helper                             |
 | Profile photos                  | `SetMyProfilePhoto`, `RemoveMyProfilePhoto`                                                                                                     | Passthrough                                     |
 | Profile audios                  | `GetUserProfileAudios`                                                                                                                          | Passthrough                                     |
-| First profile audio             | `ChatFullInfo.FirstProfileAudio` (9.4)                                                                                                          | Passthrough                                     |
-| Video qualities                 | `Video.Qualities`, `VideoQuality` (9.4)                                                                                                         | Passthrough                                     |
-| Private-chat topics             | `has_topics_enabled`, `message_thread_id`, `is_topic_message` in private chats (9.3/9.4)                                                        | Typed, Passthrough                              |
-| Topic permissions               | `allows_users_to_create_topics` (9.4)                                                                                                           | Passthrough                                     |
-| User rating                     | `ChatFullInfo.Rating`, `UserRating` (9.3)                                                                                                       | Passthrough                                     |
-| Personal chat messages          | `GetUserPersonalChatMessages` (10.0)                                                                                                            | Passthrough                                     |
+| First profile audio             | `ChatFullInfo.FirstProfileAudio`                                                                                                                | Passthrough                                     |
+| Video qualities                 | `Video.Qualities`, `VideoQuality`                                                                                                               | Passthrough                                     |
+| Private-chat topics             | `has_topics_enabled`, `message_thread_id`, `is_topic_message` in private chats                                                                  | Typed, Passthrough                              |
+| Topic permissions               | `allows_users_to_create_topics`                                                                                                                 | Passthrough                                     |
+| User rating                     | `ChatFullInfo.Rating`, `UserRating`                                                                                                             | Passthrough                                     |
+| Personal chat messages          | `GetUserPersonalChatMessages`                                                                                                                   | Passthrough                                     |
 | Emoji status                    | `SetUserEmojiStatus`                                                                                                                            | Passthrough                                     |
 | Member tags                     | `SetChatMemberTag`, `sender_tag`, `ChatMemberMember.Tag`                                                                                        | Passthrough, Typed                              |
 | Owner changes                   | `ChatOwnerLeft`, `ChatOwnerChanged` service messages                                                                                            | Typed, Passthrough                              |
-| Paid message price changes      | `PaidMessagePriceChanged` (9.0)                                                                                                                 | Typed, Passthrough                              |
-| Direct message price changes    | `DirectMessagePriceChanged` (9.1)                                                                                                               | Typed, Passthrough                              |
+| Paid message price changes      | `PaidMessagePriceChanged`                                                                                                                       | Typed, Passthrough                              |
+| Direct message price changes    | `DirectMessagePriceChanged`                                                                                                                     | Typed, Passthrough                              |
 | Message drafts                  | `SendMessageDraft`, `SendRichMessageDraft`, `StoppedMessageGeneration`                                                                          | Routed, Typed, Passthrough                      |
-| Chat join request queries       | `AnswerChatJoinRequestQuery`, `SendChatJoinRequestWebApp` (10.1)                                                                                | Routed (`ChatJoinRequest`), Helper, Passthrough |
+| Chat join request queries       | `AnswerChatJoinRequestQuery`, `SendChatJoinRequestWebApp`                                                                                       | Routed (`ChatJoinRequest`), Helper, Passthrough |
 | Mini Apps                       | `AnswerWebAppQuery`, `SavePreparedInlineMessage`, `SavePreparedKeyboardButton`, `initData` validation                                           | Helper (validation), Passthrough                |
 | Webhook management              | `SetWebhook`, `DeleteWebhook`, `GetWebhookInfo`, secret, allowed updates, max connections                                                       | Helper (hosting), Typed options                 |
 | Command manifest                | `SetMyCommands`, scopes, languages, ephemeral commands                                                                                          | Helper (sync; localized per language/scope)     |
-| Custom emoji in buttons         | `icon_custom_emoji_id` (9.4)                                                                                                                    | Passthrough                                     |
-| Disabled buttons                | `disabled` / `DisabledButton` (10.3)                                                                                                            | Passthrough                                     |
-| Force reply in inline keyboards | `force_reply` (10.3)                                                                                                                            | Passthrough                                     |
-| Date/time entities              | `MessageEntity` type `date_time` (9.5)                                                                                                          | Passthrough                                     |
+| Custom emoji in buttons         | `icon_custom_emoji_id`                                                                                                                          | Passthrough                                     |
+| Disabled buttons                | `disabled` / `DisabledButton`                                                                                                                   | Passthrough                                     |
+| Force reply in inline keyboards | `force_reply`                                                                                                                                   | Passthrough                                     |
+| Date/time entities              | `MessageEntity` type `date_time`                                                                                                                | Passthrough                                     |
 | Poll option add/delete          | `PollOptionAdded`, `PollOptionDeleted` service messages                                                                                         | Typed, Passthrough                              |
 | Paid broadcasts                 | BotFather setting; rate limit up to 1000 msg/s, 0.1 Stars/message over 30/s                                                                     | Documentation only                              |
 | Bot-to-bot communication        | BotFather setting; no API method                                                                                                                | Documentation only                              |
@@ -254,7 +254,7 @@ The matrix is only credible if it is tested:
   Fixtures are versioned with the Bot API baseline.
 - **Drift check:** a test enumerates `Enum.GetValues<UpdateType>()` and asserts every value has a route attribute and a
   fixture. Adding a new Telegram.Bot update kind fails the build until covered.
-- **Feature matrix check:** a test reads this document's update-type table and Bot API 8–10 feature matrix and compares
+- **Feature matrix check:** a test reads this document's update-type table and feature matrix and compares
   them with the hand-maintained coverage tables; adding, removing or reclassifying a row fails until both agree. The
   matrix is part of the definition of done.
 - **Unknown update:** a synthetic unknown update is logged and routed to the catch-all without throwing.
@@ -262,12 +262,33 @@ The matrix is only credible if it is tested:
 
 ## Business sample
 
-`samples/Trivium.Sample.Business` is a runnable webhook sample for Bot API 8–10 routing and helpers. It handles business
+`samples/Trivium.Sample.Business` is a runnable webhook sample for routing and helpers. It handles business
 connections, business messages, edited and deleted business messages, business profile, Stories, checklists, Stars
 balance and refunds, gifts, pre-checkout queries, purchased paid media, guest messages, chat join request queries and
 message reactions. Start it with `dotnet run --project samples/Trivium.Sample.Business`; the Development configuration
 provides local placeholders. `Trivium.Sample.Tests` drives it end-to-end through `WebApplicationFactory` and
 `FakeTelegramBotClient`, including the allowed-update set.
+
+## Checkout sample
+
+`samples/Trivium.Sample.Checkout` is a runnable polling sample that mirrors the Trivium Pass preview on the
+documentation site and exercises HTML widgets and Telegram Stars payments end-to-end:
+`[MessageCommand("/start")]`, a welcome photo with three direct pass choices (`pass:item:{item}`), one `SendWidget`
+message with a two-line caption and interactive templated `[WidgetQuery]` start-date calendar
+(`date:select:{date}`, `date:confirm`, `date:sync`; today through 60 days ahead),
+`EditMessageWidgetData` / `AnswerWidgetQuery` helpers, send-new-then-delete replacement of superseded bot messages
+through `DeleteMessage` (the welcome photo and widget are deleted after their replacements arrive), a Stars
+`SendInvoice` sent on calendar confirmation (`providerToken: ""`, `currency: "XTR"`), `[PreCheckoutQuery]` validation
+and successful-payment fulfilment sending the purchased pass photo with the pass code while keeping the paid invoice as
+the receipt. A successful payment that fails validation, including when no active order exists, is refunded through
+`RefundStarPayment` and the matching order is marked `Refunded`; already paid or refunded orders are not refunded again.
+`/paysupport` satisfies the Telegram Stars payment-support command requirement. The Development configuration provides
+local placeholders and the sample README covers a real bot token and Telegram's test environment via
+`UseTestEnvironment`. The sample's app-owned conversation state mirrors the PostgreSQL sample: strongly typed
+`ConversationStateKey` and `ConversationStateName`, versioned `ConversationState<T>` payloads,
+`ConversationStateRepository` with `FindAsync` / `UpsertAsync` / `ExistsAsync` / `DeleteAsync`, all in memory.
+`Trivium.Sample.Tests` drives the generated routes with `FakeTelegramBotClient` and checks the widget HTML size limits,
+state versions, Stars invoice validation and missing-order refunds.
 
 ## Maintenance cadence
 

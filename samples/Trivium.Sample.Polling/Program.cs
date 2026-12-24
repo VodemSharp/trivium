@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Trivium.Generated;
 using Trivium.Hosting;
+using Trivium.Sample.Polling.Controllers;
 using Trivium.Sample.Polling.Options;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -28,6 +29,9 @@ builder.Services.AddTrivium<TriviumApplication>((trivium, provider) =>
         .WithToken(options.Token)
         .WithUsername(options.Username));
 });
+
+builder.Services.AddScoped<AdminController>();
+builder.Services.AddScoped<CommandController>();
 
 var host = builder.Build();
 

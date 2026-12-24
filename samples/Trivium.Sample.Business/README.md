@@ -1,6 +1,6 @@
 # Trivium business sample
 
-An ASP.NET Core webhook host demonstrating Bot API 8–10 routing, typed payloads and `TriviumContext` helpers for
+An ASP.NET Core webhook host demonstrating routing, typed payloads and `TriviumContext` helpers for
 business accounts, Stars, gifts, Stories, checklists, guest mode, chat join request queries and reactions.
 
 ## What it demonstrates

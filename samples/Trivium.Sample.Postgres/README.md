@@ -125,28 +125,29 @@ The sample bot uses the webhook transport with local Development defaults (`100:
 | `/begin`    | Upserts the chat-scoped `onboarding` flow and starts at version 1.        |
 | `/continue` | Guarded by `[RequireState("onboarding")]`; increments the flow's version. |
 | `/cancel`   | Deletes the chat-scoped `onboarding` flow.                                |
-| `/profile`  | Upserts a user-global flow with `chat_id = 0`.                            |
+| `/profile`  | Upserts a user-global flow (`ChatId = null`, stored as `chat_id = 0`).    |
 
 `ConversationStateKey` includes `bot_id`, `user_id`, `chat_id` and `state_key`:
 
-- a non-zero `chat_id` scopes a flow to a chat or topic;
-- `chat_id = 0` stores a user-global flow;
+- a non-null `ChatId` scopes a flow to a chat or topic;
+- `ChatId = null` stores a user-global flow as `chat_id = 0`;
 - distinct `state_key` values allow parallel flows for the same user and chat.
 
 ## State repository
 
 `ConversationStateRepository` methods take a `ConversationStateKey` and a cancellation token:
 
-- `GetAsync` / `GetRawAsync`: read a typed `FlowState` payload as JSON, or a raw `JsonDocument`.
-- `UpsertAsync<T>` / `UpsertRawAsync`: insert at version 1 or replace and increment `version`, setting `updated_at`
+- `FindAsync` / `FindRawAsync`: find a typed `FlowState` payload as JSON, or a raw `JsonDocument`.
+- `UpsertAsync` / `UpsertRawAsync`: insert at version 1 or replace and increment `version`, setting `updated_at`
   from the injected `TimeProvider`.
-- `TryCompareAndSwapAsync<T>` / `TryCompareAndSwapRawAsync`: update only when the current `version` equals the expected
-  version; return `null` when another writer won.
+- `CompareAndSwapAsync` / `CompareAndSwapRawAsync`: update only when the current `version` equals the expected
+  version; return `ConversationStateRepository.UpdateResult<TState>` with `Updated = false` and `State = null` when
+  another writer won.
 - `DeleteAsync`, `ExistsAsync` and `PurgeAsync`: delete one flow, check a flow, or delete all rows older than a cutoff
   by `updated_at`.
 
-A compare-and-swap race is handled by the database `WHERE version = @ExpectedVersion`; the caller treats `null` as a
-conflict and reloads before deciding what to do.
+A compare-and-swap race is handled by the database `WHERE version = @ExpectedVersion`; the caller checks
+`Updated` and reloads before deciding what to do on a conflict.
 
 ### Retention
 

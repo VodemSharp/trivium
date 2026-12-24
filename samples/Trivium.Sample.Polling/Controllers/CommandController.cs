@@ -5,7 +5,7 @@ using Trivium.Routing.Attributes;
 namespace Trivium.Sample.Polling.Controllers;
 
 [BotController]
-internal static class CommandController
+internal sealed class CommandController
 {
     [MessageCommand("/start")]
     [CommandDescription("Start the polling sample bot.")]

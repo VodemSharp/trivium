@@ -43,7 +43,7 @@ internal static class CommandController
     public static async Task StateAsync(TriviumContext ctx, CommandArguments args, CancellationToken ct)
     {
         var store = ctx.Services.GetRequiredService<ConversationStateStore>();
-        var key = ConversationStateKey.FromUpdate(ctx, "default");
+        var key = ConversationStateKey.CreateFromUpdate(ctx, "default");
 
         if (!args.IsEmpty)
         {
@@ -68,7 +68,7 @@ internal static class CommandController
     public static async Task ClearAsync(TriviumContext ctx, CancellationToken ct)
     {
         var store = ctx.Services.GetRequiredService<ConversationStateStore>();
-        var key = ConversationStateKey.FromUpdate(ctx, "default");
+        var key = ConversationStateKey.CreateFromUpdate(ctx, "default");
         var deleted = await store.DeleteAsync(key, ct);
 
         await ctx.ReplyAsync(

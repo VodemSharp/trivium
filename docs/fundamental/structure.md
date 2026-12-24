@@ -1,6 +1,6 @@
 ---
 title: Project structure
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 code_globs:
   - src/**
   - tests/**
@@ -112,9 +112,9 @@ repository-only analyzer projects targeting `netstandard2.0`.
 
 ### Samples and template
 
-Samples are applications organized by entry point and declaration role (`Controllers/`, `Attributes/`, `Models/`,
-`Options/`, `Persistence/`, `Services/`), with namespaces mirroring their folders, not by framework concepts. The
-template content mirrors the small application shape.
+Samples are applications organized by entry point and declaration role (`Controllers/`, `Attributes/`, `Enums/`,
+`Options/`, `Persistence/`, `Persistence/Models/`, `Persistence/Repositories/`, `Services/`, `ValueObjects/`), with
+namespaces mirroring their folders, not by framework concepts. The template content mirrors the small application shape.
 
 ## Where does a new type go?
 

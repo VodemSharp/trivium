@@ -75,7 +75,7 @@ src/
   Trivium.Testing/               test harness
   Trivium.Templates/             dotnet new trivium-bot content
   analyzers/                     in-house Roslyn analyzers + code fixes
-samples/                         AppHost + six sample bots
+samples/                         AppHost + seven sample bots
 tests/                           unit, integration, sample, generator, analyzer and smoke tests
 scripts/docs/                    docs link, anchor, freshness and structure tooling
 scripts/smoke/                   generator design-time/publish smoke
@@ -121,6 +121,8 @@ The canonical list is in [Quality gates](docs/fundamental/quality.md#C%23%20styl
 - Hoist awaited calls and calls/creation accesses into locals (`TRIVSTYLE0002`/`0005`/`0006`); put object initializers
   on their own line (`TRIVSTYLE0003`); blank line after multi-line statements (`TRIVSTYLE0004`).
 - Block bodies for methods, lambdas and local functions; expression bodies only for properties.
+- Name methods and local functions verb-first (`CreatePassKey`, `GetToday`); a noun-only name belongs to a property or
+  a type.
 - One public type per file, named after the type; file-scoped namespaces; no tuples anywhere — declare a named record or
   struct.
 - Order fields, properties, constructors, then methods; group fields/properties by visibility and static/instance as

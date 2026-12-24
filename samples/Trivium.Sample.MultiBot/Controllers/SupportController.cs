@@ -5,7 +5,7 @@ namespace Trivium.Sample.MultiBot.Controllers;
 
 [BotController]
 [Bot("support")]
-internal static class SupportController
+internal sealed class SupportController
 {
     [MessageCommand("/start")]
     [CommandDescription("Start the support bot.")]

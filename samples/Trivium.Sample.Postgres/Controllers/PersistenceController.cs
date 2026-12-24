@@ -1,25 +1,33 @@
 using System.Globalization;
 using Trivium.Routing.Attributes;
 using Trivium.Sample.Postgres.Attributes;
-using Trivium.Sample.Postgres.Models;
-using Trivium.Sample.Postgres.Persistence;
+using Trivium.Sample.Postgres.Enums;
+using Trivium.Sample.Postgres.Persistence.Models;
+using Trivium.Sample.Postgres.Persistence.Repositories;
+using Trivium.Sample.Postgres.ValueObjects;
 
 namespace Trivium.Sample.Postgres.Controllers;
 
 [BotController]
-internal static class PersistenceController
+internal sealed partial class PersistenceController(
+    ConversationStateRepository repository,
+    ILogger<PersistenceController> logger)
 {
     [MessageCommand("/start")]
     [CommandDescription("Start the PostgreSQL sample bot.")]
-    public static Task StartAsync(TriviumContext ctx, CancellationToken ct)
+    public Task StartAsync(TriviumContext ctx, CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(StartAsync));
+
         return ctx.ReplyAsync("Trivium PostgreSQL sample is running.", ct);
     }
 
     [MessageCommand("/noop")]
     [CommandDescription("Accept an update without replying.")]
-    public static Task NoopAsync(CancellationToken ct)
+    public Task NoopAsync(CancellationToken ct)
     {
+        LogHandlerInvoked(logger, nameof(NoopAsync));
+
         ct.ThrowIfCancellationRequested();
 
         return Task.CompletedTask;
@@ -27,11 +35,11 @@ internal static class PersistenceController
 
     [MessageCommand("/begin")]
     [CommandDescription("Create the onboarding flow state.")]
-    public static async Task BeginAsync(TriviumContext ctx, CancellationToken ct)
+    public async Task BeginAsync(TriviumContext ctx, CancellationToken ct)
     {
-        var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();
+        LogHandlerInvoked(logger, nameof(BeginAsync));
 
-        var key = ConversationStateKey.FromUpdate(ctx, ConversationStateName.Onboarding);
+        var key = ConversationStateKey.CreateFromUpdate(ctx.Envelope, ConversationStateName.Onboarding);
         var state = await repository.UpsertAsync(key, new FlowState(1, FlowStatus.Started), ct);
 
         await ctx.ReplyAsync(
@@ -42,11 +50,12 @@ internal static class PersistenceController
     [MessageCommand("/continue")]
     [CommandDescription("Advance the guarded onboarding flow.")]
     [RequireState(ConversationStateName.OnboardingName)]
-    public static async Task ContinueAsync(TriviumContext ctx, CancellationToken ct)
+    public async Task ContinueAsync(TriviumContext ctx, CancellationToken ct)
     {
-        var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();
-        var key = ConversationStateKey.FromUpdate(ctx, ConversationStateName.Onboarding);
-        var state = await repository.GetAsync(key, ct);
+        LogHandlerInvoked(logger, nameof(ContinueAsync));
+
+        var key = ConversationStateKey.CreateFromUpdate(ctx.Envelope, ConversationStateName.Onboarding);
+        var state = await repository.FindAsync(key, ct);
 
         if (state is null)
         {
@@ -67,11 +76,11 @@ internal static class PersistenceController
 
     [MessageCommand("/cancel")]
     [CommandDescription("Delete the onboarding flow state.")]
-    public static async Task CancelAsync(TriviumContext ctx, CancellationToken ct)
+    public async Task CancelAsync(TriviumContext ctx, CancellationToken ct)
     {
-        var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();
+        LogHandlerInvoked(logger, nameof(CancelAsync));
 
-        var key = ConversationStateKey.FromUpdate(ctx, ConversationStateName.Onboarding);
+        var key = ConversationStateKey.CreateFromUpdate(ctx.Envelope, ConversationStateName.Onboarding);
         var deleted = await repository.DeleteAsync(key, ct);
 
         await ctx.ReplyAsync(
@@ -81,15 +90,22 @@ internal static class PersistenceController
 
     [MessageCommand("/profile")]
     [CommandDescription("Save a user-global flow with chat_id zero.")]
-    public static async Task ProfileAsync(TriviumContext ctx, CancellationToken ct)
+    public async Task ProfileAsync(TriviumContext ctx, CancellationToken ct)
     {
-        var repository = ctx.Services.GetRequiredService<ConversationStateRepository>();
+        LogHandlerInvoked(logger, nameof(ProfileAsync));
 
-        var key = ConversationStateKey.FromUpdate(ctx, ConversationStateName.Profile, userGlobal: true);
+        var key = ConversationStateKey.CreateFromUpdate(ctx.Envelope, ConversationStateName.Profile, userGlobal: true);
         var state = await repository.UpsertAsync(key, new FlowState(1, FlowStatus.Profile), ct);
 
         await ctx.ReplyAsync(
             string.Create(CultureInfo.InvariantCulture, $"Profile flow stored at version {state.Version}."),
             ct);
     }
+
+    [LoggerMessage(
+        EventId = 1,
+        EventName = "PersistenceHandlerInvoked",
+        Level = LogLevel.Debug,
+        Message = "Persistence handler {Handler} invoked.")]
+    private static partial void LogHandlerInvoked(ILogger logger, string handler);
 }

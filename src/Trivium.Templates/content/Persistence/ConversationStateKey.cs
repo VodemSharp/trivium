@@ -8,7 +8,7 @@ namespace Trivium.Bot.Template.Persistence;
 public readonly record struct ConversationStateKey(BotId BotId, UserId UserId, long ChatId, string StateKey)
 {
     /// <summary>Creates a key from the update context.</summary>
-    public static ConversationStateKey FromUpdate(TriviumContext ctx, string stateKey)
+    public static ConversationStateKey CreateFromUpdate(TriviumContext ctx, string stateKey)
     {
         ArgumentNullException.ThrowIfNull(ctx);
         ArgumentException.ThrowIfNullOrWhiteSpace(stateKey);

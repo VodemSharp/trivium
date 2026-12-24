@@ -80,13 +80,9 @@ public sealed class RedisUpdateDeduplicator : IUpdateDeduplicator
                 return DeduplicationResult.InProgress;
             }
 
-            if (value == CompletedValue)
-            {
-                return DeduplicationResult.Duplicate;
-            }
-
-            throw new InvalidOperationException(
-                string.Create(CultureInfo.InvariantCulture, $"Unexpected deduplication state '{value}'."));
+            return value == CompletedValue
+                ? DeduplicationResult.Duplicate
+                : throw new InvalidOperationException($"Unexpected deduplication state '{value}'.");
         }
 
         throw new InvalidOperationException(

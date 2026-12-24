@@ -63,6 +63,7 @@
     <Project Path="samples/Trivium.AppHost/Trivium.AppHost.csproj" />
     <Project Path="samples/Trivium.Sample.Business/Trivium.Sample.Business.csproj" />
     <Project Path="samples/Trivium.Sample.MultiBot/Trivium.Sample.MultiBot.csproj" />
+    <Project Path="samples/Trivium.Sample.Checkout/Trivium.Sample.Checkout.csproj" />
     <Project Path="samples/Trivium.Sample.Postgres/Trivium.Sample.Postgres.csproj" />
     <Project Path="samples/Trivium.Sample.Polling/Trivium.Sample.Polling.csproj" />
     <Project Path="samples/Trivium.Sample.Redis/Trivium.Sample.Redis.csproj" />

@@ -25,7 +25,7 @@ public sealed class TelegramCoverageDocumentTests
         new("Checklists", "Typed where applicable, Passthrough"),
         new("Rich messages", "Helper (`SendHtml`/`EditHtml`), Passthrough"),
         new("Rich message buttons", "Passthrough"),
-        new("HTML widgets", "Routed, Typed, Helper"),
+        new("HTML widgets", "Routed, Typed, Helper, Sample"),
         new("Shared widgets", "Routed, Typed, Helper"),
         new("Bot settings", "Passthrough"),
         new("Ephemeral messages", "Typed, Passthrough, Helper (reply)"),
@@ -36,7 +36,7 @@ public sealed class TelegramCoverageDocumentTests
         new("Direct messages in channels", "Typed, Passthrough"),
         new("Live photos", "Passthrough, Helper (send)"),
         new("Poll media", "Typed, Passthrough"),
-        new("Polls 9.6/10.x", "Typed, Passthrough"),
+        new("Polls", "Typed, Passthrough"),
         new("Reactions", "Routed, Typed, Helper"),
         new("Boosts", "Routed, Typed, Passthrough"),
         new("Paid media", "Routed, Typed, Passthrough"),
@@ -105,7 +105,7 @@ public sealed class TelegramCoverageDocumentTests
     public void FeatureMatrix_MatchesTheHandMaintainedTable()
     {
         // Arrange
-        var rows = ReadTable("## Bot API 8–10 feature matrix");
+        var rows = ReadTable("## Feature matrix");
         var actual = rows
             .Select(static row =>
             {

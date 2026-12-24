@@ -1,6 +1,6 @@
 ---
 title: Documentation index
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 
 # Trivium documentation index
@@ -45,7 +45,7 @@ elsewhere, the page named here wins. Milestone status lives only in the [roadmap
 | How do retries, rate limits, backpressure and scaling work?       | [Resilience](reference/resilience.md)                     |
 | What traces, metrics, logs and dashboard queries exist?           | [Observability](reference/observability.md)               |
 | What are the security boundaries, guarantees and retention rules? | [Security](reference/security.md)                         |
-| Which update types and Bot API 8–10 features are supported?       | [Telegram coverage](reference/telegram-coverage.md)       |
+| Which update types and Bot API features are supported?            | [Telegram coverage](reference/telegram-coverage.md)       |
 | What is completed, current and planned next?                      | [Roadmap](plan/roadmap.md)                                |
 | What is the current public site landing page?                     | [Docs landing page](index.md)                             |
 

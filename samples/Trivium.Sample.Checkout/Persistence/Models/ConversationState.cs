@@ -1,4 +1,4 @@
-namespace Trivium.Sample.Postgres.Models;
+namespace Trivium.Sample.Checkout.Persistence.Models;
 
 /// <summary>One stored conversation state with its optimistic-concurrency version.</summary>
 /// <typeparam name="T">The typed payload.</typeparam>
@@ -6,7 +6,7 @@ namespace Trivium.Sample.Postgres.Models;
 /// <param name="Version">The current version; it increments on every write.</param>
 /// <param name="CreatedAt">The instant the state was created.</param>
 /// <param name="UpdatedAt">The instant the state was last written.</param>
-public sealed record ConversationState<T>(
+internal sealed record ConversationState<T>(
     T Payload,
     long Version,
     DateTimeOffset CreatedAt,

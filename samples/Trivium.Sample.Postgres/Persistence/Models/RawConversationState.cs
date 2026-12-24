@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Trivium.Sample.Postgres.Models;
+namespace Trivium.Sample.Postgres.Persistence.Models;
 
 /// <summary>One stored conversation state whose payload stays a raw <see cref="JsonDocument"/>.</summary>
 public sealed class RawConversationState : IDisposable

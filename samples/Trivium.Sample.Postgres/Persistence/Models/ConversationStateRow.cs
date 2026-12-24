@@ -1,4 +1,4 @@
-namespace Trivium.Sample.Postgres.Persistence;
+namespace Trivium.Sample.Postgres.Persistence.Models;
 
 internal sealed class ConversationStateRow
 {

@@ -1,8 +1,10 @@
 extern alias BusinessSample;
+extern alias CheckoutSample;
 extern alias MultiBotSample;
 extern alias PollingSample;
 extern alias WebhookSample;
 using BusinessSampleOptions = BusinessSample::Trivium.Sample.Business.Options.SampleOptions;
+using CheckoutSampleOptions = CheckoutSample::Trivium.Sample.Checkout.Options.SampleOptions;
 using MultiBotSampleOptions = MultiBotSample::Trivium.Sample.MultiBot.Options.SampleOptions;
 using PollingSampleOptions = PollingSample::Trivium.Sample.Polling.Options.SampleOptions;
 using PostgresSampleOptions = Trivium.Sample.Postgres.Options.SampleOptions;
@@ -54,6 +56,21 @@ public sealed class SampleOptionsTests
         Assert.Equal("support_bot", options.SupportBot.Username);
         Assert.Equal("200:token", options.ShopBot.Token);
         Assert.Equal("shop_bot", options.ShopBot.Username);
+    }
+
+    [Fact]
+    public void CheckoutSampleOptions_ExposeTheConfiguredValues()
+    {
+        // Act
+        var options = new CheckoutSampleOptions
+        {
+            Token = "100:token",
+            UseTestEnvironment = true
+        };
+
+        // Assert
+        Assert.Equal("100:token", options.Token);
+        Assert.True(options.UseTestEnvironment);
     }
 
     [Fact]
