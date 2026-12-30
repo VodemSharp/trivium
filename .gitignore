@@ -16,10 +16,9 @@ _ReSharper.Caches/
 # Packages and tooling
 /packages/
 node_modules/
-.vitepress/cache/
-.vitepress/dist/
-docs/.vitepress/cache/
-docs/.vitepress/dist/
+site/.nuxt/
+site/.output/
+site/dist
 
 # Local configuration and secrets
 .env

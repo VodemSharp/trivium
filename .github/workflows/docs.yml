@@ -6,6 +6,7 @@ on:
     paths:
       - '**/*.md'
       - 'docs/**'
+      - 'site/**'
       - 'scripts/docs/**'
       - 'Trivium.slnx'
       - 'scripts/tsconfig.json'
@@ -19,6 +20,7 @@ on:
     paths:
       - '**/*.md'
       - 'docs/**'
+      - 'site/**'
       - 'scripts/docs/**'
       - 'Trivium.slnx'
       - 'scripts/tsconfig.json'
@@ -47,6 +49,11 @@ jobs:
           # The freshness report dates each guide against its last code change.
           fetch-depth: 0
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -69,3 +76,6 @@ jobs:
 
       - name: Build docs
         run: bun run docs:build
+
+      - name: Verify built site links and anchors
+        run: bun run docs:site-check

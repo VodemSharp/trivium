@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <UserSecretsId>trivium-sample-multibot</UserSecretsId>
+    <UserSecretsId>d4c21e13-ddc1-4901-a150-c91f9db011b2</UserSecretsId>
     <NoWarn>$(NoWarn);CS1591;IDE0005</NoWarn>
   </PropertyGroup>
 

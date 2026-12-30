@@ -2,8 +2,8 @@ node_modules
 **/node_modules
 **/bin
 **/obj
-docs/.vitepress/cache
-docs/.vitepress/dist
+site/.nuxt/
+site/.output/
 .obsidian/
 .trash/
 

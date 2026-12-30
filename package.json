@@ -3,11 +3,15 @@
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "site"
+  ],
   "scripts": {
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs",
+    "docs:dev": "bun run --cwd site dev",
+    "docs:build": "bun run --cwd site build",
+    "docs:preview": "bun run --cwd site preview",
     "docs:check": "bun run scripts/docs/check-links.ts --strict",
+    "docs:site-check": "bun run scripts/docs/check-site.ts",
     "docs:freshness": "bun run scripts/docs/freshness.ts",
     "docs:test": "bun test scripts/docs",
     "format:md": "prettier --write \"**/*.md\"",
@@ -15,7 +19,6 @@
   },
   "devDependencies": {
     "@types/bun": "1.4.2",
-    "prettier": "3.9.9",
-    "vitepress": "1.6.4"
+    "prettier": "3.9.9"
   }
 }

@@ -1,6 +1,6 @@
 ---
 title: Observability
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-25
 code_globs:
   - src/Trivium/Telemetry/**
   - src/Trivium.OpenTelemetry/**
@@ -114,8 +114,9 @@ A Grafana dashboard can plot these expressions directly; trace panels should fil
 update across webhook/polling, route, handler and Telegram calls. Trace filtering by `trivium.update_id` is safe
 because update ids stay in traces and logs, never in metric labels.
 
-> **Documentation follow-up:** rendered charts and dashboard examples are tracked in the
-> [roadmap](../plan/roadmap.md) under M9.3. The sample queries above are the canonical source for those visuals.
+> **Rendered examples:** the Nuxt operations guide (`site/app/pages/operations/observability.vue`) renders these
+> dashboard queries as static SVG charts with illustrative sample data alongside the PromQL. The sample queries above
+> remain the canonical source for those visuals.
 
 ## Redaction tests
 

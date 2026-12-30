@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <UserSecretsId>trivium-sample-polling</UserSecretsId>
+    <UserSecretsId>6f6a336e-a00f-4576-8062-1b3d2f81e123</UserSecretsId>
     <NoWarn>$(NoWarn);CS1591;IDE0005</NoWarn>
   </PropertyGroup>
 
