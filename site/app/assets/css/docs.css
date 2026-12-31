@@ -1,0 +1,224 @@
+/* Prose */
+
+.prose {
+    max-width: 74ch;
+    color: var(--text);
+    font-size: 1rem;
+    overflow-wrap: break-word;
+}
+
+.prose > :first-child,
+.prose > div > :first-child {
+    margin-top: 0;
+}
+
+.prose h2 {
+    margin: 42px 0 12px;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0.015em;
+}
+
+.prose h3 {
+    margin: 30px 0 8px;
+    font-size: 1.22rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.prose h4 {
+    margin: 24px 0 6px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+    margin: 14px 0;
+}
+
+.prose li + li {
+    margin-top: 6px;
+}
+
+.prose li > p {
+    margin: 6px 0;
+}
+
+.prose a {
+    overflow-wrap: break-word;
+}
+
+.prose code {
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg-code);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+}
+
+.prose pre {
+    margin: 18px 0;
+    padding: 17px 18px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-code);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.65;
+}
+
+.prose pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: inherit;
+}
+
+.prose .shiki,
+.snippet .shiki {
+    background-color: var(--bg-code) !important;
+}
+
+:root[data-theme="light"] .prose .shiki span,
+:root[data-theme="light"] .snippet .shiki span {
+    color: var(--shiki-light) !important;
+}
+
+:root[data-theme="dark"] .prose .shiki span,
+:root[data-theme="dark"] .snippet .shiki span {
+    color: var(--shiki-dark) !important;
+}
+
+.prose table {
+    display: block;
+    width: 100%;
+    margin: 20px 0;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.prose th,
+.prose td {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.prose th {
+    background: var(--bg-subtle);
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.prose table.options-table th:nth-child(2),
+.prose table.options-table td:nth-child(2) {
+    white-space: nowrap;
+}
+
+.prose blockquote {
+    margin: 18px 0;
+    padding: 2px 18px;
+    border-left: 2px solid var(--brand);
+    color: var(--text-muted);
+}
+
+.prose hr {
+    margin: 34px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+
+.prose strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Diagram SVG */
+
+.diagram-box {
+    fill: var(--bg-elevated);
+    stroke: var(--border-strong);
+    stroke-width: 1.25;
+}
+
+.diagram-box-accent {
+    fill: var(--brand-soft);
+    stroke: var(--brand);
+    stroke-width: 1.25;
+}
+
+.diagram-box-ok {
+    fill: var(--ok-soft);
+    stroke: var(--ok);
+    stroke-width: 1.25;
+}
+
+.diagram-box-warn {
+    fill: var(--warn-soft);
+    stroke: var(--warn);
+    stroke-width: 1.25;
+}
+
+.diagram-line {
+    fill: none;
+    stroke: var(--diagram-line);
+    stroke-width: 1.6;
+}
+
+.diagram-arrow {
+    fill: var(--diagram-line);
+}
+
+.diagram-text {
+    fill: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.diagram-subtext {
+    fill: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 400;
+}
+
+.diagram-mono {
+    fill: var(--brand-strong);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+/* Chart primitives shared by the observability dashboard and trace waterfall */
+
+.chart-grid {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+
+.chart-axis {
+    fill: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+}
+
+@media (max-width: 720px) {
+    .prose h2 {
+        font-size: 1.75rem;
+    }
+}

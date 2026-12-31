@@ -60,7 +60,7 @@ Invalid combinations are not expressible: a fallback cannot carry text, and a ro
    widget-query templates must consume every segment.
 5. The kind's `DefaultRoute` runs when no template matches.
 6. The table's `FallbackRoute` catches any kind with no other match; `UpdateKind.Unknown` only matches a fallback.
-7. No match returns `null` from the matcher and is acknowledged by the transport without invoking a handler.
+7. No match is acknowledged by the transport without invoking a handler.
 
 Command mention normalization: `/start@MyBot` matches `/start` when the mention is this bot's username,
 case-insensitively. Any other mention matches nothing — including any mention when no username is configured, because

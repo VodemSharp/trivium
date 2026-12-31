@@ -46,7 +46,7 @@ Trivium is a routing, dispatch and hosting framework for Telegram bots — for w
 dotnet restore Trivium.slnx
 dotnet build Trivium.slnx -c Release
 dotnet test Trivium.slnx
-bun install && bun run docs:build
+bun install && bun run docs:build && bun run docs:site-check
 ```
 
 ## Contributing

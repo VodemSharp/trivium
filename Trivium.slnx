@@ -7,15 +7,15 @@
     <File Path="Directory.Packages.props" />
     <File Path="NuGet.config" />
     <File Path="AGENTS.md" />
+    <File Path="CONTRIBUTING.md" />
+    <File Path="README.md" />
+    <File Path="SECURITY.md" />
+  </Folder>
+  <Folder Name="/.github/">
+    <File Path=".github/PULL_REQUEST_TEMPLATE.md" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="docs/README.md" />
-    <File Path="docs/index.md" />
-  </Folder>
-  <Folder Name="/docs/.vitepress/">
-    <File Path="docs/.vitepress/config.mts" />
-    <File Path="docs/.vitepress/theme/custom.css" />
-    <File Path="docs/.vitepress/theme/index.ts" />
   </Folder>
   <Folder Name="/docs/fundamental/">
     <File Path="docs/fundamental/aot.md" />
@@ -31,9 +31,6 @@
   <Folder Name="/docs/plan/">
     <File Path="docs/plan/roadmap.md" />
   </Folder>
-  <Folder Name="/docs/public/">
-    <File Path="docs/public/logo.svg" />
-  </Folder>
   <Folder Name="/docs/reference/">
     <File Path="docs/reference/deduplication.md" />
     <File Path="docs/reference/diagnostics.md" />
@@ -44,6 +41,11 @@
     <File Path="docs/reference/telegram-coverage.md" />
   </Folder>
   <Folder Name="/src/">
+    <File Path="src/Trivium.Generators/AnalyzerReleases.Shipped.md" />
+    <File Path="src/Trivium.Generators/AnalyzerReleases.Unshipped.md" />
+    <File Path="src/Trivium.Templates/content/README.md" />
+    <File Path="src/analyzers/Trivium.Analyzers/AnalyzerReleases.Shipped.md" />
+    <File Path="src/analyzers/Trivium.Analyzers/AnalyzerReleases.Unshipped.md" />
     <Project Path="src/Trivium/Trivium.csproj" />
     <Project Path="src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
     <Project Path="src/Trivium.Deduplication/Trivium.Deduplication.csproj" />
@@ -68,6 +70,13 @@
     <Project Path="samples/Trivium.Sample.Polling/Trivium.Sample.Polling.csproj" />
     <Project Path="samples/Trivium.Sample.Redis/Trivium.Sample.Redis.csproj" />
     <Project Path="samples/Trivium.Sample.Webhook/Trivium.Sample.Webhook.csproj" />
+  </Folder>
+  <Folder Name="/site/">
+    <File Path="site/PRODUCT.md" />
+    <File Path="site/DESIGN.md" />
+  </Folder>
+  <Folder Name="/site/snippets/">
+    <Project Path="site/snippets/Trivium.Docs.Snippets.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Trivium.Analyzers.Tests/Trivium.Analyzers.Tests.csproj" />

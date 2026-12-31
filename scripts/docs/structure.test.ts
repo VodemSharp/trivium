@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 
-import { listDocumentationFiles, listMarkdownFiles } from "./files";
+import { listMarkdownFiles } from "./files";
 import { parseDocument, parseFrontmatter } from "./markdown";
 
 const root = resolve(import.meta.dir, "../..");
@@ -55,13 +55,14 @@ describe("documentation index", () => {
 });
 
 describe("documentation solution entries", () => {
-    test("lists every file under docs in Trivium.slnx", () => {
+    test("lists every managed markdown file in Trivium.slnx without sample READMEs", () => {
         const solution = readFileSync(solutionFile, "utf8");
-        const listed = [...solution.matchAll(/<File Path="(docs\/[^"]+)" \/>/g)]
+        const listed = [...solution.matchAll(/<File Path="([^"]+\.md)" \/>/g)]
             .map((match) => match[1])
             .sort((left, right) => left.localeCompare(right));
-        const expected = listDocumentationFiles(root)
+        const expected = listMarkdownFiles(root)
             .map((file) => relative(root, file).replaceAll("\\", "/"))
+            .filter((file) => !/^samples\/[^/]+\/README\.md$/.test(file))
             .sort((left, right) => left.localeCompare(right));
 
         expect(listed).toEqual(expected);

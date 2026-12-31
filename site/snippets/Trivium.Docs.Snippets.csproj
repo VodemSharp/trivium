@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS1591;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/Trivium/Trivium.csproj" />
+    <ProjectReference Include="../../src/Trivium.AspNetCore/Trivium.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Trivium.Deduplication/Trivium.Deduplication.csproj" />
+    <ProjectReference Include="../../src/Trivium.Hosting/Trivium.Hosting.csproj" />
+    <ProjectReference Include="../../src/Trivium.OpenTelemetry/Trivium.OpenTelemetry.csproj" />
+    <ProjectReference Include="../../src/Trivium.RateLimiting/Trivium.RateLimiting.csproj" />
+    <ProjectReference Include="../../src/Trivium.Testing/Trivium.Testing.csproj" />
+    <PackageReference Include="OpenTelemetry" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

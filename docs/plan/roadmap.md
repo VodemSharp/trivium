@@ -1,6 +1,6 @@
 ---
 title: Roadmap & milestones
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-30
 ---
 
 # Trivium — Roadmap and milestones
@@ -48,7 +48,7 @@ These decisions shape every milestone. Changing one requires explicit review and
 | Webhooks            | Secret validation in 1.0; the ingress verdict makes transports dedup-agnostic: `Acknowledge` → 200, `Defer` → 409. Durable outbox is deferred.                                                                                                         |
 | AOT                 | AOT/trimming-safe design from day one to keep reflection and trim hazards out of the runtime path; full Native AOT publish validation is not part of 1.0 and is not a committed post-1.0 deliverable.                                                  |
 | Packages            | Fine-grained: `Trivium`, `Trivium.Deduplication`, `Trivium.RateLimiting`, `Trivium.Hosting`, `Trivium.AspNetCore`, `Trivium.Generators`, `Trivium.OpenTelemetry`, `Trivium.Testing`, `Trivium.Templates`.                                              |
-| Process             | Repository conventions: `.slnx`, central packages, warnings as errors, banned APIs, xunit.v3/MTP, GitHub Actions, XML docs, docs tooling (link/anchor/structure/freshness). The docs site migrates from VitePress to Astro.                            |
+| Process             | Repository conventions: `.slnx`, central packages, warnings as errors, banned APIs, xunit.v3/MTP, GitHub Actions, XML docs, docs tooling (link/anchor/structure/freshness). The docs site is Nuxt SSG in `site/`; repo docs are not consumed by it.    |
 | Time                | `TimeProvider` and `DateTimeOffset` everywhere.                                                                                                                                                                                                        |
 | License             | MIT.                                                                                                                                                                                                                                                   |
 
@@ -72,19 +72,19 @@ Every milestone must satisfy all of these before it is closed:
 
 ## Milestones at a glance
 
-| Milestone             | Status      | Outcome                                                                                  |
-| --------------------- | ----------- | ---------------------------------------------------------------------------------------- |
-| **M0** Foundation     | Complete    | Buildable, testable, analyzable framework skeleton with CI, `AGENTS.md` and docs         |
-| **M1** Kernel         | Complete    | Deterministic routing and dispatch with zero reflection; fake-update tests               |
-| **M2** Generator      | Complete    | Attribute-first handlers compile to route tables, invokers, DI, commands and diagnostics |
-| **M3** Hosting        | Complete    | DI, multi-bot registry, polling workers, command sync, health and graceful shutdown      |
-| **M4** Webhook        | Complete    | Secure ASP.NET Core webhook endpoint with ingress verdict, limits and management         |
-| **M5** Deduplication  | Complete    | `Trivium.Deduplication`: contract, filter, in-memory default, contract tests             |
-| **M6** Persistence    | Complete    | PostgreSQL schema/store/guard and Redis dedup/rate-limit sample backends                 |
-| **M7** Coverage       | Complete    | Every Telegram.Bot update type routed and typed; Telegram feature coverage               |
-| **M8** Observability  | Complete    | OTel traces/metrics/logs, resilience, load and security tests                            |
-| **M9** Samples & docs | In progress | Samples and templates complete; documentation content and final docs checks remain       |
-| **M10** 1.0           | Planned     | API frozen, packages signed and published, all gates green                               |
+| Milestone             | Status      | Outcome                                                                                                                                              |
+| --------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **M0** Foundation     | Complete    | Buildable, testable, analyzable framework skeleton with CI, `AGENTS.md` and docs                                                                     |
+| **M1** Kernel         | Complete    | Deterministic routing and dispatch with zero reflection; fake-update tests                                                                           |
+| **M2** Generator      | Complete    | Attribute-first handlers compile to route tables, invokers, DI, commands and diagnostics                                                             |
+| **M3** Hosting        | Complete    | DI, multi-bot registry, polling workers, command sync, health and graceful shutdown                                                                  |
+| **M4** Webhook        | Complete    | Secure ASP.NET Core webhook endpoint with ingress verdict, limits and management                                                                     |
+| **M5** Deduplication  | Complete    | `Trivium.Deduplication`: contract, filter, in-memory default, contract tests                                                                         |
+| **M6** Persistence    | Complete    | PostgreSQL schema/store/guard and Redis dedup/rate-limit sample backends                                                                             |
+| **M7** Coverage       | Complete    | Every Telegram.Bot update type routed and typed; Telegram feature coverage                                                                           |
+| **M8** Observability  | Complete    | OTel traces/metrics/logs, resilience, load and security tests                                                                                        |
+| **M9** Samples & docs | In progress | Samples, templates and Nuxt guides in place; stateful forms recipe, persistence/retention guide, clean-machine verification and API reference remain |
+| **M10** 1.0           | Planned     | API frozen, packages signed and published, all gates green                                                                                           |
 
 ## Completed milestones (condensed)
 
@@ -122,23 +122,29 @@ contributor or agent can understand every design decision.
   PostgreSQL option scaffolds an application-owned migration, DbUp migrator, Dapper store and `/state`/`/clear` commands;
   template includes appsettings and a health endpoint; template version matches package version; generated projects use
   explicit `1.0.0-dev` package versions and environment-variable setup.
-- **9.3 Documentation structure:** focused fundamental/reference/plan docs, canonical docs index and agent router,
-  implemented-behavior audit, condensed roadmap and docs structure checks.
+- **9.3 Documentation:** focused fundamental/reference/plan docs, canonical docs index and agent router,
+  implemented-behavior audit, condensed roadmap and docs structure checks; Nuxt static site in `site/` with Vue page
+  components, custom layout, theme, landing page and 404; human-first concepts with SVG diagrams; polling and webhook
+  quickstarts; eight recipe cookbook pages; operations guides for configuration, webhooks, scaling and observability
+  with rendered static SVG dashboard charts; C# examples compiled by `site/snippets/Trivium.Docs.Snippets.csproj`;
+  built-site link/anchor checker and docs CI integration. VitePress removed.
 
 ### Remaining workstreams
 
 #### 9.3 Documentation
 
-- [ ] Quickstart: polling and webhook guides, each under 10 minutes, verified from a clean machine.
-- [ ] Cookbook: callback keyboards, pagination, stateful forms, media, payments, business bots, localization,
-      multi-bot and testing.
-- [ ] Operations runbook: configuration reference, webhook setup/rotation, migrations, backups, retention, scaling,
-      health and dashboards.
-- [ ] Observability documentation: rendered charts/dashboard examples visualizing the documented metrics and traces
+- [ ] Quickstart clean-machine verification: re-run both guides from a clean machine with a real bot token once public
+      packages are available (content is written against the template source; end-to-end verification remains open).
+- [x] Cookbook: callback keyboards, pagination, media, payments, business bots, localization, multi-bot and testing.
+- [ ] Stateful forms recipe once conditional route matching lands.
+- [x] Operations runbook: configuration reference, webhook setup/rotation, scaling, health and dashboards.
+- [ ] Persistence, migration rollback/backup and retention guide.
+- [x] Observability documentation: rendered charts/dashboard examples visualizing the documented metrics and traces
       (the sample PromQL queries are in [Observability](../reference/observability.md)).
-- [ ] XML docs audit on all public APIs; DocFX API reference; guide site delivered with the Astro migration.
-- [ ] Docs CI: code snippet compilation where feasible (structure, link/anchor, freshness, markdown-format and
-      docs-tooling checks already run in CI).
+- [x] Guide site delivered with the Nuxt migration (landing, concepts, quickstarts, cookbook and operations pages).
+- [ ] XML docs audit on all public APIs; DocFX API reference.
+- [x] Docs CI: code snippet compilation via `site/snippets/Trivium.Docs.Snippets.csproj` compiled by `Trivium.slnx`,
+      plus structure, link/anchor, built-site link/anchor, freshness and markdown-format checks.
 
 #### 9.4 Residual engineering follow-ups
 
@@ -155,14 +161,14 @@ Carried over from older milestone checklists rather than discarded:
 - Seven runnable samples (`Polling`, `Webhook`, `MultiBot`, `Business`, `Checkout`, `Postgres`, `Redis`) plus
   `Trivium.AppHost`.
 - `dotnet new trivium-bot` template.
-- Published docs site (Astro migration).
-- Quickstarts and operations runbook.
+- Nuxt docs site in `site/` (built and deployed by the docs workflows) with quickstarts, cookbook, concepts and
+  operations runbook.
 
 ### Exit criteria
 
 - [ ] A clean machine can run the quickstart in under 10 minutes, including a real bot token.
 - [x] Every sample builds and its tests pass in CI.
-- [ ] Docs site has zero broken links and zero warnings.
+- [x] Docs site builds with zero broken links (Nuxt typecheck/build and built-site link/anchor check in CI); the current build reports zero warnings.
 - [x] Every public type/member has XML docs (`CS1591` enforced; XML docs generated per package).
 - [ ] Operations guide covers webhook secret rotation, migration rollback/backup and retention.
 - [x] No sample or doc contains a real token, secret or production connection string.

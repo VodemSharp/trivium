@@ -1,6 +1,6 @@
 ---
 title: Quality gates
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-25
 code_globs:
   - .editorconfig
   - BannedSymbols.txt
@@ -9,6 +9,7 @@ code_globs:
   - Directory.Packages.props
   - global.json
   - .github/workflows/**
+  - site/**
   - src/analyzers/**
   - scripts/**
 ---
@@ -100,6 +101,7 @@ bun run docs:test
 bun run docs:check
 bun run docs:freshness
 bun run docs:build
+bun run docs:site-check
 bun run format:md:check
 ```
 
@@ -234,7 +236,8 @@ Every pull request runs:
    Aspire AppHost and Docker on the Linux runner)
 7. `bash scripts/smoke/generator.sh` (design-time compile, publish and run of the generator smoke app)
 8. `dotnet pack Trivium.slnx --no-build --configuration Release --output artifacts` (README, icon, XML docs, symbols)
-9. Docs workflow: markdown format, docs tooling tests, link/anchor check, freshness report, VitePress build
+9. Docs workflow: markdown format, docs tooling tests, link/anchor check, freshness report, Nuxt typecheck/build and
+   built-site link/anchor check; the solution build also compiles `site/snippets/Trivium.Docs.Snippets.csproj`
 10. CodeQL (C#), dependency review on pull requests (fails on high severity) and GitGuardian secret scanning
 
 A red gate is never bypassed by merging with `--admin` or disabling the workflow. Fix the gate or revert. Release tags
@@ -280,12 +283,16 @@ application responsibilities and the PII retention policy live in the [security 
 - `docs/fundamental` describes how to build; `docs/reference` describes what exists; `docs/plan` describes why/when;
   `docs/README.md` is the complete index and `AGENTS.md` is the agent entry point.
 - A change that alters routing, hosting, persistence or coverage updates the matching doc in the same PR.
-- `bun run docs:test` validates the docs parser and checks that every managed doc is listed in `docs/README.md`.
+- `bun run docs:test` validates the docs parser, checks that every managed doc is listed in `docs/README.md`, and checks
+  that every managed Markdown file outside sample folders is listed in `Trivium.slnx` (sample READMEs stay beside their
+  projects).
 - `bun run docs:check` verifies relative links and heading anchors; `bun run docs:freshness` reports stale guides.
 - `bun run format:md:check` enforces Prettier formatting on all Markdown.
-- `bun run docs:build` keeps the current VitePress site green; the Astro migration is the next documentation PR.
-- Code snippets in docs are referenced by path where practical; automated snippet compilation is tracked in the
-  [roadmap](../plan/roadmap.md).
+- `bun run docs:build` typechecks and builds the Nuxt static documentation site in `site/` into `site/.output/public`;
+  `bun run docs:site-check` verifies internal links, assets and anchors in the built output under the `/trivium/` base
+  path.
+- Site pages are Vue components under `site/app/pages/`; they do not copy the repo docs. C# examples live in
+  `site/snippets/**/*.cs`, are imported into pages at build time, and compile as part of `Trivium.slnx`.
 
 ## Definition of done
 

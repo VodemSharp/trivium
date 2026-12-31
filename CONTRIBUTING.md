@@ -15,7 +15,7 @@ Requirements:
 
 - The .NET SDK pinned by `global.json`
 - Docker (persistence sample tests)
-- Bun (docs tooling and Markdown formatting)
+- Node.js 24.15 or newer and Bun (Nuxt docs site, docs tooling and Markdown formatting)
 - ReSharper CLI via `dotnet tool restore` for inspections
 
 ```bash
@@ -48,6 +48,7 @@ bun run docs:test
 bun run docs:check
 bun run format:md:check
 bun run docs:build
+bun run docs:site-check
 ```
 
 Persistence sample tests need Docker and run in CI. Run solution-wide ReSharper inspections with the command in
@@ -70,7 +71,11 @@ Persistence sample tests need Docker and run in CI. Run solution-wide ReSharper 
 - Use relative Markdown links with the `.md` extension (never wikilinks or directory links). Anchors in `AGENTS.md` and
   `docs/` use the heading's literal text, `%20`-encoded; GitHub-only files such as `README.md` use the slug.
   `bun run docs:check` verifies both.
-- Add every managed doc under `docs/` to [the docs index](docs/README.md); `bun run docs:test` enforces it.
+- Add every managed doc under `docs/` to [the docs index](docs/README.md); every managed Markdown file outside sample
+  folders is listed in `Trivium.slnx` (sample READMEs stay beside their projects); `bun run docs:test` enforces both.
+- Site pages are Vue components under `site/app/pages/`; C# examples live in `site/snippets/` and compile with the
+  solution. Update the site page when behavior it documents changes; `bun run docs:build` and `bun run docs:site-check`
+  verify the built site.
 - There are no versioned preview plans; the roadmap is the single source of truth.
 - Do not include real bot tokens or secrets in docs or samples.
 

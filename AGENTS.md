@@ -76,8 +76,9 @@ src/
   Trivium.Templates/             dotnet new trivium-bot content
   analyzers/                     in-house Roslyn analyzers + code fixes
 samples/                         AppHost + seven sample bots
+site/                            Nuxt documentation site: Vue page components, diagrams, charts, compiled snippets
 tests/                           unit, integration, sample, generator, analyzer and smoke tests
-scripts/docs/                    docs link, anchor, freshness and structure tooling
+scripts/docs/                    docs link, anchor, freshness, site-link and structure tooling
 scripts/smoke/                   generator design-time/publish smoke
 docs/                            contributor, reference and plan documentation (see docs/README.md)
 ```
@@ -100,6 +101,7 @@ bun run docs:test
 bun run docs:check
 bun run docs:freshness
 bun run docs:build
+bun run docs:site-check
 bun run format:md:check
 ```
 
@@ -177,9 +179,12 @@ every managed doc under `docs/` must be listed there (enforced by `bun run docs:
 - **Plan** — [`docs/plan/roadmap.md`](docs/plan/roadmap.md): locked decisions, global definition of done, condensed
   completed summary, remaining M9/M10 workstreams, deferred items and risks. Status lives here only.
 
-**Site status:** the current VitePress site publishes only `docs/index.md`. The repo docs are for agents and humans and
-will not be consumed by the future Astro site; the VitePress replacement and its custom pages/styles are the next
-documentation PR. Do not invest in VitePress page structure or add DocFX claims here.
+**Site status:** the public documentation site is a Nuxt static site in `site/` (deployed by
+`.github/workflows/deploy-docs.yml`). Its pages are Vue page components under `site/app/pages/` with shared styles,
+diagrams and rendered observability charts; C# snippets are imported at build time from `site/snippets/`. The repo docs
+under `docs/` are for agents and humans and are not consumed by the site; site content is not a copy of them. C# examples
+live in `site/snippets/` and are compiled by `Trivium.slnx`; the docs workflow builds the Nuxt site with
+`bun run docs:build` and runs the built-site link/anchor checker. DocFX/API reference is still a separate roadmap item.
 
 **Cross-link convention:** internal guides under `docs/` open with `[← Back to AGENTS.md](../../AGENTS.md)` and a
 `**Related:** …` line. Repo docs link only to repository files or published pages.
@@ -202,8 +207,8 @@ guide against the code, not merely when you touch its prose.
 
 **Editing locally in Obsidian** (optional, and nothing about it is committed): open the **repository root** as the vault
 — `AGENTS.md` and `README.md` must stay there. Add build/code folders (`bin/`, `obj/`, `node_modules/`, `artifacts/`,
-`TestResults/`, `src/`, `samples/`, `tests/`), `docs/.vitepress/cache`, and `AnalyzerReleases.*.md` to excluded files.
-Turn off wikilinks, use relative new links, and enable automatic link updates.
+`TestResults/`, `src/`, `samples/`, `tests/`, `site/.nuxt/`, `site/.output/`, `site/.data/`), and `AnalyzerReleases.*.md` to excluded
+files. Turn off wikilinks, use relative new links, and enable automatic link updates.
 
 Other documentation rules:
 

@@ -1,6 +1,6 @@
 ---
 title: Documentation index
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 ---
 
 # Trivium documentation index
@@ -47,7 +47,6 @@ elsewhere, the page named here wins. Milestone status lives only in the [roadmap
 | What are the security boundaries, guarantees and retention rules? | [Security](reference/security.md)                         |
 | Which update types and Bot API features are supported?            | [Telegram coverage](reference/telegram-coverage.md)       |
 | What is completed, current and planned next?                      | [Roadmap](plan/roadmap.md)                                |
-| What is the current public site landing page?                     | [Docs landing page](index.md)                             |
 
 ## Document map
 
@@ -57,7 +56,7 @@ elsewhere, the page named here wins. Milestone status lives only in the [roadmap
 | [README.md](../README.md)                                        | Root        | Humans              | Product overview and orientation                                        |
 | [CONTRIBUTING.md](../CONTRIBUTING.md)                            | Root        | Human contributors  | Setup, branches, PR gates and conventions                               |
 | [SECURITY.md](../SECURITY.md)                                    | Root        | Humans              | Vulnerability reporting and security scope                              |
-| [index.md](index.md)                                             | Site        | Site visitors       | Current VitePress landing page; replaced by Astro in the next docs PR   |
+| `site/app/pages/`                                                | Site        | Site visitors       | Vue page components: concepts, quickstarts, cookbook, operations        |
 | [fundamental/architecture.md](fundamental/architecture.md)       | Fundamental | Contributors/agents | Goals, package graph, pipeline, update/context model, error handling    |
 | [fundamental/routing.md](fundamental/routing.md)                 | Fundamental | Contributors/agents | Route model, templates, matching precedence, guards, middleware         |
 | [fundamental/handlers.md](fundamental/handlers.md)               | Fundamental | Contributors/agents | Attributes, signatures, composition root, route data                    |
@@ -96,10 +95,14 @@ elsewhere, the page named here wins. Milestone status lives only in the [roadmap
 
 - Repo docs under `docs/` use Obsidian-compatible literal heading anchors (`%20`), because these pages are read in the
   repository and optionally in Obsidian; GitHub-only files such as root `README.md` use GitHub slugs.
-- Every guide under `docs/` is listed in this index, and every file under `docs/` is listed in `Trivium.slnx`;
-  `bun run docs:test` enforces both lists.
+- Every guide under `docs/` is listed in this index, and every managed Markdown file outside sample folders is listed in
+  `Trivium.slnx`; sample READMEs stay beside their projects instead of the solution. `bun run docs:test` enforces both
+  lists.
 - Every guide under `docs/` carries `title`, `last_reviewed` and, where the mapping is tight, `code_globs` in frontmatter.
 - Links are relative Markdown with the `.md` extension; never wikilinks or directory links.
 - The full writing, linking and freshness rules live in [AGENTS.md](../AGENTS.md#Documentation%20system).
-- The VitePress site currently publishes only `docs/index.md`; the Astro site migration and VitePress removal are the
-  next documentation PR. These repo docs are not consumed by the future Astro site.
+- The public documentation site is a Nuxt SSG project in `site/`. Its pages are Vue components under
+  `site/app/pages/` with diagrams, charts and compiled snippets; they do not consume these repository docs.
+  `bun run docs:build` typechecks and builds the static site into `site/.output/public`, `bun run docs:site-check`
+  validates built internal links and anchors, and `site/snippets/Trivium.Docs.Snippets.csproj` compiles the C# examples
+  imported into site pages.

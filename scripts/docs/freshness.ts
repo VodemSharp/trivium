@@ -91,7 +91,7 @@ function buildReport(): FreshnessReport {
     for (const file of listMarkdownFiles(root).filter(isDocsFile)) {
         const frontmatter = parseFrontmatter(readFileSync(file, "utf8"));
         if (!frontmatter.present) {
-            // Not a managed guide; docs/index.md and future scratch notes are simply skipped.
+            // Not a managed guide; scratch notes without frontmatter are simply skipped.
             continue;
         }
 
